@@ -57,6 +57,30 @@ struct EnvironmentMap {
         self.init(texels: texels, width: width, height: height)
     }
 
+    /// The sky over a place at a moment, and below the horizon the open
+    /// ground it lights, a fifth of its light given back.
+    init(daylight day: Daylight, width: Int = 512, height: Int = 256) {
+        let sky = SkyModel(day)
+        let sun = day.sun, turn = (sun.azimuth + day.north) * .pi / 180
+        let falling = sky.skyOnGround + sky.sunLight * max(sin(sun.altitude * .pi / 180), 0)
+            + sky.moonLight * max(sin(day.moon.at.altitude * .pi / 180), 0)
+        let ground = Vec3(falling.x * 0.2, falling.y * 0.19, falling.z * 0.16) * (1 / .pi)
+        var texels = [SIMD4<Float>](repeating: .zero, count: width * height)
+        texels.withUnsafeMutableBufferPointer { out in
+            nonisolated(unsafe) let out = out
+            DispatchQueue.concurrentPerform(iterations: height) { j in
+                for i in 0..<width {
+                    let d = LitEnvironment.direction(u: (Double(i) + 0.5) / Double(width), v: (Double(j) + 0.5) / Double(height))
+                    // The model of the sky keeps its sun over -z.
+                    let flat = Vec3(d.x * cos(turn) + d.z * sin(turn), d.y, -d.x * sin(turn) + d.z * cos(turn))
+                    let c = d.y >= 0 ? sky.radiance(toward: flat) : ground
+                    out[j * width + i] = SIMD4(Float(c.x), Float(c.y), Float(c.z), 0)
+                }
+            }
+        }
+        self.init(texels: texels, width: width, height: height)
+    }
+
     /// The person's own HDR or EXR file, at its full brightness, resampled
     /// to the map's size and turned and scaled as the dome says.
     init?(picture url: URL, env: LitEnvironment, width: Int = standardWidth, height: Int = standardHeight) {
@@ -164,6 +188,59 @@ struct EnvironmentMap {
         self.columns = columns
     }
 
+    /// How many parts across the sky is learnt in (`learnSky`), and half as
+    /// many down.
+    static let aimAcross = 64
+
+    /// The tables with samples aimed where the light that gets in comes
+    /// from: `cells` is how much each part of the sky gave. A tenth still go
+    /// as the sky alone would send them, so nothing is ever missed.
+    static func aimed(probability: [Float], width: Int, height: Int, cells: [UInt32]) -> [Float]? {
+        let across = aimAcross, down = across / 2
+        guard cells.count == across * down, probability.count == width * height, width % across == 0, height % down == 0
+        else { return nil }
+        // Each part shares a little with its neighbours: the paths are few.
+        var soft = [Double](repeating: 0, count: cells.count)
+        var found = 0.0
+        for j in 0..<down { for i in 0..<across {
+            var sum = 0.0
+            for (dj, di, w) in [(0, 0, 4.0), (0, 1, 1), (0, -1, 1), (1, 0, 1), (-1, 0, 1)] where (0..<down).contains(j + dj) {
+                sum += Double(cells[(j + dj) * across + (i + di + across) % across]) * w
+            }
+            soft[j * across + i] = sum
+            found += sum
+        } }
+        guard found > 0 else { return nil }
+        let wide = width / across, tall = height / down
+        var own = [Double](repeating: 0, count: cells.count)
+        for y in 0..<height { for x in 0..<width { own[(y / tall) * across + x / wide] += Double(probability[y * width + x]) } }
+        let share = zip(soft, own).map { $1 > 0 ? Float(0.9 * $0 / found / $1 + 0.1) : 0 }
+        var out = [Float](repeating: 0, count: width * height + height + width * height)
+        let rowsAt = width * height, columnsAt = rowsAt + height
+        var running = 0.0, total = 0.0
+        for y in 0..<height { for x in 0..<width {
+            let p = probability[y * width + x] * share[(y / tall) * across + x / wide]
+            out[y * width + x] = p
+            total += Double(p)
+        } }
+        guard total > 0 else { return nil }
+        for y in 0..<height {
+            var row = 0.0
+            for x in 0..<width {
+                let p = Double(out[y * width + x]) / total
+                out[y * width + x] = Float(p)
+                row += p
+                out[columnsAt + y * width + x] = Float(row)
+            }
+            if row > 0 { for x in 0..<width { out[columnsAt + y * width + x] /= Float(row) } }
+            out[columnsAt + y * width + width - 1] = 1
+            running += row
+            out[rowsAt + y] = Float(running)
+        }
+        out[rowsAt + height - 1] = 1
+        return out
+    }
+
     /// The map's light toward `d`, the nearest texel's.
     func radiance(toward d: Vec3) -> SIMD3<Float> {
         let (u, v) = LitEnvironment.mapPosition(of: d)
@@ -178,6 +255,9 @@ struct EnvironmentMap {
     struct OnChip {
         let texture: MTLTexture
         let tables: MTLBuffer
+        /// The probabilities again, for a sky aimed at what the camera sees
+        /// (`aimed`); empty for any other map.
+        var probability: [Float] = []
     }
 
     func onChip(_ device: MTLDevice) -> OnChip? {

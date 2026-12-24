@@ -39,6 +39,11 @@ public final class LightTransport {
         /// of a film holds still); a reference to measure a render against
         /// starts elsewhere, so its noise is its own.
         public var sampleStart: Int = 0
+        /// Whether the bounced light is smoothed only as far as its samples
+        /// disagree, so the shapes in it stay (a window's soft shadow), and
+        /// let to run brighter than the picture holds before it is held in:
+        /// a room's own light is a patch of sun a hundred times too bright.
+        public var isPlace: Bool = false
 
         public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4, displaces: Bool = false) {
             self.samples = samples
@@ -65,6 +70,14 @@ public final class LightTransport {
         /// render (natural-materials, 2026-12-09). About 0.3 s for a
         /// 960 by 640 picture of metal and 0.7 s of clear glass.
         public static let still = Quality(samples: 192, airSteps: 96, bounces: 3, samplesPerPass: 4, displaces: true)
+        /// A finished picture of a daylit place, inside or out: light
+        /// followed far enough round a white room, and enough of it.
+        public static let place = placed(samples: 512)
+        public static func placed(samples: Int, bounces: Int = 7, displaces: Bool = true) -> Quality {
+            var q = Quality(samples: samples, airSteps: 1, bounces: bounces, samplesPerPass: 4, displaces: displaces)
+            q.isPlace = true
+            return q
+        }
         /// A document's look on the canvas (`DocumentRenderer+RealLight`):
         /// traced no bigger than 1280 pixels, so it can afford three times
         /// the preview's samples and its shadows' edges are not grain.
@@ -93,6 +106,10 @@ public final class LightTransport {
         /// glass) and `finish` (dust, lens, bloom and the picture). They add
         /// up to `gpuMS`.
         public var stagesMS: [String: Double] = [:]
+        /// How the camera took a scene in real units: its exposure (EV at
+        /// ISO 100) and what it took as white, in kelvins, metered or set.
+        public var ev: Double?
+        public var kelvin: Double?
     }
 
     private let device: MTLDevice
@@ -104,7 +121,7 @@ public final class LightTransport {
     /// chip's own ray tracing: made the first time a scene holds a mesh.
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                             lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
-                            sparks: MTLComputePipelineState)?
+                            sparks: MTLComputePipelineState, learn: MTLComputePipelineState)?
     private var triedMeshPipes = false
     /// The trace's shaders and the sparks', one library.
     static let source = LightTransportShaders.source + SparksShaders.source
@@ -118,6 +135,8 @@ public final class LightTransport {
     private let atrousPipe: MTLComputePipelineState
     private let mergePipe: MTLComputePipelineState
     private let demodulatePipe: MTLComputePipelineState
+    private let bouncePrepPipe: MTLComputePipelineState
+    private let learnPipe: MTLComputePipelineState
     private let frostBlurPipe: MTLComputePipelineState
     private let mergeFrostPipe: MTLComputePipelineState
     private let sharpPrepPipe: MTLComputePipelineState
@@ -161,7 +180,7 @@ public final class LightTransport {
               let mg = pipe("mergeBounced"), let dm = pipe("demodulate"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
               let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
-              let sm = pipe("sharpMerge"), let ps = pipe("placeSparks"),
+              let sm = pipe("sharpMerge"), let bp = pipe("bouncePrep"), let ls = pipe("learnSky"), let ps = pipe("placeSparks"),
               let drawn = Self.sparkPipes(device, library) else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
@@ -179,6 +198,8 @@ public final class LightTransport {
         self.atrousPipe = a
         self.mergePipe = mg
         self.demodulatePipe = dm
+        self.bouncePrepPipe = bp
+        self.learnPipe = ls
         self.frostBlurPipe = fb
         self.mergeFrostPipe = mf
         self.sharpPrepPipe = sp
@@ -219,6 +240,9 @@ public final class LightTransport {
         var set0: SIMD4<Float> = .zero
         var set1: SIMD4<Float> = SIMD4(0, 0, -1e9, -1e9)
         var set2: SIMD4<Float> = .zero
+        /// What white is multiplied by, and the look (`LitPhoto`): 0 the
+        /// fixed curve every scene had before cameras were metered.
+        var photo: SIMD4<Float> = .zero
     }
     /// The wall and the floor of `scene`'s backdrop as the shader reads
     /// them, made of just what the built ones are: empty where the scene has
@@ -486,7 +510,7 @@ public final class LightTransport {
     /// graphics chip has no ray tracing.
     private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                                      lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
-                                     sparks: MTLComputePipelineState)? {
+                                     sparks: MTLComputePipelineState, learn: MTLComputePipelineState)? {
         if triedMeshPipes { return meshPipes }
         triedMeshPipes = true
         if !softMeshes && !device.supportsRaytracing { return nil }
@@ -500,8 +524,8 @@ public final class LightTransport {
             return try? device.makeComputePipelineState(function: fn)
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
-              let c = pipe("shootCaustics"), let s = pipe("placeSparks") else { return nil }
-        meshPipes = (t, m, l, c, s)
+              let c = pipe("shootCaustics"), let s = pipe("placeSparks"), let k = pipe("learnSky") else { return nil }
+        meshPipes = (t, m, l, c, s, k)
         return meshPipes
     }
 
@@ -1118,6 +1142,24 @@ public final class LightTransport {
     private var lastEnvironment: (key: String, size: CGSize, chip: EnvironmentMap.OnChip)?
     private var lastEnvironmentFailure: String?
 
+    /// The sky over a scene, kept while its moment stays the same.
+    private func sky(_ day: Daylight) -> (chip: EnvironmentMap.OnChip, size: CGSize)? {
+        let day = day.bounded, sun = day.sun
+        let key = "daylight|\(sun.altitude)|\(sun.azimuth)|\(day.north)|\(day.weather.rawValue)|\(day.year)-\(day.month)-\(day.day)"
+        if let last = lastEnvironment, last.key == key { return (last.chip, last.size) }
+        let map = EnvironmentMap(daylight: day)
+        guard var chip = map.onChip(device) else { return nil }
+        chip.probability = map.probability
+        let size = CGSize(width: map.width, height: map.height)
+        lastEnvironment = (key, size, chip)
+        return (chip, size)
+    }
+
+    /// Paths walked back from the view to learn where the sky gets in.
+    static let skyPaths = 262_144
+    /// Tests only: false aims at the whole sky.
+    var aimsAtTheSkyThatShows = true
+
     /// The scene's environment as the tracer reads it, or nil where it has
     /// none (an off dome, a picture that will not open): then the scene is
     /// lit as it was before there were any.
@@ -1190,11 +1232,15 @@ public final class LightTransport {
     public func render(_ scene: LitScene, size: CGSize, quality: Quality = .preview,
                        pictures: [String: CGImage] = [:], meshes: [String: LitMesh] = [:],
                        depths: Bool = false) -> Frame? {
+        var scene = scene
+        if scene.photo != nil || scene.daylight != nil { scene = photographed(scene, size: size, pictures: pictures, meshes: meshes) }
         for attempt in 0..<2 {
             droppedBuffer = nil
-            if let frame = renderOnce(scene, size: size, quality: quality, pictures: pictures,
+            if var frame = renderOnce(scene, size: size, quality: quality, pictures: pictures,
                                       meshes: meshes, depths: depths) {
                 lastFailure = nil
+                frame.ev = scene.photo?.ev
+                frame.kelvin = scene.photo?.kelvin
                 return frame
             }
             guard let why = droppedBuffer else {
@@ -1206,9 +1252,92 @@ public final class LightTransport {
         return nil
     }
 
+    /// A scene in real units made ready for the picture: its sun and moon
+    /// among its lights, and all its light multiplied by what the camera's
+    /// exposure is, so the trace works in the picture's own brightness
+    /// whether it is noon or a moonlit night.
+    private func photographed(_ scene: LitScene, size: CGSize, pictures: [String: CGImage],
+                              meshes: [String: LitMesh]) -> LitScene {
+        var lit = scene
+        let photo = (scene.photo ?? .standard).bounded
+        var skyward = 0.0
+        if let day = scene.daylight?.bounded {
+            let sky = SkyModel(day)
+            lit.lights += [LitLight.disc(toward: day.toSun, light: sky.sunLight, radius: SunPosition.sunRadius),
+                           LitLight.disc(toward: day.toMoon, light: sky.moonLight, radius: SunPosition.moonRadius)].compactMap { $0 }
+            skyward = sky.skyOnGround.y
+        }
+        lit.photo = photo
+        lit.lens.exposure = 0
+        func exposed(_ by: Double) -> LitScene {
+            var out = lit
+            for i in out.lights.indices { out.lights[i].intensity *= by }
+            out.skyScale = by
+            return out
+        }
+        var scale = photo.ev.map { LitPhoto.scale(ev: $0) }
+        var white = photo.kelvin
+        if scale == nil || white == nil {
+            // A small quick picture of the same view, read as a camera's
+            // meter reads it.
+            let lamps = lit.lights.filter { $0.kind != .sun }.map { $0.intensity }.max() ?? 0
+            let guess = LitPhoto.scale(metered: max(skyward * 0.05, lamps * 0.02, 1e-6))
+            let tall = 72.0, wide = min(max((tall * Double(size.width / max(size.height, 1))).rounded(), 24), 240)
+            var quality = Quality.placed(samples: 48, bounces: 5, displaces: false)
+            quality.samplesPerPass = 16
+            droppedBuffer = nil
+            let seen = Meter()
+            if renderOnce(exposed(guess), size: CGSize(width: wide, height: tall), quality: quality, pictures: pictures,
+                          meshes: meshes, depths: false, meter: seen) != nil, let read = seen.reading() {
+                if scale == nil { scale = LitPhoto.scale(metered: read.luminance / guess) }
+                if white == nil {
+                    let judged = LitPhoto.judged(white: read.white)
+                    lit.photoWhite = judged
+                    white = LitPhoto.kelvin(of: judged)
+                }
+            }
+        }
+        lit.photo?.kelvin = white ?? 6500
+        let settled = (scale ?? 1) * pow(2, photo.stops)
+        lit.photo?.ev = LitPhoto.ev(scale: settled)
+        return exposed(settled)
+    }
+
+    /// What a camera's meter saw: the light at each pixel, and the colour of
+    /// the surface it came off.
+    final class Meter {
+        var light: [SIMD4<Float>] = []
+        var surface: [SIMD4<Float>] = []
+
+        /// How bright the view is, middling, and how warm the light on it.
+        func reading() -> (luminance: Double, white: Vec3)? {
+            guard !light.isEmpty, light.count == surface.count else { return nil }
+            func lum(_ c: SIMD4<Float>) -> Double { Double(0.2126 * c.x + 0.7152 * c.y + 0.0722 * c.z) }
+            let lums = light.map { max(lum($0), 1e-9) }
+            let sorted = lums.sorted()
+            let lo = sorted[sorted.count / 10], hi = sorted[sorted.count * 9 / 10]
+            // The middle of what is there, blown windows and black corners
+            // held to the tenth from either end.
+            var sum = 0.0
+            for l in lums { sum += log(min(max(l, lo), hi)) }
+            let middle = exp(sum / Double(lums.count))
+            // The light's colour: what came off each surface over the
+            // surface's own colour, each pixel counting once.
+            var tint = Vec3.zero
+            for (c, a) in zip(light, surface) {
+                let l = lum(c)
+                guard l > lo, l < hi * 1.0001, a.x > 0.02, a.y > 0.02, a.z > 0.02 else { continue }
+                let e = Vec3(Double(c.x / a.x), Double(c.y / a.y), Double(c.z / a.z))
+                let el = 0.2126 * e.x + 0.7152 * e.y + 0.0722 * e.z
+                if el > 0 { tint = tint + e * (1 / el) }
+            }
+            return (middle, tint == .zero ? Vec3(1, 1, 1) : tint)
+        }
+    }
+
     private func renderOnce(_ scene: LitScene, size: CGSize, quality: Quality,
                             pictures: [String: CGImage], meshes: [String: LitMesh],
-                            depths: Bool) -> Frame? {
+                            depths: Bool, meter: Meter? = nil) -> Frame? {
         let started = CFAbsoluteTimeGetCurrent()
         let W = max(Int(size.width.rounded()), 8), H = max(Int(size.height.rounded()), 8)
         let bounds = Self.bounds(of: scene)
@@ -1438,7 +1567,7 @@ public final class LightTransport {
         // window looks out on clear sky, not on more haze.
         let airBox = Self.dustBounds(of: scene)
         let motes = air.motes(in: airBox, atSeconds: scene.seconds)
-        let envMap = scene.environment.flatMap { environment($0) }
+        let envMap = scene.daylight.map { sky($0) } ?? scene.environment.flatMap { environment($0) }
         let (sparks, sparkLights) = scene.sparks.map(Self.packed) ?? ([], [])
         var uniforms = GPUUniforms(
             camPos: Self.v4(cam.position, tanHalf),
@@ -1454,7 +1583,7 @@ public final class LightTransport {
                         return SIMD4(c.x, c.y, c.z, envMap == nil ? Float(max(scene.ambient, 0)) : 0) }(),
             background: SIMD4(bg.x * bgI, bg.y * bgI, bg.z * bgI, Float(far)),
             lens: SIMD4(Float(min(max(lens.bloom, 0), 1)), Float(min(max(lens.flare, 0), 1)), Float(exposure),
-                        quality.samples > 1 ? 12 : 6),
+                        quality.isPlace ? (meter == nil ? 400 : 60_000) : quality.samples > 1 ? 12 : 6),
             counts: SIMD4(UInt32(solids.count), UInt32(lights.count), UInt32(W), UInt32(H)),
             // x: samples a pass, and where the samples start above them.
             quality: SIMD4(UInt32(min(max(quality.samplesPerPass, 1), 0xFFFF)) | UInt32(quality.sampleStart & 0xFFFF) << 16,
@@ -1465,7 +1594,7 @@ public final class LightTransport {
                          Float(lens.bounded.grain).bitPattern),
             airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max),
             env: {
-                var env = envMap.map { SIMD4<Float>(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero
+                var env = envMap.map { SIMD4<Float>(Float($0.size.width), Float($0.size.height), scene.daylight == nil ? 1 : Float(scene.skyScale ?? 1), 0) } ?? .zero
                 env.w = Float(sparkLights.count / 2)
                 return env
             }(),
@@ -1484,6 +1613,11 @@ public final class LightTransport {
                                 / max(quality.samplesPerPass, 1)) * max(quality.samplesPerPass, 1))
                 return o
             }())
+        if let photo = scene.photo {
+            let gain = scene.photoWhite.map { Vec3(1 / $0.x, 1 / $0.y, 1 / $0.z) }
+                ?? LitPhoto.balance(kelvin: photo.kelvin ?? 6500)
+            uniforms.photo = Self.v4(gain, photo.look == .neutral ? 1 : 2)
+        }
         if let drop = scene.backdrop, !carriedOn.isEmpty {
             let floored = carriedOn.count > 1
             uniforms.set0 = SIMD4(Float(drop.flat), Float(drop.bend), Float(drop.sweep), Float(drop.lip))
@@ -1575,6 +1709,38 @@ public final class LightTransport {
             return (MTLSize(width: (w + per.width - 1) / per.width, height: (h + per.height - 1) / per.height, depth: 1), per)
         }
 
+        // The sky's samples aimed at the parts of it that get in.
+        var envTables = envMap?.chip.tables ?? natureBuf
+        if quality.isPlace, aimsAtTheSkyThatShows, let envMap, !envMap.chip.probability.isEmpty {
+            let count = EnvironmentMap.aimAcross * EnvironmentMap.aimAcross / 2
+            let learn = world == nil ? learnPipe : (meshPipes?.learn ?? learnPipe)
+            if let cells = device.makeBuffer(length: count * 4, options: .storageModeShared),
+               let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() {
+                memset(cells.contents(), 0, count * 4)
+                var across = UInt32(EnvironmentMap.aimAcross)
+                enc.setComputePipelineState(learn)
+                bindMeshes(enc)
+                enc.setBuffer(cells, offset: 0, index: 0)
+                enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+                enc.setBuffer(solidBuf, offset: 0, index: 2)
+                enc.setBuffer(natureBuf, offset: 0, index: 3)
+                enc.setBytes(&across, length: 4, index: 4)
+                enc.setTextures(fieldArray, range: 6..<11)
+                enc.setTexture(envMap.chip.texture, index: 16)
+                let wide = learn.threadExecutionWidth
+                enc.dispatchThreadgroups(MTLSize(width: Self.skyPaths / wide, height: 1, depth: 1),
+                                         threadsPerThreadgroup: MTLSize(width: wide, height: 1, depth: 1))
+                enc.endEncoding()
+                cb.commit()
+                cb.waitUntilCompleted()
+                if dropped(cb) { return nil }
+                timed("learn", cb)
+                let read = Array(UnsafeBufferPointer(start: cells.contents().bindMemory(to: UInt32.self, capacity: count), count: count))
+                if let tables = EnvironmentMap.aimed(probability: envMap.chip.probability, width: Int(envMap.size.width),
+                                                     height: Int(envMap.size.height), cells: read),
+                   let made = buffer(tables) { envTables = made }
+            }
+        }
         let passes = max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1) / max(quality.samplesPerPass, 1))
         // Each pass after the first traces into `pass` and is folded into
         // the running average in `accum`, one command buffer per pass.
@@ -1602,7 +1768,7 @@ public final class LightTransport {
             enc.setBuffer(lightBuf, offset: 0, index: 2)
             enc.setBuffer(natureBuf, offset: 0, index: 3)
             enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
-            enc.setBuffer(envMap?.chip.tables ?? natureBuf, offset: 0, index: 4)
+            enc.setBuffer(envTables, offset: 0, index: 4)
             enc.setBuffer(sparkLightBuf, offset: 0, index: 5)
             let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
@@ -1730,8 +1896,31 @@ public final class LightTransport {
             smooth.setTexture(albedo, index: 1)
             let (dg, dper) = groups(demodulatePipe, W, H)
             smooth.dispatchThreadgroups(dg, threadsPerThreadgroup: dper)
-            var src = bounced, dst = bouncedPass
-            for i in 0..<(smoothsBouncedLight ? Self.smoothingPasses : 0) {
+            // Averages kept in full floats hold a place's bounced light.
+            var src = bounced, dst = quality.isPlace ? sharpB : bouncedPass
+            if quality.isPlace, smoothsBouncedLight {
+                var count = samples
+                smooth.setComputePipelineState(bouncePrepPipe)
+                smooth.setTexture(bounced, index: 0)
+                smooth.setTexture(albedo, index: 1)
+                smooth.setTexture(moments, index: 2)
+                smooth.setBytes(&count, length: 4, index: 0)
+                smooth.dispatchThreadgroups(dg, threadsPerThreadgroup: dper)
+                for i in 0..<Self.sharpSmoothingPasses {
+                    var step = Int32(1 << i)
+                    smooth.setComputePipelineState(sharpAtrousPipe)
+                    smooth.setTexture(src, index: 0)
+                    smooth.setTexture(dst, index: 1)
+                    smooth.setTexture(normals, index: 2)
+                    smooth.setTexture(albedo, index: 3)
+                    smooth.setTexture(guide, index: 4)
+                    smooth.setBytes(&step, length: 4, index: 0)
+                    let (ag, aper) = groups(sharpAtrousPipe, W, H)
+                    smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
+                    swap(&src, &dst)
+                }
+            }
+            for i in 0..<(smoothsBouncedLight && !quality.isPlace ? Self.smoothingPasses : 0) {
                 var step = Int32(1 << i)
                 smooth.setComputePipelineState(atrousPipe)
                 smooth.setTexture(src, index: 0)
@@ -1788,6 +1977,25 @@ public final class LightTransport {
                 smooth.dispatchThreadgroups(sg, threadsPerThreadgroup: sper)
             }
             smooth.endEncoding()
+        }
+        if let meter {
+            var read: [MTLBuffer] = []
+            if let blit = cb.makeBlitCommandEncoder() {
+                for texture in [accum, albedo] {
+                    guard let into = device.makeBuffer(length: W * H * 16, options: .storageModeShared) else { continue }
+                    blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                              sourceSize: MTLSize(width: W, height: H, depth: 1), to: into, destinationOffset: 0,
+                              destinationBytesPerRow: W * 16, destinationBytesPerImage: W * H * 16)
+                    read.append(into)
+                }
+                blit.endEncoding()
+            }
+            cb.commit()
+            cb.waitUntilCompleted()
+            guard !dropped(cb), read.count == 2, let image = Self.image(from: outTex, width: W, height: H) else { return nil }
+            let floats = read.map { Array(UnsafeBufferPointer(start: $0.contents().bindMemory(to: SIMD4<Float>.self, capacity: W * H), count: W * H)) }
+            (meter.light, meter.surface) = (floats[0], floats[1])
+            return Frame(image: image, gpuMS: 0, wallMS: 0)
         }
         guard nextStage("smooth") else { return nil }
         // Light gathered by glass: photons thrown at each glass solid from

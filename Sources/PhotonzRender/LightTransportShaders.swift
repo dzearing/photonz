@@ -67,7 +67,7 @@ struct Uniforms {
     uint4 extra;       // motes, step sample offset, 0, 0
     float4 airLo;      // the box the air fills
     float4 airHi;
-    float4 env;        // the light all round: map width, height, on (1); sparks' lights
+    float4 env;        // the light all round: map width, height, its strength (0: none); sparks' lights
     float4 aperture;   // radius m (0: a pinhole), focus distance m, blades, cat's eye
     float4 optics;     // distortion, focus plane tilt, its direction (radians), samples a pixel in all
     // The set carried on past its built edges (`LitBackdrop`), for the eye
@@ -78,6 +78,7 @@ struct Uniforms {
     float4 set0;
     float4 set1;
     float4 set2;       // x on (1), y the camera looks past the built wall (1)
+    float4 photo;      // white balance rgb, the look (0 the fixed curve, 1 neutral, 2 filmic)
 };
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
@@ -2003,7 +2004,7 @@ inline float3 envLook(texture2d<float> map, float3 d, constant Uniforms &u) {
     uint ya = uint(clamp(y0, 0, int(H) - 1)), yb = uint(clamp(y0 + 1, 0, int(H) - 1));
     float3 a = mix(map.read(uint2(xa, ya)).rgb, map.read(uint2(xb, ya)).rgb, f.x);
     float3 b = mix(map.read(uint2(xa, yb)).rgb, map.read(uint2(xb, yb)).rgb, f.x);
-    return mix(a, b, f.y);
+    return mix(a, b, f.y) * u.env.z;
 }
 /// How likely `sampleEnv` is to pick direction `d`, per unit of solid angle.
 inline float envPdf(float3 d, device const float *tables, constant Uniforms &u) {
@@ -2904,6 +2905,66 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     outNormal.write(float4(normalSum / float(spp), depthSum / float(spp)), gid);
 }
 
+// MARK: 1b. Where the sky gets in
+
+/// Which parts of the sky light what the camera sees: a room is lit through
+/// its windows by a sliver of the sky, and samples aimed all over it mostly
+/// met walls. Paths are walked back from the view, and each that gets out
+/// adds the light it found to its part of the sky (`skyCells` across by half
+/// as many down); the samples are then aimed by that
+/// (`EnvironmentMap.aimed`), which changes where they go and never what
+/// they add up to.
+kernel void learnSky(device atomic_uint *cells [[buffer(0)]],
+                     constant Uniforms &u [[buffer(1)]],
+                     constant Solid *solids [[buffer(2)]],
+                     constant float4 *natures [[buffer(3)]],
+                     constant uint &across [[buffer(4)]],
+                     Fields fields [[texture(6)]],
+                     texture2d<float> envMap [[texture(16)]]
+                     MESH_KERNEL,
+                     uint tid [[thread_position_in_grid]]) {
+    Rng rng; rng.s = pcg(tid * 2654435761u + 77u);
+    float far = u.background.w;
+    float2 ndc = rnd2(rng) * 2 - 1;
+    float3 o = u.camPos.xyz;
+    float3 d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * u.camPos.w * u.camF.w) + u.camU.xyz * (ndc.y * u.camPos.w));
+    float worth = 1;
+    for (uint step = 0; step < 6; step++) {
+        Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
+        if (h.id == -1) {
+            if (step == 0) return;
+            float3 c = envLook(envMap, d, u);
+            float2 uv = envUV(d);
+            uint i = min(uint(uv.x * float(across)), across - 1), j = min(uint(uv.y * float(across / 2)), across / 2 - 1);
+            float l = min(dot(c, float3(0.2126, 0.7152, 0.0722)) * worth, 60.0);
+            atomic_fetch_add_explicit(&cells[j * across + i], uint(l * 256.0), memory_order_relaxed);
+            return;
+        }
+        float3 p = o + d * h.t, n;
+        bool glass = false;
+        if (h.id >= 0) {
+            constant Solid &s = solids[h.id];
+            n = normalize(dirToWorld(s, solidNormalLocal(s, toLocal(s, p), fields)));
+            glass = s.mat.z > 0.5;
+        } else {
+#if HAS_MESH
+            constant MeshTri &tri = tris[h.prim];
+            n = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+            glass = tri.mat.w > 0.5;
+#else
+            return;
+#endif
+        }
+        if (glass) { o = p + d * (2 * EPS); continue; }
+        if (dot(n, d) > 0) n = -n;
+        float2 r2 = rnd2(rng);
+        float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
+        o = p + n * (2 * EPS);
+        d = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
+        if (step > 0) worth *= 0.6;
+    }
+}
+
 // MARK: 2. Dust
 
 kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
@@ -3311,6 +3372,22 @@ kernel void demodulate(texture2d<float, access::read_write> bounced [[texture(0)
     bounced.write(float4(bounced.read(gid).rgb / a, 1), gid);
 }
 
+/// A place's bounced light made ready to be smoothed only as far as its
+/// samples disagree (`sharpAtrous`): how far each pixel's average may be off
+/// goes in alpha, in the light's own terms, its surface's colour divided
+/// out of it as it was out of the light.
+kernel void bouncePrep(texture2d<float, access::read_write> bounced [[texture(0)]],
+                       texture2d<float, access::read> albedo [[texture(1)]],
+                       texture2d<float, access::read> moments [[texture(2)]],
+                       constant float &samples [[buffer(0)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= bounced.get_width() || gid.y >= bounced.get_height()) return;
+    float4 m = moments.read(gid);
+    float a = max(dot(albedo.read(gid).rgb, float3(0.2126, 0.7152, 0.0722)), 1e-3);
+    float var = max(m.w - m.z * m.z, 0.0) / max(samples, 1.0) / (a * a);
+    bounced.write(float4(bounced.read(gid).rgb, var), gid);
+}
+
 /// The smoothed bounced light, given back its surfaces' colours, added to
 /// the rest.
 kernel void mergeBounced(texture2d<float, access::read_write> hdr [[texture(0)]],
@@ -3526,6 +3603,38 @@ inline float3 aces(float3 x) {
     const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
+/// Colours as they are, the brightest held in and paled as they pass white
+/// (Khronos PBR Neutral).
+inline float3 neutralLook(float3 c) {
+    float low = min(c.r, min(c.g, c.b));
+    c -= low < 0.08 ? low - 6.25 * low * low : 0.04;
+    float peak = max(c.r, max(c.g, c.b));
+    const float start = 0.76;
+    if (peak < start) return max(c, 0.0);
+    float d = 1 - start, now = 1 - d * d / (peak + d - start);
+    c *= now / peak;
+    return clamp(mix(float3(now), c, 1 / (0.15 * (peak - now) + 1)), 0.0, 1.0);
+}
+/// Film's curve: ten stops under middle grey to six and a half over it, the
+/// colours let run into each other as they brighten, so a window burns out
+/// pale and never into a flat patch of colour (AgX, Sobotka; the fit is
+/// Wrensch's). Gives linear light back.
+inline float3 filmicLook(float3 c) {
+    const float3x3 into = float3x3(float3(0.842479062253094, 0.0423282422610123, 0.0423756549057051),
+                                   float3(0.0784335999999992, 0.878468636469772, 0.0784336),
+                                   float3(0.0792237451477643, 0.0791661274605434, 0.879142973793104));
+    const float3x3 back = float3x3(float3(1.19687900512017, -0.0528968517574562, -0.0529716355144438),
+                                   float3(-0.0980208811401368, 1.15190312990417, -0.0980434501171241),
+                                   float3(-0.0990297440797205, -0.0989611768448433, 1.15107367264116));
+    float3 x = clamp((log2(max(into * c, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+    float3 x2 = x * x, x4 = x2 * x2;
+    x = 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+    // A print's contrast and colour over the flat negative.
+    float l = dot(x, float3(0.2126, 0.7152, 0.0722));
+    x = pow(max(x, 0.0), float3(1.18)) * 1.03;
+    x = l + (x - l) * 1.18;
+    return pow(clamp(back * x, 0.0, 1.0), float3(2.2));
+}
 inline float3 toSRGB(float3 c) {
     return select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308);
 }
@@ -3613,7 +3722,8 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
         float c2 = 1 / (1 + dot(off, off));
         c *= mix(1.0, c2 * c2, vig);
     }
-    float3 sc = toSRGB(aces(c));
+    float3 sc = toSRGB(u.photo.w < 0.5 ? aces(c)
+                       : u.photo.w < 1.5 ? neutralLook(c * u.photo.rgb) : filmicLook(c * u.photo.rgb));
     // A fine grain, strongest in the mid tones as film's is, fresh each frame.
     float grain = as_type<float>(u.extra.w);
     if (grain > 0) {

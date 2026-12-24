@@ -737,6 +737,20 @@ public struct LitScene: Hashable, Codable, Sendable {
     /// `ambient` and of the background. Nil is neither, every scene written
     /// before there were any.
     public var environment: LitEnvironment?
+    /// The sun and sky the scene stands under, in real units (`SkyModel`):
+    /// it takes the place of `environment`, and the sun and moon join
+    /// `lights`. Nil is none.
+    public var daylight: Daylight?
+    /// The camera's own exposure, white and look, for a scene in real units:
+    /// it takes the place of `lens.exposure`. Nil is the fixed exposure and
+    /// curve every scene had before.
+    public var photo: LitPhoto?
+    /// What the sky's light is multiplied by for the camera's exposure: the
+    /// renderer's own, worked out as it meters.
+    public var skyScale: Double?
+    /// The light the camera left to judge takes as white, red, green and
+    /// blue: the renderer's own, worked out as it meters.
+    public var photoWhite: Vec3?
     /// The sparks in the room at this moment (`SparksEffect.swift`).
     public var sparks: LitSparks?
     /// The set carried on past its built edges, for the eye alone
