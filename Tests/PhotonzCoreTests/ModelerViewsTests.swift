@@ -294,6 +294,24 @@ struct ModelerViewsTests {
         #expect(back.drawing == ModelerViewSettings(display: back.display))
     }
 
+    @Test("A place lists where its picture is taken from first, as Picture, until a view is saved under that name")
+    func pictureView() {
+        let house = UUID()
+        var settings = ModelerViewSettings()
+        var lens = ModelerCamera.start
+        lens.yaw += 0.7
+        settings.saveView("Porch", camera: .start, for: house)
+        #expect(settings.savedViews(for: house, picture: nil).map(\.name) == ["Porch"])
+        #expect(settings.savedViews(for: house, picture: lens).map(\.name) == ["Picture", "Porch"])
+        #expect(settings.savedView(named: "picture", for: house, picture: lens)?.camera == lens)
+        #expect(settings.savedView(named: "picture", for: house) == nil)
+        #expect(settings.title(of: lens, for: house, picture: lens) == "Picture")
+        #expect(settings.title(of: lens, for: house) == ModelerViewSettings.customTitle)
+        settings.saveView("Picture", camera: .start, for: house)
+        #expect(settings.savedViews(for: house, picture: lens).map(\.name) == ["Porch", "Picture"])
+        #expect(settings.savedView(named: "Picture", for: house, picture: lens)?.camera == .start)
+    }
+
     @Test("A view's name in the header: the standard view, else a saved view it stands at, else Custom")
     func viewTitle() {
         let house = UUID()

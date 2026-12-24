@@ -98,6 +98,9 @@ struct ModelingView: View {
                 // 3D view has drawn (`ModelerSceneNSView.revealOnceDrawn`).
                 Color(white: colorScheme == .dark ? 0.13 : 0.93)
                 ModelerSceneRepresentable(controller: controller, editor: editorState, pane: pane)
+                if controller.view.panes.indices.contains(pane), controller.view.panes[pane].display.isTraced {
+                    ModelerRenderedView(controller: controller, pane: pane, size: geo.size)
+                }
                 ModelerPickMarks(controller: controller, pane: pane, size: geo.size)
                 SculptBrushReadout(sculpting: controller.sculpting, pane: pane, view: geo.size)
                 if !four || (controller.pointerPane ?? controller.activePane) == pane {

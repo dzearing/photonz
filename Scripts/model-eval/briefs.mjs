@@ -899,6 +899,37 @@ export const briefs = [
     },
   },
   {
+    id: 'reading-nook-at-dusk',
+    nouns: ['nook'],
+    ask: 'Model a small reading nook as a closed room, 3 m wide, 3 m deep and 2.5 m high inside, with one window opening 1.2 m wide and 1.2 m tall in the left wall, its sill 0.9 m up. Put a low table 0.5 m high in it with a table lamp on it, and hang a pendant from the middle of the ceiling. Then show it as it looks in Oslo on 1 October just as evening comes, in the deep blue after sunset, both lamps on, with the camera standing inside the room.',
+    measure(parts, { calls = [] } = {}) {
+      const lamps = parts.filter(p => p.lamp);
+      const table = lamps.find(p => p.lamp.kind === 'table-lamp') || null, pendant = lamps.find(p => p.lamp.kind === 'pendant') || null;
+      const mid = (p, i) => (p.body.bounds.max[i] + p.body.bounds.min[i]) / 2;
+      const days = calls.filter(c => c.tool === 'set_daylight').map(c => c.input || {});
+      const last = key => days.map(d => d[key]).filter(v => v !== undefined).pop();
+      const all = overall(parts);
+      const eye = (last('view') || {}).eye;
+      const time = String(last('time') ?? '').toLowerCase().replace(/[ _-]/g, '');
+      const clock = /^(\d{1,2})(?::(\d\d))?(pm)?$/.exec(time);
+      const hour = clock ? Number(clock[1]) % (clock[3] ? 12 : 24) + (clock[3] ? 12 : 0) + Number(clock[2] || 0) / 60 : null;
+      return {
+        error: null,
+        checks: [
+          { name: 'two working lamps', pass: !!table && !!pendant, detail: lamps.map(p => `${p.name}: ${p.lamp.kind}`).join(', ') || 'no lamps' },
+          { name: 'both on', pass: lamps.length >= 2 && lamps.every(p => p.lamp.light > 20), detail: lamps.map(p => p.lamp.light).join(', ') },
+          { name: 'the table lamp stands on the table', pass: !!table && Math.abs(table.body.bounds.min[1] - 0.5) < 0.12, detail: table ? `foot at ${table.body.bounds.min[1].toFixed(2)}` : 'none' },
+          { name: 'the pendant hangs from the middle of the ceiling', pass: !!pendant && Math.abs(pendant.body.bounds.max[1] - 2.5) < 0.12 && Math.hypot(mid(pendant, 0) - (all.lo[0] + all.hi[0]) / 2, mid(pendant, 2) - (all.lo[2] + all.hi[2]) / 2) < 0.2,
+            detail: pendant ? `top at ${pendant.body.bounds.max[1].toFixed(2)}` : 'none' },
+          { name: 'Oslo, 1 October', pass: /oslo|59\.9/i.test(String(last('place'))) && /10-0?1$/.test(String(last('date'))), detail: `${last('place')}, ${last('date')}` },
+          { name: 'at blue hour (about 19:20 there)', pass: time === 'bluehour' || (hour !== null && hour > 19 && hour < 19.8), detail: String(last('time')) },
+          { name: 'the camera stands in the room', pass: Array.isArray(eye) && [0, 1, 2].every(i => eye[i] > all.lo[i] && eye[i] < all.hi[i]), detail: JSON.stringify(eye) },
+          { name: 'looked at it', pass: calls.some(c => c.tool === 'render_picture'), detail: `${calls.filter(c => c.tool === 'render_picture').length} looks` },
+        ],
+      };
+    },
+  },
+  {
     id: 'windbreak-in-a-gale',
     nouns: ['windbreak'],
     ask: 'Model a windbreak for an animation of a stormy afternoon. Six conifers about 7 m tall in a row along x, 3 m apart, centred on x = 0, standing on the ground at z = 0, tossing hard in a strong wind. In front of them, a clipped hedge 6 m long, 1 m tall and 0.8 m deep, its middle at x = 0, z = 3, that holds perfectly still when the animation plays.',

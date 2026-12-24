@@ -3101,6 +3101,13 @@ struct EditorCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(display.keyDigit), modifiers: .control)
                 }
             }
+            Button("Use This View") { editor?.run(.modelerUseView) }
+                .disabled(!(editor?.canRun(.modelerUseView) ?? false))
+                .help("The picture is taken from here")
+            Toggle("Hold Exposure", isOn: Binding(
+                get: { editor?.document?.light?.photo?.ev != nil },
+                set: { _ in editor?.run(.holdExposure) }))
+                .disabled(!(editor?.canRun(.holdExposure) ?? false))
             Menu("Show") {
                 Toggle("Grid", isOn: Binding(
                     get: { editor?.modelerView.showsGrid ?? true },

@@ -25298,3 +25298,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Showcase: `Scripts/new-3d-reels/tortoise.mjs` sculpts a small tortoise as agent steps, `tortoise-film.mjs` lights and films it, `tortoise-tune.py` writes its music.
 - Gotchas: `set_model` cannot colour one surface, so a patterned part needs a keyed colour; a pattern under a keyed material is hidden; pressing a ball's rim resizes it, so start a limb nearer its middle.
 - Next: `one-texturing-brush-lays-any-of-many-textures-on` folds the skin brushes and Texture into one tool. Audit: `queue/audits/2026-12-23-sculpt-stamps-regions-insert-and-a-tortoise.json`.
+
+## 2026-12-24: sun and sky by place and time, slices 1 to 3
+
+- A model can stand under the real sun, moon and sky of a place, date and time, lit by lamps in lumens and photographed by a camera that meters itself. `set_daylight`, lamps through `model_solid` `lamp`, the Sun and Sky and Exposure sections, the day strip, and Display ▸ Rendered.
+- Found on the way: adding, removing or moving a part shifted every finish onto the wrong part. Fixed for finishes, shown pictures and shape keys (`ModelerPartFinishes.swift`).
+- Design: `docs/design/rendering.md` (Places) and `docs/design/modeler.md` (Sun and Sky, and lamps).
+- Next, same task: ten renders beside ten photographs judged blind (before and after), a 1080p timing, the day in pictures, the reel, the eval brief and the audit.

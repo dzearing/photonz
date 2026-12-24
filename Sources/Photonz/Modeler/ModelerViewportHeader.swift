@@ -60,7 +60,7 @@ struct ModelerViewportHeader: View {
             ModelerProjectionPullDown(controller: controller, pane: pane, place: place)
             // The keys are View ▸ Display's: no two rows print one key
             // (UX-PATTERNS, the menu bar's row), so the tip names them.
-            pullDown(look.display.title, name: "Display", tip: "Display (\u{2303}1 to \u{2303}4)") {
+            pullDown(look.display.title, name: "Display", tip: "Display (\u{2303}1 to \u{2303}5)") {
                 ForEach(ModelerDisplay.allCases, id: \.self) { mode in
                     Toggle(isOn: Binding(
                         get: { controller.view.panes[pane].display == mode },
@@ -294,13 +294,13 @@ struct ModelerProjectionPullDown: View {
 
     /// A menu row: a tick when on, the accent under the pointer.
     private func row(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        ModelerMenuRow(title: title, on: on, action: action)
+        ModelerPopoverRow(title: title, on: on, action: action)
             .playtestControl(title, detail: "Projection")
     }
 }
 
 /// One row of a popover dressed as a menu.
-private struct ModelerMenuRow: View {
+struct ModelerPopoverRow: View {
     let title: String
     let on: Bool
     let action: () -> Void

@@ -4,7 +4,9 @@ import PhotonzCore
 import SceneKit
 import simd
 
-// MARK: - Plants in the modelling view
+// MARK: - Plants and lamps in the modelling view
+//
+// Said of plants below; a lamp part (`LampFixture.swift`) is drawn the same way.
 //
 // A plant part's body is the box it grows in (`PlantGrowth.swift`). The
 // modelling view draws the plant in its place in Shaded, Textured and X-ray,
@@ -30,14 +32,14 @@ extension ModelerViewport {
     /// One plant part, where its box stands.
     public struct PlantCopy: Equatable, Sendable {
         public var part: UUID
-        public var spec: PlantSpec
+        public var spec: ModelerGrowth
         /// The middle of its box's floor, and the box's size, in metres.
         public var foot: SIMD3<Float>
         public var size: SIMD3<Float>
         /// Which of its box's faces dress its leaves, bark, pot and soil.
         public var faces: PlantFaces?
 
-        public init(part: UUID, spec: PlantSpec, foot: SIMD3<Float>, size: SIMD3<Float>, faces: PlantFaces? = nil) {
+        public init(part: UUID, spec: ModelerGrowth, foot: SIMD3<Float>, size: SIMD3<Float>, faces: PlantFaces? = nil) {
             self.part = part
             self.spec = spec
             self.foot = foot
@@ -45,18 +47,25 @@ extension ModelerViewport {
             self.faces = faces
         }
 
+        public init(part: UUID, spec: PlantSpec, foot: SIMD3<Float>, size: SIMD3<Float>, faces: PlantFaces? = nil) {
+            self.init(part: part, spec: .plant(spec), foot: foot, size: size, faces: faces)
+        }
+
         /// Which of the view's shapes this copy is drawn as.
-        public var shape: Int { Int(PlantSpec.variant(of: part) % UInt64(ModelerViewport.plantShapes)) }
+        public var shape: Int {
+            guard case .plant = spec else { return 0 }
+            return Int(PlantSpec.variant(of: part) % UInt64(ModelerViewport.plantShapes))
+        }
     }
 
     /// The plants of `assembly` (built with only its plant parts in it),
     /// each where its box stands.
     public static func plantCopies(_ assembly: ModelerAssembly) -> [PlantCopy] {
-        guard assembly.parts.contains(where: { $0.plant != nil }), !assembly.body.faces.isEmpty else { return [] }
+        guard assembly.parts.contains(where: { $0.growth != nil }), !assembly.body.faces.isEmpty else { return [] }
         let mesh = assembly.body.mesh(detail: .coarse)
         var out: [PlantCopy] = []
         for (part, box) in mesh.splitting(by: { assembly.part(ofSurface: $0)?.id }) where box.triangleCount > 0 {
-            guard let part, let spec = assembly.parts.first(where: { $0.id == part })?.plant else { continue }
+            guard let part, let spec = assembly.parts.first(where: { $0.id == part })?.growth else { continue }
             let (lo, hi) = box.bounds
             out.append(PlantCopy(part: part, spec: spec, foot: SIMD3((lo.x + hi.x) / 2, lo.y, (lo.z + hi.z) / 2),
                                  size: hi - lo, faces: PlantFaces(box: box)))
@@ -67,23 +76,28 @@ extension ModelerViewport {
     /// A plant as the view grows it: what it is and which of its shapes, at
     /// a size rounded to 5 cm (each copy is scaled the last hair to its box).
     struct PlantShapeKey: Hashable {
-        var kind: PlantKind
-        var seed: Int
-        var season: PlantSeason?
-        var clip: PlantClip?
+        var spec: ModelerGrowth
         var shape: Int
         var size: SIMD3<Int32>
+        /// Metres to a step of `size`: a lamp is small, so its is finer.
+        var step: Float
 
         init(_ copy: PlantCopy) {
-            kind = copy.spec.kind
-            seed = copy.spec.seed
-            season = copy.spec.season
-            clip = copy.spec.clip
             shape = copy.shape
-            size = SIMD3<Int32>((simd_max(copy.size, SIMD3(repeating: 0.05)) / 0.05).rounded(.toNearestOrAwayFromZero))
+            switch copy.spec {
+            case .plant(var plant):
+                plant.wind = nil
+                spec = .plant(plant)
+                step = 0.05
+            case .lamp(let lamp):
+                // Its light changes nothing about its shape.
+                spec = .lamp(LampSpec(kind: lamp.kind, facing: lamp.facing, up: lamp.up))
+                step = 0.002
+            }
+            size = SIMD3<Int32>((simd_max(copy.size, SIMD3(repeating: step)) / step).rounded(.toNearestOrAwayFromZero))
         }
 
-        var metres: SIMD3<Float> { SIMD3<Float>(size) * 0.05 }
+        var metres: SIMD3<Float> { SIMD3<Float>(size) * step }
     }
 
     /// Grown plants kept for the view, the last few dozen.
@@ -99,8 +113,7 @@ extension ModelerViewport {
         func shape(_ key: PlantShapeKey) -> Shape {
             if let hit = lock.withLock({ kept[key] }) { return hit }
             let s = key.metres
-            let spec = PlantSpec(kind: key.kind, seed: key.seed, season: key.season, clip: key.clip)
-            let mesh = spec.grow(size: Vec3(Double(s.x), Double(s.y), Double(s.z)), variant: UInt64(key.shape))
+            let mesh = key.spec.grow(size: Vec3(Double(s.x), Double(s.y), Double(s.z)), variant: UInt64(key.shape))
             let made = Shape(mesh: mesh, runs: [])
             lock.withLock {
                 grown += 1
@@ -167,7 +180,7 @@ extension ModelerViewport {
     /// plant's own surfaces (`PlantFaces.generic`), and what it wears whole;
     /// a surface with nothing worn on its face wears its kind's own leaves,
     /// bark, pot or soil (`PlantSpec.dress`), as a newly grown plant does.
-    static func wornByPlant(_ worn: [ModelWorn], faces: PlantFaces?, own spec: PlantSpec) -> [ModelWorn] {
+    static func wornByPlant(_ worn: [ModelWorn], faces: PlantFaces?, own spec: ModelerGrowth) -> [ModelWorn] {
         let generic = PlantFaces.generic
         var out = worn.filter { $0.surface == nil }
         let pairs = faces.map { [($0.leaves, generic.leaves), ($0.bark, generic.bark), ($0.pot, generic.pot),

@@ -68,6 +68,13 @@
 #modeler .md-ball.on{border-color:var(--accent);background:var(--accent-soft)}
 #modeler .md-ball i{width:36px;height:36px;border-radius:50%;display:block;box-shadow:0 3px 5px -2px rgba(0,0,0,.6)}
 #modeler .md-ball i.none{background:transparent;border:1.5px dashed var(--faint);box-shadow:none}
+#modeler .md-lit{position:absolute;inset:0;background:url(modeler-daylight.jpg) center/cover}
+/* The day, dawn to night, in its own light: drag it to pass the day. */
+#modeler .md-day{position:relative;height:14px;margin:4px 0 8px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);background:linear-gradient(90deg,#0b1020 0%,#0d1428 18%,#33466f 22.5%,#e9a66b 25.5%,#bcd3ea 32%,#a9cdf2 50%,#bcd3ea 72%,#f0b063 85%,#e07a4a 87.5%,#3a4a78 90.5%,#0d1428 95%,#0b1020 100%)}
+#modeler .md-day i{position:absolute;top:-3px;width:8px;height:20px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.5);transform:translateX(-50%)}
+#modeler .md-sw{margin-left:auto;width:26px;height:16px;border-radius:8px;background:var(--accent,#0a84ff);position:relative;border:0;padding:0}
+#modeler .md-sw::after{content:'';position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+#modeler .md-sw.off{background:rgba(255,255,255,.22)} #modeler .md-sw.off::after{right:auto;left:2px}
 #modeler .select .md-dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-3px}
 
 /* the panel while modelling */
@@ -195,7 +202,7 @@
 <body class="page">
 <main class="stage">
 <section class="screen on" id="modeler">
-  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, four ways to draw the model, one or four views</h2><span class="k">· the 3D Model entry on a picture's tool bar, a double click on a model, or Layer ▸ Model a Solid</span></div>
+  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, five ways to draw the model, one or four views</h2><span class="k">· the 3D Model entry on a picture's tool bar, a double click on a model, or Layer ▸ Model a Solid</span></div>
 
   <div class="caption">
     <div class="c"><div class="lab">The rule</div><p>How you <b>look</b> at the model lives in a slim header across the top of each viewport: which view, perspective or parallel, how it is drawn, what else shows, framing, and one or four viewports. The tool bar keeps tools only. Every header row is also in <b>View</b> with its key.</p></div>
@@ -222,6 +229,8 @@
       <button data-md-state="place">Position Pattern</button>
       <button data-md-state="quad">Four viewports</button>
       <button data-md-state="first">First open</button>
+      <button data-md-state="sky">Rendered, Sun and Sky</button>
+      <button data-md-state="lamp">A lamp picked</button>
     </span>
   </div>
 
@@ -531,13 +540,29 @@
       <tr><td>Standard View ▸ Back · Left · Bottom</td><td class="md-key">⇧⌥⌘1 · ⇧⌥⌘3 · ⇧⌥⌘7</td><td class="md-why">Blender puts the opposite view on Control with the same digit; here Shift, since ⌃⌥⌘ is a three finger reach.</td></tr>
       <tr><td>Standard View ▸ Iso (also resets the view)</td><td class="md-key">⌥⌘0</td><td class="md-why">Blender's 0 is the camera view. ⌥⌘0 is Photoshop's second key for 100%; Photonz prints Actual Size on ⌘1 only, so nothing moves.</td></tr>
       <tr><td>Perspective / Parallel</td><td class="md-key">⌥⌘5</td><td class="md-why">Blender's 5 toggles the projection.</td></tr>
-      <tr><td>Display ▸ Wireframe · Shaded · Textured · X-ray</td><td class="md-key">⌃1 · ⌃2 · ⌃3 · ⌃4</td><td class="md-why">Neither Photoshop nor Premiere has these. Maya's own keys are bare 4 to 7, taken here by typed sizes, so the four modes take ⌃ and one digit each, in menu order. macOS gives ⌃1 to ⌃4 to Spaces only when a person turns that on.</td></tr>
+      <tr><td>Display ▸ Wireframe · Shaded · Textured · X-ray · Rendered</td><td class="md-key">⌃1 · ⌃2 · ⌃3 · ⌃4 · ⌃5</td><td class="md-why">Neither Photoshop nor Premiere has these. Maya's own keys are bare 4 to 7, taken here by typed sizes, so the four modes take ⌃ and one digit each, in menu order. macOS gives ⌃1 to ⌃4 to Spaces only when a person turns that on.</td></tr>
       <tr><td>Four Viewports (from four, shows the active one alone)</td><td class="md-key">⌃⌥Q</td><td class="md-why">Blender's Toggle Quad View. One key both splits and maximises, since Blender's ⌃Space is macOS's input source switch.</td></tr>
       <tr><td>Frame All (Zoom to Fit's row, renamed)</td><td class="md-key">⌘0</td><td class="md-why">The same row and key as on a picture: fit the work to the window.</td></tr>
       <tr><td>Frame Selection</td><td class="md-key">⇧⌘0</td><td class="md-why">Free in Photonz and Photoshop. Blender's number pad period and Maya's F would both be typed into a size (a decimal, feet).</td></tr>
       <tr><td>Show ▸ Grid</td><td class="md-key">⌘'</td><td class="md-why">The picture's Show Grid row, Photoshop's key; here it shows the ground grid.</td></tr>
       <tr><td>Show ▸ Axes · Ground Shadow · Edges</td><td class="md-key">none</td><td class="md-why">Rarely changed; the header and View carry them.</td></tr>
       <tr><td>Save View… · Saved Views ▸</td><td class="md-key">none</td><td class="md-why">A name is typed, so a sheet asks for it.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="md-h3">Light: a place, a date and a time</div>
+  <div class="caption">
+    <div class="c"><div class="lab">The rule</div><p>With <b>Sun and Sky</b> on, the model is a <b>place</b>: its layer is the photograph from a camera standing in it, sky and ground all round. One section sets the whole day (Place, Date, Time, Weather, North), one the camera (Exposure, White, Look). Nothing picked shows them here; empty canvas picked shows the same two in the picture's <b>Light</b> section.</p></div>
+    <div class="c"><div class="lab g2">The day strip</div><p>Under Time, the whole day from midnight to midnight in its own light at that place and date: night, dawn, day, dusk. Drag along it and the sun, sky and shadows move with it. Its right-click menu jumps to <b>Sunrise, Noon, Golden Hour, Sunset, Blue Hour, Night</b>. In a video Time and Exposure have the key diamond every keyed value has, so a day passes on the timeline.</p></div>
+    <div class="c"><div class="lab g2">Rendered</div><p><b>Display ▸ Rendered</b> (⌃5) draws the viewport as the picture will be, sharpening while the view rests and rough while it moves. It never changes the document. <b>Use This View</b> stands the picture's camera where this view is; it is also in View.</p></div>
+    <div class="c"><div class="lab g2">Exposure</div><p>The camera meters itself, so <b>+0</b> is a well exposed picture by day or by lamplight. Its right-click menu has <b>Hold Exposure</b>, which keeps today's reading while the light changes. White is Auto, Daylight, Cloudy or Lamplight; Look is Filmic or Neutral.</p></div>
+    <div class="c"><div class="lab g2">Lamps</div><p><b>Add Lamp ▸</b> (Model ▸ Parts, and the right-click menu on a face, where it lands on the point clicked): Pendant, Downlight, Wall Sconce, Light Strip, Table Lamp, Floor Lamp. A lamp is a part: move, copy, group and hinge it as any. Picked, its Light (a dimmer), Brightness in lumens and Warmth in kelvins are on top. Light has a key diamond in a video.</p></div>
+  </div>
+  <table class="md-tab">
+    <thead><tr><th>To light a room by day and lamp</th><th>Controls</th><th>Which</th></tr></thead>
+    <tbody>
+      <tr><td>SketchUp with V-Ray</td><td class="md-key">99 + 21 a lamp</td><td class="md-why">SketchUp's Shadows panel (6), V-Ray's SunLight page (69: sun, sky, night, place and time, ground, clouds, contrails, wind) and Camera page (24), counted in their own manuals on 2026-12-24. A rectangle light has 21 of its own.</td></tr>
+      <tr><td>Here</td><td class="md-key">11 + 4 a lamp</td><td class="md-why">The switch, Place, Date, Time, its strip, Weather, North, Use This View; Exposure, White, Look. A lamp: Kind, Light, Brightness, Warmth. Off, the section is one switch.</td></tr>
     </tbody>
   </table>
 
@@ -776,14 +801,14 @@
   }
 
   /* ---------- the header ---------- */
-  const MODES = { wire: 'Wireframe', shaded: 'Shaded', tex: 'Textured', xray: 'X-ray' };
+  const MODES = { wire: 'Wireframe', shaded: 'Shaded', tex: 'Textured', xray: 'X-ray', lit: 'Rendered' };
   const MENUS = {
     view: { title: 'View', rows: [
       ['iso','Iso','⌥⌘0'], ['top','Top','⌥⌘7'], ['front','Front','⌥⌘1'], ['right','Right','⌥⌘3'],
       ['back','Back','⇧⌥⌘1'], ['left','Left','⇧⌥⌘3'], ['bottom','Bottom','⇧⌥⌘7'], '-',
-      ['saved','Porch Corner',''], ['save','Save View…',''] ] },
+      ['picture','Picture',''], ['saved','Porch Corner',''], ['save','Save View…',''] ] },
     proj: { title: 'Projection', rows: [ ['p','Perspective','⌥⌘5'], ['o','Parallel','⌥⌘5'], 'fov' ] },
-    disp: { title: 'Display', rows: [ ['wire','Wireframe','⌃1'], ['shaded','Shaded','⌃2'], ['tex','Textured','⌃3'], ['xray','X-ray','⌃4'] ] },
+    disp: { title: 'Display', rows: [ ['wire','Wireframe','⌃1'], ['shaded','Shaded','⌃2'], ['tex','Textured','⌃3'], ['xray','X-ray','⌃4'], ['lit','Rendered','⌃5'] ] },
     show: { title: 'Show', rows: [ ['grid','Grid','⌘\''], ['axes','Axes',''], ['shadow','Ground Shadow',''], ['edges','Edges',''] ], multi: true },
   };
   function menuEl(key, current) {
@@ -1055,6 +1080,45 @@
       </div>
       ${fold('Details')}
       ${fold('Finish')}` },
+    /* Nothing picked, the sun and sky on: the one place daylight is set. */
+    sky: { kind: 'Model', html:
+      `<div class="section"><div class="sec-h">Sun and Sky<button class="md-sw" role="switch" aria-checked="true" aria-label="Sun and Sky"></button></div>
+        ${row('Place', select('San Francisco'))}
+        ${row('Date', num('21 Jun 2026', '', 'Date'))}
+        ${row('Time', num('6:54 PM', '', 'Time'))}
+        <div class="md-day" role="slider" aria-label="Time of day" aria-valuetext="6:54 PM" tabindex="0"><i style="left:78.8%"></i></div>
+        ${row('Weather', select('Clear'))}
+        ${row('North', num('0', '°', 'North'))}
+        ${acts('Use This View')}
+      </div>
+      <div class="section"><div class="sec-h">Exposure</div>
+        ${row('Exposure', num('+0', 'stops', 'Exposure'))}
+        ${row('White', select('Auto'))}
+        ${row('Look', select('Filmic'))}
+      </div>
+      <div class="section"><div class="sec-h">Model<span class="mut">14 parts</span></div>
+        ${row('Width', ro('5.4 m'))}
+        ${row('Depth', ro('4.9 m'))}
+        ${row('Height', ro('2.7 m'))}
+      </div>
+      ${fold('Finish')}` },
+    /* A lamp picked: a part like any other, with its light on top. */
+    lamp: { kind: 'Part', html:
+      `<div class="section"><div class="sec-h">Lamp<span class="mut">Floor Lamp</span></div>
+        ${row('Kind', select('Floor Lamp'))}
+        ${row('Light', num('60', '%', 'Light'))}
+        ${row('Brightness', num('1000', 'lm', 'Brightness'))}
+        ${row('Warmth', num('2700', 'K', 'Warmth'))}
+      </div>
+      <div class="section"><div class="sec-h">Part: Floor Lamp</div>
+        ${row('Width', num('0.45', 'm', 'Width'))}
+        ${row('Depth', num('0.45', 'm', 'Depth'))}
+        ${row('Height', num('1.55', 'm', 'Height'))}
+        ${row('X', num('-1.6', 'm', 'X'))}
+        ${row('Y', num('1.7', 'm', 'Y'))}
+        ${row('Off Ground', num('0', 'm', 'Off Ground'))}
+        ${acts('Make Component')}
+      </div>` },
     none: { kind: 'Model', html:
       `<div class="section"><div class="sec-h">Model<span class="mut">10 faces</span></div>
         ${row('Width', num('5', 'm', 'Width'))}
@@ -1079,7 +1143,7 @@
   /* Every pick kind's panel side by side ("Properties, one panel per pick"). */
   const gallery = document.getElementById('mdPicks');
   if (gallery) gallery.innerHTML = [['edge', 'An edge'], ['round', 'An edge made round'], ['plain', 'A face, no finish set'], ['tiled', 'A tiled face'], ['part', 'A part'],
-      ['smooth', 'A smooth body'], ['none', 'Nothing']].map(([k, t]) =>
+      ['smooth', 'A smooth body'], ['none', 'Nothing'], ['sky', 'Nothing, the sun and sky on'], ['lamp', 'A lamp']].map(([k, t]) =>
     `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${PANELS[k].kind}</span></div><div class="dgrp-b" style="padding:0">${PANELS[k].html}</div></div></figure>`).join('');
 
   /* The sculpting panels: the brush in hand, the balls, a hard part. */
@@ -1167,6 +1231,8 @@
       { view: 'front', persp: false, mode: 'wire' },
       { view: 'right', persp: false, mode: 'wire' },
       { view: 'iso', persp: true, mode: 'shaded' } ] },
+    sky:    { quad: false, pick: 'sky', vps: [{ view: 'iso', persp: true, mode: 'lit' }] },
+    lamp:   { quad: false, pick: 'lamp', vps: [{ view: 'iso', persp: true, mode: 'lit' }] },
     first:  { quad: false, pick: 'none', navCard: true, vps: [{ view: 'iso', persp: true, mode: 'shaded' }] },
   };
   let state = null, stateKey = 'shaded';
@@ -1184,6 +1250,11 @@
       const box = document.createElement('div');
       box.className = 'md-vp' + (state.quad && state.active === i ? ' md-active' : '');
       box.dataset.mdVp = i;
+      if (vp.mode === 'lit') {
+        // Rendered: the model as its picture will be, sun, sky and lamps, sharpening while the view rests.
+        const im = document.createElement('div'); im.className = 'md-lit'; im.setAttribute('role', 'img'); im.setAttribute('aria-label', 'The room, rendered');
+        box.append(im, header(vp, i), cube(vp, i)); vpsEl.appendChild(box); return;
+      }
       const svg = document.createElementNS(SVGNS, 'svg');
       svg.setAttribute('aria-label', `${VIEWS[vp.view].label} viewport, ${MODES[vp.mode]}`);
       box.appendChild(svg);
@@ -1194,7 +1265,7 @@
       vpsEl.appendChild(box);
     });
     requestAnimationFrame(() => {
-      vpsEl.querySelectorAll(':scope > .md-vp > svg').forEach((svg, i) => draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])));
+      vpsEl.querySelectorAll(':scope > .md-vp').forEach((vp, i) => { const svg = vp.querySelector(':scope > svg'); if (svg) draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])); });
     });
     const p = PANELS[state.pick];
     kindEl.textContent = p.kind;

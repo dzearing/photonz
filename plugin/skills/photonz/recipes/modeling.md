@@ -15,6 +15,7 @@ Read this page first, then only the one deeper file the object needs.
 | Wood: species, floors, beams, frames, stains | `recipes/modeling-wood.md` |
 | Painted walls, stone, tile, brick, concrete, carpet, rails | `recipes/modeling-architecture.md` |
 | Trees, shrubs, hedges, a lawn, potted plants; water in a pool, a pond or a glass | `recipes/modeling-nature.md` |
+| Light a room or a building: the sun by place and time, lamps, dusk, a day passing | `recipes/modeling-light.md` |
 
 Staging and filming a finished solid is `recipes/product-shots.md`, only when
 asked for a picture.
@@ -126,11 +127,12 @@ further, start 1 mm clear, or cut from the face it reaches
 ## The modelling view a person sees
 
 While it is open: `run_command` `modeler_view` `view` iso, top, front, right,
-back, left, bottom or a saved name; `modeler_projection` `projection`
+back, left, bottom, picture (its own camera, under a sky) or a saved name; `modeler_projection` `projection`
 perspective or parallel, `fieldOfView`; `modeler_frame_all`,
 `modeler_frame_selection`, `modeler_save_view` `name`; `modeler_layout`
 `layout` four or one, `viewport` 1 to 4; `modeler_display` `mode` wireframe,
-shaded, textured or xray; `modeler_show_grid`, `_axes`, `_edges`,
+shaded, textured, xray or rendered; `modeler_use_view` takes the picture from
+here; `modeler_add_lamp` `kind`; `hold_exposure`; `modeler_show_grid`, `_axes`, `_edges`,
 `_ground_shadow`, `_guides`; `modeler_delete_guides`; `modeler_units` `unit`,
 `precision`. On what is picked:
 `modeler_pick_mode` `mode` vertex, edge, face or any, and a box pick `fromX`,

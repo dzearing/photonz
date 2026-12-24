@@ -60,7 +60,7 @@ public struct LitPhoto: Hashable, Codable, Sendable {
     /// and photographers both leave a night looking like night.
     public static func scale(metered luminance: Double) -> Double {
         let l = max(luminance, 1e-7)
-        let under = min(0.3 * log10(l / 1.5), 0)
+        let under = min(0.22 * log10(l / 1.5), 0)
         return 0.26 * pow(2, under) / l
     }
 
@@ -103,11 +103,13 @@ public struct LitPhoto: Hashable, Codable, Sendable {
     }
 
     /// What a camera left to judge takes as white when the light in front of
-    /// it is this warm: most of the way there and never past what cameras
-    /// reach for, so lamplight stays warm, a low sun golden and dusk blue.
+    /// it is this warm: part of the way there, and further the warmer the
+    /// light is, as photographers do, so a room by lamplight is warm and not
+    /// orange while a low sun stays golden and dusk blue.
     public static func judged(kelvin: Double) -> Double {
-        let seen = 1e6 / min(max(kelvin, 3000), 9000), day = 1e6 / 5600
-        return 1e6 / (day + (seen - day) * 0.6)
+        let seen = 1e6 / min(max(kelvin, 2400), 9000), day = 1e6 / 5600
+        let warm = min(max((seen - 222) / 150, 0), 1)
+        return 1e6 / (day + (seen - day) * (0.6 + 0.22 * warm))
     }
 
     /// The colour a camera left to judge takes as white for light of colour
@@ -162,9 +164,11 @@ extension LitLight {
     /// A reflector lamp giving `lumens` in a cone.
     public static func beam(at position: Vec3, toward target: Vec3, lumens: Double, kelvin: Double, cone: Double,
                             softEdge: Double = 0.6, size: Double = 0.08) -> LitLight {
-        let half = min(max(cone, 1), 170) / 2 * .pi / 180
-        // The soft edge gives about half its light.
-        let solid = 2 * .pi * (1 - cos(half * (1 - softEdge * 0.42)))
+        // The cone's soft edge eases by the cosine, evenly about its middle,
+        // so it holds just half the light it would whole.
+        let outer = min(max(cone, 1), 170) / 2, inner = outer * (1 - min(max(softEdge, 0), 1))
+        let cosOuter = cos(outer * .pi / 180), cosInner = cos(inner * .pi / 180)
+        let solid = 2 * .pi * ((1 - cosInner) + (cosInner - cosOuter) / 2)
         let p = paint(kelvin: kelvin, candela: max(lumens, 0) / max(solid, 1e-3))
         return .spot(at: position, aimedAt: target, coneAngle: cone, softEdge: softEdge, colorHex: p.hex,
                      intensity: p.intensity, size: size)

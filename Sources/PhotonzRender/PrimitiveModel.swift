@@ -94,11 +94,11 @@ public enum PrimitiveModel {
         let scene = SCNScene()
         let own = srgb(colorHex)
         for (part, split) in whole.splitting(by: { assembly.part(ofSurface: $0)?.id }) where split.triangleCount > 0 {
-            // A plant part's body is the box it grows in: the plant is
-            // drawn in its place (`PlantGrowth.swift`).
+            // A plant's or a lamp's body is the box it fills: the plant or
+            // the lamp is drawn in its place (`ModelerGrowth`).
             var mesh = split
-            if let part, let plant = assembly.parts.first(where: { $0.id == part })?.plant {
-                mesh = plant.fill(box: split, variant: PlantSpec.variant(of: part))
+            if let part, let grown = assembly.parts.first(where: { $0.id == part })?.growth {
+                mesh = grown.fill(box: split, variant: PlantSpec.variant(of: part))
             }
             let solid = node(mesh, colorHex: colorHex)
             solid.name = part.map(partNodeName) ?? "Solid"

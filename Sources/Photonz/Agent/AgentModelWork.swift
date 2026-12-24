@@ -184,6 +184,9 @@ enum AgentModelWork {
             if let plant = call.plant {
                 (id, part, body) = try editor.modelPlant(target, part: call.part, group: call.group, plant: plant,
                                                          frame: call.frame, name: call.name)
+            } else if let lamp = call.lamp {
+                (id, part, body) = try editor.modelLamp(target, part: call.part, group: call.group, lamp: lamp,
+                                                        frame: call.frame, name: call.name)
             } else if call.steps.isEmpty {
                 // Only arranging parts: the model as it stands.
                 guard let target, let layer = document.layer(id: target), layer.model?.modeled != nil,
@@ -233,6 +236,7 @@ enum AgentModelWork {
         var component: String?
         /// A plant grown in it: its kind, season and seed.
         var plant: PlantRead?
+        var lamp: LampRead?
         /// Where it stands and how much it holds, so a part moved or copied
         /// by arrange is measured without being read whole.
         var bounds: ModelerRead.Bounds?
@@ -246,9 +250,29 @@ enum AgentModelWork {
                 let body = editor.partBody(p)
                 return PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
                                 hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString,
-                                plant: p.plant.map(PlantRead.init),
+                                plant: p.plant.map(PlantRead.init), lamp: p.lamp.map(LampRead.init),
                                 bounds: body.map(ModelerRead.Bounds.init(of:)), volume: body.map { ($0.volume() * 1e9).rounded() / 1e9 })
             }
+        }
+    }
+
+    /// A lamp part as an agent reads it.
+    struct LampRead: Encodable {
+        var kind: String
+        var lumens: Double
+        var kelvin: Double
+        /// Percent of full: 0 off.
+        var light: Double
+        var facing: Double?
+        var up: Bool?
+
+        init(_ spec: LampSpec) {
+            kind = spec.kind.rawValue
+            lumens = spec.lumens
+            kelvin = spec.kelvin
+            light = (spec.level * 1000).rounded() / 10
+            facing = spec.kind.faces ? spec.facing : nil
+            up = spec.kind == .strip && spec.up ? true : nil
         }
     }
 

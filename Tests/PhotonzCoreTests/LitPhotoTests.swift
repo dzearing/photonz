@@ -33,7 +33,7 @@ struct LitPhotoTests {
     @Test func leftToJudgeItMeetsWarmLightPartWayAndTakesOutGreen() {
         let lamp = LitPhoto.judged(white: LitPhoto.white(kelvin: 2700))
         let k = LitPhoto.kelvin(of: lamp)
-        #expect(k > 3000 && k < 4200, "\(k)")
+        #expect(k > 2850 && k < 3600, "\(k)")
         // Light a tenth too green comes out hardly green at all.
         let w = LitPhoto.white(kelvin: 5000), green = Vec3(w.x, w.y * 1.1, w.z)
         let seen = LitPhoto.judged(white: green), on = LitPhoto.white(kelvin: LitPhoto.kelvin(of: seen))

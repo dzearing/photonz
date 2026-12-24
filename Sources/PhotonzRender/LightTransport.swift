@@ -44,6 +44,24 @@ public final class LightTransport {
         /// let to run brighter than the picture holds before it is held in:
         /// a room's own light is a patch of sun a hundred times too bright.
         public var isPlace: Bool = false
+        /// Whether it is being worked at twice the size with its samples
+        /// shared out among the four, then brought down (`fine`).
+        var isDoubled: Bool = false
+
+        /// The same samples taken at twice the size, a quarter each, smoothed
+        /// and developed there and averaged down as light. A pixel on an edge
+        /// holds a share of two surfaces, so the smoothing finds it no
+        /// neighbours like itself and its outline came out dashed; at twice
+        /// the size nearly every pixel is one surface's alone, and a blown
+        /// window's edge is averaged after the camera's curve, as film does.
+        /// The rays are what take the time and there are as many of them.
+        func fine(for size: CGSize) -> Quality? {
+            guard isPlace, !isDoubled, samples >= 32, size.width * size.height <= 2_400_000 else { return nil }
+            var q = self
+            q.samples = max((samples / 4 + 3) / 4 * 4, 8)
+            q.isDoubled = true
+            return q
+        }
 
         public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4, displaces: Bool = false) {
             self.samples = samples
@@ -142,9 +160,14 @@ public final class LightTransport {
     private let sharpPrepPipe: MTLComputePipelineState
     private let sharpAtrousPipe: MTLComputePipelineState
     private let sharpMergePipe: MTLComputePipelineState
+    private let mendPipe: MTLComputePipelineState
+    private let halvePipe: MTLComputePipelineState
     /// How many passes the light kept sharp is smoothed by where its samples
     /// disagree (`sharpAtrous`): taps 1, 2, 4, 8 and 16 pixels apart.
     static let sharpSmoothingPasses = 5
+    /// The same, a picture worked at twice its size needing one more to
+    /// reach as far (`Quality.fine`).
+    static func sharpPasses(_ quality: Quality) -> Int { sharpSmoothingPasses + (quality.isDoubled ? 1 : 0) }
     /// How wide the blur of what is seen through frosted glass is, as the
     /// Gaussian's sigma in pixels of a 720 line picture (it scales with the
     /// picture): an edge behind a pane rises over about 2.6 times this.
@@ -180,7 +203,7 @@ public final class LightTransport {
               let mg = pipe("mergeBounced"), let dm = pipe("demodulate"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
               let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
-              let sm = pipe("sharpMerge"), let bp = pipe("bouncePrep"), let ls = pipe("learnSky"), let ps = pipe("placeSparks"),
+              let sm = pipe("sharpMerge"), let me = pipe("mendEdges"), let hv = pipe("halve"), let bp = pipe("bouncePrep"), let ls = pipe("learnSky"), let ps = pipe("placeSparks"),
               let drawn = Self.sparkPipes(device, library) else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
@@ -205,6 +228,8 @@ public final class LightTransport {
         self.sharpPrepPipe = sp
         self.sharpAtrousPipe = sa
         self.sharpMergePipe = sm
+        self.mendPipe = me
+        self.halvePipe = hv
         self.causticsPipe = cs
         self.placeSparksPipe = ps
         self.sparkPipes = drawn
@@ -1225,6 +1250,9 @@ public final class LightTransport {
         return true
     }
 
+    /// Asked before each pass; true stops the frame there, with nothing made.
+    public var givesUp: (@Sendable () -> Bool)?
+
     /// Renders `scene` at `size` pixels. `pictures` are the images solids
     /// name for their front faces. Nil when the graphics chip cannot; then
     /// `lastFailure` says why. A command buffer the chip drops (it times one
@@ -1234,9 +1262,11 @@ public final class LightTransport {
                        depths: Bool = false) -> Frame? {
         var scene = scene
         if scene.photo != nil || scene.daylight != nil { scene = photographed(scene, size: size, pictures: pictures, meshes: meshes) }
+        let fine = depths ? nil : quality.fine(for: size)
+        let work = fine == nil ? size : CGSize(width: max(size.width.rounded(), 8) * 2, height: max(size.height.rounded(), 8) * 2)
         for attempt in 0..<2 {
             droppedBuffer = nil
-            if var frame = renderOnce(scene, size: size, quality: quality, pictures: pictures,
+            if var frame = renderOnce(scene, size: work, quality: fine ?? quality, pictures: pictures,
                                       meshes: meshes, depths: depths) {
                 lastFailure = nil
                 frame.ev = scene.photo?.ev
@@ -1537,6 +1567,14 @@ public final class LightTransport {
                 color: SIMD4(rgb.x * power, rgb.y * power, rgb.z * power, Float(cos(outer * .pi / 180))),
                 extra: SIMD4(Float(cos(inner * .pi / 180)), Float(max(l.size, 0.01) / 2), 0, 0),
                 u: Self.v4(a), v: Self.v4(b)))
+            // A strip of light: its own width and height, lit on one side.
+            if l.kind == .area, let panel = l.panel {
+                let across = panel.across.normalized
+                lights[lights.count - 1].dir.w = Float(max(panel.halfWidth, panel.halfHeight))
+                lights[lights.count - 1].extra.y = Float(max(panel.halfWidth, panel.halfHeight))
+                lights[lights.count - 1].u = Self.v4(across, max(panel.halfWidth, 1e-4))
+                lights[lights.count - 1].v = Self.v4(dir.cross(across).normalized, max(panel.halfHeight, 1e-4))
+            }
         }
         // Each glowing pane's light, over its face, lit on both sides: in
         // the order `glowLightSlots` numbered them.
@@ -1745,6 +1783,8 @@ public final class LightTransport {
         // Each pass after the first traces into `pass` and is folded into
         // the running average in `accum`, one command buffer per pass.
         for p in 0..<passes {
+            // Nobody is waiting for it any more: the view moved on.
+            if givesUp?() == true { return nil }
             guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
             uniforms.extra.y = UInt32(p * max(quality.samplesPerPass, 1))
             enc.setComputePipelineState(trace)
@@ -1872,7 +1912,8 @@ public final class LightTransport {
                 let (pg, pper) = groups(sharpPrepPipe, W, H)
                 smooth.dispatchThreadgroups(pg, threadsPerThreadgroup: pper)
                 var src = pass, dst = sharpB
-                for i in 0..<Self.sharpSmoothingPasses {
+                var apart: Float = 4
+                for i in 0..<Self.sharpPasses(quality) {
                     var step = Int32(1 << i)
                     smooth.setComputePipelineState(sharpAtrousPipe)
                     smooth.setTexture(src, index: 0)
@@ -1881,6 +1922,7 @@ public final class LightTransport {
                     smooth.setTexture(albedo, index: 3)
                     smooth.setTexture(guide, index: 4)
                     smooth.setBytes(&step, length: 4, index: 0)
+                    smooth.setBytes(&apart, length: 4, index: 1)
                     let (ag, aper) = groups(sharpAtrousPipe, W, H)
                     smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
                     swap(&src, &dst)
@@ -1906,7 +1948,12 @@ public final class LightTransport {
                 smooth.setTexture(moments, index: 2)
                 smooth.setBytes(&count, length: 4, index: 0)
                 smooth.dispatchThreadgroups(dg, threadsPerThreadgroup: dper)
-                for i in 0..<Self.sharpSmoothingPasses {
+                // Light that has bounced has few hard edges of its own, so it is
+                // let mix further than what is kept sharp: a plain wall's
+                // cloudiness against a long render's fell by a third to a half
+                // (measured 2026-12-24).
+                var apart: Float = 8
+                for i in 0..<Self.sharpPasses(quality) {
                     var step = Int32(1 << i)
                     smooth.setComputePipelineState(sharpAtrousPipe)
                     smooth.setTexture(src, index: 0)
@@ -1915,6 +1962,7 @@ public final class LightTransport {
                     smooth.setTexture(albedo, index: 3)
                     smooth.setTexture(guide, index: 4)
                     smooth.setBytes(&step, length: 4, index: 0)
+                    smooth.setBytes(&apart, length: 4, index: 1)
                     let (ag, aper) = groups(sharpAtrousPipe, W, H)
                     smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
                     swap(&src, &dst)
@@ -1957,6 +2005,19 @@ public final class LightTransport {
             smooth.setTexture(frost, index: 2)
             let (fm, fmper) = groups(mergeFrostPipe, W, H)
             smooth.dispatchThreadgroups(fm, threadsPerThreadgroup: fmper)
+            if quality.isPlace, smoothsBouncedLight {
+                var count = samples
+                smooth.setComputePipelineState(mendPipe)
+                for (i, texture) in [accum, pass, normals, albedo, moments].enumerated() { smooth.setTexture(texture, index: i) }
+                smooth.setBytes(&count, length: 4, index: 0)
+                let (eg, eper) = groups(mendPipe, W, H)
+                smooth.dispatchThreadgroups(eg, threadsPerThreadgroup: eper)
+                smooth.setComputePipelineState(sharpMergePipe)
+                smooth.setTexture(accum, index: 0)
+                smooth.setTexture(pass, index: 1)
+                let (sg, sper) = groups(sharpMergePipe, W, H)
+                smooth.dispatchThreadgroups(sg, threadsPerThreadgroup: sper)
+            }
             // The last look for specks, over all the light: where a surface
             // is too thin to smooth along (a chrome spoke mirroring the
             // studio), the smoothed light keeps the specks its few samples
@@ -2127,6 +2188,20 @@ public final class LightTransport {
         enc2.setBytes(&lampCount, length: MemoryLayout<UInt32>.stride, index: 4)
         let (cg, cper) = groups(composePipe, W, H)
         enc2.dispatchThreadgroups(cg, threadsPerThreadgroup: cper)
+        var shown = outTex, shownW = W, shownH = H
+        if quality.isDoubled {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: W / 2, height: H / 2,
+                                                             mipmapped: false)
+            d.usage = [.shaderWrite, .shaderRead]
+            d.storageMode = .shared
+            guard let half = device.makeTexture(descriptor: d) else { enc2.endEncoding(); return nil }
+            (shown, shownW, shownH) = (half, W / 2, H / 2)
+            enc2.setComputePipelineState(halvePipe)
+            enc2.setTexture(outTex, index: 0)
+            enc2.setTexture(half, index: 1)
+            let (hg, hper) = groups(halvePipe, shownW, shownH)
+            enc2.dispatchThreadgroups(hg, threadsPerThreadgroup: hper)
+        }
         enc2.endEncoding()
         // The first hit's depth, read back only where somebody asked.
         var depthOut: MTLBuffer?
@@ -2147,7 +2222,7 @@ public final class LightTransport {
         }
         let gpuMS = stages.values.reduce(0, +)
 
-        guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
+        guard let image = Self.image(from: shown, width: shownW, height: shownH) else { return nil }
         let depthRead = depthOut.map { buffer in
             Array(UnsafeBufferPointer(start: buffer.contents().bindMemory(to: Float.self, capacity: W * H),
                                       count: W * H))

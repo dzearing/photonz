@@ -770,7 +770,7 @@ enum MotionEntry {
         switch property {
         case .rotation, .shadowDirection, .rotationX, .rotationY, .cameraPerspective,
              .cameraRoll, .cameraTip, .cameraSwing, .lightAngle, .lightAltitude, .gradeAccentHue: "°"
-        case .lightSoftness, .lightStrength, .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength,
+        case .lightSoftness, .lightStrength, .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength, .lightSurround,
              .cameraBloom, .cameraHalation: "%"
         case .scale, .opacity, .shadowOpacity, .glowOpacity,
              .cropLeft, .cropTop, .cropRight, .cropBottom,
@@ -787,7 +787,7 @@ enum MotionEntry {
         case .cameraFocusDistance: "m"
         case .position, .color, .shadowColor, .glowColor, .borderColor, .tracking, .fontWeight, .fontStretch, .lineHeight,
              .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast,
-             .gradeLift, .gradeGamma, .gradeGain: nil
+             .gradeLift, .gradeGamma, .gradeGain, .lightHour, .lightExposure: nil
         }
     }
 }

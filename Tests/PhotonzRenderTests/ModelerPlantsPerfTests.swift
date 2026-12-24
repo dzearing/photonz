@@ -112,7 +112,7 @@ struct ModelerPlantsPerfTests {
         let copies = ModelerViewport.plantCopies(plants)
         #expect(copies.count == 1)
         let copy = try #require(copies.first)
-        #expect(copy.part == tree.id && copy.spec.kind == .shrub)
+        #expect(copy.part == tree.id && copy.spec == .plant(PlantSpec(kind: .shrub, seed: 2)))
         #expect(simd_distance(copy.foot, SIMD3(3, 0, 1)) < 1e-3, "\(copy.foot)")
         #expect(simd_distance(copy.size, SIMD3(2, 3, 2.5)) < 1e-3, "\(copy.size)")
         #expect(copy.faces != nil)

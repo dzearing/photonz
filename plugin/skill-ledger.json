@@ -148,6 +148,7 @@
     "set_transition.direction",
     "set_camera.move",
     "set_light.kind",
+    "set_daylight.weather",
     "move_piece.move",
     "set_framing.look",
     "set_device.device"

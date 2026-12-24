@@ -32,12 +32,15 @@ struct LightInspector: View {
     /// What the Kind dropdown reads: Studio while the light is the studio
     /// preset untouched, else the kind it is.
     static func title(_ light: SceneLight) -> String {
-        light.isStudio ? "Studio" : title(light.real)
+        light.daylight != nil ? "Sun and Sky" : light.isStudio ? "Studio" : title(light.real)
     }
 
     static let ambience: [(title: String, property: MotionProperty)] = [
         ("Window", .lightWindow), ("Shimmer", .lightShimmer), ("Bounce", .lightBounce), ("Haze", .lightHaze),
     ]
+
+    /// A sun and sky light solids modelled here, whose units are metres.
+    private var offersSky: Bool { editorState.document?.placeLayers.isEmpty == false }
 
     var body: some View {
         let light = editorState.document?.light
@@ -63,15 +66,22 @@ struct LightInspector: View {
                     VideoKit.Dropdown(
                         label: "Light Kind", value: Self.title(light),
                         choices: Self.kinds.map { row in
-                            .item(row.title, isOn: row.kind == light.real && !light.isStudio) {
+                            .item(row.title, isOn: row.kind == light.real && !light.isStudio && light.daylight == nil) {
                                 editorState.setSceneLightKind(row.kind)
                             }
-                        } + [.divider, .item("Studio", isOn: light.isStudio) { editorState.setSceneStudioLight() }])
+                        } + [.divider, .item("Studio", isOn: light.isStudio) { editorState.setSceneStudioLight() }]
+                            + (offersSky ? [.item("Sun and Sky", isOn: light.daylight != nil) { editorState.turnDaylight(on: true) }] : []))
                         .frame(width: 112)
                 }
                 .frame(minHeight: 24)
                 .panelReadout(Self.title(light))
                 .playtestField("Light Kind")
+                if light.daylight != nil {
+                    // A modelled solid in the real world: the modelling
+                    // view's own two sections.
+                    SunSkyRows().padding(.top, 2)
+                    ExposureRows().padding(.top, 6)
+                } else {
                 LightValueRow(title: "Angle", property: .lightAngle, suffix: "°",
                               floor: nil, ceiling: nil, step: 5)
                 LightValueRow(title: "Altitude", property: .lightAltitude, suffix: "°",
@@ -84,6 +94,7 @@ struct LightInspector: View {
                     realRows(light)
                 } else {
                     paintedRows(light)
+                }
                 }
             }
         }
@@ -455,7 +466,7 @@ extension EditorState {
             }
             return
         }
-        guard document?.light?.real != kind || document?.light == nil else { return }
+        guard document?.light?.real != kind || document?.light == nil || document?.hasDaylight == true else { return }
         perform { $0.setLightKind(kind) }
     }
 
@@ -574,7 +585,8 @@ extension EditorState {
     func setSceneLightValue(_ property: MotionProperty, _ value: Double) {
         guard value.isFinite else { return }
         let time = documentTimeMS
-        let ease = newKeyEaseToWrite
+        // The hours pass evenly unless a key is told otherwise.
+        let ease = property == .lightHour ? nil : newKeyEaseToWrite
         perform { $0.setLightValue(property, value, atDocumentTimeMS: time, ease: ease) }
     }
 
@@ -585,7 +597,7 @@ extension EditorState {
     func toggleSceneLightKey(_ property: MotionProperty) {
         guard documentHasTime else { return }
         let time = documentTimeMS
-        let ease = newKeyEaseToWrite
+        let ease = property == .lightHour ? nil : newKeyEaseToWrite
         perform { $0.toggleLightKey(property, atDocumentTimeMS: time, ease: ease) }
     }
 

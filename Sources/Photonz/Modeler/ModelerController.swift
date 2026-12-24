@@ -75,6 +75,13 @@ final class ModelerController {
     /// The Sculpt tool's balls and brushes (`ModelerSculpting.swift`).
     @ObservationIgnored private(set) lazy var sculpting = ModelerSculpting(controller: self)
 
+    /// A part put in before anything was drawn began the model: this view
+    /// works on it from here.
+    func startedWith(_ layer: UUID) {
+        if layerID == nil { layerID = layer }
+        syncFromDocument()
+    }
+
     init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
          settings: ModelerViewSettings) {
         self.editor = editor
@@ -278,8 +285,8 @@ final class ModelerController {
 
     /// What each header wears, changed only when it reads differently, so
     /// an orbit does not draw the headers again.
-    private func refreshTitles() {
-        let titles = (0..<ModelerViewSettings.paneCount).map { view.title(of: camera(of: $0), for: layerID) }
+    func refreshTitles() {
+        let titles = (0..<ModelerViewSettings.paneCount).map { view.title(of: camera(of: $0), for: layerID, picture: pictureCamera) }
         if titles != viewTitles { viewTitles = titles }
         let flat = (0..<ModelerViewSettings.paneCount).map { camera(of: $0).parallel }
         if flat != parallels { parallels = flat }
@@ -526,12 +533,19 @@ final class ModelerController {
     /// A view saved by name; false when there is none.
     @discardableResult
     func showSaved(named name: String) -> Bool {
-        guard let layerID, let saved = view.savedView(named: name, for: layerID) else { return false }
+        guard let layerID, let saved = view.savedView(named: name, for: layerID, picture: pictureCamera) else { return false }
         fly(to: saved.camera)
         return true
     }
 
-    var savedViews: [ModelerSavedView] { layerID.map { view.savedViews(for: $0) } ?? [] }
+    var savedViews: [ModelerSavedView] { layerID.map { view.savedViews(for: $0, picture: pictureCamera) } ?? [] }
+
+    /// Where the picture of this model is taken from while it is a place in
+    /// the sun and sky; nil otherwise.
+    var pictureCamera: ModelerCamera? {
+        guard let layerID, let document = editor?.document, document.hasDaylight else { return nil }
+        return document.layer(id: layerID)?.model?.placeCamera
+    }
 
     /// Saves where the view looks from as `name`, for this model.
     func saveView(named name: String) {
@@ -1307,7 +1321,7 @@ extension EditorState {
     /// (`PhotonzDocument.modelerView`), its defaults when nothing was kept.
     var modelerView: ModelerViewSettings { document?.modelerView ?? ModelerViewSettings() }
 
-    /// View ▸ Display, the header's Display menu, ⌃1 to ⌃4.
+    /// View ▸ Display, the header's Display menu, ⌃1 to ⌃5.
     func setModelerDisplay(_ mode: ModelerDisplay) {
         changeModelerView { $0.display = mode }
     }
@@ -1350,6 +1364,8 @@ extension EditorState {
         pictureBarFaded = false
         modelerBarArrival = nil
         self.modeler = nil
+        // What the canvas left undrawn while this view stood in front of it.
+        if let document, document.hasDaylight { submit(document) }
         modelerBodies.drawPosterNow()
         SculptMesh.forgetBounds()
         modelBegunHere = nil

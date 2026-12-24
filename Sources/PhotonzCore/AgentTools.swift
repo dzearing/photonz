@@ -144,6 +144,8 @@ public enum AgentRequest: Hashable, Sendable {
     case flyCamera(document: String?, call: AgentFlightCall)
     // The scene light (`AgentSceneLight.swift`)
     case setLight(document: String?, call: AgentLightCall)
+    // The sun and sky over a modelled solid (`AgentDaylight.swift`)
+    case setDaylight(document: String?, call: AgentDaylightCall)
     // 3D models (`AgentModel.swift`)
     case addModel(document: String?, call: AgentModelCall)
     case addSolid(document: String?, call: AgentSolidCall)
@@ -394,7 +396,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + partKeyTools + reelTools + sparksTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + partKeyTools + reelTools + sparksTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + [daylightTool] + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
         + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools + shotTools + makeReelTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -763,6 +765,8 @@ public enum AgentTools {
             return clipReachRequest(name, args, document: document)
         case _ where flightToolNames.contains(name):
             return flightRequest(name, args, document: document)
+        case daylightTool.name:
+            return daylightRequest(args, document: document)
         case _ where lightToolNames.contains(name):
             return lightRequest(name, args, document: document)
         case _ where modelToolNames.contains(name):

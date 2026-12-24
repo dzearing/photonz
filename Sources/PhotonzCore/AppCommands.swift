@@ -324,6 +324,9 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerMakeSharp = "modeler_make_sharp"
     case modelerMakeSmooth = "modeler_make_smooth"
     case modelerPositionPattern = "modeler_position_pattern"
+    case modelerUseView = "modeler_use_view"
+    case modelerAddLamp = "modeler_add_lamp"
+    case holdExposure = "hold_exposure"
     case modelerExtrude = "modeler_extrude"
     case modelerInset = "modeler_inset"
     case modelerLoopCut = "modeler_loop_cut"
@@ -1182,9 +1185,13 @@ public enum AppCommandTable {
             // (`ModelerDisplay.swift`, `pages/modeler.html`).
             make(.modelerDisplay, "Display", "View > Display", .view, needs: modelingView,
                  options: [.init("mode", .choice(ModelerDisplay.allCases.map(\.rawValue)),
-                                 "How the model is drawn: wireframe (every edge, hidden ones dotted, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) or xray (see-through faces; an edge behind a face can be picked).",
+                                 "How the model is drawn: wireframe (every edge, hidden ones dotted, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) xray (see-through faces; an edge behind a face can be picked) or rendered (as the picture will be, by its sun, sky and lamps).",
                                  required: true)],
-                 also: ["Wireframe", "Shaded", "Textured", "X-ray", "Display Mode", "Viewport Shading"]),
+                 also: ["Wireframe", "Shaded", "Textured", "X-ray", "Rendered", "Display Mode", "Viewport Shading"]),
+            make(.modelerUseView, "Use This View", "View", .view, needs: modelingView,
+                 also: ["Take Picture From Here", "Set Camera", "Shoot From This View", "Render Camera"]),
+            make(.holdExposure, "Hold Exposure", "View", .view, needs: "a solid lit by sun and sky",
+                 also: ["Lock Exposure", "Manual Exposure", "Auto Exposure"], toggle: true),
             make(.modelerShowGrid, "Grid", "View > Show", .view, needs: modelingView, also: ["Ground Grid"],
                  toggle: true),
             make(.modelerShowAxes, "Axes", "View > Show", .view, needs: modelingView, toggle: true),
@@ -1264,6 +1271,12 @@ public enum AppCommandTable {
                  needs: "a model wearing a pattern in the modelling view",
                  also: ["Position Texture", "Move Texture", "Texture Position", "Align Texture", "Rotate Texture",
                         "Move Pattern", "Texture Offset", "UV Offset"]),
+            // Also on a face's right-click menu, where it lands on the point
+            // clicked. model_solid's lamp does the same by number.
+            make(.modelerAddLamp, "Add Lamp", "Model > Parts", .edit, needs: modelingView,
+                 options: [.init("kind", .choice(LampKind.allCases.map(\.rawValue)),
+                                 "Which lamp: it is put on the middle of the picked face, or in the middle of the model.", required: true)],
+                 also: ["Pendant", "Downlight", "Recessed Light", "Wall Sconce", "Light Strip", "Table Lamp", "Floor Lamp", "Light Fixture"]),
             // Smooth objects shaped by hand (`ModelerSession+Cage.swift`): a
             // solid made smooth, then its cage's picked points, edges and
             // faces worked on, each one step. Also on the cage's right-click
@@ -1424,7 +1437,7 @@ public enum AppCommandTable {
             // Where the modelling view looks from (`ModelerViews.swift`).
             make(.modelerView, "Standard View", "View > Standard Views", .view, needs: modelingView,
                  options: [.init("view", .text,
-                                 "iso (the three-quarter view it opens at, framing the whole model: also resets the view), top, front, right, back, left or bottom (flat views, parallel), or the name of a view saved with modeler_save_view.",
+                                 "iso (the three-quarter view it opens at, framing the whole model: also resets the view), top, front, right, back, left or bottom (flat views, parallel), picture (where the picture of a model in sun and sky is taken from), or the name of a view saved with modeler_save_view.",
                                  required: true)],
                  also: ["Iso", "Top", "Front", "Right", "Back", "Left", "Bottom", "Reset View", "Saved Views"]),
             make(.modelerProjection, "Perspective / Parallel", "View", .view, needs: modelingView,

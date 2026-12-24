@@ -32,6 +32,8 @@ enum AgentReelWork {
             return try setCamera(AgentDocuments.editor(id).get(), call)
         case .flyCamera(let id, let call):
             return try flyCamera(AgentDocuments.editor(id).get(), call)
+        case .setDaylight(let id, let call):
+            return try setDaylight(AgentDocuments.editor(id).get(), call)
         case .setLight(let id, let call):
             return try setLight(AgentDocuments.editor(id).get(), call)
         case .setFraming(let id, let call):
@@ -343,6 +345,44 @@ enum AgentReelWork {
         }
         guard let document = editor.document else { throw Failure("set_light: the document went away.") }
         return .json(AgentLightAnswer(light: AgentDocumentRead.light(of: document, atMS: editor.documentTimeMS)))
+    }
+
+    /// The Sun and Sky section's values, and where the camera stands.
+    private static func setDaylight(_ editor: EditorState, _ call: AgentDaylightCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        let bounds: (UUID) -> (Vec3, Vec3)? = { id in
+            probe.layer(id: id)?.model?.modeled.flatMap { editor.assembledModel($0).body.bounds() }
+        }
+        let known = Dictionary(uniqueKeysWithValues: probe.placeLayers.compactMap { l in bounds(l.id).map { (l.id, $0) } })
+        if case .failure(let error) = probe.agentSetDaylight(call, bounds: { known[$0] }) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetDaylight(call, bounds: { known[$0] }) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document else { throw Failure("set_daylight: the document went away.") }
+        let views = document.placeLayers.compactMap { layer -> PlaceViewRead? in
+            guard document.hasDaylight, let model = layer.model else { return nil }
+            let (lo, hi) = known[layer.id] ?? (Vec3(-1, 0, -1), Vec3(1, 2, 1))
+            let camera = model.placeCamera ?? .place(lo, hi), eye = camera.eye
+            func three(_ v: Vec3) -> [Double] { [v.x, v.y, v.z].map { ($0 * 100).rounded() / 100 } }
+            return PlaceViewRead(layer: layer.id.uuidString, eye: three(eye), target: three(camera.target),
+                                 fieldOfView: camera.fieldOfView, size: three(hi - lo))
+        }
+        return .json(DaylightAnswer(daylight: AgentDocumentRead.daylight(of: document, atMS: editor.documentTimeMS), views: views))
+    }
+
+    private struct PlaceViewRead: Encodable {
+        var layer: String
+        var eye: [Double]
+        var target: [Double]
+        var fieldOfView: Double
+        /// The model's width, height and depth in metres.
+        var size: [Double]
+    }
+
+    private struct DaylightAnswer: Encodable {
+        var daylight: AgentDocumentRead.DaylightRead?
+        var views: [PlaceViewRead]
     }
 
     /// What set_light answers: the light now, or none.

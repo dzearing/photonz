@@ -105,6 +105,20 @@ public struct SceneLight: Hashable, Codable, Sendable {
     /// room's plain even light.
     public var environment: LitEnvironment?
 
+    // MARK: The day over a model
+
+    /// The sun and sky over the document's modelled solids, by place, date
+    /// and time (`Daylight`): each then shows as a photograph taken standing
+    /// in it (`ModelContent.placeCamera`), the outdoors all round. It takes
+    /// the place of the light above. Nil is none.
+    public var daylight: Daylight?
+    /// How that photograph is exposed, balanced and developed; nil is the
+    /// camera left to judge (`LitPhoto.standard`).
+    public var photo: LitPhoto?
+
+    /// Whether the picture is traced from real light, a set's or the sky's.
+    public var isTraced: Bool { real != nil || daylight != nil }
+
     /// The moment, on the document's clock, this light is drawn at: what
     /// makes the shimmer and haze drift. Set by `shown(atMS:cycleMS:)` only
     /// while some ambience is on, so a light without any never learns the
@@ -118,7 +132,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     /// Whether the light draws anything into the frame beyond its shadows:
     /// the set dressed with light, or shafts through the air.
-    public var isDressed: Bool { hasAmbience || hasShafts || real != nil }
+    public var isDressed: Bool { hasAmbience || hasShafts || isTraced }
 
     /// Where the shafts stream from, in the frame's points (y down): from
     /// the middle toward where the light comes from, further off the lower
@@ -219,6 +233,9 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightHaze: .number(haze)
         case .lightShafts: .number(shafts)
         case .lightShaftLength: .number(shaftLength)
+        case .lightHour: .number((daylight ?? .standard).hour)
+        case .lightExposure: .number((photo ?? .standard).stops)
+        case .lightSurround: .number((environment ?? LitEnvironment(.studio)).intensity)
         default: nil
         }
     }
@@ -238,6 +255,15 @@ public struct SceneLight: Hashable, Codable, Sendable {
         case .lightHaze: lit.haze = number
         case .lightShafts: lit.shafts = number
         case .lightShaftLength: lit.shaftLength = number
+        case .lightHour:
+            lit.daylight = lit.daylight ?? .standard
+            lit.daylight?.hour = number
+        case .lightExposure:
+            lit.photo = lit.photo ?? .standard
+            lit.photo?.stops = number
+        case .lightSurround:
+            lit.environment = lit.environment ?? LitEnvironment(.studio)
+            lit.environment?.intensity = number
         default: return self
         }
         return lit.bounded
@@ -285,6 +311,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         light.rim = rim?.bounded
         light.floor = floor?.bounded
         light.environment = environment?.bounded
+        light.daylight = daylight?.bounded
+        light.photo = photo?.bounded
         return light
     }
 
@@ -335,7 +363,7 @@ public struct SceneLight: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case angle, altitude, softness, strength, shadowColorHex, motions, window, shimmer, bounce, haze
-        case shafts, shaftLength, shaftColorHex, real, dust, cone, rim, floor, environment
+        case shafts, shaftLength, shaftColorHex, real, dust, cone, rim, floor, environment, daylight, photo
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -361,6 +389,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         if let rim { try c.encode(rim, forKey: .rim) }
         if let floor { try c.encode(floor, forKey: .floor) }
         if let environment { try c.encode(environment, forKey: .environment) }
+        if let daylight { try c.encode(daylight, forKey: .daylight) }
+        if let photo, photo != .standard { try c.encode(photo, forKey: .photo) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -388,6 +418,8 @@ public struct SceneLight: Hashable, Codable, Sendable {
         floor = try c.decodeIfPresent(SceneFloor.self, forKey: .floor)
         // A kind of environment a later version adds reads as none.
         environment = (try? c.decodeIfPresent(LitEnvironment.self, forKey: .environment)) ?? nil
+        daylight = (try? c.decodeIfPresent(Daylight.self, forKey: .daylight)) ?? nil
+        photo = (try? c.decodeIfPresent(LitPhoto.self, forKey: .photo)) ?? nil
     }
 }
 
@@ -626,6 +658,7 @@ extension PhotonzDocument {
         // it: the painted light draws haze its own way, and had none.
         if kind == nil, light.real != nil, light.haze == SceneLight.realHaze { light.haze = 0 }
         light.real = kind
+        if kind != nil { light.daylight = nil }
         let stood = hasLitFloor
         self.light = light
         if !stood, hasLitFloor { standBlocksSquare() }
@@ -687,6 +720,8 @@ extension PhotonzDocument {
     public mutating func setLightValue(_ property: MotionProperty, _ value: Double,
                                        atDocumentTimeMS ms: Int, ease: KeyEase? = nil) {
         guard property.isLight, value.isFinite else { return }
+        // A day passes evenly unless said otherwise.
+        let ease = ease ?? (property == .lightHour ? .linear : nil)
         var light = self.light ?? .standard
         if let keyed = light.motions?.first(where: { $0.property == property }) {
             let next = keyed.settingKey(atMS: max(0, ms), value: .number(SceneLight.held(property, value)), ease: ease)
@@ -702,6 +737,7 @@ extension PhotonzDocument {
     public mutating func keyLightValue(_ property: MotionProperty, _ value: Double,
                                        atDocumentTimeMS ms: Int, ease: KeyEase? = nil) {
         guard property.isLight, value.isFinite else { return }
+        let ease = ease ?? (property == .lightHour ? .linear : nil)
         var light = self.light ?? .standard
         let held = MotionValue.number(SceneLight.held(property, value))
         if let keyed = light.motions?.first(where: { $0.property == property }) {
@@ -720,6 +756,7 @@ extension PhotonzDocument {
     public mutating func toggleLightKey(_ property: MotionProperty, atDocumentTimeMS ms: Int,
                                         ease: KeyEase? = nil) {
         guard property.isLight, var light, let value = lightValue(property, atDocumentTimeMS: ms) else { return }
+        let ease = ease ?? (property == .lightHour ? .linear : nil)
         var motions = light.motions ?? []
         switch lightKeyDiamond(property, atDocumentTimeMS: ms) {
         case .dormant:

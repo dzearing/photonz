@@ -7,12 +7,13 @@ import Foundation
 // dimmer, and no faces; Shaded draws plain lit solid with its edges on or
 // off; Textured draws each face's colour, finish and picture as the
 // real-light picture does; X-ray draws the faces see-through, so an edge
-// behind one can be seen and picked. Kept with the document
+// behind one can be seen and picked; Rendered traces it as the picture will
+// be, under its sun and sky. Kept with the document
 // (`PhotonzDocument.modelerView`) with what else the view shows, so a model
 // opens the way it was last looked at. The app draws what this says.
 
 public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
-    case wireframe, shaded, textured, xray
+    case wireframe, shaded, textured, xray, rendered
 
     /// The menu row's and the header's words.
     public var title: String {
@@ -21,6 +22,7 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
         case .shaded: "Shaded"
         case .textured: "Textured"
         case .xray: "X-ray"
+        case .rendered: "Rendered"
         }
     }
 
@@ -32,6 +34,7 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
         case .shaded: "2"
         case .textured: "3"
         case .xray: "4"
+        case .rendered: "5"
         }
     }
 
@@ -42,6 +45,7 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
         case .shaded: "cube.fill"
         case .textured: "photo"
         case .xray: "cube.transparent"
+        case .rendered: "sun.max"
         }
     }
 
@@ -51,6 +55,10 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
         let key = name.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "-", with: "")
         if key == "wire" {
             self = .wireframe
+            return
+        }
+        if key == "render" {
+            self = .rendered
             return
         }
         guard let found = Self.allCases.first(where: { $0.rawValue == key }) else { return nil }
@@ -63,8 +71,11 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
     public var facesSeeThrough: Bool { self == .xray }
     /// Edges hidden behind a face are drawn, dotted and dimmer.
     public var showsHiddenEdges: Bool { self == .wireframe || self == .xray }
-    /// Faces wear their materials and pictures.
-    public var wearsMaterials: Bool { self == .textured }
+    /// Faces wear their materials and pictures. Rendered does too: it is what
+    /// shows while the view moves, until the light is traced.
+    public var wearsMaterials: Bool { self == .textured || self == .rendered }
+    /// The picture is traced as it will be, by the sun, the sky and its lamps.
+    public var isTraced: Bool { self == .rendered }
     /// Nothing hides an edge from the pointer: it can be picked through a
     /// face.
     public var picksThroughFaces: Bool { showsHiddenEdges }

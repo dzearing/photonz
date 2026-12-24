@@ -83,7 +83,7 @@ async function measureOne(id, dir, seconds, exit) {
     for (const p of l.list) {
       if (p.hidden || !p.bounds) continue;
       const own = l.partBodies.get(p.name);
-      out.push({ layer: l.layer, name: `${l.name}/${p.name}`, component: p.component, group: p.group, plant: p.plant,
+      out.push({ layer: l.layer, name: `${l.name}/${p.name}`, component: p.component, group: p.group, plant: p.plant, lamp: p.lamp,
                  body: near(own?.bounds, p.bounds) ? own : { bounds: p.bounds, volume: p.volume, faces: [], sculpts: own?.sculpts } });
     }
     return out;

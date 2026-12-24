@@ -141,6 +141,8 @@ public struct AgentLightCall: Hashable, Sendable {
         ("angle", .lightAngle), ("altitude", .lightAltitude), ("softness", .lightSoftness), ("strength", .lightStrength),
         ("window", .lightWindow), ("shimmer", .lightShimmer), ("bounce", .lightBounce), ("haze", .lightHaze),
         ("shafts", .lightShafts), ("shaftLength", .lightShaftLength),
+        // set_daylight's own, and the environment's.
+        ("time", .lightHour), ("stops", .lightExposure), ("environmentStrength", .lightSurround),
     ]
 
     static func field(of property: MotionProperty) -> String {
@@ -197,9 +199,23 @@ extension PhotonzDocument {
             case .picture(let path)?: doc.setEnvironment(picture: path)
             case .off?, nil: break
             }
-            if call.environmentStrength != nil || call.environmentTurn != nil {
+            // Later in the video only what is keyed changes: the rest is the
+            // set's own from start to end, and saying otherwise is refused
+            // rather than quietly changing the whole film.
+            if let at = call.atMS, at > 0 {
+                let floor = doc.light?.floor
+                if (call.floorColorHex.map { $0.uppercased() != floor?.colorHex.uppercased() } ?? false)
+                    || (call.floorGloss.map { $0 != floor?.gloss } ?? false) || (call.floorSweep.map { $0 != floor?.sweep } ?? false)
+                    || (call.environmentTurn.map { $0 != doc.light?.environment?.turn } ?? false) {
+                    return .failure(AgentToolError("set_light: the floor and the environment's turn hold for the whole video; set them without seconds. environmentStrength can be keyed."))
+                }
+            }
+            // With seconds its strength is keyed below, over what it was.
+            let keysSurround = call.atMS != nil && call.environmentStrength != nil
+            if keysSurround, doc.light?.environment == nil { doc.setEnvironment { _ in } }
+            if (call.environmentStrength != nil && !keysSurround) || call.environmentTurn != nil {
                 doc.setEnvironment { env in
-                    if let v = call.environmentStrength { env.intensity = v }
+                    if let v = call.environmentStrength, !keysSurround { env.intensity = v }
                     if let v = call.environmentTurn { env.turn = v }
                 }
             }
@@ -227,6 +243,7 @@ extension PhotonzDocument {
             (.lightWindow, call.window), (.lightShimmer, call.shimmer), (.lightBounce, call.bounce),
             (.lightHaze, call.haze),
             (.lightShafts, call.shafts), (.lightShaftLength, call.shaftLength),
+            (.lightSurround, call.atMS == nil ? nil : call.environmentStrength),
         ]
         for case let (property, number?) in values {
             guard number.isFinite else { return .failure(AgentToolError("set_light: every value is a number.")) }
@@ -259,7 +276,7 @@ extension AgentTools {
             description: "Light the scene with one light, as the Light section does: a layer moved forward (set_layer depth) casts a soft shadow onto the layers behind it, shaped by them, larger, softer and lighter the further in front it is. Layers at the same depth cast nothing on each other. Angle and altitude are Photoshop's Global Light. read_document gives it back under light. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
-                "seconds": ["type": "number", "minimum": 0, "description": "Key each number given (angle, altitude, softness, strength) at this moment, on the video's clock, so the light travels: a light swinging round the set. Left out, they are the light's own, unkeyed. The keys sit on the timeline's Camera row."],
+                "seconds": ["type": "number", "minimum": 0, "description": "Key each number given (angle, altitude, softness, strength, environmentStrength) at this moment, on the video's clock, so the light travels: a light swinging round the set. Left out, they are the light's own, unkeyed. The keys sit on the timeline's Camera row."],
                 "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
                          "description": "How the keys at seconds ease, as a key's right-click menu offers."],
                 "on": ["type": "boolean", "description": "true switches the standard light on (the top left, 60 degrees high); false takes the light away."],

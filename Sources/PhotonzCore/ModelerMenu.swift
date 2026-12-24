@@ -204,6 +204,7 @@ public enum ModelerMenu {
              row("Ungroup", .ungroup, need: "Pick a group in Layers first", tip: "\u{21E7}\u{2318}G")],
             [row("Make Component", .makeComponent, need: "Pick parts in Layers first", tip: "Copies change together"),
              row("Make Unique", .makeUnique, need: "Pick a component copy first", tip: "It stops following")],
+            [.submenu("Add Lamp", [LampKind.allCases.map { make($0.title, .modelerAddLamp, ["kind": .string($0.rawValue)]) }])],
         ]
         }
     }

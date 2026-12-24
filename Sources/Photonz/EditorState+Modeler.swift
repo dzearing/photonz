@@ -147,14 +147,16 @@ extension EditorState {
                 : PrimitiveModel.make(assembly.body, colorHex: kept.colorHex)
             return (made ?? PrimitiveModel.empty())?.data
         }
-        var box = layer.frame
+        let standing = model.frameBeforeDaylight ?? layer.frame
+        var box = standing
         if let old = assembledModel(was).body.bounds(), let new = assembledModel(kept).body.bounds() {
-            box = ModelerPlacement.frame(layer.frame, from: old, to: new)
+            box = ModelerPlacement.frame(standing, from: old, to: new)
             if modelBegunHere == layer.id { box = ModelerPlacement.fitted(box, bounds: new, in: document?.canvasSize ?? .zero) }
         }
         model.asset = asset
         model.modeled = kept
-        let settled = model, placed = box
+        let placed = model.settled(in: box, shown: layer.frame, isPlace: document?.hasDaylight == true)
+        let settled = model
         // The picture it had stands in until its own is drawn.
         var poster: ImageRef?
         if case .image(let ref) = layer.content, let picture = store.image(for: ref) { poster = store.register(picture) }
@@ -232,6 +234,9 @@ extension EditorState {
                      material: NaturalMaterial?? = nil, dress: AgentModelerCall? = nil,
                      worn: [ModelWorn] = []) throws -> UUID {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
+        // Finishes and keys stay on their own parts as the list changes.
+        var existing = existing
+        var modeled = existing?.model?.followingParts(into: modeled) ?? modeled
         if let dress, let refusal = (existing?.model ?? ModelContent(asset: modeled.body)).patternRefusal(for: dress) {
             throw ModelerFailure(words: refusal)
         }
@@ -239,7 +244,6 @@ extension EditorState {
         let whole = assembly.body
         // A model with parts is written a node per part, so keys can move
         // one part and leave the rest (`ModelerPartKeys.swift`).
-        var modeled = modeled
         let split = !modeled.partTree.isEmpty || modeled.hasShapeKeys
         modeled.partNodes = split ? true : nil
         // A model already on the picture can be emptied (its last face
@@ -257,14 +261,15 @@ extension EditorState {
 
         if let layer = existing, var model = layer.model {
             // It keeps its scale and place as it grows or shrinks.
-            var box = layer.frame
+            let standing = model.frameBeforeDaylight ?? layer.frame
+            var box = standing
             if let was = model.modeled, let new = whole.bounds() {
                 if let old = assembledModel(was).body.bounds() {
-                    box = ModelerPlacement.frame(layer.frame, from: old, to: new)
+                    box = ModelerPlacement.frame(standing, from: old, to: new)
                 } else {
                     // Drawn on again after it was emptied: a new model's box.
                     box = Self.modelBox(aspect: made.aspect, canvas: document.canvasSize,
-                                        centre: CGPoint(x: layer.frame.midX, y: layer.frame.midY))
+                                        centre: CGPoint(x: standing.midX, y: standing.midY))
                 }
             }
             if modelBegunHere == layer.id, let new = whole.bounds() {
@@ -281,12 +286,13 @@ extension EditorState {
             if let material { model.wear(material, on: nil) }
             if let dress { model.dress(dress) }
             model.wear(worn)
+            let placed = model.settled(in: box, shown: layer.frame, isPlace: document.hasDaylight)
             let settled = model
             perform { doc in
                 doc.updateLayer(id: layer.id) {
                     $0.model = settled
                     $0.content = .image(poster)
-                    $0.frame = box
+                    $0.frame = placed
                     if let name, !name.isEmpty { $0.name = name }
                 }
             }
@@ -308,6 +314,7 @@ extension EditorState {
         perform {
             if $0.light == nil { $0.light = SceneLight() }
             $0.addLayer(layer)
+            $0.openLonePlace()
         }
         selectedLayerID = layer.id
         if modeler != nil { modelBegunHere = layer.id }

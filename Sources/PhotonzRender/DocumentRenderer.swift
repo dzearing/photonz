@@ -40,6 +40,9 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// canvas's quick look. On for still pictures; a video export turns it
     /// on too.
     public lazy var finishesRealLight: Bool = forStills
+    /// A still only looked at on the way (an agent checking its work): a
+    /// place is traced with enough samples to judge it by, in a few seconds.
+    public var looksInPassing = false
 
     /// Whether an opaque picture's shadow is cast from a stand-in for it
     /// (`opaqueCastStandIn`). Off only for a test that draws the same
@@ -1488,7 +1491,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // finished frames back for the whole of it, not only its trace: its
         // lens, smear and drawing onto the surface waited behind a finished
         // frame's passes too, about a second (`RealLightMemo.canvasTracing`).
-        let litCanvas = document.light?.real != nil && !finishesRealLight
+        let litCanvas = document.light?.isTraced == true && !finishesRealLight
         if litCanvas { RealLightMemo.shared.canvasTracing(true) }
         defer { if litCanvas { RealLightMemo.shared.canvasTracing(false) } }
 
@@ -1506,7 +1509,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         if let lastDocument, let lastFrame,
            frameSize == (width, height), pictures == lastPictures,
            contentScale == lastContentScale, space == lastCompositing, colors == lastColorSpace,
-           inPassing == lastInPassing, moving == lastMoving || document.light?.real == nil {
+           inPassing == lastInPassing, moving == lastMoving || document.light?.isTraced != true {
             switch RenderDiff.dirtyRegion(from: lastDocument, to: document) {
             case .none:
                 return InteractiveFrame(image: lastFrame, surface: lastSurface)
@@ -1965,17 +1968,17 @@ public final class DocumentRenderer: @unchecked Sendable {
             return traced.cropped(to: extent)
         }
         let lighting = document.light.flatMap { light in
-            light.real == nil && (document.isSeenInSpace || light.isDressed)
+            !light.isTraced && (document.isSeenInSpace || light.isDressed)
                 ? SceneLighting(light: light, unit: contentScale) : nil
         }
-        var output = compositeLayers(document.drawingOrder, origin: .zero,
+        var output = Self.$drawsPlacesMoving.withValue(moving) { compositeLayers(document.drawingOrder, origin: .zero,
                                      onto: CIImage(color: .clear).cropped(to: extent),
                                      underlay: nil, in: document, store: store, clip: extent,
                                      onDesignedSurface: false,
                                      contentScale: contentScale, magnifyNearest: magnifyNearest,
                                      projection: document.isSeenInSpace ? document.projection : nil,
                                      playing: document.isDrawnOverTime ? playing(document, inPassing: inPassing) : nil,
-                                     lighting: lighting)
+                                     lighting: lighting) }
 
         // Every piece down, the light throws their shadows over the picture,
         // each cut to the pieces it lands on.
@@ -2411,6 +2414,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // ...and so does the camera, so a layer turned in space is drawn where
         // the canvas draws it (an SVG's picture of it is cut out by that box).
         alone.camera = document.camera
+        alone.light = Self.skyOver(layer, in: document)
         return scale == 1 ? render(alone, store: store)
                           : render(alone, store: store, scale: scale)
     }
@@ -2440,10 +2444,17 @@ public final class DocumentRenderer: @unchecked Sendable {
         // The capture's pixel scale comes along too: a measurement reads its
         // number through it, so without it a layers-list thumbnail on a 2x
         // capture printed 33 px beside the canvas's 16 px.
-        let doc = PhotonzDocument(canvasSize: CGSize(width: box.width + padding * 2,
+        var doc = PhotonzDocument(canvasSize: CGSize(width: box.width + padding * 2,
                                                      height: box.height + padding * 2),
                                   layers: [layer], pixelScale: document.pixelScale)
+        doc.light = Self.skyOver(layer, in: document)
         return render(doc, store: store)
+    }
+
+    /// The light a layer drawn alone keeps: a place is a photograph, so its
+    /// sun and sky and its camera's exposure come along.
+    private static func skyOver(_ layer: Layer, in document: PhotonzDocument) -> SceneLight? {
+        document.hasDaylight && layer.model?.modeled != nil ? document.light : nil
     }
 
     /// One icon frame drawn at the size it will really be used
@@ -2647,6 +2658,14 @@ public final class DocumentRenderer: @unchecked Sendable {
             // A 3D model is drawn afresh every frame from the one camera and
             // the one light, with room round its box to turn in; its poster
             // under `ref` is only the fallback (`ModelRenderer`).
+            // Under a sun and sky it is a photograph taken standing in it
+            // (`DocumentRenderer+Place`), the size of its box.
+            if let place = placeImage(layer, frame: frame, in: document, store: store, contentScale: contentScale) {
+                image = place
+                // Its picture is its box and no more: no room to turn in.
+                contentOutset = 0
+                break
+            }
             if let model = layer.model,
                let drawn = modelImage(model, layer: layer, frame: frame, in: document, store: store,
                                       projection: projection, space: space) {

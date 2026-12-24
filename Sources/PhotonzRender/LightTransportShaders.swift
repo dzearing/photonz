@@ -1959,9 +1959,10 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
             float t = dot(l.pos.xyz - o, l.dir.xyz) / denom;
             if (t <= 0 || t > tEnd) continue;
             float3 q = o + d * t - l.pos.xyz;
-            if (abs(dot(q, l.u.xyz)) > l.extra.y || abs(dot(q, l.v.xyz)) > l.extra.y) continue;
+            float hu = l.u.w > 0 ? l.u.w : l.extra.y, hv = l.v.w > 0 ? l.v.w : l.extra.y;
+            if (abs(dot(q, l.u.xyz)) > hu || abs(dot(q, l.v.xyz)) > hv) continue;
             float w = pdfB < 0 ? 1.0 : misWeight(pdfB, lightPdf(l, d, t));
-            sum += min(l.color.rgb / (4 * l.extra.y * l.extra.y), float3(40)) * w;
+            sum += min(l.color.rgb / (4 * hu * hv), float3(40)) * w;
             continue;
         }
         float r = max(l.dir.w, 0.005);
@@ -1973,7 +1974,10 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
         if (t <= 0 || t > tEnd) continue;
         float face = kind == 0 ? smoothstep(l.color.w, l.extra.x, dot(-d, l.dir.xyz)) : 1.0;
         float w = pdfB < 0 ? 1.0 : misWeight(pdfB, lightPdf(l, d, length(oc)));
-        sum += min(l.color.rgb / (PI * r * r) * 0.05, float3(80)) * face * w;
+        // Under a sun and sky a bulb is as bright as its lumens make it; a
+        // set's is a small share of that, so its light never whites out.
+        bool real = u.photo.w > 0.5;
+        sum += min(l.color.rgb / (PI * r * r) * (real ? 1.0 : 0.05), float3(real ? 200 : 80)) * face * w;
     }
     return sum;
 }
@@ -2378,14 +2382,23 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             T *= airT;
             if (inGlass && glassWindow > 0)
                 T *= pow(max(glassColor, float3(1e-4)), float3(windowDepth(h.id == -1 ? glassWindow : h.t, glassWindow)));
+            // Out of doors the air between hides what is far off a little at
+            // a time: some of the light from far ground is the horizon's own,
+            // so land and sky meet in haze and not at a drawn line.
+            float3 look = d;
+            if (h.id != -1 && u.photo.w > 0.5 && u.env.z > 0 && !inGlass && h.t > 40
+                && rnd(rng) > exp((40 - h.t) / 600)) {
+                h.id = -1;
+                look = normalize(float3(d.x, 0.004, d.z));
+            }
             if (h.id == -1) {
                 // Nothing in the way: the light all round, weighed against
                 // the surface behind having sampled it already, or the
                 // plain background.
                 float3 sky = u.background.rgb;
                 if (u.env.z > 0) {
-                    sky = envLook(envMap, d, u);
-                    if (lastPdf > 0) sky *= misWeight(lastPdf, envPdf(d, envTables, u));
+                    sky = envLook(envMap, look, u);
+                    if (lastPdf > 0) sky *= misWeight(lastPdf, envPdf(look, envTables, u));
                     if (soft) { float mx = max(sky.r, max(sky.g, sky.b)); if (mx > clampMax) sky *= clampMax / mx; }
                 }
                 if (soft) Lb += T * sky; else L += T * sky;
@@ -2690,8 +2703,38 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // Light from each light, from a sample on it, through the scene.
             const float back = EPS - gap;
             float3 direct = float3(0);
+            // In a place with many lamps, one of them each time, picked by
+            // how much of its light could reach here and counted for all,
+            // so a house of twenty lamps traces as fast as a room of one.
+            // The sun is always looked for.
+            int chosen = -1;
+            float share = 1;
+            if (u.photo.w > 0.5 && u.counts.y > (bounce == 0 ? 6u : 2u)) {
+                float total = 0, pick = rnd(rng), kept = 0;
+                for (uint li = 0; li < u.counts.y; li++) {
+                    constant Light &l = lights[li];
+                    if (int(l.pos.w) == 2) continue;
+                    LightSample ls = sampleLight(l, p, float2(0.5), far);
+                    float nl = dot(n, ls.wi);
+                    if (nl < -0.3 && m.through <= 0) continue;
+                    float w = max(ls.li.r, max(ls.li.g, ls.li.b)) * max(abs(nl), 0.05);
+                    if (w <= 0) continue;
+                    total += w;
+                    // One pass: each takes the place of the last by its share.
+                    float take = w / total;
+                    if (pick < take) { chosen = int(li); kept = w; pick /= take; }
+                    else pick = (pick - take) / max(1 - take, 1e-6);
+                }
+                if (chosen < 0) chosen = int(u.counts.y);
+                share = total / max(kept, 1e-12);
+            }
             for (uint li = 0; li < u.counts.y; li++) {
                 constant Light &l = lights[li];
+                float all = 1;
+                if (chosen >= 0 && int(l.pos.w) != 2) {
+                    if (int(li) != chosen) continue;
+                    all = share;
+                }
                 // Where the eye first lands, the samples on a light are spread
                 // evenly over it from one sample to the next (a shifted
                 // low-discrepancy sequence), so a soft shadow's edge is a
@@ -2726,7 +2769,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                         + wCoat * pdfGGX(n, v, ls.wi, ac);
                     wl = misWeight(lightPdf(l, ls.wi, ls.dist), pb);
                 }
-                direct += lit * vis * exp(-u.air.x * toLight) * wl * keep;
+                direct += lit * vis * exp(-u.air.x * toLight) * wl * keep * all;
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
@@ -3461,7 +3504,7 @@ kernel void sharpPrep(texture2d<float, access::read> src [[texture(0)]],
 /// surface under it faces another way, stands at another depth or has
 /// another colour (so words, a picture's detail and a texture's grain keep
 /// their edges), and where its brightness differs from the pixel's by more
-/// than the pixels' samples disagree (so an edge the samples agree on, a
+/// than the pixels' samples disagree, `apart` times over (so an edge the samples agree on, a
 /// reflection's outline or a shadow's, stays as sharp as it was traced).
 /// Alpha carries the variance, which every pass narrows.
 kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
@@ -3470,6 +3513,7 @@ kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
                         texture2d<float, access::read> albedo [[texture(3)]],
                         texture2d<float, access::read> guide [[texture(4)]],
                         constant int &step [[buffer(0)]],
+                        constant float &apart [[buffer(1)]],
                         uint2 gid [[thread_position_in_grid]]) {
     uint W = src.get_width(), H = src.get_height();
     if (gid.x >= W || gid.y >= H) return;
@@ -3493,7 +3537,7 @@ kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
             vw += k;
         }
     }
-    float sigma = 4.0 * sqrt(max(v / max(vw, 1e-6), 0.0)) + 1e-5;
+    float sigma = apart * sqrt(max(v / max(vw, 1e-6), 0.0)) + 1e-5;
     if (sigma <= 1e-5 + 1e-7) { dst.write(c0, gid); return; }
     const float k[3] = { 0.375, 0.25, 0.0625 };
     float3 sum = float3(0);
@@ -3536,6 +3580,68 @@ kernel void sharpMerge(texture2d<float, access::read_write> hdr [[texture(0)]],
                        uint2 gid [[thread_position_in_grid]]) {
     if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
     hdr.write(float4(smoothed.read(gid).rgb, hdr.read(gid).a), gid);
+}
+
+/// A place's edges made clean. A pixel that holds a share of two surfaces
+/// is like neither of its neighbours, so the smoothing finds it nothing to
+/// smooth with and it keeps its samples' luck: every wall's edge a dashed
+/// line. But its samples say how much of it each surface fills (their
+/// facings, depths and colours averaged, `guides`), so where a pair of
+/// pixels either side of it mix, by one share, into just what it holds, and
+/// it is noisy, it takes their smoothed light in that share.
+kernel void mendEdges(texture2d<float, access::read> src [[texture(0)]],
+                      texture2d<float, access::write> dst [[texture(1)]],
+                      texture2d<float, access::read> normals [[texture(2)]],
+                      texture2d<float, access::read> albedo [[texture(3)]],
+                      texture2d<float, access::read> moments [[texture(4)]],
+                      constant float &samples [[buffer(0)]],
+                      uint2 gid [[thread_position_in_grid]]) {
+    int W = int(src.get_width()), H = int(src.get_height());
+    if (int(gid.x) >= W || int(gid.y) >= H) return;
+    float4 c = src.read(gid);
+    float4 g0 = normals.read(gid);
+    float3 a0 = albedo.read(gid).rgb;
+    const float3 Y = float3(0.2126, 0.7152, 0.0722);
+    const int2 ways[4] = { int2(1, 0), int2(0, 1), int2(1, 1), int2(1, -1) };
+    float4 m = moments.read(gid);
+    float luck = sqrt(max(m.w - m.z * m.z, 0.0) / max(samples, 1.0));
+    float best = 0.02, share = -1;
+    uint2 one = gid, two = gid;
+    for (int reach = 1; reach <= 2; reach++) {
+        for (int w = 0; w < 4; w++) {
+            int2 p = int2(gid) + ways[w] * reach, q = int2(gid) - ways[w] * reach;
+            if (min(p.x, q.x) < 0 || min(p.y, q.y) < 0 || max(p.x, q.x) >= W || max(p.y, q.y) >= H) continue;
+            float4 gp = normals.read(uint2(p)), gq = normals.read(uint2(q));
+            float3 ap = albedo.read(uint2(p)).rgb, aq = albedo.read(uint2(q)).rgb;
+            // How the two differ, each kind of difference counted alike.
+            float apart = abs(gp.w - gq.w), near = max(min(gp.w, gq.w), 1e-3);
+            float deep = apart > 0.03 * near ? 1.0 / apart : 0.0;
+            float3 dn = gp.xyz - gq.xyz, da = (ap - aq) * 2.0;
+            float span = dot(dn, dn) + dot(da, da) + (deep > 0 ? 1.0 : 0.0);
+            if (span < 0.05) continue;
+            float3 en = g0.xyz - gq.xyz, ea = (a0 - aq) * 2.0;
+            float ez = (g0.w - gq.w) * deep, dz = (gp.w - gq.w) * deep;
+            float t = (dot(en, dn) + dot(ea, da) + ez * dz) / span;
+            if (t < 0.003 || t > 0.997) continue;
+            float3 rn = en - dn * t, ra = ea - da * t;
+            float rz = ez - dz * t;
+            float off = (dot(rn, rn) + dot(ra, ra) + rz * rz) / span;
+            // How far out that could put its light, against how far out its
+            // samples may have.
+            float gap = abs(dot(src.read(uint2(p)).rgb - src.read(uint2(q)).rgb, Y));
+            if (sqrt(off) * gap > luck) continue;
+            if (off < best) { best = off; share = t; one = uint2(p); two = uint2(q); }
+        }
+        if (share >= 0) break;
+    }
+    if (share < 0) { dst.write(c, gid); return; }
+    float3 mixed = src.read(one).rgb * share + src.read(two).rgb * (1 - share);
+    float spread = luck / max(m.z, 1e-6);
+    float by = smoothstep(0.004, 0.02, spread);
+    // Never past what the two sides hold: a gleam along an edge is its own.
+    float lit = dot(c.rgb, Y), most = max(dot(src.read(one).rgb, Y), dot(src.read(two).rgb, Y));
+    by *= 1 - smoothstep(1.5, 3.0, lit / max(most, 1e-6));
+    dst.write(float4(mix(c.rgb, mixed, by), c.a), gid);
 }
 
 // MARK: The view through frosted glass
@@ -3733,6 +3839,20 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
         sc = saturate(sc + n * grain * 0.06 * (0.35 + 2.6 * l * (1 - l)));
     }
     out.write(float4(sc, 1), gid);
+}
+
+/// A picture worked at twice its size brought down to it: each four pixels'
+/// light averaged, as light and not as the numbers it is written in.
+kernel void halve(texture2d<float, access::read> src [[texture(0)]],
+                  texture2d<float, access::write> dst [[texture(1)]],
+                  uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= dst.get_width() || gid.y >= dst.get_height()) return;
+    float3 sum = float3(0);
+    for (uint i = 0; i < 4; i++) {
+        float3 c = src.read(gid * 2 + uint2(i & 1, i >> 1)).rgb;
+        sum += select(pow((c + 0.055) / 1.055, 2.4), c / 12.92, c <= 0.04045);
+    }
+    dst.write(float4(toSRGB(sum * 0.25), 1), gid);
 }
 """#
 

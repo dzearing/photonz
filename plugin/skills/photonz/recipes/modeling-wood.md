@@ -17,7 +17,7 @@ Lay a wood with `set_model`'s `pattern` (or `model_solid`'s) on `raw-wood`:
   `plank`, `wide-plank`, `herringbone`, `chevron`, `basketweave`,
   `versailles`, `block` (end grain). It brings its usual board size; `size`
   after it (metres wide) resizes, `stretch` is lengths to a width.
-- **Where it runs:** `turn` 90 runs boards away from the camera, the look of
+- **Where it runs:** `turn` 90 (beside `pattern`, not in it) runs boards away from the camera, the look of
   most rooms. `start` (`left`, `right`, `back`, `front`, `none`) puts the
   first full board on that wall.
 - **Timbers run themselves.** On a beam, post, rail, leg or frame part a

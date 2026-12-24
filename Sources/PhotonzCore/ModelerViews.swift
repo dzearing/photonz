@@ -222,9 +222,19 @@ extension ModelerViewSettings {
     /// The views saved for `model`, in the order they were saved.
     public func savedViews(for model: UUID) -> [ModelerSavedView] { views[key(model)]?.saved ?? [] }
 
-    public func savedView(named name: String, for model: UUID) -> ModelerSavedView? {
+    /// The same with where the picture of a place is taken from first, as
+    /// "Picture", unless a view was saved under that name.
+    public func savedViews(for model: UUID, picture: ModelerCamera?) -> [ModelerSavedView] {
+        let saved = savedViews(for: model)
+        guard let picture, !saved.contains(where: { Self.folded($0.name) == Self.folded(Self.pictureTitle) }) else { return saved }
+        return [ModelerSavedView(name: Self.pictureTitle, camera: picture)] + saved
+    }
+
+    public static let pictureTitle = "Picture"
+
+    public func savedView(named name: String, for model: UUID, picture: ModelerCamera? = nil) -> ModelerSavedView? {
         let wanted = Self.folded(name)
-        return savedViews(for: model).first { Self.folded($0.name) == wanted }
+        return savedViews(for: model, picture: picture).first { Self.folded($0.name) == wanted }
     }
 
     /// Saves `camera` as `name` for `model`; a name saved before, in any
@@ -254,9 +264,9 @@ extension ModelerViewSettings {
 
     /// What the header's View pull-down wears for `camera`: the standard
     /// view it looks from, else the saved view it stands at, else Custom.
-    public func title(of camera: ModelerCamera, for model: UUID?) -> String {
+    public func title(of camera: ModelerCamera, for model: UUID?, picture: ModelerCamera? = nil) -> String {
         if let view = camera.standardView { return view.title }
-        if let model, let saved = savedViews(for: model).first(where: { $0.camera.isAt(camera) }) { return saved.name }
+        if let model, let saved = savedViews(for: model, picture: picture).first(where: { $0.camera.isAt(camera) }) { return saved.name }
         return Self.customTitle
     }
 

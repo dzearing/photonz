@@ -10,12 +10,12 @@ import Testing
 @Suite("Modeler display modes")
 struct ModelerDisplayTests {
 
-    @Test("Four modes in menu order, each on Control and its own digit")
+    @Test("Five modes in menu order, each on Control and its own digit")
     func modesAndKeys() {
-        #expect(ModelerDisplay.allCases == [.wireframe, .shaded, .textured, .xray])
-        #expect(ModelerDisplay.allCases.map(\.title) == ["Wireframe", "Shaded", "Textured", "X-ray"])
-        #expect(ModelerDisplay.allCases.map(\.keyDigit) == ["1", "2", "3", "4"])
-        #expect(Set(ModelerDisplay.allCases.map(\.symbol)).count == 4)
+        #expect(ModelerDisplay.allCases == [.wireframe, .shaded, .textured, .xray, .rendered])
+        #expect(ModelerDisplay.allCases.map(\.title) == ["Wireframe", "Shaded", "Textured", "X-ray", "Rendered"])
+        #expect(ModelerDisplay.allCases.map(\.keyDigit) == ["1", "2", "3", "4", "5"])
+        #expect(Set(ModelerDisplay.allCases.map(\.symbol)).count == 5)
     }
 
     @Test("An agent may name a mode loosely")
@@ -27,6 +27,7 @@ struct ModelerDisplayTests {
         #expect(ModelerDisplay(named: "x-ray") == .xray)
         #expect(ModelerDisplay(named: "X-ray") == .xray)
         #expect(ModelerDisplay(named: "xray") == .xray)
+        #expect(ModelerDisplay(named: "Render") == .rendered)
         #expect(ModelerDisplay(named: "solid") == nil)
     }
 
@@ -40,6 +41,8 @@ struct ModelerDisplayTests {
         #expect(!ModelerDisplay.shaded.showsHiddenEdges && !ModelerDisplay.textured.showsHiddenEdges)
         #expect(ModelerDisplay.textured.wearsMaterials)
         #expect(!ModelerDisplay.shaded.wearsMaterials)
+        #expect(ModelerDisplay.rendered.isTraced && ModelerDisplay.rendered.wearsMaterials && ModelerDisplay.rendered.drawsFaces)
+        #expect(ModelerDisplay.allCases.filter(\.isTraced) == [.rendered])
         // Wireframe and X-ray are nothing but edges where it matters: Show
         // Edges off cannot take them away. Shaded and Textured follow it.
         for mode in ModelerDisplay.allCases {

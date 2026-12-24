@@ -591,9 +591,11 @@ extension EditorState {
         // would order a fresh render on every redraw for a picture that
         // cannot exist: 95 renders for one new layer, measured on 2026-09-12.
         guard !layer.hasNothingOnIt else { return nil }
-        let hash = layer.hashValue
+        // A place's picture is its light's too.
+        let hash = layer.model?.modeled != nil && document?.hasDaylight == true
+            ? [layer.hashValue, document?.light?.hashValue ?? 0].hashValue : layer.hashValue
         if let cached = thumbnailCache[layer.id], cached.hash == hash { return cached.image }
-        if layer.model != nil, isCanvasResting { return thumbnailCache[layer.id]?.image }
+        if layer.model != nil, canvasRests, modeler != nil { return thumbnailCache[layer.id]?.image }
         guard let doc = document else { return thumbnailCache[layer.id]?.image }
         if !thumbnailsInFlight.contains(hash) {
             let renderer = previewRenderer

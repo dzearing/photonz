@@ -120,9 +120,16 @@ struct ModelerPickInspector: View {
     var body: some View {
         if let modeler = editorState.modeler {
             VStack(alignment: .leading, spacing: 0) {
+                let lamp = ModelerLampRows.picked(modeler), sky = Self.showsSky(modeler)
+                if let lamp {
+                    PropertiesSubsection(id: "modelerLamp", title: "Lamp", note: nil, help: nil, isFirst: true) {
+                        ModelerLampRows(controller: modeler, part: lamp.0, lamp: lamp.1)
+                    }
+                }
+                if sky { skySections(modeler) }
                 if !Self.isEmpty(modeler) {
                     PropertiesSubsection(id: "modelerPick", title: Self.heading(modeler), note: Self.headerName(modeler),
-                                         help: nil, isFirst: true) {
+                                         help: nil, isFirst: lamp == nil && !sky) {
                         rows(modeler)
                     }
                     if case .sculpting(let s) = Self.subject(modeler), s.desk.tool == .mask {
@@ -164,6 +171,41 @@ struct ModelerPickInspector: View {
             }
             .padding(.bottom, 4)
         }
+    }
+
+    /// Nothing picked, with a model to light: the sun and sky it stands in.
+    @MainActor static func showsSky(_ modeler: ModelerController) -> Bool {
+        modeler.layerID != nil && modeler.openPart == nil && !hasPick(modeler) && !isEmpty(modeler)
+    }
+
+    /// Sun and Sky, one switch until it is on, and the camera's Exposure
+    /// under it (`modeler.html`, "Light: a place, a date and a time").
+    @ViewBuilder private func skySections(_ modeler: ModelerController) -> some View {
+        let on = editorState.document?.hasDaylight == true
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text("Sun and Sky").font(.system(size: 11, weight: .semibold))
+                Spacer(minLength: 4)
+                Toggle("Sun and Sky", isOn: Binding(get: { on }, set: { editorState.turnDaylight(on: $0) }))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .playtestControl("Sun and Sky", detail: on ? "on" : "off")
+            }
+            .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+            .padding(.top, 6)
+            if on {
+                SunSkyRows(useThisView: { editorState.run(.modelerUseView) })
+                    .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+                    .padding(.vertical, 6)
+                PropertiesSubsection(id: "exposure", title: "Exposure", note: nil, help: nil, isFirst: false) {
+                    ExposureRows()
+                        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+                        .padding(.vertical, 6)
+                }
+            }
+        }
+        .padding(.bottom, on ? 0 : 4)
     }
 
     /// Whether Details and Finish are unfolded, kept from pick to pick.

@@ -696,3 +696,13 @@ renderer and the modelling view take it with no code of their own.
    rotate, scale, arrays.
 5. Dual contouring for sharp edges in the distance form; booleans between
    bodies through it.
+
+## Sun and Sky, and lamps
+
+Nothing picked, Properties opens with **Sun and Sky** (a switch, Place, Date, Time and its day strip, Weather, North, Use This View) and **Exposure** (Exposure, White, Look): `SunSkyInspector.swift`, shared with the picture's Light section. Display ▸ Rendered (⌃5) shows the model as the picture will be. View ▸ Picture goes back to the picture's own camera.
+
+A lamp is a part (Model ▸ Parts ▸ Add Lamp, or right-click a face). Its rows sit on top of the part's: Kind, Light, Brightness, Warmth.
+
+**Finishes follow their parts.** A drawn surface is named by its part's place in the list (`ModelerAssembly.block`), so `settleModel` first renames every finish, picture and shape key from the old places to the new (`ModelContent.followingParts`). Anything new stored by surface name has to join that function.
+
+A press on the day strip needs the app in front (a SwiftUI gesture), so the journey walk types the time; dragging it is checked by hand or with `"front": true`.

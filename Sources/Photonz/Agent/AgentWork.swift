@@ -137,7 +137,7 @@ enum AgentWork {
             if let moved = UUID(uuidString: call.layer) { editor.selectLayer(moved) }
             return answer
         case .setSound, .addLens, .setEffect, .setSparks, .restyleTitle, .setCaptions, .setClip, .setCamera, .setMask,
-             .setFraming, .setLight, .flyCamera:
+             .setFraming, .setLight, .setDaylight, .flyCamera:
             return try await AgentReelWork.answer(request)
         case .addModel, .addSolid, .modelSolid, .setModel, .extrude, .setDevice, .setBlueprint, .keyPart, .keyShape:
             return try AgentModelWork.answer(request)
@@ -402,6 +402,7 @@ enum AgentWork {
         // so the canvas's caches are left alone, as a finished still
         // (`DocumentRenderer.forStills`).
         let renderer = DocumentRenderer(forStills: true)
+        renderer.looksInPassing = true
         let picture: CGImage?
         if let layerID {
             picture = renderer.render(document, store: editor.store, only: layerID, scale: scale)

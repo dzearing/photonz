@@ -1,0 +1,284 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-room-through-a-day-walk",
+ "seed": "A room lit for its day by hand: Sun and Sky turned on, its weather, time, white and look changed in the panel, a lamp hung at dusk and the picture taken from the view.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 950
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Floor\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.0, 0, 0.0], \"width\": 5.6, \"height\": 4.8}, {\"pushPull\": \"last\", \"distance\": 0.1}, {\"move\": \"last\", \"by\": [0, -0.1, 0], \"whole\": true}], \"name\": \"Room\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Ceiling\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.0, 0, 0.0], \"width\": 5.6, \"height\": 4.8}, {\"pushPull\": \"last\", \"distance\": 0.2}, {\"move\": \"last\", \"by\": [0, 2.7, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Back Wall\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.0, 0, -2.3], \"width\": 5.6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.7}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Right Wall\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.7, 0, 0.0], \"width\": 0.2, \"height\": 4.4}, {\"pushPull\": \"last\", \"distance\": 2.7}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Front Wall\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.0, 0, 2.3], \"width\": 5.6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.7}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall Under Window\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.7, 0, 0.0], \"width\": 0.2, \"height\": 4.4}, {\"pushPull\": \"last\", \"distance\": 0.45}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall Over Window\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.7, 0, 0.0], \"width\": 0.2, \"height\": 4.4}, {\"pushPull\": \"last\", \"distance\": 0.35}, {\"move\": \"last\", \"by\": [0, 2.35, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall Beside Window\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.7, 0, -1.85], \"width\": 0.2, \"height\": 0.7}, {\"pushPull\": \"last\", \"distance\": 1.9}, {\"move\": \"last\", \"by\": [0, 0.45, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall By the Door\", \"group\": \"Shell\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.7, 0, 1.45], \"width\": 0.2, \"height\": 1.5}, {\"pushPull\": \"last\", \"distance\": 1.9}, {\"move\": \"last\", \"by\": [0, 0.45, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "press",
+   "control": "Sun and Sky"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Sun and Sky",
+   "reads": "on"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_daylight",
+   "arguments": "{\"place\": \"Copenhagen\", \"date\": \"2026-09-21\", \"time\": \"15:00\", \"north\": 90, \"view\": {\"eye\": [2.15, 1.45, 1.95], \"target\": [-0.55, 1.05, -1.5], \"fieldOfView\": 58}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"picture\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"rendered\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 8,
+   "onTheClock": true
+  },
+  {
+   "do": "snapshot",
+   "name": "1-rendered-afternoon"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Weather",
+   "at": [
+    "centre"
+   ],
+   "choose": "Overcast"
+  },
+  {
+   "do": "expect",
+   "field": "Weather",
+   "reads": "Overcast"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Weather",
+   "at": [
+    "centre"
+   ],
+   "choose": "Clear"
+  },
+  {
+   "do": "expect",
+   "field": "Weather",
+   "reads": "Clear"
+  },
+  {
+   "do": "focus",
+   "field": "Time"
+  },
+  {
+   "do": "type",
+   "text": "7:10 pm"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "field": "Time Value",
+   "reads": "7:10 PM"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "White",
+   "at": [
+    "centre"
+   ],
+   "choose": "Daylight"
+  },
+  {
+   "do": "expect",
+   "field": "White",
+   "reads": "Daylight"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "White",
+   "at": [
+    "centre"
+   ],
+   "choose": "Auto"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Look",
+   "at": [
+    "centre"
+   ],
+   "choose": "Neutral"
+  },
+  {
+   "do": "expect",
+   "field": "Look",
+   "reads": "Neutral"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Look",
+   "at": [
+    "centre"
+   ],
+   "choose": "Filmic"
+  },
+  {
+   "do": "wait",
+   "seconds": 8,
+   "onTheClock": true
+  },
+  {
+   "do": "snapshot",
+   "name": "2-dusk"
+  },
+  {
+   "do": "press",
+   "control": "Use This View"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_add_lamp\", \"arguments\": {\"kind\": \"pendant\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "field": "Lamp Kind",
+   "reads": "Pendant"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Lamp Kind",
+   "at": [
+    "centre"
+   ],
+   "choose": "Downlight"
+  },
+  {
+   "do": "expect",
+   "field": "Lamp Kind",
+   "reads": "Downlight"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Lamp Kind",
+   "at": [
+    "centre"
+   ],
+   "choose": "Pendant"
+  },
+  {
+   "do": "wait",
+   "seconds": 8,
+   "onTheClock": true
+  },
+  {
+   "do": "snapshot",
+   "name": "3-dusk-lamp-in-hand"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 9,
+   "onTheClock": true
+  },
+  {
+   "do": "snapshot",
+   "name": "4-the-picture"
+  }
+ ]
+}

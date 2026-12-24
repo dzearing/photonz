@@ -33,7 +33,7 @@ struct SceneLightShaftsTests {
     @Test("Shafts and their length are the light's own keyed values, after the set's four")
     func keyedValues() {
         #expect(MotionProperty.shaftProperties == [.lightShafts, .lightShaftLength])
-        #expect(Array(MotionProperty.lightProperties.suffix(2)) == MotionProperty.shaftProperties)
+        #expect(Array(MotionProperty.lightProperties.dropLast(3).suffix(2)) == MotionProperty.shaftProperties)
         for property in MotionProperty.shaftProperties {
             #expect(property.isLight)
             #expect(!property.isAmbience)

@@ -309,7 +309,7 @@ public enum ModelerViewport {
             break
         case .shaded:
             made.faces = shadedFaces(shape, colourHex: look.colourHex, lit: look.lit)
-        case .textured:
+        case .textured, .rendered:
             made.faces = texturedFaces(shape, colourHex: look.colourHex, lit: look.lit, dress: look.dress)
         case .xray:
             made.faces = seeThroughFaces(shape, colourHex: look.colourHex, lit: look.lit, dark: look.dark)

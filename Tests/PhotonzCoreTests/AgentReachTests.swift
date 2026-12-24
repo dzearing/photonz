@@ -316,6 +316,14 @@ struct AgentReachTests {
         LightInspector.swift › Rim Light | set_light.rim
         LightInspector.swift › Rim Colour | set_light.rimColor
         LightInspector.swift › Floor Colour | set_light.floorColor
+        SunSkyInspector.swift › Use This View | command: modeler_use_view
+        SunSkyInspector.swift › Date Value | set_daylight.date
+        SunSkyInspector.swift › Time Value | set_daylight.time
+        SunSkyInspector.swift › North | set_daylight.north
+        SunSkyInspector.swift › Exposure | set_daylight.stops
+        SunSkyInspector.swift › diamond: Button() | set_daylight.seconds
+        SunSkyInspector.swift › Place | set_daylight.place
+        SunSkyInspector.swift › Find a Place | set_daylight.place
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
         FinishPicker.swift › Finish | set_model.material
@@ -541,6 +549,7 @@ struct AgentReachTests {
     /// Every right-click menu, by where its rows are built, and what a person
     /// calls it. A new menu fails until it is named here.
     static let menus: [String: String] = [
+        "SunSkyInspector.swift › body (right-click)": "Exposure, and the day strip under Time",
         "AgentsSettingsSection.swift › row (right-click)": "A Settings ▸ Agents row",
         "AskHistoryCard.swift › body (right-click)": "An Ask history card",
         "AskViews.swift › waitingRow (right-click)": "Ask's waiting row",
@@ -629,6 +638,7 @@ struct AgentReachTests {
     /// Right-click rows not titled with a command's own words: the title as
     /// written, and how an agent reaches it. Same shape as the panel's table.
     static let rowTable = """
+        SunSkyInspector.swift › body (right-click) :: moment.title | set_daylight.time
         AgentsSettingsSection.swift › row (right-click) :: "Copy Setup Command" | leftOut: ask
         EditorState+SolidPlacement.swift › placeSolidRows :: sit | command: sit_on_floor
         ModelPartRows.swift › partRow (right-click) :: MenuToggleNames.layerVisible | model_solid.arrange

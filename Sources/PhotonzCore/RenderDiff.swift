@@ -141,7 +141,7 @@ public enum RenderDiff {
         // the gap it leaves in the beam and the light it bounces reach
         // anywhere (`LitStage`).
         guard !(new.camera?.glows ?? false), !(old.light?.hasShafts ?? false),
-              !(new.light?.hasShafts ?? false), old.light?.real == nil, new.light?.real == nil
+              !(new.light?.hasShafts ?? false), old.light?.isTraced != true, new.light?.isTraced != true
         else { return .full }
 
         var dirty = CGRect.null

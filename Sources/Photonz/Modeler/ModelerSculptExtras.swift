@@ -130,7 +130,7 @@ extension ModelerSculpting {
         let tree = controller.partTree
         let working = Set(controller.openPart.map { [$0] + tree.ancestors(of: $0).map(\.id) } ?? [])
         return tree.all.filter { part in
-            !working.contains(part.id) && !part.selfAndDescendants.contains { $0.plant != nil || working.contains($0.id) }
+            !working.contains(part.id) && !part.selfAndDescendants.contains { $0.growth != nil || working.contains($0.id) }
                 && !(([part] + tree.ancestors(of: part.id)).contains { $0.isGroup && $0.name.hasSuffix(EditorState.copiesEnding) })
         }
     }

@@ -946,6 +946,8 @@ final class ModelerSceneNSView: SCNView {
     private var tracking: NSTrackingArea?
     /// The Sculpt tool has the left button.
     private var isSculpting = false
+    /// The point of the model a right click opened its menu on.
+    private var lampSpot: (point: Vec3, normal: Vec3)?
 
     var controller: ModelerController { stage.controller }
 
@@ -1393,6 +1395,7 @@ final class ModelerSceneNSView: SCNView {
             if !controller.pickedParts.contains(part.id) { controller.pickPart(part.id) }
             for action in controller.partFacts?.actions ?? [] { menu.addItem(actionItem(action)) }
             if !menu.items.isEmpty { menu.addItem(.separator()) }
+            if let lamps = lampItem(r) { menu.addItem(lamps); menu.addItem(.separator()) }
             menu.addItem(deleteItem())
             controller.activate(pane)
             return menu
@@ -1539,6 +1542,10 @@ final class ModelerSceneNSView: SCNView {
             smooth.representedObject = face
             menu.addItem(smooth)
         }
+        if onEdge == nil, session.picker.surface(along: r) != nil, let lamps = lampItem(r) {
+            if !menu.items.isEmpty { menu.addItem(.separator()) }
+            menu.addItem(lamps)
+        }
         // On a face showing a pattern: Position Pattern, SketchUp's
         // Position Texture (`ModelerController+PatternPlace`).
         if session.picker.surface(along: r)?.face != nil, controller.canPositionPattern {
@@ -1567,6 +1574,27 @@ final class ModelerSceneNSView: SCNView {
         guard !menu.items.isEmpty else { return nil }
         controller.activate(pane)
         return menu
+    }
+
+    /// Add Lamp's kinds, for the point of the model under the pointer.
+    private func lampItem(_ r: ModelerRay) -> NSMenuItem? {
+        guard let spot = controller.surfaceUnder(r) else { return nil }
+        lampSpot = spot
+        let item = NSMenuItem(title: "Add Lamp", action: nil, keyEquivalent: "")
+        let kinds = NSMenu(title: "Add Lamp")
+        for kind in LampKind.allCases {
+            let row = NSMenuItem(title: kind.title, action: #selector(addLampFromMenu(_:)), keyEquivalent: "")
+            row.target = self
+            row.representedObject = kind.rawValue
+            kinds.addItem(row)
+        }
+        item.submenu = kinds
+        return item
+    }
+
+    @objc private func addLampFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let kind = LampKind(rawValue: raw), let spot = lampSpot else { return }
+        controller.addLamp(kind, at: spot)
     }
 
     /// The right-click's Delete, on the pick.

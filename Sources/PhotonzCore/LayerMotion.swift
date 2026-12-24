@@ -192,6 +192,13 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// far they reach, 0 to 1. Keyed on the light like the rest.
     case lightShafts
     case lightShaftLength
+    /// The day over a model (`SceneLight.daylight`): the time by the clock
+    /// there, in hours, and the camera's exposure over what it meters, in
+    /// stops. And how bright the light all round a real light's set is
+    /// (`LitEnvironment.intensity`).
+    case lightHour
+    case lightExposure
+    case lightSurround
     /// The five values of its colour grade (`ColorGradeEffect`): warmer or
     /// cooler, greener or more magenta, brighter in stops, punchier, and how
     /// colourful as a percent. Saturation is offered on every picture, the
@@ -283,6 +290,9 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case .lightHaze: "Light haze"
         case .lightShafts: "Light shafts"
         case .lightShaftLength: "Light shaft length"
+        case .lightHour: "Time of day"
+        case .lightExposure: "Exposure"
+        case .lightSurround: "Environment strength"
         case .gradeTemperature: "Temperature"
         case .gradeTint: "Tint"
         case .gradeExposure: "Exposure"
@@ -363,7 +373,11 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
     /// The four values the scene light keys, in the order its section lists
     /// them.
     public static let lightProperties: [MotionProperty] =
-        [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength] + ambienceProperties + shaftProperties
+        [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength] + ambienceProperties + shaftProperties + dayProperties
+
+    /// The day over a model, the camera's exposure of it, and a real light's
+    /// environment.
+    public static let dayProperties: [MotionProperty] = [.lightHour, .lightExposure, .lightSurround]
 
     /// The light's shafts: how strong, and how far they reach.
     public static let shaftProperties: [MotionProperty] = [.lightShafts, .lightShaftLength]
@@ -592,7 +606,8 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
             // The camera's, never a layer's (`SceneCamera.current`).
             return nil
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength,
+             .lightHour, .lightExposure, .lightSurround:
             // The scene light's (`SceneLight.current`).
             return nil
         case .gradeTemperature, .gradeTint, .gradeExposure, .gradeContrast, .gradeSaturation,
@@ -653,8 +668,12 @@ public enum MotionProperty: String, CaseIterable, Hashable, Codable, Sendable {
         case let (.lightSoftness, .number(share)), let (.lightStrength, .number(share)),
              let (.lightWindow, .number(share)), let (.lightShimmer, .number(share)),
              let (.lightBounce, .number(share)), let (.lightHaze, .number(share)),
-             let (.lightShafts, .number(share)), let (.lightShaftLength, .number(share)):
+             let (.lightShafts, .number(share)), let (.lightShaftLength, .number(share)),
+             let (.lightSurround, .number(share)):
             return "\(MotionNumber.text(share * 100))%"
+        case let (.lightHour, .number(hour)): return Daylight.words(hour: hour)
+        case let (.lightExposure, .number(stops)):
+            return "\(stops > 0 ? "+" : "")\(MotionNumber.text(stops)) stops"
         case let (.cropLeft, .number(percent)), let (.cropTop, .number(percent)),
              let (.cropRight, .number(percent)), let (.cropBottom, .number(percent)),
              let (.gradeSaturation, .number(percent)), let (.gradientShift, .number(percent)),
@@ -1859,7 +1878,8 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
                                timing: MotionTiming(startMS: 0, durationMS: 4000),
                                curve: .easeInOut, repeats: plays)
         case .lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
-             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength:
+             .lightWindow, .lightShimmer, .lightBounce, .lightHaze, .lightShafts, .lightShaftLength,
+             .lightHour, .lightExposure, .lightSurround:
             // The light swinging slowly round the set: a quarter turn of
             // angle, or a little higher, softer or darker.
             let now = if case let .number(number) = current ?? .number(0) { number } else { 0.0 }

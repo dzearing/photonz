@@ -473,7 +473,10 @@ final class EditorState {
     /// the model's thumbnails wait (`landStroke`). Drawing two million
     /// triangles for each took every core for seconds after each stroke.
     var canvasRests = false
-    var isCanvasResting: Bool { canvasRests && modeler != nil }
+    /// A place is a photograph that takes a second or two to trace, so the
+    /// canvas behind the modelling view leaves the chip to that view's own
+    /// and is drawn as it closes.
+    var isCanvasResting: Bool { modeler != nil && (canvasRests || document?.hasDaylight == true) }
     /// The model this modelling view began: until the view closes its layer
     /// is kept on the picture as it grows (`ModelerPlacement.fitted`).
     @ObservationIgnored var modelBegunHere: UUID?
@@ -557,6 +560,10 @@ final class EditorState {
     /// I dragged it" stops being a feeling and becomes a rate. Ignored by
     /// observation so counting costs no view rebuild.
     @ObservationIgnored private(set) var canvasFrameCount = 0
+
+    /// A hand is dragging the time of day along its strip: places are traced
+    /// quickly until it lets go (`SunSkyInspector`).
+    @ObservationIgnored var dayInHand = false
 
     /// The moment of a recording the picture on the canvas was drawn at, and
     /// the document it was drawn from, which is not always where the playhead
@@ -7310,7 +7317,8 @@ final class EditorState {
         // Playing or under a hand, a scene lit by a real light is traced more
         // cheaply, so the picture keeps moving; stopped, the same moment is
         // drawn again at the canvas's look (`DocumentRenderer.realLightQuality`).
-        let moving = isDocumentPlaying || inPassing
+        // So is a day dragged along its strip (`SunSkyInspector`).
+        let moving = isDocumentPlaying || inPassing || dayInHand
         scheduler.submit(document, store: pictures, stamp: moment, contentScale: contentScale,
                          colorSpace: colors, tag: askedTag, inPassing: inPassing, moving: moving)
     }

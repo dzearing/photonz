@@ -1,7 +1,7 @@
 {
   "about": "The walk check: the lean set of end-to-end walks the go loop runs between tasks after a task lands code (queue/bin/walk-check.sh), and what Scripts/playtest-all.sh runs with no walk named. At most `ceiling` walks, held by WalkCheckSetTests in Scripts/test.sh. A walk earns a place here only as a journey a person takes through one surface that no unit or render test can follow, or as the walk that caught a real bug no test covers yet. Everything else a walk could check belongs in a unit or render test. Chosen 2026-12-16 (task walk-testing-takes-minutes-not-hours-a-lean-set); the sort of every other walk, with its reason, is in queue/audits/2026-12-16-walk-sort.json.",
   "ceiling": 60,
-  "folderCeiling": 1336,
+  "folderCeiling": 1335,
   "walks": [
     {
       "walk": "panel-shows-what-is-picked-walk",
@@ -252,6 +252,11 @@
       "walk": "modeler-parts-find-hinge-walk",
       "surface": "Modeler",
       "why": "A model's parts worked by a person: found by name in Layers under an open timeline, picked, hinged with two clicks and swung, then undone."
+    },
+    {
+      "walk": "modeler-room-through-a-day-walk",
+      "surface": "Modeler",
+      "why": "Lighting a room by hand: Sun and Sky switched on, weather, time, white and look changed in the panel, a lamp hung at dusk, the picture taken from the view."
     }
   ]
 }

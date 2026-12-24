@@ -1080,6 +1080,8 @@ public struct AgentModelerCall: Hashable, Sendable {
     /// A plant grown as a part, or a plant part changed
     /// (`AgentPlant.swift`); its own call, without steps.
     public var plant: AgentPlantCall?
+    /// A lamp built as a part (`AgentLampCall`), in place of steps.
+    public var lamp: AgentLampCall?
 
     public init(layer: String? = nil, steps: [ModelerStep] = [], colorHex: String? = nil, frame: CGRect? = nil,
                 name: String? = nil, material: NaturalMaterial?? = nil) {
@@ -1218,6 +1220,7 @@ extension AgentTools {
             "group": ["type": "string", "description": "With part: the group a new part goes in, made if the model has none of that name (Ground Floor, Roof)."],
             "arrange": arrangeProperty,
             "plant": AgentPlantCall.property,
+            "lamp": AgentLampCall.property,
         ]))
 
     static func modelerRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -1241,7 +1244,14 @@ extension AgentTools {
             }
             guard list.isEmpty else { return fail("a plant grows on its own: leave steps out, and model anything else in a call of its own.") }
         }
-        guard !list.isEmpty || !call.arrange.isEmpty || call.plant != nil else {
+        if let said = args["lamp"] {
+            switch AgentLampCall.parse(said) {
+            case .success(let lamp): call.lamp = lamp
+            case .failure(let error): return fail(error.message)
+            }
+            guard list.isEmpty, call.plant == nil else { return fail("a lamp is built on its own: leave steps and plant out, and model anything else in a call of its own.") }
+        }
+        guard !list.isEmpty || !call.arrange.isEmpty || call.plant != nil || call.lamp != nil else {
             return fail("say steps: a list of draw, line, erase, delete, split, pushPull, offset, move, rotate, scale and followPath steps (or arrange, for parts).")
         }
         for (i, item) in list.enumerated() {

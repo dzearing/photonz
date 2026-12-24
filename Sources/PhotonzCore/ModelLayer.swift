@@ -104,6 +104,23 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// keyed to move (set_model floor), as `SolidPrimitive.standsOnFloor`
     /// says for a solid made from numbers. Nil stands it where it is laid.
     public var standsOnFloor: Bool?
+    /// Where the photograph of it is taken from while the document has a sun
+    /// and sky (`SceneLight.daylight`), in the model's own metres. Nil is
+    /// the view it opens at.
+    public var placeCamera: ModelerCamera?
+    /// Its box on the canvas before the sun and sky opened its picture to
+    /// the whole canvas, to go back to.
+    public var frameBeforeDaylight: CGRect?
+
+    /// The frame for a layer shown as `shown` once its model, edited, stands
+    /// in `box`. A place is a
+    /// picture taken from a camera, so building more of it never moves its
+    /// frame, only the box it goes back to without a sky.
+    public mutating func settled(in box: CGRect, shown: CGRect, isPlace: Bool) -> CGRect {
+        guard isPlace else { return box }
+        if frameBeforeDaylight != nil { frameBeforeDaylight = box }
+        return shown
+    }
 
     public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil,
                 worn: [ModelWorn]? = nil, primitive: SolidPrimitive? = nil) {

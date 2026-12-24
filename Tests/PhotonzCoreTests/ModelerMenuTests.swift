@@ -54,7 +54,7 @@ struct ModelerMenuTests {
     func everyGreyRowSaysWhy() {
         // Live whenever the view is up.
         let always: Set<AppCommandID> = [.modelerPickMode, .modelerRoundCorners, .modelerKeepLevel, .modelerLeaveCopy,
-                                           .modelerLeaveOutline, .modelerBrush]
+                                           .modelerLeaveOutline, .modelerBrush, .modelerAddLamp]
         for row in ModelerMenu.rows {
             guard let id = row.command else { continue }
             #expect((row.need != nil) != always.contains(id), "\(row.title)")

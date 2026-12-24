@@ -34,11 +34,13 @@ struct SceneLightKeysTests {
     func theFourValues() {
         #expect(MotionProperty.lightProperties == [.lightAngle, .lightAltitude, .lightSoftness, .lightStrength,
                                                   .lightWindow, .lightShimmer, .lightBounce, .lightHaze,
-                                                  .lightShafts, .lightShaftLength])
+                                                  .lightShafts, .lightShaftLength,
+                                                  .lightHour, .lightExposure, .lightSurround])
         for property in MotionProperty.lightProperties {
             #expect(property.isLight)
             #expect(!property.isCamera)
-            #expect(property.title.hasPrefix("Light "))
+            // The day's are the sky's, the camera's and the set's: named for them.
+            #expect(property.title.hasPrefix("Light ") || MotionProperty.dayProperties.contains(property))
             #expect(PropertyPicker.group(.motion(property)) == "Light")
         }
         #expect(!MotionProperty.cameraDepth.isLight)

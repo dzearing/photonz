@@ -828,7 +828,7 @@ final class RealLightMemo: @unchecked Sendable {
 
     func trace(_ scene: LitScene, size: CGSize, quality: LightTransport.Quality, finished: Bool,
                pictures: [String: CGImage], meshes: [String: LitMesh] = [:],
-               depths: Bool = false) -> LightTransport.Frame? {
+               depths: Bool = false, givesUp: (@Sendable () -> Bool)? = nil) -> LightTransport.Frame? {
         let lane = finished ? finishedLane : canvasLane
         if !finished { canvasTracing(true) }
         lane.lock.lock()
@@ -840,8 +840,10 @@ final class RealLightMemo: @unchecked Sendable {
         // export is one long job, and a moving car's triangles, 100 MB a
         // frame, were all still held at its end (119 GB, 2026-12-19).
         let frame = autoreleasepool {
-            lane.tracer()?.render(scene, size: size, quality: quality,
-                                  pictures: pictures, meshes: meshes, depths: depths)
+            let tracer = lane.tracer()
+            tracer?.givesUp = givesUp
+            defer { tracer?.givesUp = nil }
+            return tracer?.render(scene, size: size, quality: quality, pictures: pictures, meshes: meshes, depths: depths)
         }
         // Under a lock of its own: `lock` is held by `letGo` while it waits
         // for this tracer, so taking it here, with the lane held, stopped both.

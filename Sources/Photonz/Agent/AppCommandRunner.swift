@@ -464,6 +464,9 @@ extension EditorState {
                 modeler.change { _ = $0.startDividePicked() }
             }
         case .modelerMakeSharp: modeler?.softenPicked(nil)
+        case .modelerUseView: useModelerView()
+        case .holdExposure: holdExposure(document?.light?.photo?.ev == nil)
+        case .modelerAddLamp: if let kind = call.word("kind").flatMap(LampKind.init(named:)) { modeler?.addLamp(kind) }
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
         case .modelerShell: modeler?.shell(call.amount("thickness"))
         case .modelerEditPart:
@@ -858,6 +861,9 @@ extension EditorState {
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
+        case .modelerUseView: return modeler?.layerID != nil
+        case .modelerAddLamp: return modeler != nil && call.word("kind").flatMap(LampKind.init(named:)) != nil
+        case .holdExposure: return document?.hasDaylight ?? false
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false
         case .modelerShell: return modeler?.session.shellFaces != nil
         case .modelerEditPart, .modelerShowOnlyThis, .modelerSetHinge:
@@ -904,7 +910,7 @@ extension EditorState {
         case .modelerView:
             guard let modeler, let name = call.word("view") else { return false }
             return ModelerStandardView(named: name) != nil
-                || modeler.layerID.flatMap { modelerView.savedView(named: name, for: $0) } != nil
+                || modeler.layerID.flatMap { modelerView.savedView(named: name, for: $0, picture: modeler.pictureCamera) } != nil
         case .modelerProjection, .modelerFrameAll: return modeler != nil
         case .modelerLayout:
             guard modeler != nil else { return false }

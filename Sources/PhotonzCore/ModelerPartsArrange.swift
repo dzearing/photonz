@@ -55,6 +55,7 @@ extension ModelerPartTree {
             made.component = row.component
             made.place = row.place
             made.plant = row.plant
+            made.lamp = row.lamp
             if let kids = row.children {
                 made.body = nil
                 var list: [ModelerPart] = []

@@ -411,6 +411,7 @@ struct ModelerCommandParityTests {
         .modelerEditPart: "opens a part", .modelerShowOnlyThis: "what is shown", .modelerSetHinge: "its own window (ModelerPartHingeTests)",
         .group: "arrange's (ModelerPartsArrangeTests)", .ungroup: "arrange's (ModelerPartsArrangeTests)",
         .makeComponent: "arrange's (ModelerPartsArrangeTests)", .makeUnique: "arrange's (ModelerPartsArrangeTests)",
+        .modelerAddLamp: "both go through the one lamp call (EditorState.modelLamp)",
     ]
 
     @Test("Every Model menu command has a case here, or makes no step")

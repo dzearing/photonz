@@ -78,7 +78,7 @@ extension ModelerController {
               modeled.parts != nil else { return DrawnSurroundings() }
         if openPart != nil, view.hidesRestOfModel { return DrawnSurroundings() }
         let all = modeled.partTree.parts
-        let plants = Set(all.filter { $0.plant != nil }.map(\.id))
+        let plants = Set(all.filter { $0.growth != nil }.map(\.id))
         guard !plants.isEmpty else { return DrawnSurroundings(body: surroundings?.body) }
         let carried = carrying?.parts ?? []
         let key = SurroundingsKey(modeled: modeled, openPart: openPart, carried: carried)
@@ -95,7 +95,7 @@ extension ModelerController {
     /// The plant parts picked whole, or inside a group picked whole.
     var pickedPlants: Set<UUID> {
         guard !pickedParts.isEmpty else { return [] }
-        return Set(pickedParts.flatMap { partTree.parts(in: $0) }.filter { $0.plant != nil }.map(\.id))
+        return Set(pickedParts.flatMap { partTree.parts(in: $0) }.filter { $0.growth != nil }.map(\.id))
     }
 
     /// Hands the session the parts round the body, so a shape drawn on one

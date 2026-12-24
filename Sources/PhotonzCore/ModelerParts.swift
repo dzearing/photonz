@@ -89,6 +89,9 @@ public struct ModelerPart: Hashable, Codable, Sendable, Identifiable {
     /// (`PlantGrowth.swift`): wherever the model is drawn the box is swapped
     /// for the plant. Nil is a part drawn as its body.
     public var plant: PlantSpec?
+    /// A lamp built in the part's body, the box it fills, the same way
+    /// (`LampFixture.swift`): its bulb lights the model under a sun and sky.
+    public var lamp: LampSpec?
 
     public init(id: UUID = UUID(), name: String, body: ModelRef) {
         self.id = id

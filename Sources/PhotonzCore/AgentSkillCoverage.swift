@@ -32,9 +32,11 @@ public enum AgentSkillCoverage {
     /// the same day for skin, horns, spikes and the order a sculpt is finished
     /// in, and by 1,900 on 2026-12-22 for sculpting from references (gather,
     /// measure, stand up, compare), and by 1,300 on 2026-12-23 for pressing a
-    /// picture, regions and inserted parts; what an agent
+    /// picture, regions and inserted parts, and by 3,000 on 2026-12-24 for one
+    /// new kind of work with its own recipe (daylight, lamps and exposure);
+    /// what an agent
     /// reads at once is held by the two budgets above.
-    public static let wholeBudgetBytes = 135_500
+    public static let wholeBudgetBytes = 138_500
 
     /// The skill's text an agent can read: `SKILL.md` first, then every
     /// recipe (`recipes/*.md`), as one string for the checks.

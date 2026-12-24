@@ -38,16 +38,19 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
     /// What it is made of: each key holds a real material and the run
     /// between two keys dissolves one into the next (`ModelerPartLooks.swift`).
     case material
+    /// How bright a lamp burns (`LampSpec.level`), in percent: 0 off, 100
+    /// full on. On a group, every lamp in it.
+    case light
 
     /// Whether it moves, turns, sizes or fades the part (its pose), rather
     /// than changing what it wears.
-    public var poses: Bool { self != .color && self != .material }
+    public var poses: Bool { self != .color && self != .material && self != .light }
 
     /// What it is when nothing keys it.
     public var rest: Double {
         switch self {
         case .moveX, .moveY, .moveZ, .turn, .color, .material: 0
-        case .size, .opacity: 100
+        case .size, .opacity, .light: 100
         }
     }
 
@@ -62,6 +65,7 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
         case .opacity: "Opacity"
         case .color: "Colour"
         case .material: "Material"
+        case .light: "Light"
         }
     }
 
@@ -72,7 +76,7 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
         case .moveX, .moveY, .moveZ: .depth
         case .turn: .rotation
         case .size: .scale
-        case .opacity, .material: .opacity
+        case .opacity, .material, .light: .opacity
         case .color: .color
         }
     }
@@ -82,6 +86,7 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
         guard value.isFinite else { return "\(rawValue) takes a number." }
         switch self {
         case .opacity where !(0...100).contains(value): return "opacity runs 0 to 100, not \(value)."
+        case .light where !(0...100).contains(value): return "light runs 0 (off) to 100 (full on), not \(value)."
         case .size where value <= 0: return "size is a percent above 0: 100 is as built."
         default: return nil
         }
@@ -274,8 +279,23 @@ extension ModeledSolid {
     /// or the rest value when nothing keys it.
     public func partValue(_ part: UUID, _ property: ModelerPartProperty, atMS ms: Int, cycleMS: Int) -> Double {
         guard let motion = partMotion(part, property), case let .number(n) = motion.value(atMS: ms, cycleMS: cycleMS)
-        else { return property.rest }
+        else { return property == .light ? (partTree.node(part)?.lamp?.level ?? 1) * 100 : property.rest }
         return n
+    }
+
+    /// Every lamp's dimmer where its keys, or the nearest group's round it,
+    /// put it at `ms`.
+    mutating func dimLamps(atMS ms: Int, cycleMS: Int) {
+        let keyed = Set((partKeys ?? []).filter { $0.property == .light }.map(\.part))
+        guard !keyed.isEmpty else { return }
+        var tree = partTree
+        for part in tree.parts where part.lamp != nil {
+            guard let owner = [part.id].first(where: keyed.contains)
+                    ?? tree.ancestors(of: part.id).reversed().map(\.id).first(where: keyed.contains) else { continue }
+            let level = partValue(owner, .light, atMS: ms, cycleMS: cycleMS) / 100
+            _ = tree.update(part.id) { $0.lamp?.level = min(max(level, 0), 1) }
+        }
+        partTree = tree
     }
 
     /// The pose `node`'s own keys give it at `ms`; nil when nothing keys it.
@@ -330,6 +350,7 @@ extension Layer {
         // (`ModelerPartLooks.swift`).
         let looks = modeled.partLooks(atMS: ms, cycleMS: cycleMS)
         modeled.shownLooks = looks.isEmpty ? nil : looks
+        modeled.dimLamps(atMS: ms, cycleMS: cycleMS)
         content.modeled = modeled
         var shown = self
         shown.model = content

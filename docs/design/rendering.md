@@ -171,3 +171,15 @@ maths for the chip.
 
 Held by `LitBackdropTests`, `LitBackdropRenderTests` and `LitBackdropPerfTests`.
 A camera under the floor still sees the floor's dark underside.
+
+## Places: a model by daylight and lamplight
+
+With `SceneLight.daylight` set (Sun and Sky), a solid modelled here is a **place**: its layer is a photograph path traced from `ModelContent.placeCamera`, with open ground and sky all round (`DocumentRenderer+Place.swift`). Other layers composite over it as over any picture; a document with no daylight never enters this path.
+
+- **Units.** Light is in thousands of cd/m² (radiance 1 = 1000). `LightTransport.photographed` multiplies every light by the exposure before tracing, so the trace always works near picture brightness.
+- **Sun and sky.** `SunPosition` (sun and moon from place, date, time) and `SkyModel` (clear, hazy, overcast, twilight, night) are pure PhotonzCore. The sun is a disc of its real size, so shadows soften with distance.
+- **Camera.** `LitPhoto` holds stops, held EV, white and look. Unset, a 72 line picture is traced first and metered (`Meter`): the log mean between the tenth and ninetieth percentiles, and the light's colour divided by the surface's.
+- **Lamps.** `ModelerPart.lamp` (`LampSpec`) fills the part's box by rule (`LampFixture`), and `LitMesh.lighting` swaps the box for the fixture and hands back its lights. Over two lights, each look picks one by its share.
+- **Clean edges.** Places of up to 2.4 megapixels are traced at twice the size with a quarter of the samples (same rays) and halved in linear light. Bounced light is smoothed apart from the surface's own colour, twice as wide as sharp light (`apart`).
+- **Who draws what.** `PlaceMemo` keeps the last six. The canvas traces 40 samples at 1280; `finishesRealLight` stills trace 512, film frames 128, an agent's looks 96. While the modelling view is up the canvas rests, and Display ▸ Rendered (`renderedView`) traces rough, clear, then sharp, giving up the moment the view moves.
+- **A layer drawn alone** (thumbnail, drag sprite, copy) keeps the document's light when it is a place; without it the picture came out white.
