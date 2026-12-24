@@ -59,7 +59,9 @@
         })
         .catch(function () { send.disabled = false; said.textContent = 'Could not send. Try again.'; });
     });
-    row.appendChild(mark); row.appendChild(send); row.appendChild(said);
+    // A still has no moments to mark.
+    if (o.media) row.appendChild(mark);
+    row.appendChild(send); row.appendChild(said);
     wrap.appendChild(ta); wrap.appendChild(row); wrap.appendChild(sent);
     wrap.pending = function () { return ta.value.trim(); };
     return wrap;

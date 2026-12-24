@@ -42,3 +42,4 @@ __pycache__/
 Vendor/llama-server/b*/
 Vendor/uv/[0-9]*/
 .model-eval/
+queue/pictures/private/

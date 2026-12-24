@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonz · pictures</title>
+<link rel="stylesheet" href="/shared/photonz-ds.css">
+<style>
+  /* Page-local, prefixed `pc-`. Stills from queue/pictures/ (picture-add.mjs):
+     one subject at a time, every version of it, any two slid over each other. */
+  #pictures .pc-wrap{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:var(--gap);align-items:start}
+  #pictures .pc-side{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:calc(100vh - 90px);min-height:0}
+  #pictures .pc-search{font:inherit;font-size:12.5px;padding:6px 9px;border-radius:7px;border:1px solid var(--line-soft);background:var(--panel);color:var(--ink)}
+  #pictures .pc-list{overflow:auto;min-height:0;border:1px solid var(--line-soft);border-radius:var(--r4);background:var(--panel-2)}
+  #pictures .pc-group{font-size:11px;font-weight:650;line-height:1.35;color:var(--dim);padding:10px 12px 6px}
+  #pictures .pc-row{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;
+    border-top:1px solid var(--line-soft);padding:7px 12px;cursor:pointer;color:var(--ink)}
+  #pictures .pc-row:hover{background:var(--panel)}
+  #pictures .pc-row[aria-current="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+  #pictures .pc-row img{width:64px;height:44px;object-fit:cover;border-radius:4px;background:#000;display:block}
+  #pictures .pc-rt{font-size:12.5px;font-weight:600;line-height:1.3;display:block}
+  #pictures .pc-rm{font-size:11px;color:var(--faint);display:block;margin-top:2px}
+  #pictures .pc-view{min-width:0;display:flex;flex-direction:column;gap:10px}
+  #pictures .pc-stage{position:relative;background:#111;border-radius:var(--r4);overflow:hidden;height:calc(100vh - 330px);min-height:300px;touch-action:none;user-select:none}
+  #pictures .pc-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+  #pictures .pc-stage.slide{cursor:ew-resize}
+  #pictures .pc-line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+  #pictures .pc-tag{position:absolute;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.66);border-radius:999px;padding:3px 10px;pointer-events:none}
+  #pictures .pc-tag.l{left:10px} #pictures .pc-tag.r{right:10px}
+  #pictures .pc-bar{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+  #pictures .pc-bar select,#pictures .pc-bar button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--line-soft);background:var(--panel);color:var(--ink)}
+  #pictures .pc-bar button{cursor:pointer}
+  #pictures .pc-bar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  #pictures .pc-keys{font-size:11px;color:var(--faint);margin-left:auto}
+  #pictures .pc-strip{display:flex;gap:8px;overflow-x:auto;padding:2px}
+  #pictures .pc-v{flex:0 0 132px;font:inherit;text-align:left;background:var(--panel-2);border:1px solid var(--line-soft);border-radius:8px;padding:5px;cursor:pointer;color:var(--ink)}
+  #pictures .pc-v[aria-current="true"]{outline:2px solid var(--accent);outline-offset:-1px}
+  #pictures .pc-v img{width:100%;height:78px;object-fit:cover;border-radius:4px;display:block;background:#000}
+  #pictures .pc-v b{display:block;font-size:12px;font-weight:600;margin-top:4px}
+  #pictures .pc-v span{font-size:11px;color:var(--faint)}
+  #pictures .pc-title{font-size:16px;font-weight:660;margin:0;color:var(--ink)}
+  #pictures .pc-says{font-size:13.5px;color:var(--ink);line-height:1.5;margin:0;max-width:80ch}
+  #pictures .pc-credit{font-size:11.5px;color:var(--faint);margin:0}
+  #pictures .pc-task{font:inherit;font-size:12.5px;color:var(--accent);cursor:pointer;background:none;border:0;padding:0;text-align:left}
+  #pictures details summary{font-size:12.5px;color:var(--accent);cursor:pointer}
+  #pictures .pc-empty{color:var(--dim);font-size:13px;padding:12px}
+  @media (max-width:760px){#pictures .pc-wrap{grid-template-columns:1fr}#pictures .pc-side{position:static;max-height:34vh}#pictures .pc-stage{height:52vh}}
+</style>
+</head>
+<body class="page">
+<main class="stage">
+<section class="screen on" id="pictures">
+  <div class="scen-head"><span class="pip" style="background:var(--accent)"></span><h2>Pictures</h2><span class="k">· how the work looks, version by version</span></div>
+  <div class="pc-wrap">
+    <div class="pc-side">
+      <input class="pc-search" id="pc-search" type="search" placeholder="Find a picture or task" aria-label="Find a picture or task">
+      <div class="pc-list" id="pc-list"><p class="pc-empty">Loading…</p></div>
+    </div>
+    <div class="pc-view" id="pc-view"></div>
+  </div>
+</section>
+</main>
+<script src="/shared/media-notes.js"></script>
+<script>
+(function () {
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function img(v, alt) { var i = document.createElement('img'); i.src = '/pictures/' + encodeURI(v.file); i.alt = alt || ''; i.draggable = false; return i; }
+  function when(iso) { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  var listEl = document.getElementById('pc-list'), view = document.getElementById('pc-view'), search = document.getElementById('pc-search');
+  var subjects = [], cur = null, left = 0, right = 0, mode = 'slide', cut = 0.5;
+
+  function group(all) {
+    var by = {}, out = [];
+    all.forEach(function (p) {
+      var k = (p.task || '') + '\n' + p.of;
+      if (!by[k]) { by[k] = { key: k, of: p.of, task: p.task, taskTitle: p.taskTitle, versions: [], at: '' }; out.push(by[k]); }
+      by[k].versions.push(p);
+      if (p.added > by[k].at) by[k].at = p.added;
+    });
+    // The photograph aimed at reads last, after our own versions.
+    out.forEach(function (s) {
+      s.versions.sort(function (a, b) { return (a.kind === 'reference') - (b.kind === 'reference') || a.added.localeCompare(b.added); });
+      s.ours = s.versions.filter(function (v) { return v.kind !== 'reference'; });
+    });
+    // Tasks by their newest picture, and a task's subjects kept together.
+    var newest = {};
+    out.forEach(function (s) { var t = s.task || ''; if (!newest[t] || s.at > newest[t]) newest[t] = s.at; });
+    return out.sort(function (a, b) {
+      return newest[b.task || ''].localeCompare(newest[a.task || '']) || (a.task || '').localeCompare(b.task || '') || b.at.localeCompare(a.at);
+    });
+  }
+  function latest(s) { return s.ours[s.ours.length - 1] || s.versions[s.versions.length - 1]; }
+  function shown() {
+    var q = search.value.trim().toLowerCase();
+    return subjects.filter(function (s) {
+      return !q || [s.of, s.task, s.taskTitle].concat(s.versions.map(function (v) { return v.says; })).some(function (x) { return x && x.toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+  function renderList() {
+    listEl.textContent = '';
+    var list = shown(), last = null;
+    if (!list.length) { listEl.appendChild(el('p', 'pc-empty', subjects.length ? 'Nothing matches.' : 'No pictures yet.')); return; }
+    list.forEach(function (s) {
+      if (s.task !== last) { listEl.appendChild(el('div', 'pc-group', s.taskTitle || s.task || 'Other')); last = s.task; }
+      var row = el('button', 'pc-row');
+      if (s === cur) row.setAttribute('aria-current', 'true');
+      row.appendChild(img(latest(s)));
+      var t = el('span');
+      t.appendChild(el('span', 'pc-rt', s.of));
+      t.appendChild(el('span', 'pc-rm', s.ours.length + (s.ours.length === 1 ? ' version' : ' versions') + ' · ' + when(latest(s).made || s.at)));
+      row.appendChild(t);
+      row.addEventListener('click', function () { open(s); });
+      listEl.appendChild(row);
+    });
+  }
+  function open(s) {
+    cur = s; cut = 0.5;
+    right = s.versions.indexOf(latest(s)); left = 0;
+    try { history.replaceState(null, '', '#' + encodeURIComponent(s.versions[0].file)); } catch (e) {}
+    renderList(); render();
+  }
+  function render() {
+    var s = cur, a = s.versions[left], b = s.versions[right], two = left !== right && mode === 'slide';
+    // A note being written is carried over, not lost, when the version changes.
+    var old = view.querySelector('textarea'), draft = old ? old.value : '', wasOpen = Boolean(view.querySelector('details[open]')), of = view.dataset.key;
+    view.textContent = ''; view.dataset.key = s.key;
+    view.appendChild(el('h3', 'pc-title', s.of));
+    var stage = el('div', 'pc-stage' + (two ? ' slide' : ''));
+    stage.appendChild(img(b, s.of + ', ' + b.version));
+    if (two) {
+      var over = img(a, s.of + ', ' + a.version), line = el('div', 'pc-line');
+      stage.appendChild(over); stage.appendChild(line);
+      stage.appendChild(el('span', 'pc-tag l', a.version));
+      var place = function (x) { cut = Math.max(0, Math.min(1, x)); over.style.clipPath = 'inset(0 ' + (100 - cut * 100) + '% 0 0)'; line.style.left = cut * 100 + '%'; };
+      place(cut);
+      var drag = function (e) { var r = stage.getBoundingClientRect(); place((e.clientX - r.left) / r.width); };
+      stage.addEventListener('pointerdown', function (e) { stage.setPointerCapture(e.pointerId); drag(e); });
+      stage.addEventListener('pointermove', function (e) { if (e.buttons & 1) drag(e); });
+    }
+    stage.appendChild(el('span', 'pc-tag r', b.version));
+    view.appendChild(stage);
+    if (s.versions.length > 1) {
+      var bar = el('div', 'pc-bar');
+      [['slide', 'Compare'], ['one', 'One picture']].forEach(function (m) {
+        var c = el('button', null, m[1]); c.setAttribute('aria-pressed', String(mode === m[0]));
+        c.addEventListener('click', function () { mode = m[0]; render(); }); bar.appendChild(c);
+      });
+      if (mode === 'slide') {
+        var lab = el('label', null, 'Against '), sel = el('select');
+        s.versions.forEach(function (v, i) { var o = el('option', null, v.version); o.value = i; sel.appendChild(o); });
+        sel.value = left;
+        sel.addEventListener('change', function () { left = Number(sel.value); render(); });
+        lab.appendChild(sel); bar.appendChild(lab);
+      }
+      bar.appendChild(el('span', 'pc-keys', (mode === 'slide' ? 'Drag across the picture · ' : '') + '← → version · ↑ ↓ subject'));
+      view.appendChild(bar);
+      var strip = el('div', 'pc-strip');
+      s.versions.forEach(function (v, i) {
+        var t = el('button', 'pc-v'); if (i === right) t.setAttribute('aria-current', 'true');
+        t.appendChild(img(v)); t.appendChild(el('b', null, v.version)); t.appendChild(el('span', null, v.kind === 'reference' ? 'What we aim for' : when(v.made || v.added)));
+        t.addEventListener('click', function () { right = i; render(); });
+        strip.appendChild(t);
+      });
+      view.appendChild(strip);
+    }
+    view.appendChild(el('p', 'pc-says', b.says));
+    if (b.credit) view.appendChild(el('p', 'pc-credit', b.credit));
+    if (s.task) {
+      var tb = el('button', 'pc-task', 'Open the task');
+      tb.addEventListener('click', function () { parent.postMessage({ photonzNav: 'dashboard@tasks/' + s.task }, '*'); });
+      view.appendChild(tb);
+    }
+    var nb = el('details'); nb.appendChild(el('summary', null, 'Leave a note'));
+    nb.appendChild(PhotonzNotes.box({ where: 'picture', ref: b.file, title: s.of + ', ' + b.version, task: s.task || null,
+      placeholder: 'What works or what is wrong, in your words: "the wall looks too yellow".' }));
+    if (draft && of === s.key) { nb.querySelector('textarea').value = draft; }
+    nb.open = wasOpen && of === s.key;
+    view.appendChild(nb);
+  }
+  search.addEventListener('input', renderList);
+  document.addEventListener('keydown', function (e) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') || !cur || e.metaKey || e.ctrlKey || e.altKey) return;
+    var list = shown(), i = list.indexOf(cur), n = cur.versions.length;
+    if (e.key === 'ArrowRight' && right < n - 1) { right++; render(); }
+    else if (e.key === 'ArrowLeft' && right > 0) { right--; render(); }
+    else if (e.key === 'ArrowDown' && list[i + 1]) open(list[i + 1]);
+    else if (e.key === 'ArrowUp' && i > 0) open(list[i - 1]);
+    else return;
+    e.preventDefault();
+  });
+  fetch('/api/pictures', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (all) {
+    subjects = group(all); renderList();
+    if (!subjects.length) return;
+    var want = decodeURIComponent((location.hash || '').slice(1));
+    open(subjects.filter(function (s) { return s.versions.some(function (v) { return v.file === want; }); })[0] || subjects[0]);
+  }).catch(function () { listEl.textContent = ''; listEl.appendChild(el('p', 'pc-empty', 'Could not read the pictures list.')); });
+  window.__holdReload = function () { return Array.prototype.some.call(document.querySelectorAll('textarea'), function (t) { return t.value.trim(); }); };
+})();
+</script>
+</body>
+</html>

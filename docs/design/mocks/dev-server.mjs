@@ -390,6 +390,42 @@ async function serveReels(req, res, url) {
   return createReadStream(file).pipe(res);
 }
 
+// Stills, version by version (queue/pictures/, made by queue/bin/picture-add.mjs).
+// private/ (never in git: reference photographs) is listed with the rest.
+async function servePictures(req, res, url) {
+  const dir = join(QUEUE_DIR, 'pictures');
+  if (url === '/api/pictures') {
+    const list = [], titles = {};
+    const title = (id) => {
+      if (!(id in titles)) {
+        titles[id] = null;
+        for (const pri of ['p0-critical', 'p1-high', 'p2-normal', 'p3-low']) {
+          try { titles[id] = JSON.parse(readFileSync(join(QUEUE_DIR, 'tasks', pri, id + '.json'), 'utf8')).title; break; } catch {}
+        }
+      }
+      return titles[id];
+    };
+    for (const sub of ['', 'private']) {
+      try {
+        for (const p of JSON.parse(await readFile(join(dir, sub, 'pictures.json'), 'utf8'))) {
+          const file = sub ? `private/${p.file}` : p.file;
+          try { statSync(join(dir, file)); } catch { continue; }
+          list.push({ ...p, file, ...(/^[a-z0-9-]+$/.test(p.task || '') ? { taskTitle: title(p.task) } : {}) });
+        }
+      } catch (e) { if (e.code !== 'ENOENT') { res.writeHead(500); return res.end('unreadable list'); } }
+    }
+    res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
+    return res.end(JSON.stringify(list));
+  }
+  let name;
+  try { name = decodeURIComponent(url.slice('/pictures/'.length)); } catch { name = ''; }
+  if (!/^(private\/)?[a-z0-9_-][a-z0-9._-]*\.jpg$/i.test(name)) { res.writeHead(400); return res.end('no'); }
+  try {
+    const buf = await readFile(join(dir, name));
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=3600' });
+    return res.end(buf);
+  } catch { res.writeHead(404); return res.end('not found'); }
+}
 // Notes the user writes while watching or listening (Reels and Listen pages):
 // plain words, optionally pinned to a moment ("[0:13] an extra beat"). Asked
 // for on 2026-11-29: buttons alone could not say "the whistle is off key" or
@@ -401,7 +437,7 @@ export function feedbackLine(v, now = new Date()) {
   const text = typeof v.text === 'string' ? v.text.trim().slice(0, 4000) : '';
   if (!text) return null;
   const clean = (x, n) => (typeof x === 'string' ? x.slice(0, n) : null);
-  return { t: now.toISOString(), where: v.where === 'listen' ? 'listen' : 'reel', ref: clean(v.ref, 300), title: clean(v.title, 300),
+  return { t: now.toISOString(), where: v.where === 'listen' || v.where === 'picture' ? v.where : 'reel', ref: clean(v.ref, 300), title: clean(v.title, 300),
     side: v.side === 'A' || v.side === 'B' ? v.side : null, task: /^[a-z0-9-]{3,80}$/.test(v.task || '') ? v.task : null, text };
 }
 async function serveFeedback(req, res) {
@@ -423,7 +459,7 @@ async function serveFeedback(req, res) {
   }
   await appendFile(join(QUEUE_DIR, 'listening', 'notes.jsonl'), JSON.stringify(line) + '\n');
   if (line.task) {
-    const what = `${line.where === 'listen' ? 'Listen round' : 'Reel'} "${line.title || line.ref}"${line.side ? `, take ${line.side}` : ''}`;
+    const what = `${line.where === 'listen' ? 'Listen round' : line.where === 'picture' ? 'Picture' : 'Reel'} "${line.title || line.ref}"${line.side ? `, take ${line.side}` : ''}`;
     const q = join(QUEUE_DIR, 'bin', 'queue.mjs');
     const cwd = join(QUEUE_DIR, '..');
     execFile('node', [q, 'log', line.task, `USER NOTE on ${what}: ${line.text}`], { cwd }, () => {
@@ -445,6 +481,7 @@ const server = http.createServer(async (req, res) => {
   // Reels (queue/reels/): the list and the videos, with byte ranges so a
   // <video> can seek and Safari will play at all.
   if (url === '/api/reels' || url.startsWith('/reels/')) return serveReels(req, res, url);
+  if (url === '/api/pictures' || url.startsWith('/pictures/')) return servePictures(req, res, url);
   if (url === '/api/media-note' && req.method === 'POST') return serveFeedback(req, res);
   if (url === '/api/listen' || url === '/api/listen/vote' || url === '/api/listen/dismiss' || url.startsWith('/listen/')) return serveListening(req, res, url);
   if (url.startsWith('/api/')) return handleApi(req, res, url);
