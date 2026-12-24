@@ -3,13 +3,13 @@
   "title": "Parts in the modelling view: a dragged row scrolls the Layers list, and leaving a part lets go of it",
   "goal": "Two rough edges left by the parts work. Dragging a part row toward the top or bottom edge of the Layers pane does not scroll the list, so a row cannot be dropped into a group scrolled out of sight. And after Escape leaves a part, that part stays picked (its row lit and its faces outlined), so the next shape drawn at the top level is highlighted beside it.",
   "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 60,
+  "priority": "p1-high",
+  "seq": 253,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T09:35:02.165Z",
-  "updated": "2026-12-20T14:20:00.592Z",
+  "updated": "2026-12-24T20:19:49.201Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed from groups-and-components-in-the-modelling-view-sepa pass 3 (2026-12-16). Row drag lives in Sources/Photonz/Modeler/ModelPartRows.swift (regroupDrag); leaving a part in ModelerController+Parts.swift.",
@@ -43,6 +43,18 @@
     {
       "t": "2026-12-20T14:20:00.591Z",
       "note": "seq 70 -> 60"
+    },
+    {
+      "t": "2026-12-24T20:19:49.021Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:19:49.111Z",
+      "note": "seq 60 -> 253"
+    },
+    {
+      "t": "2026-12-24T20:19:49.200Z",
+      "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
     }
   ]
 }

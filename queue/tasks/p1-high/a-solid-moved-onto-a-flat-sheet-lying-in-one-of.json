@@ -3,13 +3,13 @@
   "title": "A solid moved onto a flat sheet lying in one of its faces merges with it instead of overlapping",
   "goal": "In the modelling view, a lone flat face (a triangle closed beside a box, a shape drawn on the ground) and a solid whose face is moved into the same plane over it end up as two faces drawn in the same place, flickering, and a click picks only one. SketchUp merges them. Make the two become one face (or the move cut the sheet where the solid covers it), so what is drawn is what is clicked.",
   "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 90,
+  "priority": "p1-high",
+  "seq": 256,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:40:34.958Z",
-  "updated": "2026-12-20T14:20:00.735Z",
+  "updated": "2026-12-24T20:19:50.019Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the closeLoop tool added to Tests/PhotonzCoreTests/ModelerCombination.swift (task edges-that-close-an-area-make-a-face-sketchup-st, 2026-12-17). Shrunk run: box | 4 | [split(id(22), from: (0,1,2), to: (2,1,2)), line(id(22), points: [(2,0,2), (3.05,0.5,2), (2,1,2)]), line(id(42), points: [(2.35,0.17,2), (2.35,0.83,2)]), transformSolid(id(22), move((0.3,0,0)))] | face 42 cannot be clicked (a click on it picks face(22)). The sheet is its own copy of the box edge it closed against (ModelerCloseLoops.swift ownCopy), so it is a separate piece and transformSolid moves the box over it. Related: a second loop drawn against such a sheet falls back to loose lines because the copy lies exactly on the solid edge (the tracer sees two edges in one place).",
@@ -38,6 +38,18 @@
     {
       "t": "2026-12-20T14:20:00.734Z",
       "note": "seq 100 -> 90"
+    },
+    {
+      "t": "2026-12-24T20:19:49.838Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:19:49.928Z",
+      "note": "seq 90 -> 256"
+    },
+    {
+      "t": "2026-12-24T20:19:50.018Z",
+      "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
     }
   ]
 }

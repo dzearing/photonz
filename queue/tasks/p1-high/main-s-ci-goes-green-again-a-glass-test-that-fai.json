@@ -1,16 +1,18 @@
 {
   "id": "main-s-ci-goes-green-again-a-glass-test-that-fai",
-  "title": "Main's checks finish green on GitHub, and the full test run is quick again here",
-  "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next modeler release would too. Most runs now simply run out of their 30 minutes, because the suite grew from 14,756 to 20,052 tests; the same growth makes every commit here wait about 8 to 10 minutes instead of 2. Make the suite quick, then fix the few tests that still fail.",
+  "title": "Main's checks finish green on GitHub",
+  "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next one would too. Once the test run is quick again, fix the few tests that still fail there and get three green runs in a row.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 10,
+  "seq": 55,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-24T20:11:52.976Z",
-  "deps": [],
+  "updated": "2026-12-24T20:19:48.382Z",
+  "deps": [
+    "the-full-test-run-is-quick-again-on-this-mac-and"
+  ],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).\n\nFolded 2026-12-21 from scripts-test-sh-takes-about-2-minutes-again-not: The full suite runs before every commit and CLAUDE.md promises about 2 minutes, but on 2026-12-16 a warm run took 622 s (89 s of build, then about 8.9 minutes of tests: 17,141 in the main run, 1,687, 419, 113 and 54 in the others). Dozens of suites each report about 455 s because they wait on the same contended pool the whole run. Find where the time went since 2026-10-30 (123 to 128 s for 14,756 tests) and bring a warm run back to about 2 minutes without dropping coverage. Found while timing the lean walk set (walk-testing-takes-minutes-not-hours-a-lean-set). The walk work added four quick tests; it did not cause this. Log of the run: suite phases print 'Test run with N tests ... passed after S seconds'.",
   "acceptance": [
@@ -19,15 +21,10 @@
     "A CI run on main finishes green",
     "The recording file writer tests (RecordingFileWriterTests.swift:89 and :250) pass on three GitHub runs of main in a row, or are shown to fail only for a reason a test can wait out, with the run ids (folded from main-goes-green-again-ci-slice-2-stops-running-o)",
     "No slice hits the 30 minute limit on three runs of main in a row, with the slowest tests on the runner and their times named in the audit",
-    "Measure a warm Scripts/test.sh three times and name the suites and phases that take the time, with numbers in an audit (folded from scripts-test-sh-takes-about-2-minutes-again-not)",
-    "Move or shrink what grew: shared setup per suite, smaller inputs, stopwatch suites that wait less, as CLAUDE.md asks for any test over ten seconds (folded from scripts-test-sh-takes-about-2-minutes-again-not)",
-    "A warm run measures about 2 minutes three times running, or CLAUDE.md states the real figure and why it cannot be smaller (folded from scripts-test-sh-takes-about-2-minutes-again-not)",
-    "No test is skipped or deleted to get there unless its check moves somewhere cheaper (folded from scripts-test-sh-takes-about-2-minutes-again-not)",
     "LitStageFloorStandTests solidWordsStandTheFloorAtTheirOwnFoot (line 128) passes on the runner; it failed in three finished runs in a row on 2026-12-21 (50761227123, 50807528396, 50817675788)",
     "BusyVideoSizeTests passes on the runner and in ten full runs here, or says what tolerance a busy Mac needs and why (folded from find-out-why-a-busy-mp4-export-test-misses-its-w)",
     "The one blank caption preview of 2026-12-04 is explained if it is ever seen again; not worth chasing on its own (folded from the-caption-preview-s-word-is-found-by-the-legib)",
-    "A release goes out with its tests run, not skipped",
-    "A push that changes only queue records or docs no longer cancels the checks running on a code change (66 of the 87 runs cancelled from 2026-12-19 to 2026-12-22 were replaced by such a push); tests that read the queue folder still run somewhere"
+    "A release goes out with its tests run, not skipped"
   ],
   "log": [
     {
@@ -111,17 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-24T20:11:52.975Z",
-      "note": "... 15 earlier entries elided",
-      "elided": 15
-    },
-    {
-      "t": "2026-12-15T13:43:56.540Z",
-      "note": "seq 210 -> 320"
-    },
-    {
-      "t": "2026-12-15T14:06:48.194Z",
-      "note": "2026-12-15 run 49536350895 (commit 23b100634): slice 1 red on LightTransportPerfTests.swift:30 aPreviewFrameAt1080pStaysInsideItsBudget (stopwatch on the runner); slice 3 red on ModelerViewportPerfTests.swift:550 'Four 4K blueprints add under 1 ms' (cost 1.705 ms) and ModelerFuzzTests.swift:341 pushPulls 199 > 200; slice 2 parked in VideoExportBudgetTests.scrollingText / RecordingFileWriterTests.smallerFiles / BusyVideoSizeTests.aRecordingsWeighIsWhatLands until the 30 minute timeout. The fuzz floor is not a bug: the count varies per process (216 to 236 for slice 0 here across three runs), the sweep runner lowered that floor to 150 with a comment. The two stopwatch budgets and the parked slice are left to this task."
+      "t": "2026-12-24T20:19:48.381Z",
+      "note": "... 17 earlier entries elided",
+      "elided": 17
     },
     {
       "t": "2026-12-15T16:19:58.111Z",
@@ -510,6 +499,14 @@
     {
       "t": "2026-12-24T20:11:52.974Z",
       "note": "seq 5 -> 10"
+    },
+    {
+      "t": "2026-12-24T20:19:48.290Z",
+      "note": "seq 10 -> 55"
+    },
+    {
+      "t": "2026-12-24T20:19:48.380Z",
+      "note": "manager pass 2026-12-24: split. Making the run quick and stopping record pushes from cancelling checks went to the-full-test-run-is-quick-again-on-this-mac-and (seq 10), which this now depends on. This half moves behind the user's four modelling reports, because it had grown to 14 items and would have held them back for days."
     }
   ]
 }

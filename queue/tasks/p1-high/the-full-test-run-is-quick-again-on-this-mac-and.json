@@ -1,0 +1,35 @@
+{
+  "id": "the-full-test-run-is-quick-again-on-this-mac-and",
+  "title": "The full test run is quick again on this Mac, and a push of queue records no longer cancels the checks on a code change",
+  "goal": "Every change waits for the full test run before it is saved, and that run has grown from about 2 minutes to over 16. It holds back every fix the user is waiting for. Make it quick again without checking less, and stop the loop from cancelling its own checks on GitHub.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 10,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:19:48.024Z",
+  "updated": "2026-12-24T20:19:48.204Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Split by the manager pass 2026-12-24 out of main-s-ci-goes-green-again-a-glass-test-that-fai, whose checklist covered two different jobs. This is the half that slows every other task; the GitHub half depends on it. It was first folded there from scripts-test-sh-takes-about-2-minutes-again-not (622 s on 2026-12-16); the digest measured 16.6 minutes on 2026-12-24.\n\nMeasured 2026-12-24: the header of Scripts/test-weights.tsv says 2026-10-26 and 98 lines are in it (a few added since, last touched 2026-12-19); Tests/ declares 1,972 types whose name ends in Tests. None of the RealLight* or Sculpt* suites is listed. The file says unlisted suites weigh a small default, so the slices and the side by side processes are dealt as if the heaviest new suites were nearly free. That this unbalances them is a deduction, not measured. Re-measuring is the cheap first step, before shrinking anything.\n\nIn GitHub run 51638371643 nearly every test in a slice reports about 1,600 to 1,760 s, tiny ones included, so those times are waiting, not work. Take a suite's time from a run on its own or from Scripts/test-weights.sh, never from the full run.\n\nCancelled runs: .github/workflows/ci.yml has cancel-in-progress true for every push to main, and the loop pushes records minutes after each code commit (66 of 87 cancelled runs from 2026-12-19 to 2026-12-22). A paths-ignore on its own would also stop the tests that read queue/, so keep those somewhere.",
+  "acceptance": [
+    "Measure a warm Scripts/test.sh three times on a quiet Mac and name the suites and phases that take the time, with numbers in an audit (folded from scripts-test-sh-takes-about-2-minutes-again-not)",
+    "The suite weights are measured again with Scripts/test-weights.sh and cover the sculpting, modelling and real light suites; a check says so when a suite over ten seconds has no weight",
+    "Move or shrink what grew: shared setup per suite, smaller inputs, stopwatch suites that wait less, as CLAUDE.md asks for any test over ten seconds; SculptTextureTests noSpurRolled, which held the core tests for several minutes on 2026-12-24, is one of them",
+    "A warm run measures about 2 minutes three times running, or CLAUDE.md states the real figure and why it cannot be smaller",
+    "No test is skipped or deleted to get there unless its check moves somewhere cheaper, and the audit gives the number of tests before and after",
+    "A push that changes only queue records or docs no longer cancels the checks running on a code change; tests that read the queue folder still run somewhere",
+    "Audit written under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:19:48.026Z",
+      "note": "created (manager)"
+    },
+    {
+      "t": "2026-12-24T20:19:48.203Z",
+      "note": "seq 4130 -> 10"
+    }
+  ]
+}

@@ -3,13 +3,13 @@
   "title": "A swept moulding is a solid like any other: pick it, move, rotate, copy and erase it by hand",
   "goal": "After Follow Path makes a moulding, a handrail or a pipe, a person can click it with Select to pick it, move, rotate or scale it, copy it, and erase it with the Eraser or Delete, as they can any push-pulled solid. Today the only way to get rid of one by hand is Undo.",
   "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 30,
+  "priority": "p1-high",
+  "seq": 252,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:30:28.119Z",
-  "updated": "2026-12-16T13:20:42.855Z",
+  "updated": "2026-12-24T20:19:48.935Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the (slices 1 to 5). Sweeps live in ModelerBody.sweeps beside the B-rep faces (Sources/PhotonzCore/ModelerSweep.swift, ModelerSweepHandles.swift); ModelerPicker.sweep(along:) already finds one under a ray and Select already shows its handles (ModelerSession+Pen.swift, Reshaping a sweep), but the pick set, ModelerTransform and the Eraser only know faces, edges and drawn paths. Moving a sweep is ModelerSweep with its path moved by a transform (path points, handles, helix centre and axis), the profile unchanged in its frame.",
@@ -26,6 +26,18 @@
     {
       "t": "2026-12-16T13:20:42.854Z",
       "note": "seq 25 -> 30"
+    },
+    {
+      "t": "2026-12-24T20:19:48.759Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:19:48.846Z",
+      "note": "seq 30 -> 252"
+    },
+    {
+      "t": "2026-12-24T20:19:48.934Z",
+      "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
     }
   ]
 }

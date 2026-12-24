@@ -24,7 +24,7 @@
       "children": [],
       "spec": {
         "mocks": [
-          "pages/modeler.html: the modelling view with its viewport header, display modes, four-up layout, the modelling tool bar (10 tools) and the panel while modelling. The tool bar built today holds 16 tools in one flat row (queue/audits/2026-12-15-follow-blend-8-mixed-hover-sc.png); the-modelling-mock-plans-the-car-toolset-before adds the grouped tool bar, cage editing, curves, the parts list and surface checks to the page."
+          "pages/modeler.html: the modelling view with its viewport header, display modes, four-up layout, the modelling tool bar (10 tools) and the panel while modelling. The tool bar built today holds 18 tools in one flat row (queue/audits/2026-12-24-offset-on-rounded-box-report.png); the-modelling-mock-plans-the-car-toolset-before adds the grouped tool bar, cage editing, curves, the parts list and surface checks to the page."
         ],
         "competitors": [
           "SketchUp: draw on faces, push-pull, inference snapping, typed sizes; the workflow to match and beat",
@@ -39,6 +39,7 @@
         "The viewport can be set up like a pro 3D app: standard views, perspective or flat, one or four viewports, and Wireframe, Shaded, Textured and X-ray modes, each switching in one frame and holding 60 fps on a 20k face model",
         "What the modelling view shows in Textured is what the real-light picture and video show: under 2 per cent mean pixel difference on the same model and camera, measured",
         "Round things stay round, booleans and fillets on curved solids stay watertight (the part 2 test set), and sculpting holds 60 fps on 200k triangles",
+        "What is there works before anything is added: every tool on the modelling tool bar gives the result a person sees it should on a shape already rounded, cut or pushed (measured from the visible faces), nothing drawn over the model drifts from it by more than a point while it turns, and a fresh tester going through every tool finds no fault that is not already fixed or filed",
         "The user has watched a workflow video of a real modelling session and seen at least three showcase objects built only with the modeler, judged sharp at full size"
       ]
     },

@@ -3,13 +3,13 @@
   "title": "Find out whether a full size export of a lit 3D film still fills memory or keeps the app busy after it ends",
   "goal": "On 2026-12-19 a 30 second lit film held about 20 GB of memory while it exported and kept the app busy for minutes afterwards. A fix has landed since, and a small draft export now behaves. Nobody has yet checked the film that showed the problem, at full size.",
   "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 170,
+  "priority": "p1-high",
+  "seq": 258,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T19:48:47.872Z",
-  "updated": "2026-12-21T16:53:07.038Z",
+  "updated": "2026-12-24T20:19:50.552Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-19 finishing draft 4 of the private 3D ad (35 modelled parts plus lamps and 75 small balls, 900 frames, 1080p, full quality, 41.6 min). After the export tool answered, `ps -p <probe> -o pcpu,rss` read 99 to 100 percent and 20,851,344 KB resident; footprint 11 GB, still 6.5 GB two minutes later when the CPU finally dropped to 0.3 percent. `sample` showed one cooperative thread wholly in objc_autoreleasePoolPop > -[SCNNode dealloc] > -[SCNGeometry dealloc] > -[SCNMaterial dealloc] > -[SCNMaterialProperty dealloc] > _CFXNotificationRemoveObservers. Likely cause, not proved by a fix: every frame's SceneKit nodes are autoreleased on the export's own job and the pool only drains when the whole export returns; each material's release then searches every remaining observer, so the cost grows with the square of the frames. An autoreleasepool round each frame's draw (EditorState+VideoExport.swift, DocumentFrames.fetched and writeVideoUnswapped) is the first thing to try. queue/bin/memory-guard.sh kills at 24 GB, so a longer film would be killed. May also be part of why the export is slow.",
@@ -53,6 +53,18 @@
     {
       "t": "2026-12-21T16:53:07.037Z",
       "note": "seq 180 -> 170"
+    },
+    {
+      "t": "2026-12-24T20:19:50.371Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:19:50.463Z",
+      "note": "seq 170 -> 258"
+    },
+    {
+      "t": "2026-12-24T20:19:50.551Z",
+      "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
     }
   ]
 }
