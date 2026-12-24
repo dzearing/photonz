@@ -25305,3 +25305,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Found on the way: adding, removing or moving a part shifted every finish onto the wrong part. Fixed for finishes, shown pictures and shape keys (`ModelerPartFinishes.swift`).
 - Design: `docs/design/rendering.md` (Places) and `docs/design/modeler.md` (Sun and Sky, and lamps).
 - Next, same task: ten renders beside ten photographs judged blind (before and after), a 1080p timing, the day in pictures, the reel, the eval brief and the audit.
+
+## 2026-12-24: the full test run is 3 minutes 40 instead of 17 and a half
+
+- Measured warm and quiet: 1,055 s before, 220, 216 and 224 s after. 20,608 tests before, 20,612 after, none removed. The time had gone into unoptimised sculpting and modelling code on every core (core suites 978 s, now about 33) and then into real light on the graphics chip.
+- The engine and tests are optimised in the debug build (`Package.swift`; the app target is not). A cold build is longer for it. Tests that measure a patch of real light wear `.filmFrameLight`. `Scripts/test.sh` runs the serialized suites in three processes and the stopwatch suites one at a time, and says so when a run is half as long again as usual.
+- Weights re-measured, 192 suites. `Scripts/test-weights.sh --check` (40 s) names a heavy suite with no weight; the daily pass runs it.
+- GitHub: a push of queue records or docs alone no longer starts, or cancels, CI. `records.yml` runs the tests that read them.
+- Gotcha: optimised frames are large, and the app's worker threads have 512 KB of stack. A recursive function over `Layer` keeps its big locals in a helper that is not inlined (`ComponentInstances.swift`).
+- Open: once in seven runs two real light pictures came out wrong while the chip was busy, and it did not come back in ten tries at it or four more full runs. `RealLightMemo.trace` now logs a frame that could not be traced.

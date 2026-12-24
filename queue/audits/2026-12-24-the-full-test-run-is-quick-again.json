@@ -1,0 +1,98 @@
+{
+ "feature": "The full test run takes 3 minutes 40 instead of 17 and a half",
+ "epic": "unmanned-loop",
+ "task": "the-full-test-run-is-quick-again-on-this-mac-and",
+ "summary": "Every change waits for the whole test run before it is saved. That wait was 1,055 seconds and is now 216 to 224, with no test removed. On GitHub, a push of queue records or docs no longer starts or cancels the checks on a code change. Two minutes was not reached: what is left is the graphics chip drawing at full tilt, and CLAUDE.md says so.",
+ "setup": "Nothing to turn on. It is the build and the test scripts, not the app.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Run Scripts/test.sh in the repo with nothing else working the Mac. It ends green in under four minutes."
+  },
+  {
+   "do": "Run Scripts/test-weights.sh --check. In about 40 seconds it says whether any suite over ten seconds has no weight."
+  },
+  {
+   "do": "On GitHub, open Actions after the loop saves a queue record. A run called Records starts, and the CI run on the last code change carries on."
+  }
+ ],
+ "measured": {
+  "columns": [
+   "Phase, warm and quiet, seconds",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "Whole run",
+    "1,055",
+    "220, 216, 224"
+   ],
+   [
+    "Core suites",
+    "978",
+    "32 to 34"
+   ],
+   [
+    "One-at-a-time suites (one process before, three after)",
+    "589",
+    "158 for the longest"
+   ],
+   [
+    "Everything else",
+    "626",
+    "100 to 115"
+   ],
+   [
+    "Heavy suites",
+    "160",
+    "80 to 91"
+   ],
+   [
+    "Stopwatch suites",
+    "59",
+    "51"
+   ],
+   [
+    "Processor seconds used",
+    "10,985",
+    "about 700"
+   ],
+   [
+    "Tests",
+    "20,608",
+    "20,612"
+   ]
+  ]
+ },
+ "slowest_before": [
+  "SculptTextureTests noSpurRolled 973 s, rollIsSmooth 744 s, rolls 722 s, all waiting for cores as well as working",
+  "Real light suites, 438 s one test at a time with the graphics chip about 75 per cent busy"
+ ],
+ "slowest_now": [
+  "BusyVideoSizeTests 40.6",
+  "LightTransportPerfTests 39.2 (18 alone)",
+  "ModelerCombinationTests 30.2",
+  "RealLightSteadyTests 22.3",
+  "DaylightRenderTests 21.7",
+  "FrostedGlassLookTests 16.7",
+  "TextRevealUnclippedTests 16.4"
+ ],
+ "changed": [
+  "The engine and the tests are compiled optimised in the debug build. The app target is not.",
+  "Tests that measure the light or colour of a patch trace a finished still with 48 samples in place of 192. Every one was compared with its full quality reading: within about 1 per cent, up to 3 on dark gloss. Two cuts that moved a reading further were put back.",
+  "The steady camera test compares with 128 samples in place of 256, which can only read as more flicker.",
+  "Sparks and light budgets time five rounds in place of seven. The movie test clip waits half a millisecond between frames in place of five.",
+  "Speed budgets were measured again for optimised code and are tighter. They run one at a time: beside each other a model frame read 127 ms, and 20.6 alone.",
+  "Suite weights measured again: 192 suites, sculpting, modelling and real light among them."
+ ],
+ "evaluate": [
+  "Is under four minutes short enough, or is it worth checking less on every change?"
+ ],
+ "rough": [
+  "Two minutes is not reached. The chip is full for about 155 s across some hundred suites, and the stopwatch suites need 51 s alone.",
+  "Once in seven full runs two real light pictures came out wrong while the chip was busy. It could not be made to happen again in ten tries and the cause is not known. A frame that cannot be traced is now logged, and the note is on the task for GitHub's checks.",
+  "A cold build is slower now that it is optimised: 346 s on this Mac, and longer on GitHub, where the job limit went from 55 to 90 minutes.",
+  "Main is still red on GitHub. Its failing test belongs to the next task."
+ ]
+}

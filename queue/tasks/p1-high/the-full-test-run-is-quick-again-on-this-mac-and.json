@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:19:48.024Z",
-  "updated": "2026-12-24T20:19:48.204Z",
+  "updated": "2026-12-24T21:47:18.357Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split by the manager pass 2026-12-24 out of main-s-ci-goes-green-again-a-glass-test-that-fai, whose checklist covered two different jobs. This is the half that slows every other task; the GitHub half depends on it. It was first folded there from scripts-test-sh-takes-about-2-minutes-again-not (622 s on 2026-12-16); the digest measured 16.6 minutes on 2026-12-24.\n\nMeasured 2026-12-24: the header of Scripts/test-weights.tsv says 2026-10-26 and 98 lines are in it (a few added since, last touched 2026-12-19); Tests/ declares 1,972 types whose name ends in Tests. None of the RealLight* or Sculpt* suites is listed. The file says unlisted suites weigh a small default, so the slices and the side by side processes are dealt as if the heaviest new suites were nearly free. That this unbalances them is a deduction, not measured. Re-measuring is the cheap first step, before shrinking anything.\n\nIn GitHub run 51638371643 nearly every test in a slice reports about 1,600 to 1,760 s, tiny ones included, so those times are waiting, not work. Take a suite's time from a run on its own or from Scripts/test-weights.sh, never from the full run.\n\nCancelled runs: .github/workflows/ci.yml has cancel-in-progress true for every push to main, and the loop pushes records minutes after each code commit (66 of 87 cancelled runs from 2026-12-19 to 2026-12-22). A paths-ignore on its own would also stop the tests that read queue/, so keep those somewhere.",
@@ -30,6 +30,19 @@
     {
       "t": "2026-12-24T20:19:48.203Z",
       "note": "seq 4130 -> 10"
+    },
+    {
+      "t": "2026-12-24T20:23:40.223Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-24T20:43:44.733Z",
+      "note": "baseline, warm, quiet Mac: 1055 s wall, 10,985 CPU s, 20,608 tests, green. Core run 978 s (SculptTextureTests noSpurRolled alone 973), rest 626, serial 589, heavy 160, stopwatch 59. Every core is full throughout: it is work, not dealing. Trying an optimised test build."
+    },
+    {
+      "t": "2026-12-24T21:47:18.356Z",
+      "note": "270 s green (from 1055): engine modules and tests compiled optimised (Package.swift), CPU 10,985 s to 665 s; optimised code found a real stack overflow in ComponentInstances sync (5 groups deep on a pool thread), fixed with a test; real-light suites that measure averages trace film-frame samples; stopwatch run one test at a time, budgets retightened. Next: weights re-measured, GitHub cancelling, the serial run's 200 s of graphics-chip work."
     }
-  ]
+  ],
+  "started": "2026-12-24T20:23:40.222Z"
 }

@@ -296,3 +296,12 @@ it read 6.6 to 7.0 (2.0 to 2.1x), the chart 18.6 to 23.1, and five of five runs
 passed. The chart and the alignment guide re-measure (pure CPU work, which was
 judged against the GPU ruler) take it; every stopwatch suite passed with all
 cores busy.
+
+## 2026-12-24: the stopwatch budgets are for optimised code
+
+The engine is compiled optimised in the debug build from this day, so readings
+before it are not comparable. The rulers went from 4.5 ms to 1.2
+(`CPUYardstick`, `PerfClock`) and the budgets came down with them: the brush
+grid 950 ms to 28.4, one megapixel of WebP 1,250 and 820 to 31 and 250, a play
+tick 2.6 to 0.5, a hover pick 12 to 0.08. A shipped app was always optimised:
+nothing here makes the app itself faster.

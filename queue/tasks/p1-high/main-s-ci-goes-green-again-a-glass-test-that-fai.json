@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-24T20:19:48.382Z",
+  "updated": "2026-12-24T22:36:54.950Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,13 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-24T20:19:48.381Z",
-      "note": "... 17 earlier entries elided",
-      "elided": 17
-    },
-    {
-      "t": "2026-12-15T16:19:58.111Z",
-      "note": "2026-12-15 local full Scripts/test.sh, cage-by-hand runner, code paths untouched: ModelerBoxPickTests 'A box over 10,000 faces picks inside a 60 fps frame (16 ms)' window read 16.34 ms in the stopwatch phase (13.27 alone, 18.63 in a filtered parallel run): a 16 ms budget with about 2 ms of headroom, new 2026-12-15 03:09. AlignmentRedragPerfTests p95 63.0 ms against 61.7 in the stopwatch phase, 34.0 against 60 alone."
+      "t": "2026-12-24T22:36:54.949Z",
+      "note": "... 18 earlier entries elided",
+      "elided": 18
     },
     {
       "t": "2026-12-15T16:28:57.255Z",
@@ -507,6 +503,10 @@
     {
       "t": "2026-12-24T20:19:48.380Z",
       "note": "manager pass 2026-12-24: split. Making the run quick and stopping record pushes from cancelling checks went to the-full-test-run-is-quick-again-on-this-mac-and (seq 10), which this now depends on. This half moves behind the user's four modelling reports, because it had grown to 14 items and would have held them back for days."
+    },
+    {
+      "t": "2026-12-24T22:36:54.948Z",
+      "note": "From the test speed task, 2026-12-24: on this Mac, once in seven full runs, two real light tests read a wrong picture while the graphics chip was full (RealLightSmoothTests.theCarsSetIsNotSpeckled grain 1.55 against 1.5, 1.35 every other time; RealLightSetTests.aSoftRimsShadowFadesOverThreeTimesTheWidth found no shadow at all). Not reproduced in 3 runs alone, 3 beside a loaded chip and 4 of all light suites together. A frame the chip cannot trace is drawn without its real light and nothing said so; it is logged now as 'Real light: a finished frame could not be traced: <why>'. If a glass or light test fails on GitHub, look for that line first."
     }
   ]
 }

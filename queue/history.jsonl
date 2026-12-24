@@ -27165,3 +27165,8 @@
 {"t":"2026-12-24T20:22:50.677Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
 {"t":"2026-12-24T20:23:19.652Z","ev":"task_resequenced","id":"a-size-you-type-shows-on-the-model-as-you-type-i","from":45,"to":52}
 {"t":"2026-12-24T20:23:19.693Z","ev":"manager","filed":3,"readyBefore":172,"readyAfter":175,"report":"2026-12-24-1225.md"}
+{"t":"2026-12-24T20:23:40.143Z","ev":"manager_pass","exit":0,"ready":175}
+{"t":"2026-12-24T20:23:40.228Z","ev":"task_started","id":"the-full-test-run-is-quick-again-on-this-mac-and","title":"The full test run is quick again on this Mac, and a push of queue records no longer cancels the checks on a code change","priority":"p1-high"}
+{"t":"2026-12-24T20:43:44.735Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
+{"t":"2026-12-24T21:47:18.358Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
+{"t":"2026-12-24T22:36:54.951Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
