@@ -163,6 +163,83 @@ struct DaylightRenderTests {
         }
     }
 
+    /// A dark room with one small high window: its ceiling is lit mostly by
+    /// the ground outside, which plain chance hardly ever finds, and came out
+    /// in clouds. Bounces sent where light was learnt to come from bring the
+    /// same light with far less luck in it.
+    @Test func bouncesGoWhereTheLightIs() throws {
+        let t = 0.2, H = 2.4
+        var s = [Self.box(Vec3(-2.2, -0.2, -2.4), Vec3(2.2, 0, 2.6), "#8C8374"), Self.box(Vec3(-2.2, H, -2.4), Vec3(2.2, H + t, 2.6))]
+        for (a, b) in [(Vec3(-2.2, 0, -2.4), Vec3(-1, H, -2.2)), (Vec3(0, 0, -2.4), Vec3(2.2, H, -2.2)),
+                       (Vec3(-1, 0, -2.4), Vec3(0, 1.7, -2.2)), (Vec3(-1, 2.3, -2.4), Vec3(0, H, -2.2)),
+                       (Vec3(-2.2, 0, 2.4), Vec3(2.2, H, 2.6)), (Vec3(-2.2, 0, -2.2), Vec3(-2, H, 2.4)), (Vec3(2, 0, -2.2), Vec3(2.2, H, 2.4))] {
+            s.append(Self.box(a, b, "#6A625A"))
+        }
+        s.append(Self.box(Vec3(-600, -0.3, -600), Vec3(600, -0.02, 600), "#7C7A6B"))
+        var scene = LitScene(camera: LitCamera(position: Vec3(-0.35, 1.25, 2), target: Vec3(0.45, 1.05, -2.2), fieldOfView: 52),
+                             lights: [], solids: s, air: LitAir(density: 0, dust: 0), ambient: 0)
+        scene.daylight = Self.day(11)
+        scene.photo = LitPhoto(ev: 5, kelvin: 6500, look: .neutral)
+        let size = CGSize(width: 320, height: 180)
+        func taken(learnt: Bool, samples: Int) throws -> CGImage {
+            let lt = try #require(LightTransport())
+            lt.smoothsBouncedLight = false
+            lt.smoothsSharpLight = false
+            lt.aimsAtTheLight = learnt
+            return try Self.take(scene, samples: samples, size: size, with: lt).image
+        }
+        let truth = PlaceRenderTests.greys(try taken(learnt: false, samples: 4096))
+        func off(_ image: CGImage) -> (noise: Double, mean: Double) {
+            let g = PlaceRenderTests.greys(image), n = Double(g.count)
+            // As light, not as the numbers it is written in.
+            let gaps = zip(g, truth).map { pow($0, 2.2) - pow($1, 2.2) }
+            return ((gaps.map { $0 * $0 }.reduce(0, +) / n).squareRoot(), gaps.reduce(0, +) / n)
+        }
+        let chance = off(try taken(learnt: false, samples: 128)), learnt = off(try taken(learnt: true, samples: 128))
+        let long = off(try taken(learnt: true, samples: 2048))
+        print("[place] chance \(chance) learnt \(learnt) long \(long)")
+        #expect(learnt.noise < chance.noise * 0.75, "\(learnt.noise) against \(chance.noise)")
+        // The same light in the end, not more or less of it.
+        #expect(abs(long.mean) < 0.004, "\(long.mean)")
+    }
+
+    /// A room lit by a lamp over a wide brass dish, most of its light come
+    /// off the metal and the ceiling: what the smoothing leaves on its plain walls is
+    /// not cloudy. Judged by its error over patches of 8 pixels against a
+    /// long render, which is what an eye sees of cloud.
+    @Test func aLamplitWallIsNotCloudy() throws {
+        var scene = Self.room(1, lamp: 800, window: false)
+        let at = scene.lights[0].position, brass = NaturalMaterial.brass.material(tintHex: nil)
+        scene.solids.append(.box(size: Vec3(0.9, 0.02, 0.9), at: at + Vec3(0, -0.15, 0), bevel: 0, material: brass))
+        scene.photo = LitPhoto(ev: 3, kelvin: 3000, look: .neutral)
+        let size = CGSize(width: 320, height: 180)
+        func taken(_ samples: Int, smoothed: Bool = true, round: Bool = true) throws -> [Double] {
+            let lt = try #require(LightTransport())
+            lt.smoothsBouncedLight = smoothed
+            lt.smoothsSharpLight = smoothed
+            lt.smoothsByWhatIsRound = round
+            return PlaceRenderTests.greys(try Self.take(scene, samples: samples, size: size, with: lt).image)
+        }
+        let truth = try taken(6144, smoothed: false)
+        func cloud(_ g: [Double]) -> Double {
+            var sum = 0.0, n = 0.0
+            for y in stride(from: 0, to: 176, by: 8) {
+                for x in stride(from: 0, to: 320, by: 8) {
+                    var gap = 0.0
+                    for j in 0..<8 { for i in 0..<8 { gap += g[(y + j) * 320 + x + i] - truth[(y + j) * 320 + x + i] } }
+                    sum += gap * gap / 4096
+                    n += 1
+                }
+            }
+            return (sum / n).squareRoot() * 255
+        }
+        let one = cloud(try taken(96, round: false)), round = cloud(try taken(96))
+        let finished = cloud(try taken(512))
+        print("[place] cloud pixel by pixel \(one) by what is round \(round) finished \(finished)")
+        #expect(round < one * 0.7, "\(round) against \(one)")
+        #expect(finished < 2, "\(finished)")
+    }
+
     /// Light followed seven times round a white room is nearly all of it.
     @Test func enoughBouncesAreFollowed() throws {
         let seven = try #require(try Self.take(Self.room(9.5), samples: 32).ev)

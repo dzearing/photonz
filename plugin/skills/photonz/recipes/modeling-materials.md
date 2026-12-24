@@ -7,7 +7,7 @@ on it, in metres.
 **Tuned:** `finish` sets what a material is picked for: `car-paint`
 {`color`, `flake` 0-1, `flakeSize` metres, `gloss` 0-1}, `carbon-fiber`
 {`weave` metres}, `tinted-glass` {`tint` 0-1: past 0.5 hides what is
-inside}, `light` {`color`, `brightness`: 10 is a lamp on, `beam` 0-1: the
+inside}, `light` {`color`, `brightness`: 10 is a lamp on, `gloss`: 0 for a paper or frosted shade, `beam` 0-1: the
 lens flares as it crosses, clear glass or not}, `water` {`wind` 0-1, `color`:
 `recipes/modeling-nature.md`}. Dress the whole
 model, then each `Face<id>` that differs (`chrome`, `rubber`). Judge it under

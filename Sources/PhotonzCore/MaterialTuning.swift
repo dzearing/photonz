@@ -149,11 +149,17 @@ extension NaturalMaterial {
         case .carPaint: [.color, .flake, .flakeSize, .gloss]
         case .carbonFiber: [.color, .weave, .gloss]
         case .tintedGlass: [.color, .tint]
-        case .light: [.color, .brightness, .beam]
+        case .light: [.color, .brightness, .gloss, .beam]
         case .water: [.color, .wind]
         default: takesColor ? [.color] : []
         }
     }
+}
+
+extension NaturalMaterial {
+    /// How polished it is until someone says: a light is a clear lens (0 is
+    /// a paper or frosted shade).
+    public var standardGloss: Double { self == .light ? 1 : MaterialTuning.standardGloss }
 }
 
 extension NaturalMaterial {

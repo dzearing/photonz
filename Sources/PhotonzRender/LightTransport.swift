@@ -139,7 +139,7 @@ public final class LightTransport {
     /// chip's own ray tracing: made the first time a scene holds a mesh.
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                             lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
-                            sparks: MTLComputePipelineState, learn: MTLComputePipelineState)?
+                            sparks: MTLComputePipelineState, learn: MTLComputePipelineState, light: MTLComputePipelineState)?
     private var triedMeshPipes = false
     /// The trace's shaders and the sparks', one library.
     static let source = LightTransportShaders.source + SparksShaders.source
@@ -155,6 +155,8 @@ public final class LightTransport {
     private let demodulatePipe: MTLComputePipelineState
     private let bouncePrepPipe: MTLComputePipelineState
     private let learnPipe: MTLComputePipelineState
+    private let learnLightPipe: MTLComputePipelineState
+    private let settleLightPipe: MTLComputePipelineState
     private let frostBlurPipe: MTLComputePipelineState
     private let mergeFrostPipe: MTLComputePipelineState
     private let sharpPrepPipe: MTLComputePipelineState
@@ -203,7 +205,7 @@ public final class LightTransport {
               let mg = pipe("mergeBounced"), let dm = pipe("demodulate"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
               let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
-              let sm = pipe("sharpMerge"), let me = pipe("mendEdges"), let hv = pipe("halve"), let bp = pipe("bouncePrep"), let ls = pipe("learnSky"), let ps = pipe("placeSparks"),
+              let sm = pipe("sharpMerge"), let me = pipe("mendEdges"), let hv = pipe("halve"), let bp = pipe("bouncePrep"), let ls = pipe("learnSky"), let ll = pipe("learnLight"), let sl = pipe("settleLight"), let ps = pipe("placeSparks"),
               let drawn = Self.sparkPipes(device, library) else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
@@ -223,6 +225,8 @@ public final class LightTransport {
         self.demodulatePipe = dm
         self.bouncePrepPipe = bp
         self.learnPipe = ls
+        self.learnLightPipe = ll
+        self.settleLightPipe = sl
         self.frostBlurPipe = fb
         self.mergeFrostPipe = mf
         self.sharpPrepPipe = sp
@@ -535,7 +539,7 @@ public final class LightTransport {
     /// graphics chip has no ray tracing.
     private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                                      lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
-                                     sparks: MTLComputePipelineState, learn: MTLComputePipelineState)? {
+                                     sparks: MTLComputePipelineState, learn: MTLComputePipelineState, light: MTLComputePipelineState)? {
         if triedMeshPipes { return meshPipes }
         triedMeshPipes = true
         if !softMeshes && !device.supportsRaytracing { return nil }
@@ -549,8 +553,8 @@ public final class LightTransport {
             return try? device.makeComputePipelineState(function: fn)
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
-              let c = pipe("shootCaustics"), let s = pipe("placeSparks"), let k = pipe("learnSky") else { return nil }
-        meshPipes = (t, m, l, c, s, k)
+              let c = pipe("shootCaustics"), let s = pipe("placeSparks"), let k = pipe("learnSky"), let i = pipe("learnLight") else { return nil }
+        meshPipes = (t, m, l, c, s, k, i)
         return meshPipes
     }
 
@@ -1182,8 +1186,17 @@ public final class LightTransport {
 
     /// Paths walked back from the view to learn where the sky gets in.
     static let skyPaths = 262_144
+    /// How a place's own light is learnt (`learnLight`): as many patches and
+    /// ways as the shader has (`GUIDE_PATCHES`, `GUIDE_WAYS`), and one path
+    /// for every so many samples the picture takes, up to the most.
+    static let guideParts = 16384 * 128
+    static let guideEvery = 48, guidePathsMost = 4_194_304
     /// Tests only: false aims at the whole sky.
     var aimsAtTheSkyThatShows = true
+    /// Tests only: false sends a place's bounces by plain chance.
+    var aimsAtTheLight = true
+    /// Tests only: false leaves its glowing surfaces to be met by chance.
+    var aimsAtGlows = true
 
     /// The scene's environment as the tracer reads it, or nil where it has
     /// none (an off dome, a picture that will not open): then the scene is
@@ -1233,6 +1246,9 @@ public final class LightTransport {
     /// Whether the light kept sharp is smoothed where its samples disagree
     /// (`sharpPrep`, `sharpAtrous`). Off only to measure what it takes away.
     var smoothsSharpLight = true
+    /// Tests only: false tells a place's pixels apart one by one as they are
+    /// smoothed, not by what is round each, to measure what that is worth.
+    var smoothsByWhatIsRound = true
     /// Tests only: this many command buffers are treated as dropped by the
     /// graphics chip, the way a loaded machine's GPU times one out.
     var dropNextCommandBuffers = 0
@@ -1779,6 +1795,56 @@ public final class LightTransport {
                    let made = buffer(tables) { envTables = made }
             }
         }
+        // A place's glowing surfaces, aimed at like its lamps.
+        let glowing = quality.isPlace && uniforms.env.z > 0 && world != nil && aimsAtGlows ? Self.glowTriangles(meshSolids) : (list: [], total: 0)
+        guard let glowBuf = glowing.list.isEmpty ? natureBuf : buffer(glowing.list) else { return nil }
+        var aim = SIMD4<UInt32>(0, UInt32(glowing.list.count / 4), glowing.total.bitPattern, 0)
+        // Where each patch of the place gets its light from, so a bounce goes
+        // looking there. Not for the camera's quick meter reading.
+        var guideWays = natureBuf
+        if quality.isPlace, aimsAtTheLight, meter == nil, uniforms.env.z > 0 {
+            let learn = world == nil ? learnLightPipe : (meshPipes?.light ?? learnLightPipe)
+            let bytes = Self.guideParts * 4, wide = learn.threadExecutionWidth
+            let paths = min(max(W * H / Self.guideEvery * quality.samples, 65_536), Self.guidePathsMost)
+            if let sums = device.makeBuffer(length: bytes, options: .storageModePrivate),
+               let counts = device.makeBuffer(length: bytes, options: .storageModePrivate),
+               let ways = device.makeBuffer(length: bytes, options: .storageModePrivate),
+               let cb = queue.makeCommandBuffer(), let clear = cb.makeBlitCommandEncoder() {
+                clear.fill(buffer: sums, range: 0..<bytes, value: 0)
+                clear.fill(buffer: counts, range: 0..<bytes, value: 0)
+                clear.endEncoding()
+                if let enc = cb.makeComputeCommandEncoder() {
+                    enc.setComputePipelineState(learn)
+                    bindMeshes(enc)
+                    enc.setBuffer(sums, offset: 0, index: 0)
+                    enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+                    enc.setBuffer(solidBuf, offset: 0, index: 2)
+                    enc.setBuffer(natureBuf, offset: 0, index: 3)
+                    enc.setBuffer(counts, offset: 0, index: 4)
+                    enc.setBuffer(lightBuf, offset: 0, index: 5)
+                    enc.setBytes(&aim, length: MemoryLayout<SIMD4<UInt32>>.stride, index: 6)
+                    enc.setBuffer(glowBuf, offset: 0, index: 7)
+                    enc.setTextures(fieldArray, range: 6..<11)
+                    enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
+                    enc.dispatchThreadgroups(MTLSize(width: paths / wide, height: 1, depth: 1),
+                                             threadsPerThreadgroup: MTLSize(width: wide, height: 1, depth: 1))
+                    enc.setComputePipelineState(settleLightPipe)
+                    enc.setBuffer(sums, offset: 0, index: 0)
+                    enc.setBuffer(counts, offset: 0, index: 1)
+                    enc.setBuffer(ways, offset: 0, index: 2)
+                    let few = settleLightPipe.threadExecutionWidth
+                    enc.dispatchThreadgroups(MTLSize(width: (Self.guideParts / 128 + few - 1) / few, height: 1, depth: 1),
+                                             threadsPerThreadgroup: MTLSize(width: few, height: 1, depth: 1))
+                    enc.endEncoding()
+                }
+                cb.commit()
+                cb.waitUntilCompleted()
+                if dropped(cb) { return nil }
+                timed("learn", cb)
+                guideWays = ways
+                aim.x = 1
+            }
+        }
         let passes = max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1) / max(quality.samplesPerPass, 1))
         // Each pass after the first traces into `pass` and is folded into
         // the running average in `accum`, one command buffer per pass.
@@ -1810,6 +1876,9 @@ public final class LightTransport {
             enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
             enc.setBuffer(envTables, offset: 0, index: 4)
             enc.setBuffer(sparkLightBuf, offset: 0, index: 5)
+            enc.setBuffer(guideWays, offset: 0, index: 6)
+            enc.setBytes(&aim, length: MemoryLayout<SIMD4<UInt32>>.stride, index: 7)
+            enc.setBuffer(glowBuf, offset: 0, index: 8)
             let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
             enc.endEncoding()
@@ -1912,7 +1981,7 @@ public final class LightTransport {
                 let (pg, pper) = groups(sharpPrepPipe, W, H)
                 smooth.dispatchThreadgroups(pg, threadsPerThreadgroup: pper)
                 var src = pass, dst = sharpB
-                var apart: Float = 4
+                var apart = SIMD2<Float>(4, quality.isPlace && smoothsByWhatIsRound ? 1 : 0)
                 for i in 0..<Self.sharpPasses(quality) {
                     var step = Int32(1 << i)
                     smooth.setComputePipelineState(sharpAtrousPipe)
@@ -1922,7 +1991,7 @@ public final class LightTransport {
                     smooth.setTexture(albedo, index: 3)
                     smooth.setTexture(guide, index: 4)
                     smooth.setBytes(&step, length: 4, index: 0)
-                    smooth.setBytes(&apart, length: 4, index: 1)
+                    smooth.setBytes(&apart, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
                     let (ag, aper) = groups(sharpAtrousPipe, W, H)
                     smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
                     swap(&src, &dst)
@@ -1952,7 +2021,7 @@ public final class LightTransport {
                 // let mix further than what is kept sharp: a plain wall's
                 // cloudiness against a long render's fell by a third to a half
                 // (measured 2026-12-24).
-                var apart: Float = 8
+                var apart = SIMD2<Float>(8, smoothsByWhatIsRound ? 1 : 0)
                 for i in 0..<Self.sharpPasses(quality) {
                     var step = Int32(1 << i)
                     smooth.setComputePipelineState(sharpAtrousPipe)
@@ -1962,7 +2031,7 @@ public final class LightTransport {
                     smooth.setTexture(albedo, index: 3)
                     smooth.setTexture(guide, index: 4)
                     smooth.setBytes(&step, length: 4, index: 0)
-                    smooth.setBytes(&apart, length: 4, index: 1)
+                    smooth.setBytes(&apart, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
                     let (ag, aper) = groups(sharpAtrousPipe, W, H)
                     smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
                     swap(&src, &dst)

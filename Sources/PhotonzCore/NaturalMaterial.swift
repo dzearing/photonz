@@ -739,11 +739,13 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
                                                              detail: .twill, detailScale: look.weave ?? MaterialTuning.standardWeave,
                                                              detailStrength: 1))
         case .light:
-            // A lit lens: its own light, behind clear glossy plastic.
+            // A lit lens: its own light, behind clear glossy plastic, or
+            // with no gloss a paper or frosted shade's plain face.
+            let gloss = look.gloss ?? standardGloss
             var s = LitSurface(ior: 1.49, coatRoughness: 0.05)
             s.emission = look.brightness ?? MaterialTuning.standardBrightness
             s.beam = look.beam
-            return lit(0.4, coat: 1, s)
+            return lit(0.4 + 0.55 * (1 - gloss), coat: gloss, s)
         case .water:
             // Water bends light by 1.333 and takes its colour over metres;
             // the wind ruffles its top (`LitDetail.waves`).

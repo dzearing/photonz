@@ -96,7 +96,7 @@ struct PlaceRenderTests {
         let at = try #require(camera.project(Vec3(-2, 1.6, -0.3), in: CGSize(width: 192, height: 108)))
         let window = CGRect(x: at.x / 192 - 0.02, y: at.y / 108 - 0.03, width: 0.04, height: 0.06)
         let wall = Self.tone(image, CGRect(x: 0.6, y: 0.4, width: 0.2, height: 0.15))
-        #expect(Self.tone(image, window) > 0.8)
+        #expect(Self.tone(image, window) > 0.75)
         #expect(Self.tone(image, window) > wall + 0.1)
         #expect(wall > 0.25 && wall < 0.88, "\(wall)")
         // Every corner of the frame is drawn: no box floating in it.
@@ -131,7 +131,8 @@ struct PlaceRenderTests {
         var turned = camera
         turned.yaw += 1.2
         let other = try #require(renderer.renderedView(of: id, in: doc, store: store, camera: turned, size: size, sharpness: .rough))
-        #expect(abs(Self.tone(other) - Self.tone(from)) > 0.01)
+        let apart = zip(Self.greys(other), Self.greys(from)).map { abs($0 - $1) }
+        #expect(apart.reduce(0, +) / Double(apart.count) > 0.03)
         // With no sky of its own it is seen under the one handed in.
         doc.setDaylight(on: false)
         #expect(renderer.renderedView(of: id, in: doc, store: store, camera: camera, size: size, sharpness: .rough) != nil)
@@ -188,6 +189,92 @@ struct PlaceRenderTests {
         #expect(mesh.triangleCount < lit.triangleCount && mesh.triangleCount > lit.triangleCount / 2)
         let off = lit.lighting([part: LampSpec(kind: .floor, level: 0)])
         #expect(off.lights.isEmpty && off.mesh.triangleCount == lit.triangleCount)
+    }
+
+    @Test("A glowing surface is a real light: the camera's exposure dims it with the rest, and it lights a dark room")
+    func glowingSurfacesAreExposed() throws {
+        var (doc, store) = try Self.room(hour: 1, window: false)
+        // The whole right wall a lit panel, out of the camera's sight.
+        let model = try #require(doc.layers[0].model), solid = try #require(model.modeled)
+        let right = try #require(solid.partTree.parts.first { $0.name == "Right" }?.id)
+        let faces = solid.partTree.parts.firstIndex { $0.id == right }.map { at in
+            model.materials.filter { (Int($0.dropFirst(4)) ?? -1) / ModelerAssembly.block == at }
+        } ?? []
+        #expect(!faces.isEmpty)
+        doc.updateLayer(id: doc.layers[0].id) { layer in
+            for face in faces {
+                layer.model?.wear(.light, on: face)
+                layer.model?.tune(MaterialTuning(brightness: 1), on: face)
+            }
+        }
+        func seen(_ ev: Double?) throws -> Double {
+            var d = doc
+            d.setPhoto { $0.ev = ev; $0.kelvin = 6500; $0.look = .neutral }
+            return Self.tone(try Self.draw(d, store), CGRect(x: 0.45, y: 0.4, width: 0.2, height: 0.15))
+        }
+        let open = try seen(8), shut = try seen(11), metered = try seen(nil)
+        #expect(open > shut * 2, "\(open) \(shut)")
+        #expect(metered > 0.25, "\(metered)")
+    }
+
+    @Test("A small bright bulb lights its room cleanly: it is aimed at, not stumbled on, and gives the light it should")
+    func smallBulbsAreAimedAt() throws {
+        // The room's lit panel again, but a bulb the size of a cherry.
+        func lit(_ aimed: Bool, samples: Int, lamp: Bool = false) throws -> CGImage {
+            var scene = DaylightRenderTests.room(1, window: false)
+            var bulb = LitMesh(positions: [], normals: [], uvs: [], surfaceOfTriangle: [], surfaces: [], surfaceNames: [nil],
+                               extent: SIMD3(repeating: 0.024))
+            let n = 12, r: Float = 0.012
+            func at(_ i: Int, _ j: Int) -> SIMD3<Float> {
+                let v = Float(i) / Float(n) * .pi, h = Float(j) / Float(n) * 2 * .pi
+                return SIMD3(sin(v) * cos(h), cos(v), sin(v) * sin(h))
+            }
+            for i in 0..<n { for j in 0..<n {
+                for q in [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i + 1, j)] {
+                    bulb.positions.append(q * r); bulb.normals.append(q); bulb.uvs.append(SIMD2(0, 0))
+                }
+                bulb.surfaceOfTriangle += [0, 0]
+            } }
+            var glow = LitMesh.Surface(color: SIMD3(1, 1, 1), roughness: 0.9)
+            glow.layers = NaturalMaterial.light.material(tintHex: nil, finish: MaterialTuning(gloss: 0, brightness: 60)).surface
+            bulb.surfaces = [glow]
+            let size = Double(r) * 2
+            // As a lamp: a ball this bright (thousands of candelas a square
+            // metre) gives pi times that from each square metre of it.
+            let lumens = 60 * LitGlow.radianceAtFull * 1000 * .pi * 4 * .pi * Double(r * r)
+            if lamp { scene.lights = [.bulb(at: Vec3(0.2, 1.9, -0.6), lumens: lumens, kelvin: 6500)] }
+            else { scene.solids.append(LitSolid(name: "bulb", shape: .mesh("bulb", size: Vec3(size, size, size)), position: Vec3(0.2, 1.9, -0.6),
+                                         material: LitMaterial(colorHex: "#FFFFFF"))) }
+            scene.photo = LitPhoto(ev: 2, kelvin: 6500, look: .neutral)
+            let lt = try #require(LightTransport())
+            lt.aimsAtGlows = aimed
+            lt.smoothsBouncedLight = false
+            lt.smoothsSharpLight = false
+            return try #require(lt.render(scene, size: CGSize(width: 160, height: 90), quality: .placed(samples: samples), meshes: ["bulb": bulb])).image
+        }
+        func light(_ image: CGImage) -> [Double] { Self.greys(image).map { pow($0, 2.2) } }
+        let truth = light(try lit(true, samples: 4096, lamp: true)), aimed = light(try lit(true, samples: 512)), chance = light(try lit(false, samples: 512))
+        func off(_ a: [Double]) -> (noise: Double, mean: Double) {
+            let gaps = zip(a, truth).map { $0 - $1 }, n = Double(a.count)
+            return ((gaps.reduce(0) { $0 + $1 * $1 } / n).squareRoot(), gaps.reduce(0, +) / n)
+        }
+        let level = truth.reduce(0, +) / Double(truth.count)
+        print("[place] bulb \(level) aimed \(off(aimed)) chance \(off(chance))")
+        #expect(level > 0.02)
+        #expect(abs(off(aimed).mean) < level * 0.08, "\(off(aimed)) of \(level)")
+        #expect(off(aimed).noise < off(chance).noise * 0.5, "\(off(aimed)) against \(off(chance))")
+    }
+
+    @Test("A small bright window in a dark room stays a window: the lens's glow keeps close round it")
+    func windowsDoNotFlood() throws {
+        var scene = DaylightRenderTests.room(13)
+        scene.photo = LitPhoto(ev: 4, kelvin: 6500, look: .neutral)
+        scene.lens = LitLens(bloom: 0, flare: 0, vignette: 0)
+        let size = CGSize(width: 240, height: 135)
+        let bare = Self.tone(try DaylightRenderTests.take(scene, samples: 64, size: size).image)
+        scene.lens = DocumentRenderer.placeLens
+        let seen = Self.tone(try DaylightRenderTests.take(scene, samples: 64, size: size).image)
+        #expect(seen >= bare - 0.01 && seen < bare + 0.03, "\(seen) against \(bare)")
     }
 
     @Test("With many lamps one is picked for each look, and the room is as bright as with every one looked at")

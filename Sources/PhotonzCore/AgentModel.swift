@@ -537,7 +537,7 @@ extension AgentTools {
 
     static let finishProperty: AgentJSON = [
         "type": "object",
-        "description": "Settings of the material worn there; what you leave out stays. color #RRGGBB: the surface's own colour (any material that takes one). car-paint: flake 0 (solid) to 1 (full metallic), flakeSize metres across (0.0004), gloss 0 satin to 1 a mirror. carbon-fiber: weave metres a tow is wide (0.002), gloss. tinted-glass: tint 0 clear to 1 nearly black. light: brightness 0 to 60 in lit panels (4; a lamp seen on is 10 and up), beam 0 (none) to 1: a headlamp's, so the camera's lens flares as it looks down it. water: wind 0 (still, a mirror) to 1 (rough waves), 0.25 a breeze; color tints it over metres.",
+        "description": "Settings of the material worn there; what you leave out stays. color #RRGGBB: the surface's own colour (any material that takes one). car-paint: flake 0 (solid) to 1 (full metallic), flakeSize metres across (0.0004), gloss 0 satin to 1 a mirror. carbon-fiber: weave metres a tow is wide (0.002), gloss. tinted-glass: tint 0 clear to 1 nearly black. light: brightness 0 to 60 in lit panels (4; a lamp seen on is 10 and up), gloss 1 a clear lens to 0 a paper or frosted shade, beam 0 (none) to 1: a headlamp's, so the camera's lens flares as it looks down it. water: wind 0 (still, a mirror) to 1 (rough waves), 0.25 a breeze; color tints it over metres.",
         "properties": .object([
             "color": .object(["type": "string"]), "flake": .object(["type": "number"]),
             "flakeSize": .object(["type": "number"]), "weave": .object(["type": "number"]),

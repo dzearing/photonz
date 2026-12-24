@@ -2048,6 +2048,110 @@ inline EnvSample sampleEnv(float2 r, device const float *tables, constant Unifor
     return s;
 }
 
+// MARK: Glowing surfaces
+
+// A place's glowing surfaces (a frosted bulb, a neon tube, a lit panel) are
+// aimed at like its lamps: their triangles with their light, each picked as
+// often as it gives. Four `float4`s a triangle: its corners, the first's w
+// the running total up to 1, then its light.
+/// How likely `sampleGlow` is to send a sample along `d` to a glowing point
+/// `dist` away that faces `n` and gives `light` (as the triangles carry it).
+inline float glowPdf(float3 light, float total, float3 n, float3 d, float dist) {
+    return dot(light, float3(0.2126, 0.7152, 0.0722)) / max(total, 1e-12) * dist * dist / max(abs(dot(n, d)), 1e-3);
+}
+/// A point on one of them seen from `p`: the way there, how far, its light
+/// over how likely it was, and that likelihood.
+inline LightSample sampleGlow(device const float4 *tris, uint count, float total, float3 p, float3 r, thread float &pdf) {
+    uint lo = 0, hi = count - 1;
+    while (lo < hi) {
+        uint mid = (lo + hi) >> 1;
+        if (tris[mid * 4].w > r.z) hi = mid; else lo = mid + 1;
+    }
+    float3 a = tris[lo * 4].xyz, b = tris[lo * 4 + 1].xyz, c = tris[lo * 4 + 2].xyz, light = tris[lo * 4 + 3].rgb;
+    float s = sqrt(r.x);
+    float3 q = a * (1 - s) + b * (s * (1 - r.y)) + c * (s * r.y), way = q - p;
+    LightSample ls;
+    ls.dist = max(length(way), 1e-4);
+    ls.wi = way / ls.dist;
+    pdf = glowPdf(light, total, normalize(cross(b - a, c - a)), ls.wi, ls.dist);
+    ls.li = light / max(pdf, 1e-9);
+    return ls;
+}
+
+// MARK: Where light comes from
+
+// What a place has learnt of its own light (`learnLight`): for each patch of
+// its surfaces, how much comes from each way, so a bounce goes where the
+// light is (a small window, the sunlit ground outside it, a lit patch of
+// floor) and a dark room's walls come out clean. It changes where samples
+// go and never what they add up to: every way keeps a share of plain
+// chance, and each sample is weighed by how likely it was.
+//
+// A patch is a cube of the world and a facing, found by hashing (two that
+// land in one place only share what they learnt). Its ways are the
+// half-dome over it cut into `GUIDE_WAYS` parts that a matte surface is lit
+// by equally (Lambert), `GUIDE_DOWN` from straight out to the horizon by
+// `GUIDE_ROUND` round it.
+constant uint GUIDE_PATCHES = 16384, GUIDE_DOWN = 8, GUIDE_ROUND = 16, GUIDE_WAYS = 128;
+/// The share of a matte bounce that goes by what was learnt.
+constant float GUIDE_SHARE = 0.8;
+
+/// The patch at `p` facing `n`, and that facing evened out (`face`), which
+/// its ways are measured from. Patches grow with how far off they are.
+inline uint guidePatch(float3 p, float3 n, float3 eye, float3 jitter, thread float3 &face) {
+    float size = 0.3 * exp2(floor(log2(max(length(p - eye) / 6.0, 1.0))));
+    int3 f = int3(round(n * 2));
+    if (all(f == 0)) f = int3(0, 1, 0);
+    face = normalize(float3(f));
+    // Chance only along the surface: off it there is nothing to have learnt.
+    float3 along = jitter - 0.5;
+    int3 q = int3(floor(p / size + along - face * dot(along, face)));
+    uint h = pcg(uint(q.x) * 73856093u ^ uint(q.y) * 19349663u ^ uint(q.z) * 83492791u);
+    h = pcg(h ^ uint((f.x + 2) * 25 + (f.y + 2) * 5 + f.z + 2) * 2654435761u ^ as_type<uint>(size));
+    return h % GUIDE_PATCHES;
+}
+/// The way `l` lies in over a patch facing `face`: which of its parts, or
+/// `GUIDE_WAYS` for one behind it.
+inline uint guideWay(float3 face, float3 l) {
+    float c = dot(l, face);
+    if (c <= 0) return GUIDE_WAYS;
+    float3 a = orthoA(face), b = cross(face, a);
+    float phi = atan2(dot(l, b), dot(l, a)) * (0.5 / PI);
+    uint i = min(uint((phi - floor(phi)) * float(GUIDE_ROUND)), GUIDE_ROUND - 1);
+    uint j = min(uint((1 - c * c) * float(GUIDE_DOWN)), GUIDE_DOWN - 1);
+    return j * GUIDE_ROUND + i;
+}
+/// How likely a matte bounce is to go toward `l`: off a surface facing `n`,
+/// whose patch (`ways`, running totals of its parts) faces `face`. Without
+/// one (`ways` empty) as Lambert has it.
+inline float mattePdf(float3 n, float3 l, bool guided, device const float *ways, float3 face) {
+    float plain = max(dot(n, l), 0.0) / PI;
+    if (!guided) return plain;
+    uint k = guideWay(face, l);
+    float w = k >= GUIDE_WAYS ? 0.0 : ways[k] - (k > 0 ? ways[k - 1] : 0.0);
+    return plain * (1 - GUIDE_SHARE) + GUIDE_SHARE * w * float(GUIDE_WAYS) * max(dot(face, l), 0.0) / PI;
+}
+/// The way off `face` for a point of the unit square, as Lambert has it.
+inline float3 matteWay(float3 face, float2 r) {
+    float rr = sqrt(r.x), phi = 2 * PI * r.y;
+    return toWorldFrame(face, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r.x))));
+}
+/// A matte bounce's way for `r`, picked as `mattePdf` has it.
+inline float3 matteBounce(float3 n, float2 r, bool guided, device const float *ways, float3 face) {
+    if (!guided) return matteWay(n, r);
+    if (r.x >= GUIDE_SHARE) return matteWay(n, float2((r.x - GUIDE_SHARE) / (1 - GUIDE_SHARE), r.y));
+    float x = r.x / GUIDE_SHARE;
+    uint lo = 0, hi = GUIDE_WAYS - 1;
+    while (lo < hi) {
+        uint mid = (lo + hi) >> 1;
+        if (ways[mid] > x) hi = mid; else lo = mid + 1;
+    }
+    float from = lo > 0 ? ways[lo - 1] : 0.0, to = ways[lo];
+    float in = to > from ? clamp((x - from) / (to - from), 0.0, 0.99999) : 0.5;
+    return matteWay(face, float2((float(lo / GUIDE_ROUND) + in) / float(GUIDE_DOWN),
+                                 (float(lo % GUIDE_ROUND) + r.y) / float(GUIDE_ROUND)));
+}
+
 // MARK: The lens
 
 /// A point on the camera's opening, the unit circle or a polygon of `blades`
@@ -2196,12 +2300,17 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float, access::write> outMoments [[texture(20)]],
                   texture2d<float, access::write> outGuide [[texture(21)]],
                   device const float *envTables [[buffer(4)]],
-                  constant float4 *sparkLights [[buffer(5)]]
+                  constant float4 *sparkLights [[buffer(5)]],
+                  device const float *guideWays [[buffer(6)]],
+                  constant uint4 &aim [[buffer(7)]],
+                  device const float4 *glowTris [[buffer(8)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
     if (gid.x >= W || gid.y >= H) return;
     float far = u.background.w;
+    const uint isGuided = aim.x, glows = aim.y;
+    const float glowTotal = as_type<float>(aim.z);
     float3 total = float3(0);
     // How bright the light kept sharp was, sample by sample, and its square:
     // how far a pixel's samples disagree, which says how much of what it
@@ -2335,6 +2444,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         int setWay = u.set2.x > 0.5 ? 0 : 2;
         const float3 eyeWay = d;
         for (uint bounce = 0; bounce <= mirrorReach; ) {
+            // The most one sample adds after a bounce. A bounce sent where
+            // the light is finds bright things often and counts each for
+            // little, so there it is what it adds that is held, not how
+            // bright what it found is.
+            float cap = isGuided != 0 ? clampMax / max(max(T.r, max(T.g, T.b)), 1e-3) : clampMax;
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float3 setN = float3(0);
             bool setOn = false;
@@ -2368,7 +2482,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float3 add = haze + (!inGlass ? seenLights(o, d, tEnd, u, lights, lastPdf, sharp) : float3(0));
             if (bounce > 0 || soft) {
                 float m = max(add.r, max(add.g, add.b));
-                if (m > clampMax) { add *= clampMax / m; haze *= clampMax / m; }
+                if (m > cap) { add *= cap / m; haze *= cap / m; }
                 // Haze seen in a reflection is soft by nature and grainy by
                 // sampling: it goes with the smoothed light, while the
                 // reflected lights themselves stay sharp.
@@ -2399,7 +2513,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (u.env.z > 0) {
                     sky = envLook(envMap, look, u);
                     if (lastPdf > 0) sky *= misWeight(lastPdf, envPdf(look, envTables, u));
-                    if (soft) { float mx = max(sky.r, max(sky.g, sky.b)); if (mx > clampMax) sky *= clampMax / mx; }
+                    if (soft) { float mx = max(sky.r, max(sky.g, sky.b)); if (mx > cap) sky *= cap / mx; }
                 }
                 if (soft) Lb += T * sky; else L += T * sky;
                 break;
@@ -2461,9 +2575,17 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                         direct += ls.li * vis * fibreShade(Tw, v, ls.wi, col) * exp(-u.air.x * ls.dist);
                     }
                 }
+                if (glows > 0) {
+                    float toGlow = 0;
+                    LightSample ls = sampleGlow(glowTris, glows, glowTotal, p, float3(rnd2(rng), rnd(rng)), toGlow);
+                    if (ls.dist > off + 6e-3) {
+                        float3 vis = passes(p + ls.wi * off, ls.wi, ls.dist - off - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                        direct += ls.li * u.env.z * vis * fibreShade(Tw, v, ls.wi, col) * misWeight(toGlow, bouncesF ? pdfF : 0.0);
+                    }
+                }
                 // The room's even light, less of it deep among the strands.
                 direct += u.airColor.w * col * mix(0.35, 1.0, fa.h);
-                if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
+                if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > cap) direct *= cap / mx; }
                 if (soft) Lb += T * direct; else L += T * direct;
                 if (!bouncesF) break;
                 // On every way at once: a strand scatters light all round.
@@ -2481,7 +2603,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 bounce++;
                 continue;
             }
-            float3 n, nOut;
+            float3 n, nOut, trueFace = -d;
             // How far off the surface the rays that leave it start, and the
             // nearest they may meet anything: a share of the triangle left
             // (`placeMeshes`), so light reaches into the crack between two
@@ -2563,6 +2685,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 }
                 // Offsets off the surface go along its true face.
                 p += face * gap;
+                trueFace = face;
                 int ni = int(tri.uv2.z + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 200000;
                 if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, lift, u.air.w);
@@ -2576,6 +2699,12 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // outside, so a pane is not counted again by its back face.
             if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0 && (m.trans <= 0 || dot(d, nOut) < 0)) {
                 float3 g = m.glow;
+                // In a place its light is real light, taken at the camera's
+                // exposure with the sun's and the lamps'; a display's
+                // picture keeps its own colours.
+                if (u.photo.w > 0.5 && u.env.z > 0 && !m.display) g *= u.env.z;
+                if (glows > 0 && lastPdf > 0 && !m.display)
+                    g *= misWeight(lastPdf, glowPdf(m.glow, glowTotal, trueFace, d, h.t));
                 // A pane's glow is also found by sampling its light: met by
                 // a bounce, the two are weighed against each other.
                 if (m.glowLight >= 0 && lastPdf > 0 && uint(m.glowLight) < u.counts.y)
@@ -2700,6 +2829,16 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float wSum = wDiff + wSpec + wCoat;
             wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
             bool bounces = bounce < (soft ? u.quality.z : mirrorReach);
+            // What this patch learnt of where its light comes from. The
+            // patch is picked with a little chance, so no line shows where
+            // one ends.
+            float3 face = n;
+            device const float *ways = guideWays;
+            bool guided = false;
+            if (isGuided != 0 && bounces && wDiff > 0) {
+                ways += guidePatch(p, n, u.camPos.xyz, float3(rnd2(rng), rnd(rng)), face) * GUIDE_WAYS;
+                guided = ways[GUIDE_WAYS - 1] > 0.5;
+            }
             // Light from each light, from a sample on it, through the scene.
             const float back = EPS - gap;
             float3 direct = float3(0);
@@ -2765,14 +2904,27 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // Weighed against the next bounce finding the same light.
                 float wl = 1.0;
                 if (bounces && int(l.pos.w) != 2 && nl > 0) {
-                    float pb = wDiff * nl / PI + wSpec * pdfSpec(n, v, ls.wi, m)
+                    float pb = wDiff * mattePdf(n, ls.wi, guided, ways, face) + wSpec * pdfSpec(n, v, ls.wi, m)
                         + wCoat * pdfGGX(n, v, ls.wi, ac);
                     wl = misWeight(lightPdf(l, ls.wi, ls.dist), pb);
                 }
                 direct += lit * vis * exp(-u.air.x * toLight) * wl * keep * all;
             }
+            // And from one point of the place's glowing surfaces.
+            if (glows > 0) {
+                float toGlow = 0;
+                LightSample ls = sampleGlow(glowTris, glows, glowTotal, p, float3(rnd2(rng), rnd(rng)), toGlow);
+                float nl = dot(n, ls.wi);
+                if (nl > 0 && ls.dist > 6e-3) {
+                    float3 lit = ls.li * u.env.z * shade(n, v, ls.wi, m);
+                    float3 vis = passes(p + n * (2 * gap) - ls.wi * back, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    float pb = bounces ? wDiff * mattePdf(n, ls.wi, guided, ways, face) + wSpec * pdfSpec(n, v, ls.wi, m)
+                        + wCoat * pdfGGX(n, v, ls.wi, ac) : 0.0;
+                    direct += lit * vis * misWeight(toGlow, pb);
+                }
+            }
             direct += u.airColor.w * m.base * (1 - m.metal);
-            if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
+            if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > cap) direct *= cap / mx; }
             // The light all round, from one sample aimed where it is bright
             // (a soft box, the sun, a window), weighed against the next
             // bounce finding it. It lands everywhere at once, so where the
@@ -2795,14 +2947,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     if (max(vis.r, max(vis.g, vis.b)) > 0) {
                         float wl = 1.0;
                         if (bounces && nl > 0) {
-                            float pb = wDiff * nl / PI + wSpec * pdfSpec(n, v, es.wi, m)
+                            float pb = wDiff * mattePdf(n, es.wi, guided, ways, face) + wSpec * pdfSpec(n, v, es.wi, m)
                                 + wCoat * pdfGGX(n, v, es.wi, ac);
                             wl = misWeight(es.pdf, pb);
                         }
                         envDirect = lit * vis * (wl * keep);
                         if (bounce > 0) {
                             float mx = max(envDirect.r, max(envDirect.g, envDirect.b));
-                            if (mx > clampMax) envDirect *= clampMax / mx;
+                            if (mx > cap) envDirect *= cap / mx;
                         }
                     }
                 }
@@ -2827,7 +2979,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     float3 vis = passes(p + n * (2 * gap) - ls.wi * back, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     lit *= vis * exp(-u.air.x * ls.dist);
                     float mx = max(lit.r, max(lit.g, lit.b));
-                    if (mx > clampMax) lit *= clampMax / mx;
+                    if (mx > cap) lit *= cap / mx;
                     Lb += T * lit;
                 }
             }
@@ -2860,8 +3012,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                         + float(sIdx + seq0) * float2(0.7548776662, 0.5698402910))
                 : rnd2(rng);
             if (pick < wDiff) {
-                float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
-                l = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
+                l = matteBounce(n, r2, guided, ways, face);
             } else if (pick < wDiff + wSpec && m.aniso > 0) {
                 float3 t, b; float at, ab;
                 float3 nb = underCoat(n, m);
@@ -2874,7 +3025,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             }
             float nl = dot(n, l);
             if (nl <= 0) break;
-            float pdf = wDiff * nl / PI + wSpec * pdfSpec(n, v, l, m) + wCoat * pdfGGX(n, v, l, ac);
+            float pdf = wDiff * mattePdf(n, l, guided, ways, face) + wSpec * pdfSpec(n, v, l, m) + wCoat * pdfGGX(n, v, l, ac);
             if (pdf <= 1e-6) break;
             T *= shade(n, v, l, m) / pdf;
             lastPdf = pdf;
@@ -2908,7 +3059,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // in the glass; out of any other it starts in the air.
             inGlass = inGlass && glassWindow > 0;
             meetings = 0;
-            if (max(T.r, max(T.g, T.b)) < 1e-3) break;
+            // A path carrying next to nothing stops; where bounces are sent
+            // to the light it may still be on its way to something hundreds
+            // of times brighter, so there one in so many goes on for all.
+            float carries = max(T.r, max(T.g, T.b));
+            if (carries < 1e-3) {
+                if (isGuided == 0 || rnd(rng) * 1e-3 >= carries) break;
+                T *= 1e-3 / carries;
+            }
             if (draft && !soft && bounce >= 2) {
                 float turn = fract(float(pcg(gid.x * 104729u + gid.y * 7919u + 139u)) * (1.0 / 4294967296.0)
                                    + float(sIdx + seq0) * 0.7320508);
@@ -3006,6 +3164,134 @@ kernel void learnSky(device atomic_uint *cells [[buffer(0)]],
         d = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
         if (step > 0) worth *= 0.6;
     }
+}
+
+/// Walks paths back from the view, each keeping which patch it met and which
+/// way it left, then hands every one of them the light that way turned out
+/// to bring: the sun and lamps where it next landed, what glows, the sky,
+/// and what came on to there in turn. `sums` holds the light and `counts`
+/// the paths, a part of a patch each (`guideWay`).
+kernel void learnLight(device atomic_uint *sums [[buffer(0)]],
+                       constant Uniforms &u [[buffer(1)]],
+                       constant Solid *solids [[buffer(2)]],
+                       constant float4 *natures [[buffer(3)]],
+                       device atomic_uint *counts [[buffer(4)]],
+                       constant Light *lights [[buffer(5)]],
+                       constant uint4 &aim [[buffer(6)]],
+                       device const float4 *glowTris [[buffer(7)]],
+                       Fields fields [[texture(6)]],
+                       texture2d<float> envMap [[texture(16)]]
+                       MESH_KERNEL,
+                       uint tid [[thread_position_in_grid]]) {
+    const float3 eyeSees = float3(0.2126, 0.7152, 0.0722);
+    const uint REACH = 5;
+    uint cell[REACH];
+    float lit[REACH], back[REACH], own[REACH];
+    Rng rng; rng.s = pcg(tid * 2654435761u + 1313u);
+    float far = u.background.w;
+    float2 ndc = rnd2(rng) * 2 - 1;
+    float3 o = u.camPos.xyz;
+    float3 d = normalize(u.camF.xyz + u.camR.xyz * (ndc.x * u.camPos.w * u.camF.w) + u.camU.xyz * (ndc.y * u.camPos.w));
+    uint met = 0;
+    float came = 0;
+    for (uint step = 0; step < 12 && met < REACH; step++) {
+        Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
+        if (h.id == -1) {
+            if (met > 0) came = dot(envLook(envMap, d, u), eyeSees);
+            break;
+        }
+        float3 p = o + d * h.t, n, colour;
+        float glow = 0;
+        bool glass = false;
+        if (h.id >= 0) {
+            constant Solid &s = solids[h.id];
+            n = normalize(dirToWorld(s, solidNormalLocal(s, toLocal(s, p), fields)));
+            glass = s.mat.z > 0.5;
+            colour = s.color.rgb;
+        } else {
+#if HAS_MESH
+            constant MeshTri &tri = tris[h.prim];
+            n = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+            glass = tri.mat.w > 0.5;
+            colour = tri.color.rgb;
+            int ni = int(tri.uv2.z + 0.5) - 1;
+            glow = dot(colour, eyeSees) * max(tri.mat.z, 0.0) + (ni >= 0 ? dot(natures[ni * NATURE_STRIDE + 11].rgb, eyeSees) : 0.0);
+#else
+            break;
+#endif
+        }
+        if (glass) { o = p + d * (2 * EPS); continue; }
+        if (dot(n, d) > 0) n = -n;
+        // The sun and moon, and one lamp for all of them.
+        float direct = 0;
+        uint lamps = 0;
+        for (uint li = 0; li < u.counts.y; li++) if (int(lights[li].pos.w) != 2) lamps++;
+        uint one = min(uint(rnd(rng) * float(lamps)), max(lamps, 1u) - 1), at = 0;
+        for (uint li = 0; li < u.counts.y; li++) {
+            constant Light &l = lights[li];
+            float all = 1;
+            if (int(l.pos.w) != 2) {
+                if (at++ != one) continue;
+                all = float(lamps);
+            }
+            LightSample ls = sampleLight(l, p, rnd2(rng), far);
+            float nl = dot(n, ls.wi), e = dot(ls.li, eyeSees) * nl * all;
+            if (nl <= 0 || e <= 1e-5) continue;
+            direct += e * dot(passes(p + n * (2 * EPS), ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS), eyeSees);
+        }
+        float share = clamp(dot(colour, eyeSees), 0.05, 0.9);
+        if (aim.y > 0) {
+            float toGlow = 0;
+            LightSample ls = sampleGlow(glowTris, aim.y, as_type<float>(aim.z), p, float3(rnd2(rng), rnd(rng)), toGlow);
+            float e = dot(ls.li, eyeSees) * u.env.z * dot(n, ls.wi);
+            if (e > 1e-5 && ls.dist > 6e-3)
+                direct += e * dot(passes(p + n * (2 * EPS), ls.wi, ls.dist - 6e-3, solids, u.counts.x, fields, true, natures MESH_ARGS), eyeSees);
+        }
+        lit[met] = direct * share / PI;
+        own[met] = glow * u.env.z;
+        back[met] = share;
+        float3 face;
+        uint patchAt = guidePatch(p, n, u.camPos.xyz, float3(0.5), face);
+        o = p + n * (2 * EPS);
+        d = matteWay(face, rnd2(rng));
+        if (dot(d, n) <= 0) break;
+        cell[met] = patchAt * GUIDE_WAYS + guideWay(face, d);
+        met++;
+    }
+    for (int k = int(met) - 1; k >= 0; k--) {
+        atomic_fetch_add_explicit(&sums[cell[k]], uint(min(came, 60.0) * 256.0), memory_order_relaxed);
+        atomic_fetch_add_explicit(&counts[cell[k]], 1u, memory_order_relaxed);
+        // What the next one gives off itself was counted in `lit` already.
+        came = lit[k] + (came - (k + 1 < int(met) ? own[k + 1] : 0.0)) * back[k] + own[k];
+    }
+}
+
+/// What was learnt made ready to pick by: each patch's parts as running
+/// totals up to 1. A part few paths tried leans on the patch's own average
+/// and on the parts beside it. A patch hardly met is left to plain chance.
+kernel void settleLight(device const uint *sums [[buffer(0)]],
+                        device const uint *counts [[buffer(1)]],
+                        device float *ways [[buffer(2)]],
+                        uint at [[thread_position_in_grid]]) {
+    if (at >= GUIDE_PATCHES) return;
+    uint from = at * GUIDE_WAYS;
+    float light = 0, paths = 0;
+    for (uint k = 0; k < GUIDE_WAYS; k++) { light += float(sums[from + k]) / 256.0; paths += float(counts[from + k]); }
+    if (paths < 128 || light <= 0) {
+        for (uint k = 0; k < GUIDE_WAYS; k++) ways[from + k] = 0;
+        return;
+    }
+    float mean = light / paths, total = 0;
+    float seen[GUIDE_WAYS];
+    for (uint k = 0; k < GUIDE_WAYS; k++) seen[k] = (float(sums[from + k]) / 256.0 + mean) / (float(counts[from + k]) + 1);
+    for (uint j = 0; j < GUIDE_DOWN; j++) for (uint i = 0; i < GUIDE_ROUND; i++) {
+        float side = seen[j * GUIDE_ROUND + (i + 1) % GUIDE_ROUND] + seen[j * GUIDE_ROUND + (i + GUIDE_ROUND - 1) % GUIDE_ROUND]
+            + seen[min(j + 1, GUIDE_DOWN - 1) * GUIDE_ROUND + i] + seen[(j > 0 ? j - 1 : 0) * GUIDE_ROUND + i];
+        total += seen[j * GUIDE_ROUND + i] * 0.8 + side * 0.05;
+        ways[from + j * GUIDE_ROUND + i] = total;
+    }
+    for (uint k = 0; k < GUIDE_WAYS; k++) ways[from + k] /= total;
+    ways[from + GUIDE_WAYS - 1] = 1;
 }
 
 // MARK: 2. Dust
@@ -3504,8 +3790,12 @@ kernel void sharpPrep(texture2d<float, access::read> src [[texture(0)]],
 /// surface under it faces another way, stands at another depth or has
 /// another colour (so words, a picture's detail and a texture's grain keep
 /// their edges), and where its brightness differs from the pixel's by more
-/// than the pixels' samples disagree, `apart` times over (so an edge the samples agree on, a
+/// than the pixels' samples disagree, `apart.x` times over (so an edge the samples agree on, a
 /// reflection's outline or a shadow's, stays as sharp as it was traced).
+/// In a place (`apart.y` 1) it is the 3 by 3 round each that are compared:
+/// a single pixel's own luck told it apart from its neighbours, and what was
+/// left of a lamplit wall was cloudy (against a long render, its error over
+/// patches of 8 pixels fell from 4.3 levels to 1.8, 2026-12-24).
 /// Alpha carries the variance, which every pass narrows.
 kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
                         texture2d<float, access::write> dst [[texture(1)]],
@@ -3513,7 +3803,7 @@ kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
                         texture2d<float, access::read> albedo [[texture(3)]],
                         texture2d<float, access::read> guide [[texture(4)]],
                         constant int &step [[buffer(0)]],
-                        constant float &apart [[buffer(1)]],
+                        constant float2 &apart [[buffer(1)]],
                         uint2 gid [[thread_position_in_grid]]) {
     uint W = src.get_width(), H = src.get_height();
     if (gid.x >= W || gid.y >= H) return;
@@ -3537,11 +3827,12 @@ kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
             vw += k;
         }
     }
-    float sigma = apart * sqrt(max(v / max(vw, 1e-6), 0.0)) + 1e-5;
+    float sigma = apart.x * sqrt(max(v / max(vw, 1e-6), 0.0)) + 1e-5;
     if (sigma <= 1e-5 + 1e-7) { dst.write(c0, gid); return; }
     const float k[3] = { 0.375, 0.25, 0.0625 };
     float3 sum = float3(0);
     float wsum = 0, varSum = 0;
+    bool around = apart.y > 0.5;
     float zTol = 0.006 * z0 * float(step) + 1e-4;
     for (int dy = -2; dy <= 2; dy++) {
         for (int dx = -2; dx <= 2; dx++) {
@@ -3562,7 +3853,20 @@ kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
             // Through glass the colour behind jumps about and guides
             // nothing: the glass's own facing and depth do.
             float wa = mix(exp(-max(da.r, max(da.g, da.b)) / 0.03), 1.0, min(f0.w, fq.w));
-            float wl = exp(-abs(dot(cq.rgb, Y) - l0) / sigma);
+            float off = abs(dot(cq.rgb, Y) - l0);
+            if (around && (dx != 0 || dy != 0)) {
+                float d = 0, n = 0;
+                for (int j = -1; j <= 1; j++) {
+                    for (int i = -1; i <= 1; i++) {
+                        int2 a = int2(gid) + int2(i, j), b = q + int2(i, j);
+                        if (min(min(a.x, a.y), min(b.x, b.y)) < 0 || max(a.x, b.x) >= int(W) || max(a.y, b.y) >= int(H)) continue;
+                        d += dot(src.read(uint2(b)).rgb - src.read(uint2(a)).rgb, Y);
+                        n += 1;
+                    }
+                }
+                off = abs(d) / max(n, 1.0);
+            }
+            float wl = exp(-off / sigma);
             float w = k[abs(dx)] * k[abs(dy)] * wn * wz * wa * wl;
             sum += cq.rgb * w;
             varSum += cq.a * w * w;

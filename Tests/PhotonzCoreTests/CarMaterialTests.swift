@@ -94,7 +94,10 @@ struct CarMaterialTests {
     @Test func eachMaterialOffersOnlyWhatItHas() {
         #expect(NaturalMaterial.carPaint.tunes == [.color, .flake, .flakeSize, .gloss])
         #expect(NaturalMaterial.tintedGlass.tunes == [.color, .tint])
-        #expect(NaturalMaterial.light.tunes == [.color, .brightness, .beam])
+        #expect(NaturalMaterial.light.tunes == [.color, .brightness, .gloss, .beam])
+        let lens = NaturalMaterial.light.material(tintHex: nil)
+        let paper = NaturalMaterial.light.material(tintHex: nil, finish: MaterialTuning(gloss: 0))
+        #expect(lens.clearcoat == 1 && paper.clearcoat == 0 && paper.roughness > 0.8)
         #expect(NaturalMaterial.carbonFiber.tunes == [.color, .weave, .gloss])
         #expect(NaturalMaterial.chrome.tunes.isEmpty)
         #expect(NaturalMaterial.rubber.tunes == [.color])

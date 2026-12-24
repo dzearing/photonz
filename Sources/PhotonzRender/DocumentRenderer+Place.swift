@@ -81,11 +81,24 @@ extension DocumentRenderer {
                              solids: [solid] + Self.openGround(round: mesh), air: LitAir(density: 0, dust: 0), ambient: 0)
         scene.daylight = day
         scene.photo = light.photo ?? .standard
-        scene.lens = LitLens(bloom: 0.1, flare: 0, vignette: 0)
+        scene.lens = Self.placeLens(for: scene.photo?.look ?? .filmic)
         scene.seconds = seconds
         return (scene, [Self.placeName: mesh])
     }
 
+    /// A clean lens: a bulb glows and a window at noon stays a window, a
+    /// thousandth or two of its light spread round it.
+    static let placeLens = LitLens(bloom: 0.0012, flare: 0, vignette: 0)
+    /// The lens for a look: Filmic is a lens and film, whose corners fall off
+    /// a little and whose grain just shows; Neutral adds nothing.
+    static func placeLens(for look: LitPhoto.Look) -> LitLens {
+        var lens = placeLens
+        if look == .filmic {
+            lens.vignette = 0.4
+            lens.grain = 0.4
+        }
+        return lens
+    }
     static let placeName = "place"
     /// Bare ground: a dry pale earth, a fifth of the light given back.
     static let groundColor = "#827C6C"

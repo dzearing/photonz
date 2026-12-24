@@ -53,8 +53,8 @@ struct ModelerFinishRows: View {
             length("Weave", tuned.weave ?? MaterialTuning.standardWeave) { set(MaterialTuning(weave: $0)) }
                 .panelHelp("How wide one band of the woven fibre is.")
         case .gloss:
-            share("Gloss", tuned.gloss ?? MaterialTuning.standardGloss) { set(MaterialTuning(gloss: $0)) }
-                .panelHelp("How polished the clear coat on top is: 0 is satin, 100 a mirror.")
+            share("Gloss", tuned.gloss ?? material.standardGloss) { set(MaterialTuning(gloss: $0)) }
+                .panelHelp("How polished the clear coat on top is: 0 is satin (a paper or frosted shade on a light), 100 a mirror.")
         case .tint:
             share("Tint", tuned.tint ?? MaterialTuning.standardTint) { set(MaterialTuning(tint: $0)) }
                 .panelHelp("How dark the glass is. Under half, what is inside stays easy to see.")
