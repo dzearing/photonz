@@ -1,0 +1,35 @@
+{
+  "id": "every-modelling-tool-is-used-by-hand-start-to-fi",
+  "title": "Every modelling tool is used by hand, start to finish, and what feels wrong is fixed before anything new is added",
+  "goal": "Go through the modelling view as a person would, tool by tool, on shapes that have already been worked on, and write down everything that looks wrong, lags, hides its options or surprises. Then fix the list, worst first.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 18,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:57:38.472Z",
+  "updated": "2026-12-24T15:57:38.649Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
+  "acceptance": [
+    "Done by a fresh agent that did not build the tools, using pointer clicks, drags and keys at Next defaults in the probe, not agent calls",
+    "Every tool on the tool bar is tried on five shapes: a fresh box, a box with one rounded edge, a cylinder, a pushed shape and a shape with a hole",
+    "For each: does the preview sit where the result lands, can it be seen, does it stay on the model while turning, are its options visible, does typing a size work, does undo take back one step, is a refusal understandable. A table in the audit with a picture for every no",
+    "Movement is judged from a film stepped frame by frame, never from still pictures",
+    "The three Offset faults and the selection lag the user reported on 2026-12-24 are looked for without being told the answer; the audit says honestly which of them this method finds on the build from before their fixes",
+    "Findings are grouped by cause and filed as p1 tasks sequenced ahead of all new modelling features, each with its picture; small ones are fixed here",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:57:38.474Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:57:38.648Z",
+      "note": "seq 135 -> 18"
+    }
+  ]
+}

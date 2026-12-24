@@ -1,0 +1,36 @@
+{
+  "id": "the-modelling-tests-check-that-a-tool-did-the-ri",
+  "title": "The modelling tests check that a tool did the right thing, not only that the model did not break",
+  "goal": "The tests already run Offset on a rounded box and called it fine, because the result was a sound solid, just the wrong one. Each tool's result should be compared with what a person would expect to see.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 16,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:57:38.192Z",
+  "updated": "2026-12-24T15:57:38.366Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nConfirmed by reading: ComboTool has .offset and ComboStart has .roundedBox (Tests/PhotonzCoreTests/ModelerCombination.swift:19 and 25), so this very case is in the matrix. Combo.problems asks only whether the result is sound, closed, not empty, with every round drawn and picking and snapping consistent. An offset measured from the hidden sharp edge passes all of that.\n\nRun after offset-drawing-and-sizes-follow-the-face-you-see so its fix can be taken out to prove the checks. Update the combination rule in queue/bin/runner-prompt.md to match what is built.",
+  "acceptance": [
+    "Shown first: with the Offset fix taken out, today's combination matrix passes; with this task's checks it fails and names Offset on the rounded box",
+    "Every tool in the matrix has at least one expected result worked out independently from the visible model, not from the tool's own code: Offset is an even distance from every visible edge, Push Pull moves the visible face by the typed distance, a drawn shape lands where it was drawn at the size typed, a round has the size asked for",
+    "What the preview showed and what landed are the same shape, checked for every tool with a preview",
+    "The sizes Properties shows match the visible face or edge, checked on every start shape",
+    "Starts include a box with only one edge rounded, one with one edge bevelled, and one with two different roundings, not only the box with every edge rounded",
+    "Each wrong answer it finds is fixed or filed, and the audit counts them by tool",
+    "The full test run stays about as long as it is now, with the time before and after in the audit",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:57:38.194Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:57:38.365Z",
+      "note": "seq 135 -> 16"
+    }
+  ]
+}

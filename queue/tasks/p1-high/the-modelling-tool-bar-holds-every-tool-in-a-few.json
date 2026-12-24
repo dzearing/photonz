@@ -4,12 +4,12 @@
   "goal": "The modelling tool bar has grown to 18 buttons in one flat row, and the car tools on the way will add more; the user said SketchUp's wall of buttons is what they do not want. After this the tool bar shows a short row of groups (drawing, shaping, measuring), each showing the tool last used in it, so a person sees fewer buttons and still reaches every tool in one click or by its key.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 170,
+  "seq": 38,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-23T15:16:08.425Z",
+  "updated": "2026-12-24T15:57:39.792Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-23T15:16:08.424Z",
       "note": "digest 2026-12-23: takes back part of yesterday's advice to reuse the sculpting bar's grouped button as it is. The user met that button and wrote 'there are no brushes it seems': one icon per group, the rest behind press and hold on a tiny corner mark, hides what is there. Wait for what every-sculpting-brush-is-in-plain-sight-and-the settles, then use that here, so a person can see every tool by name from one obvious click."
+    },
+    {
+      "t": "2026-12-24T15:57:39.791Z",
+      "note": "seq 170 -> 38"
     }
   ]
 }

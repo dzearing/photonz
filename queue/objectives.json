@@ -1,7 +1,8 @@
 {
-  "updated": "2026-12-15T22:30:32.610Z",
+  "updated": "2026-12-24T15:57:40.000Z",
   "focus": "modeler-3d",
   "principles": [
+    "Quality, reliability and speed come before new features. Until the user says otherwise, fixing what is there (wrong results, lag, hidden options, failing checks, things that feel half baked) is claimed before anything new, and no new feature task is filed. (The user, 2026-12-24: \"Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\".)",
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
     "Every area of the window has one purpose, and everything in it serves that purpose. Putting a control in an area whose purpose it does not share (zoom in the tool bar, a meter in the timeline bar, a sentence in the chrome) confuses people, however useful the control is. Elegant, easy to understand and sensible to an end user beats complete. (The user, 2026-09-29.)",
     "One focus at a time. A feature is not done when it compiles, it is done when it is playtestable and has an audit report the user can act on.",

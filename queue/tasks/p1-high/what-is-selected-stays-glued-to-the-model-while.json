@@ -1,0 +1,34 @@
+{
+  "id": "what-is-selected-stays-glued-to-the-model-while",
+  "title": "What is selected stays glued to the model while you turn it: the highlight and the model move in the same frame",
+  "goal": "Turn a model with a rounded edge selected and the blue selection moves ahead of the model, so the two slide apart and snap back. Everything drawn on the model should move with it as one thing.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 11,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:57:37.907Z",
+  "updated": "2026-12-24T15:57:38.099Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nSuspect from reading, not reproduced: picked edges are not part of the 3D scene. ModelerPickMarks (Sources/Photonz/Modeler/ModelingView.swift:506) draws them in a SwiftUI Canvas over the view, projected with controller.camera and redrawn on cameraRevision, while the model is drawn by SceneKit at its own next refresh (ModelerController.cameraMoved, about ModelerController.swift:676; the scene view's cameraMoved, ModelerSceneView.swift:405). Two drawing paths with nothing holding them to one frame. The user sees the round's own lines, which is what ModelerPickMarks draws for a softened edge.\n\nThe likely sound fix is drawing the picks inside the scene, as the draft lines already are, rather than delaying one path to match the other; that is the runner's call after measuring. Earlier orbit speed work (orbiting-a-model-is-a-true-120-fps-on-a-promotio) measured frame rate only, which is why this passed. An offscreen snapshot cannot show it: both layers are correct once still.",
+  "acceptance": [
+    "Reproduce first: film the window at full frame rate while a model with a rounded edge picked is orbited, and measure the largest gap in points between the highlight and the edge it marks, frame by frame; write today's number in the audit",
+    "After: the gap is under 1 point in every frame of a fast orbit, pan and zoom, by trackpad and by mouse, on a 120 Hz and a 60 Hz setting, on a small model and on a 20k face one",
+    "The same measurement covers everything drawn over the model: picked edges and points, hover, cage dots, the drawing preview, distance labels, guides and the view cube; each is listed with its number, and any that drift are fixed here or filed",
+    "Orbiting keeps its frame rate, before and after measured on the same model",
+    "A check that fails on today's build stays in the repo, so an overlay added later cannot drift unnoticed",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:57:37.909Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:57:38.098Z",
+      "note": "seq 135 -> 11"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "a-second-pair-of-eyes-tries-each-finished-featur",
+  "title": "A second pair of eyes tries each finished feature before it counts as done",
+  "goal": "Today the agent that builds a feature also decides that it feels right, and it misses what a person sees in a minute. A separate agent should try every finished feature by hand and be able to send it back.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 20,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:57:38.736Z",
+  "updated": "2026-12-24T15:57:38.911Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nqueue/bin/runner-prompt.md already tells the builder to use the feature as a person would before calling it ready; that is self marking and did not catch these. The user ended the long walk runs on 2026-12-16 as the largest waste of time and tokens, so this has to be short, aimed at the one feature, and bounded; it is not a sweep.",
+  "acceptance": [
+    "When a task that changes how the app looks or behaves is about to close, a fresh agent that has not seen the builder's notes gets only the task's goal and the app, uses it by pointer and keys for a bounded time, and answers with pictures: works, or sent back with what is wrong",
+    "Sent back means the task is not done: it returns to the queue with the findings, and after two rounds what is left is filed as p1 tasks so nothing loops for ever",
+    "It tries the feature on something already worked on, not only a fresh document, and films any movement",
+    "Proved on the build from before the fixes to the four faults the user reported on 2026-12-24: the audit says which it catches, and it must catch at least the misplaced offset and the missing options",
+    "Its cost is measured: minutes and tokens per task, with a ceiling, and it never runs the retired walks",
+    "The dashboard shows how many features were sent back and why, in one line",
+    "A drill covers pass, sent back, and a tester that crashes or times out",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:57:38.738Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:57:38.910Z",
+      "note": "seq 4120 -> 20"
+    }
+  ]
+}
