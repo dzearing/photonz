@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-specialized-tasklocal-withval",
+  "title": "The app crashed in specialized TaskLocal.withValue<A>",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-24 03:09:25.00 -0800: EXC_BAD_ACCESS (SIGSEGV) in specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharp… < closure #1 in closure #1 in ModelerRenderedView.trace(_:). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4120,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:05:22.916Z",
+  "updated": "2026-12-24T20:05:22.919Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-24-030925.ips\nException: EXC_BAD_ACCESS SIGSEGV\nMessages: \nStack (app frames):\nspecialized TaskLocal.withValue<A>(_:operation:file:line:) (DocumentRenderer+Place.swift)\nDocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) (DocumentRenderer+Place.swift:245)\nclosure #1 in closure #1 in ModelerRenderedView.trace(_:) (ModelerRenderedView.swift:78)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:05:22.918Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}

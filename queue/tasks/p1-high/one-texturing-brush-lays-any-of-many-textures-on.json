@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 55,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T00:32:46.649Z",
-  "updated": "2026-12-24T00:32:46.652Z",
+  "updated": "2026-12-24T08:46:28.943Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-23: 'i don't like that the tool is called scales. It should be called texturing and you should be able to apply a number of interesting textures'.\nToday: SculptTool has scales, pebbles, wrinkles, grain; SculptGroup.skin holds them (SculptDesk.swift).\nRuns after sculpt-organic-forms, which was adding SculptTexture (a layer or file pressed through a brush) when this was filed. Its comment says no picture is kept in the app; the user now asks for a number to choose from. Suggestion, not a rule: make the ready ones by general procedural techniques rather than stored pictures.\nIts Texture setting on other brushes and a tool called Texturing could confuse people: settle how the two relate in the mock.\nThe viewport's Textured display is a different thing with a similar name; check the two are not mixed up in labels.\nThe candidate list is mine, not the user's.",
@@ -28,6 +28,51 @@
     {
       "t": "2026-12-24T00:32:46.651Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T06:17:07.964Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-24T08:30:17.777Z",
+      "note": "owns these walks: modeler-sculpt-by-hand-walk"
+    },
+    {
+      "t": "2026-12-24T08:30:17.879Z",
+      "note": "Chose taking the Texture row off the other brushes over keeping it on both because one place for textures is what was asked; an agent can still press any brush through a picture (stroke draw, clay, crease with texture)."
+    },
+    {
+      "t": "2026-12-24T08:30:17.965Z",
+      "note": "Chose one ring width shared by all textures, and depth, texture size and variety kept per texture, over resetting everything because changing texture mid-work should not change the brush under your hand. A picture of your own is as deep for its size as a made texture."
+    },
+    {
+      "t": "2026-12-24T08:30:18.045Z",
+      "note": "Chose fifteen textures (scales, pebbles, wrinkles, pores, feathers, fur, bark, coral, rock, cracked mud, grain, brick, hammered, woven cloth, knit) over also leather and rust because leather came out as small pebbles and rust could not be told from grain. Blind naming: 15 of 15 on the first answer."
+    },
+    {
+      "t": "2026-12-24T08:30:18.128Z",
+      "note": "Chose On Top over Over Skin as the label because most textures are not skin. Old names (scales, pebbles, wrinkles, grain) still work as strokes and as command names."
+    },
+    {
+      "t": "2026-12-24T08:30:18.210Z",
+      "note": "Found and fixed while filming: on the mirrored side, brick and knit ran about 80 degrees off, steered by the unmirrored hand. Each side now has its own heading; test 'Courses on the mirrored side run as those under the hand do, mirrored'."
+    },
+    {
+      "t": "2026-12-24T08:30:18.295Z",
+      "note": "Rough, not filed: model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task."
+    },
+    {
+      "t": "2026-12-24T08:30:18.378Z",
+      "note": "Rough: the full test run took 16.6 minutes today (green); SculptTextureTests noSpurRolled held the core tests for the last several minutes. Main CI's 30 minute limit is with main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-24T08:46:28.941Z",
+      "note": "Texturing (E) replaces Scales, Pebbles, Wrinkles and Grain, and lays fifteen textures or your own picture from one gallery. A fresh judge named 15 of 15; every texture keeps up on 2.1 million triangles; tests green. Audit 2026-12-24-texturing, film on the Reels page. Commit ea32e3340."
     }
-  ]
+  ],
+  "started": "2026-12-24T06:17:07.963Z",
+  "walks": [
+    "modeler-sculpt-by-hand-walk"
+  ],
+  "completed": "2026-12-24T08:46:28.942Z"
 }

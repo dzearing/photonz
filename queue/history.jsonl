@@ -26936,3 +26936,73 @@
 {"t":"2026-12-24T06:03:49.754Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-24T06:03:49.847Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-24T06:04:16.057Z","ev":"task_done","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Sculpting is complete: balls to skin, brushes, masks and slices, and now pictures pressed in, regions and Insert. A tortoise sculpted by an agent is on the Reels page (A leaf). Audit: queue/audits/2026-12-23-sculpt-stamps-regions-insert-and-a-tortoise.json. Pushed 18bd69868 and 7b0de12ee, tests green locally, not CI verified. One shortfall: the finished tortoise was sculpted beside photographs; its front and side drawings were made afterwards and used only to check it."}
+{"t":"2026-12-24T06:17:07.970Z","ev":"task_started","id":"one-texturing-brush-lays-any-of-many-textures-on","title":"One Texturing brush lays any of many textures on a sculpt, picked from pictures","priority":"p1-high"}
+{"t":"2026-12-24T08:30:17.779Z","ev":"task_walks","id":"one-texturing-brush-lays-any-of-many-textures-on","walks":["modeler-sculpt-by-hand-walk"]}
+{"t":"2026-12-24T08:30:17.881Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:17.967Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:18.047Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:18.130Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:18.212Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:18.297Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:30:18.380Z","ev":"task_note","id":"one-texturing-brush-lays-any-of-many-textures-on"}
+{"t":"2026-12-24T08:46:28.944Z","ev":"task_done","id":"one-texturing-brush-lays-any-of-many-textures-on","from":"in_progress","note":"Texturing (E) replaces Scales, Pebbles, Wrinkles and Grain, and lays fifteen textures or your own picture from one gallery. A fresh judge named 15 of 15; every texture keeps up on 2.1 million triangles; tests green. Audit 2026-12-24-texturing, film on the Reels page. Commit ea32e3340."}
+{"t":"2026-12-24T08:46:54.993Z","ev":"task_started","id":"sun-and-sky-by-place-date-and-time-realistic-day","title":"Sun and sky by place, date and time: realistic daylight and interior light, with the time of day animated, at a quality past SketchUp with V-Ray","priority":"p1-high"}
+{"t":"2026-12-24T08:49:02.920Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T09:44:29.816Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-24T09:50:45.085Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T10:29:56.145Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T10:29:56.234Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:12:23.441Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.094Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.180Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.267Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.355Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.439Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.528Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.618Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.709Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T11:55:05.799Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T12:55:43.566Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T14:20:21.591Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T14:20:21.681Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T15:22:21.660Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T15:49:36.689Z","ev":"task_created","id":"offset-drawing-and-sizes-follow-the-face-you-see","priority":"p1-high","title":"Offset, drawing and sizes follow the face you see after an edge is rounded, not the sharp face it had before"}
+{"t":"2026-12-24T15:49:36.879Z","ev":"task_resequenced","id":"offset-drawing-and-sizes-follow-the-face-you-see","from":135,"to":10}
+{"t":"2026-12-24T15:49:36.981Z","ev":"task_created","id":"the-line-a-modelling-tool-is-about-to-draw-is-ea","priority":"p1-high","title":"The line a modelling tool is about to draw is easy to see on any face"}
+{"t":"2026-12-24T15:49:37.154Z","ev":"task_resequenced","id":"the-line-a-modelling-tool-is-about-to-draw-is-ea","from":135,"to":12}
+{"t":"2026-12-24T15:49:37.247Z","ev":"task_created","id":"picking-a-modelling-tool-shows-its-options-besid","priority":"p1-high","title":"Picking a modelling tool shows its options beside the tool bar, starting with Offset's corners and distance"}
+{"t":"2026-12-24T15:49:37.420Z","ev":"task_resequenced","id":"picking-a-modelling-tool-shows-its-options-besid","from":135,"to":14}
+{"t":"2026-12-24T15:57:37.911Z","ev":"task_created","id":"what-is-selected-stays-glued-to-the-model-while","priority":"p1-high","title":"What is selected stays glued to the model while you turn it: the highlight and the model move in the same frame"}
+{"t":"2026-12-24T15:57:38.100Z","ev":"task_resequenced","id":"what-is-selected-stays-glued-to-the-model-while","from":135,"to":11}
+{"t":"2026-12-24T15:57:38.196Z","ev":"task_created","id":"the-modelling-tests-check-that-a-tool-did-the-ri","priority":"p1-high","title":"The modelling tests check that a tool did the right thing, not only that the model did not break"}
+{"t":"2026-12-24T15:57:38.367Z","ev":"task_resequenced","id":"the-modelling-tests-check-that-a-tool-did-the-ri","from":135,"to":16}
+{"t":"2026-12-24T15:57:38.476Z","ev":"task_created","id":"every-modelling-tool-is-used-by-hand-start-to-fi","priority":"p1-high","title":"Every modelling tool is used by hand, start to finish, and what feels wrong is fixed before anything new is added"}
+{"t":"2026-12-24T15:57:38.650Z","ev":"task_resequenced","id":"every-modelling-tool-is-used-by-hand-start-to-fi","from":135,"to":18}
+{"t":"2026-12-24T15:57:38.740Z","ev":"task_created","id":"a-second-pair-of-eyes-tries-each-finished-featur","priority":"p1-high","title":"A second pair of eyes tries each finished feature before it counts as done"}
+{"t":"2026-12-24T15:57:38.912Z","ev":"task_resequenced","id":"a-second-pair-of-eyes-tries-each-finished-featur","from":4120,"to":20}
+{"t":"2026-12-24T15:57:39.000Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":140,"to":5}
+{"t":"2026-12-24T15:57:39.085Z","ev":"task_resequenced","id":"offset-works-on-a-flat-face-with-curved-sides-a","from":200,"to":22}
+{"t":"2026-12-24T15:57:39.190Z","ev":"task_resequenced","id":"a-shape-drawn-across-a-face-edge-always-lands-th","from":150,"to":24}
+{"t":"2026-12-24T15:57:39.279Z","ev":"task_resequenced","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu","from":130,"to":26}
+{"t":"2026-12-24T15:57:39.364Z","ev":"task_resequenced","id":"rectangle-circle-tape-measure-and-protractor-sna","from":220,"to":28}
+{"t":"2026-12-24T15:57:39.451Z","ev":"task_resequenced","id":"a-door-a-gable-and-an-overhang-push-through-the","from":180,"to":30}
+{"t":"2026-12-24T15:57:39.536Z","ev":"task_resequenced","id":"a-shape-drawn-against-a-lower-block-pulls-up-pas","from":190,"to":32}
+{"t":"2026-12-24T15:57:39.621Z","ev":"task_resequenced","id":"a-swept-or-blended-shape-takes-the-basic-tools-d","from":210,"to":34}
+{"t":"2026-12-24T15:57:39.706Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":160,"to":36}
+{"t":"2026-12-24T15:57:39.793Z","ev":"task_resequenced","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","from":170,"to":38}
+{"t":"2026-12-24T15:57:39.879Z","ev":"task_resequenced","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":100,"to":40}
+{"t":"2026-12-24T15:57:39.963Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":330,"to":42}
+{"t":"2026-12-24T15:57:40.050Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":370,"to":44}
+{"t":"2026-12-24T16:23:46.543Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T16:55:19.851Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T17:36:23.034Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T17:36:23.141Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T17:36:23.247Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T17:36:23.392Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T17:36:23.494Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T18:49:43.266Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T19:31:45.591Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T19:34:26.208Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-24T20:05:22.728Z","ev":"runner_failed","id":"sun-and-sky-by-place-date-and-time-realistic-day","kind":"task","exit":1,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"You've hit your weekly limit · resets Dec 26 at 12am (America/Los_Angeles)"}
+{"t":"2026-12-24T20:05:22.920Z","ev":"task_created","id":"the-app-crashed-in-specialized-tasklocal-withval","priority":"p1-high","title":"The app crashed in specialized TaskLocal.withValue<A>"}
+{"t":"2026-12-24T20:05:23.829Z","ev":"leftovers","id":"sun-and-sky-by-place-date-and-time-realistic-day","task":"sun-and-sky-by-place-date-and-time-realistic-day","state":"stashed","count":10,"stash":"0aa10635a0db824d352df92f9d77e18129695b6d"}
