@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.472Z",
-  "updated": "2026-12-24T20:11:53.302Z",
+  "updated": "2026-12-24T20:22:50.676Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-24T20:11:53.301Z",
       "note": "seq 18 -> 80"
+    },
+    {
+      "t": "2026-12-24T20:22:50.675Z",
+      "note": "manager pass 2026-12-24: 1,309 walks are in Scripts/playtest and one short walk of the modelling view takes about 12 s on the built probe, so stepping every tool through the five shapes with small scratch walks is cheap. Write them outside the repo; the folder may only shrink."
     }
   ]
 }

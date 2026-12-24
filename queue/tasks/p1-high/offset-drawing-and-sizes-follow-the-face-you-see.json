@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:36.685Z",
-  "updated": "2026-12-24T20:11:53.023Z",
+  "updated": "2026-12-24T20:22:50.164Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"i have the rounded corner on top. i select the face as shown and use offset. first, it's not relative tot he face i've selected, it is relative to it as if we didn't round the corner.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nFrom reading the code, not run: roundings are kept beside the sharp body, ModelerBody.softenings (Sources/PhotonzCore/ModelerBody.swift:81), and applied by softened(detail:) (ModelerSoften.swift:777). Offset reads the sharp loops: offsetRing, offsetOutline, offsetDistance and offsetUnchecked in ModelerOffset.swift all use faces[faceID].loops. Session callers: ModelerSession.swift about 1789, 1845, 2077. That the Properties sizes have the same cause is a suspect; confirm it.\n\nTraps: a fix to the preview alone leaves the landed shape wrong. A face trimmed by a round on a neighbouring vertical edge can have curved sides, and offsetPath refuses any side that is not a line; that is offset-works-on-a-flat-face-with-curved-sides-a (seq 200), so share its path code or take it in here and say so in both logs. Do not bake the rounding into the body: every softened edge must stay editable (soften-any-edge-in-one-step-bevel-or-round-one-e).",
@@ -17,6 +17,7 @@
     "Reproduce first, as a failing test and a probe picture: a box with its front top edge rounded, Offset on the front face; write down the gap from the copy to each visible edge of the face, before and after",
     "The inward copy is the same distance from all four visible edges of the face, measured within 0.1 mm on a 3 m by 2 m face, for a round and for a flat bevel, on one, two and all four of its edges",
     "The preview, the shape that lands, and the distance label all use the same visible outline; pushing the new inset in afterwards gives a sound, watertight solid and the rounding stays editable",
+    "A small Offset on a face whose edge has a big round lands: 100 mm in on a 1 m box with a 300 mm round, which today is refused with 'That would break the solid'",
     "Properties shows the visible face's Width, Height and Area while its edge is rounded (the report shows 2 m and 6 m², the size before rounding); typing a size there still gives the size shown",
     "The other tools that work on a face are checked on the same box, each listed in the audit as right, fixed, or filed: Push Pull, the drawing tools, snapping to the face's edges and corners, the tape measure",
     "Changing the rounding's size after an offset either keeps both sound or is refused with a plain reason; the behaviour chosen is written in the audit",
@@ -35,6 +36,10 @@
     {
       "t": "2026-12-24T20:11:53.022Z",
       "note": "seq 10 -> 20"
+    },
+    {
+      "t": "2026-12-24T20:22:50.163Z",
+      "note": "manager pass 2026-12-24, walked on the probe (queue/manager/shots/2026-12-24-walks): REPRODUCED and narrowed. 1 m box, top front edge rounded 100 mm, Offset 200mm on the front: the inset lands 200 mm from the sides and bottom but 100 mm from the visible top edge (2026-12-24-offset-200-lands-100-from-the-round.jpg); 50mm on the side face puts its corner almost on the round's curve (mgr-typed 5). With a 300 mm round, 100mm is REFUSED, 'That would break the solid' (2026-12-24-offset-100-refused-on-a-300-round.jpg), added to the checklist. Properties reads 1 m by 1 m, 1 m2 for the front, which is 0.7 m tall. RIGHT already on the same box: Rectangle finds the visible corners and edge middle (Endpoint, Midpoint), and Push Pull on the top and the front moves the round along (mgr-rounded2). Not tried: a shape drawn across the face, the tape measure, a bevel."
     }
   ]
 }

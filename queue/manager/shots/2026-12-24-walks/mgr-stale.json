@@ -1,0 +1,149 @@
+{
+ "out": "/tmp/photonz-playtest/mgr-stale",
+ "seed": "Manager pass: an agent adds a box to an open empty model, then a person draws",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-empty",
+   "note": "1-empty"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-empty"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\":[{\"draw\":\"rectangle\",\"on\":\"ground\",\"center\":[1,0,1],\"width\":2,\"height\":2},{\"pushPull\":\"last\",\"distance\":1}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-agent-added",
+   "note": "2-agent-added"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-agent-added"
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "move",
+   "at": [
+    430,
+    378
+   ]
+  },
+  {
+   "do": "click",
+   "at": [
+    430,
+    378
+   ]
+  },
+  {
+   "do": "move",
+   "at": [
+    520,
+    470
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": ","
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-person-drew",
+   "note": "3-person-drew"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-person-drew"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "4-done",
+   "note": "4-done"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-done"
+  }
+ ]
+}

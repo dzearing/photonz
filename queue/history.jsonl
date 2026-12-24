@@ -27111,3 +27111,57 @@
 {"t":"2026-12-24T20:12:39.556Z","ev":"task_note","id":"the-modelling-mock-plans-the-car-toolset-before"}
 {"t":"2026-12-24T20:12:54.077Z","ev":"triage","summary":"merged 0, dropped 1 (crash from a runner half built probe), filed 3, moved 3 (2 up to p1, 1 down to p3), reset 0; p1 reordered so fixes, checks and speed come before features; findings added to 11 open tasks; renumbered to steps of 10; open 179 to 181"}
 {"t":"2026-12-24T20:12:54.105Z","ev":"digest","file":"2026-12-24.md"}
+{"t":"2026-12-24T20:14:56.288Z","ev":"task_created","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","priority":"p1-high","title":"Sculpt in a choice of clays that show the shape better than pale grey, each picked from a picture"}
+{"t":"2026-12-24T20:14:56.497Z","ev":"task_resequenced","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","from":5,"to":21}
+{"t":"2026-12-24T20:19:48.028Z","ev":"task_created","id":"the-full-test-run-is-quick-again-on-this-mac-and","priority":"p1-high","title":"The full test run is quick again on this Mac, and a push of queue records no longer cancels the checks on a code change"}
+{"t":"2026-12-24T20:19:48.205Z","ev":"task_resequenced","id":"the-full-test-run-is-quick-again-on-this-mac-and","from":4130,"to":10}
+{"t":"2026-12-24T20:19:48.293Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":10,"to":55}
+{"t":"2026-12-24T20:19:48.383Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-24T20:19:48.474Z","ev":"task_reprioritized","id":"clicking-3d-model-opens-the-modelling-view-at-on","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:48.570Z","ev":"task_resequenced","id":"clicking-3d-model-opens-the-modelling-view-at-on","from":50,"to":251}
+{"t":"2026-12-24T20:19:48.659Z","ev":"task_note","id":"clicking-3d-model-opens-the-modelling-view-at-on"}
+{"t":"2026-12-24T20:19:48.761Z","ev":"task_reprioritized","id":"a-swept-moulding-is-a-solid-like-any-other-pick","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:48.848Z","ev":"task_resequenced","id":"a-swept-moulding-is-a-solid-like-any-other-pick","from":30,"to":252}
+{"t":"2026-12-24T20:19:48.936Z","ev":"task_note","id":"a-swept-moulding-is-a-solid-like-any-other-pick"}
+{"t":"2026-12-24T20:19:49.023Z","ev":"task_reprioritized","id":"parts-in-the-modelling-view-a-dragged-row-scroll","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:49.113Z","ev":"task_resequenced","id":"parts-in-the-modelling-view-a-dragged-row-scroll","from":60,"to":253}
+{"t":"2026-12-24T20:19:49.202Z","ev":"task_note","id":"parts-in-the-modelling-view-a-dragged-row-scroll"}
+{"t":"2026-12-24T20:19:49.289Z","ev":"task_reprioritized","id":"a-turned-group-under-a-real-light-keeps-its-card","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:49.378Z","ev":"task_resequenced","id":"a-turned-group-under-a-real-light-keeps-its-card","from":160,"to":254}
+{"t":"2026-12-24T20:19:49.480Z","ev":"task_note","id":"a-turned-group-under-a-real-light-keeps-its-card"}
+{"t":"2026-12-24T20:19:49.571Z","ev":"task_reprioritized","id":"one-line-that-closes-two-areas-at-once-makes-bot","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:49.659Z","ev":"task_resequenced","id":"one-line-that-closes-two-areas-at-once-makes-bot","from":100,"to":255}
+{"t":"2026-12-24T20:19:49.750Z","ev":"task_note","id":"one-line-that-closes-two-areas-at-once-makes-bot"}
+{"t":"2026-12-24T20:19:49.840Z","ev":"task_reprioritized","id":"a-solid-moved-onto-a-flat-sheet-lying-in-one-of","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:49.930Z","ev":"task_resequenced","id":"a-solid-moved-onto-a-flat-sheet-lying-in-one-of","from":90,"to":256}
+{"t":"2026-12-24T20:19:50.020Z","ev":"task_note","id":"a-solid-moved-onto-a-flat-sheet-lying-in-one-of"}
+{"t":"2026-12-24T20:19:50.108Z","ev":"task_reprioritized","id":"deep-relief-cut-into-a-model-draws-no-black-sliv","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:50.194Z","ev":"task_resequenced","id":"deep-relief-cut-into-a-model-draws-no-black-sliv","from":70,"to":257}
+{"t":"2026-12-24T20:19:50.286Z","ev":"task_note","id":"deep-relief-cut-into-a-model-draws-no-black-sliv"}
+{"t":"2026-12-24T20:19:50.373Z","ev":"task_reprioritized","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:19:50.465Z","ev":"task_resequenced","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","from":170,"to":258}
+{"t":"2026-12-24T20:19:50.553Z","ev":"task_note","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me"}
+{"t":"2026-12-24T20:19:50.638Z","ev":"task_reprioritized","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":"p1-high","to":"p2-normal"}
+{"t":"2026-12-24T20:19:50.726Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":490,"to":191}
+{"t":"2026-12-24T20:19:50.815Z","ev":"task_note","id":"each-face-of-a-modelled-solid-can-wear-its-own-c"}
+{"t":"2026-12-24T20:19:50.914Z","ev":"task_reprioritized","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":"p1-high","to":"p2-normal"}
+{"t":"2026-12-24T20:19:51.005Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":500,"to":192}
+{"t":"2026-12-24T20:19:51.094Z","ev":"task_note","id":"draw-a-standing-shape-off-any-face-in-the-modell"}
+{"t":"2026-12-24T20:19:51.181Z","ev":"task_reprioritized","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":"p1-high","to":"p2-normal"}
+{"t":"2026-12-24T20:19:51.269Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":510,"to":193}
+{"t":"2026-12-24T20:19:51.355Z","ev":"task_note","id":"an-agent-dresses-and-films-a-modelled-solid-in-a"}
+{"t":"2026-12-24T20:20:00.364Z","ev":"objectives_updated","by":"manager","change":"modeler-3d: added a success item for the quality hold (right results on worked shapes, no drift while turning, a clean hands-on pass); tool bar count corrected from 16 to 18"}
+{"t":"2026-12-24T20:22:49.606Z","ev":"task_created","id":"a-size-you-type-shows-on-the-model-as-you-type-i","priority":"p1-high","title":"A size you type shows on the model as you type it, so the outline and its label never disagree"}
+{"t":"2026-12-24T20:22:49.762Z","ev":"task_created","id":"pressing-done-leaves-the-model-on-the-canvas-the","priority":"p1-high","title":"Pressing Done leaves the model on the canvas the way you were looking at it, not as a flat rectangle"}
+{"t":"2026-12-24T20:22:49.905Z","ev":"task_resequenced","id":"a-size-you-type-shows-on-the-model-as-you-type-i","from":5,"to":45}
+{"t":"2026-12-24T20:22:49.992Z","ev":"task_resequenced","id":"pressing-done-leaves-the-model-on-the-canvas-the","from":7.5,"to":105}
+{"t":"2026-12-24T20:22:50.079Z","ev":"task_note","id":"a-modelled-solid-looks-the-same-in-the-modelling"}
+{"t":"2026-12-24T20:22:50.165Z","ev":"task_note","id":"offset-drawing-and-sizes-follow-the-face-you-see"}
+{"t":"2026-12-24T20:22:50.250Z","ev":"task_note","id":"the-line-a-modelling-tool-is-about-to-draw-is-ea"}
+{"t":"2026-12-24T20:22:50.334Z","ev":"task_note","id":"find-out-why-the-modelling-view-stays-empty-when"}
+{"t":"2026-12-24T20:22:50.420Z","ev":"task_reprioritized","id":"find-out-why-the-modelling-view-stays-empty-when","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-24T20:22:50.506Z","ev":"task_resequenced","id":"find-out-why-the-modelling-view-stays-empty-when","from":870,"to":259}
+{"t":"2026-12-24T20:22:50.592Z","ev":"task_note","id":"a-flat-model-with-no-thickness-shows-on-the-canv"}
+{"t":"2026-12-24T20:22:50.677Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-24T20:23:19.652Z","ev":"task_resequenced","id":"a-size-you-type-shows-on-the-model-as-you-type-i","from":45,"to":52}
+{"t":"2026-12-24T20:23:19.693Z","ev":"manager","filed":3,"readyBefore":172,"readyAfter":175,"report":"2026-12-24-1225.md"}

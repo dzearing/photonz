@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:36.977Z",
-  "updated": "2026-12-24T20:11:53.117Z",
+  "updated": "2026-12-24T20:22:50.249Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"second, it's a red line, so i can barely make it out.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe colour is ModelerSceneView.redline (Sources/Photonz/Modeler/ModelerSceneView.swift:955), FF3B30. That it is the colour used for this outline is from reading, not traced through; confirm it. The picked face is tinted blue, and red on that blue has little difference in lightness, so a new hue alone may not fix it: a light line with a dark edging holds on every surface. Mean contrast over the whole line can hide a bad stretch, so measure the worst stretch too.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-24T20:11:53.116Z",
       "note": "seq 12 -> 40"
+    },
+    {
+      "t": "2026-12-24T20:22:50.248Z",
+      "note": "manager pass 2026-12-24: the thin red preview is as faint on the darker blue of a picked side face as on the front (mgr-typed 4 in queue/manager/shots/2026-12-24-walks), so measure a face turned from the light too."
     }
   ]
 }

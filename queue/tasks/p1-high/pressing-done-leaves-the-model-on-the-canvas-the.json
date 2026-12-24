@@ -1,0 +1,36 @@
+{
+  "id": "pressing-done-leaves-the-model-on-the-canvas-the",
+  "title": "Pressing Done leaves the model on the canvas the way you were looking at it, not as a flat rectangle",
+  "goal": "Build a box with a hole through it, press Done, and the picture shows a plain cream rectangle: the model is turned dead front on, so the hole and every other side are gone. A person who just made something should see that thing, from the side they were looking at.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 105,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:22:49.758Z",
+  "updated": "2026-12-24T20:22:49.991Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day, at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-workflow.json --no-build -> rc 0; 4-hole-sc.png against 8-done-sc.png. Kept: queue/manager/shots/2026-12-24-the-same-model-before-done.jpg and queue/manager/shots/2026-12-24-done-shows-a-flat-rectangle.jpg (a 474 x 296 cream rectangle, Surface: Face9).\n\nTaken out of a-modelled-solid-looks-the-same-in-the-modelling, where it was one line of seven at seq 210; matching the light and materials stays there. The Face9 name was logged as rough on part 1 on 2026-12-13 and has now been seen again. Traps: a layer's turn is the thing people key in videos, so never overwrite a set one; the modelling view is in perspective and the canvas may not be, so pick what keeps the outline closest and log it.",
+  "acceptance": [
+    "Reproduce first with the walk named in the notes, with a picture before and after Done",
+    "The first Done on a model made in the modelling view shows it on the canvas from the angle it was being looked at, same side towards the person and the right way up; the outline of the two pictures, scaled to match, overlaps by at least 95 percent. Today's version should fail that; write its number down",
+    "The whole model is on the canvas and is not cut off, whatever angle it was left at",
+    "A model that already stood on the canvas at an angle somebody chose, or whose turn has keys in a video, keeps it: going in to look round and pressing Done does not move it. A test covers both",
+    "Done and one Undo take back exactly what they took back before; going in again opens on the same view",
+    "In four-up, the perspective viewport's angle is the one used, and the audit says so",
+    "The Model section on the canvas names a modelled solid's faces the way the modelling view does (Top, Front, Front 2), never Face9; a script or an agent that uses the old names still works",
+    "Audit written under queue/audits/ with the steps to try it at Next defaults (flag next-modeler, on by default); anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:22:49.760Z",
+      "note": "created (manager)"
+    },
+    {
+      "t": "2026-12-24T20:22:49.990Z",
+      "note": "seq 7.5 -> 105"
+    }
+  ]
+}

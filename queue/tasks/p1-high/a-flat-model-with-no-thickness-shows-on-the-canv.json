@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T19:59:24.375Z",
-  "updated": "2026-12-23T15:13:48.598Z",
+  "updated": "2026-12-24T20:22:50.591Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-15 by the follow-path-blends runner: `Scripts/playtest.sh Scripts/playtest/modeler-flat-model-renders-walk.json --no-build` -> status ok, flat-face.png and flat-shape.png are both 1471589 bytes, identical to the walk's empty frame and to modeler-blend-test-set-walk k-iso.png; the model_solid answer for the face reads bounds min [0,0.3,0] max [2,0.3,1], frame 680x680. The flat joined shape does show in the modelling view (modeler-follow-path-blend-walk 7-flat-joined-top-sc.png). Leads: PrimitiveModel.make (Sources/PhotonzRender/PrimitiveModel.swift) gives aspect 1 when mesh.extent.y is under 1e-6, and EditorState.modelSolid (Sources/Photonz/EditorState+Modeler.swift) boxes the layer by that aspect; the poster and the real-light render may frame a zero-height box badly. Faces are already two-sided (twoSided: true). Blocks the panel slice of follow-path-blends-from-one-shape-into-another-a.",
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-23T15:13:48.597Z",
       "note": "seq 190 -> 240"
+    },
+    {
+      "t": "2026-12-24T20:22:50.590Z",
+      "note": "manager pass 2026-12-24: seen again. A rectangle drawn on the ground, then Done: nothing on the canvas but a selection line badged 504 x 0 (mgr-stale 4). pressing-done-leaves-the-model-on-the-canvas-the turns the model to the angle it was looked at, which gives a flat shape a size on the canvas; check the two together."
     }
   ],
   "walks": [

@@ -3,13 +3,13 @@
   "title": "Find out why the modelling view stays empty when an agent sculpts into an empty model that is open in it",
   "goal": "If you have an empty model open in the modelling view and an agent adds a sculpt to it, nothing appears until you close the view and open it again, though the small picture in Layers does change. Seen once while testing something else. Find out whether it is real, and fix it if it is.",
   "epic": "agent-drivable",
-  "priority": "p2-normal",
-  "seq": 870,
+  "priority": "p1-high",
+  "seq": 259,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.585Z",
-  "updated": "2026-12-24T20:11:55.704Z",
+  "updated": "2026-12-24T20:22:50.505Z",
   "deps": [],
   "blockedBy": [],
   "notes": "NOT REPRODUCED by triage; an open question. From the log of one-texturing-brush-lays-any-of-many-textures-on, 2026-12-24: \"model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task.\"",
@@ -26,6 +26,18 @@
     {
       "t": "2026-12-24T20:11:55.703Z",
       "note": "seq 4100 -> 870"
+    },
+    {
+      "t": "2026-12-24T20:22:50.332Z",
+      "note": "manager pass 2026-12-24: REPRODUCED with an ordinary box, for the case where nothing has been modelled yet. Model a Solid on a blank picture, then model_solid making a box: Layers gains a lit Modelled Solid with the right thumbnail, the open view stays empty (queue/manager/shots/2026-12-24-walks/mgr-stale.json, rc 0). Drawing a rectangle then makes a second solid; both stay in Layers, nothing is lost. Cause for this case, from reading: ModelerController.syncFromDocument returns at 'guard let layerID', so a view with no layer yet never takes up the one that appears. Not tried: the case first reported, an agent adding to an empty solid that is already a layer. Moved to p1 now that it is real."
+    },
+    {
+      "t": "2026-12-24T20:22:50.418Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:22:50.504Z",
+      "note": "seq 870 -> 259"
     }
   ]
 }

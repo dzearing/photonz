@@ -1,0 +1,298 @@
+{
+ "out": "/tmp/photonz-playtest/mgr-typed",
+ "seed": "Manager pass: does the preview follow a typed size, and an offset clear of the round",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\":[{\"draw\":\"rectangle\",\"on\":\"ground\",\"center\":[0.5,0,0.5],\"width\":1,\"height\":1},{\"pushPull\":\"last\",\"distance\":1}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "key",
+   "key": "b"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    1,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    1,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0.9,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0.3,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    0.3,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0.35,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-offset-dragged",
+   "note": "1-offset-dragged"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-offset-dragged"
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-offset-typed-200",
+   "note": "2-offset-typed-200"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-offset-typed-200"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-offset-landed",
+   "note": "3-offset-landed"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-offset-landed"
+  },
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.99,
+    0.4,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1,
+    0.4,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "move",
+   "at": [
+    1,
+    0.35,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "4-side-typed-50",
+   "note": "4-side-typed-50"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-side-typed-50"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "5-side-landed",
+   "note": "5-side-landed"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-side-landed"
+  }
+ ]
+}
