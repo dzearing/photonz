@@ -93,6 +93,6 @@
   "Two minutes is not reached. The chip is full for about 155 s across some hundred suites, and the stopwatch suites need 51 s alone.",
   "Once in seven full runs two real light pictures came out wrong while the chip was busy. It could not be made to happen again in ten tries and the cause is not known. A frame that cannot be traced is now logged, and the note is on the task for GitHub's checks.",
   "A cold build is slower now that it is optimised: 346 s on this Mac, and longer on GitHub, where the job limit went from 55 to 90 minutes.",
-  "Main is still red on GitHub. Its failing test belongs to the next task."
+  "Main is still red on GitHub. One of its three slices passes now where all three ran out of time; what is left belongs to the next task."
  ]
 }

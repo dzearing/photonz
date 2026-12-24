@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-24T22:36:54.950Z",
+  "updated": "2026-12-24T23:54:30.534Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,13 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-24T22:36:54.949Z",
-      "note": "... 18 earlier entries elided",
-      "elided": 18
-    },
-    {
-      "t": "2026-12-15T16:28:57.255Z",
-      "note": "2026-12-15 third local full run: SolidGlowRenderTests theGlowLightsTheHazeInFrontOfIt hue apart 70.1 > 30 (SolidGlowRenderTests.swift:281) in the full run, passed alone twice (21 s each). Not a stopwatch: the glow's haze colour drifts when the GPU is shared."
+      "t": "2026-12-24T23:54:30.533Z",
+      "note": "... 19 earlier entries elided",
+      "elided": 19
     },
     {
       "t": "2026-12-15T17:55:38.044Z",
@@ -507,6 +503,10 @@
     {
       "t": "2026-12-24T22:36:54.948Z",
       "note": "From the test speed task, 2026-12-24: on this Mac, once in seven full runs, two real light tests read a wrong picture while the graphics chip was full (RealLightSmoothTests.theCarsSetIsNotSpeckled grain 1.55 against 1.5, 1.35 every other time; RealLightSetTests.aSoftRimsShadowFadesOverThreeTimesTheWidth found no shadow at all). Not reproduced in 3 runs alone, 3 beside a loaded chip and 4 of all light suites together. A frame the chip cannot trace is drawn without its real light and nothing said so; it is logged now as 'Real light: a finished frame could not be traced: <why>'. If a glass or light test fails on GitHub, look for that line first."
+    },
+    {
+      "t": "2026-12-24T23:54:30.532Z",
+      "note": "GitHub after the test speed work, run 51678334845 (421686a9d), against run 51660962136 before it, where all three slices ran out of their 30 minutes. Slice 2 is green: 7,076 tests, 1,671 s. Slice 1 ends in 1,547 s with two failures: solidWordsStandTheFloorAtTheirOwnFoot (LitStageFloorStandTests.swift:128) and 'Four 4K blueprints add under 1 ms' (read 370 ms on GitHub's chip). Slice 3 still runs out of time: 6,635 tests in 985 s, then nothing for 13 minutes with aLitGlassExportFrameAt720pStaysInsideItsBudget and eleven other drawing tests waiting; it had also failed 'Orbiting fifty trees and a lawn' (115 ms against 16.7). What is left is the graphics chip there, so start with: one round of the real light and modelling view stopwatch suites where PHOTONZ_PERF_GATE is report, and those two budgets honouring it. Cold builds took 28, 47 and 51 minutes; the build is now saved, so the next is short."
     }
   ]
 }

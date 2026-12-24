@@ -27170,3 +27170,6 @@
 {"t":"2026-12-24T20:43:44.735Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
 {"t":"2026-12-24T21:47:18.358Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
 {"t":"2026-12-24T22:36:54.951Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-24T23:54:30.535Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-24T23:54:30.618Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
+{"t":"2026-12-24T23:54:30.739Z","ev":"task_done","id":"the-full-test-run-is-quick-again-on-this-mac-and","from":"in_progress","note":"The full test run takes 216 to 224 s in place of 1,055, three green runs in a row, with no test removed (20,608 before, 20,612 after). Two minutes was not reached; CLAUDE.md gives the real figure and why. A push of records or docs alone no longer cancels CI: seen on GitHub with bc2b8970e. Audit: queue/audits/2026-12-24-the-full-test-run-is-quick-again.json"}
