@@ -428,6 +428,9 @@ events() {
   printf '%s\n' --event-stream-version 0 --event-stream-output-path "$PHOTONZ_TEST_EVENTS/$1.jsonl"
 }
 
+# What the tests take on a quiet Mac of sixteen cores once built, in seconds.
+usual_seconds=215
+
 # Runs the tests once, and with split runs the checks beside them. Sets status.
 run_suite() {
   : > "$log"; : > "$core_log"; : > "$heavy_log"; : > "$timing_log"; : > "$checks_log"
@@ -441,6 +444,7 @@ run_suite() {
   swiftpm build --build-tests 2>&1 | tee "$log"
   status=${PIPESTATUS[0]}
   (( status == 0 )) || return
+  local tests_from=$SECONDS
   if (( shard_index == 1 )); then
     after_checks built > "$checks_log" 2>&1 &
     checks_pid=$!
@@ -510,6 +514,13 @@ run_suite() {
     echo "==> The stopwatch suites (...PerfTests), run last with nothing beside them:"
     cat "$timing_log"
     (( status == 0 )) && status=$run_status
+  fi
+  # The run grew from 2 minutes to 16 in eight weeks with nobody told
+  # (2026-12-24). It says so itself now.
+  if [[ -z "$shard" ]] && (( SECONDS - tests_from > usual_seconds * 3 / 2 )); then
+    echo
+    echo "==> The tests took $(( SECONDS - tests_from )) s; about $usual_seconds is usual on a quiet Mac. If nothing"
+    echo "    else was running, Scripts/test-weights.sh --check names a heavy suite nobody weighed."
   fi
 }
 
