@@ -4,12 +4,12 @@
   "goal": "While Offset is being dragged, the shape it will make is a hairline red outline on a blue picked face, and it can barely be made out. The preview of what a tool is about to make should be obvious at a glance on any surface.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 12,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:36.977Z",
-  "updated": "2026-12-24T15:49:37.153Z",
+  "updated": "2026-12-24T20:11:53.117Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"second, it's a red line, so i can barely make it out.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe colour is ModelerSceneView.redline (Sources/Photonz/Modeler/ModelerSceneView.swift:955), FF3B30. That it is the colour used for this outline is from reading, not traced through; confirm it. The picked face is tinted blue, and red on that blue has little difference in lightness, so a new hue alone may not fix it: a light line with a dark edging holds on every surface. Mean contrast over the whole line can hide a bad stretch, so measure the worst stretch too.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-24T15:49:37.152Z",
       "note": "seq 135 -> 12"
+    },
+    {
+      "t": "2026-12-24T20:11:53.116Z",
+      "note": "seq 12 -> 40"
     }
   ]
 }

@@ -2,14 +2,14 @@
   "id": "the-paint-brush-takes-the-same-quick-drag-as-the",
   "title": "The paint brush takes the same quick drag as the sculpting brushes: sideways for size, up and down for hardness",
   "goal": "While painting on a picture, hold Control and Option and drag to change the brush without going to a control, as Photoshop does on the Mac and as sculpting now does. The ring shows the change where the drag began.",
-  "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 195,
+  "epic": "image-paint",
+  "priority": "p3-low",
+  "seq": 200,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T22:42:50.709Z",
-  "updated": "2026-12-23T22:42:50.712Z",
+  "updated": "2026-12-24T20:11:55.751Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building brush-size-and-strength-change-with-one-quick-dr, whose notes ask for this to be filed rather than built there. Today the paint brush has only [ and ] (EditorState+Brush.swift stepBrushSize); no Control Option handling in the canvas. Reuse SculptBrushDrag (PhotonzCore): the axis choice, the travel to size mapping and labelFrame are not about sculpting. docs/design/brushes.md already reserves Control-Option on a brush drag for Photoshop.",
@@ -23,6 +23,18 @@
     {
       "t": "2026-12-23T22:42:50.711Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-24T20:11:52.796Z",
+      "note": "digest 2026-12-24: this adds something new, and fixes come first until the user says otherwise, so it waits at p3. Its epic is painting, not the modeller."
+    },
+    {
+      "t": "2026-12-24T20:11:52.875Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-24T20:11:55.750Z",
+      "note": "seq 195 -> 200"
     }
   ]
 }

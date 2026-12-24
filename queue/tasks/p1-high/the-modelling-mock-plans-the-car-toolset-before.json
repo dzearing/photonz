@@ -4,12 +4,12 @@
   "goal": "The modelling view's mock draws 10 tools, while the app already has 17 in one flat row plus a dozen more reached only by key or menu: shaping a smooth cage, surfaces from curves, cutting panels and walls. Mirroring, soft moves, patterns, a parts list and surface checks are still to come. Each runner has placed its own controls with nothing to follow, so draw the whole set: how many tools are grouped the way SketchUp and Shapr3D do, where each family lives, and how a person finds the ones that have no button.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 36,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-24T15:57:39.705Z",
+  "updated": "2026-12-24T20:12:39.619Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -24,7 +24,9 @@
     "The mock and UX-PATTERNS say what each line in the modelling view means, as the app draws it now: hidden edges are fine even dots (the user, 2026-12-17; the mock still draws dashes), a line that divides nothing yet is amber, the picked edge and the three axes have their own colours, and no two meanings share a look",
     "The right-click menu on a face and on an edge is drawn with the things people do most to it (Push Pull, Offset, Round and Bevel where they apply), not only the rarer ones it has today (Follow Path, Reverse Faces, Make Smooth, Delete)",
     "The tools built since 2026-12-18 without a mock (cage editing, surfaces from curves with how they meet, Cut Panel, Shell and changing rounds, the 3D object's chip on the canvas) are drawn as they work today, judged against the UX bar, and what should change is logged on the tool bar task or filed",
-    "For each command with no button (Shift S, Shift T, J, Shift P, Shift H, Option E, I, Control R, Option G, Shift E, Option M, Control X and Bridge) the mock shows how someone who has never read the keys finds it when the right thing is picked"
+    "For each command with no button (Shift S, Shift T, J, Shift P, Shift H, Option E, I, Control R, Option G, Shift E, Option M, Control X and Bridge) the mock shows how someone who has never read the keys finds it when the right thing is picked",
+    "No tool is reachable only by press and hold: one plain click on a button with a word on it shows every tool by name, picture and key, as the sculpting bar's Brushes button does (settled 2026-12-23)",
+    "UX-PATTERNS D15 is brought up to date: it says when a family of tools may hide behind press and hold and when it needs a button with a word that opens them all by name and picture, citing the sculpting brushes (2026-12-23)"
   ],
   "log": [
     {
@@ -94,6 +96,18 @@
     {
       "t": "2026-12-24T15:57:39.704Z",
       "note": "seq 160 -> 36"
+    },
+    {
+      "t": "2026-12-24T20:11:52.014Z",
+      "note": "digest 2026-12-24: the sculpting bar has settled the question this waited on. One Brushes button with a word on it opens all the brushes by name, picture and key, and the last four used sit beside it; the bar went from 10 things to 8, and a fresh judge matched 26 of 28 pictures to names (audit 2026-12-23-every-sculpting-brush-is-in-plain-sight-and-the, mock state mdBrushes). Use that here in place of groups that hide tools behind press and hold. One thing to do better: the open sheet covers the lower half of the model."
+    },
+    {
+      "t": "2026-12-24T20:11:53.796Z",
+      "note": "seq 36 -> 180"
+    },
+    {
+      "t": "2026-12-24T20:12:39.554Z",
+      "note": "digest 2026-12-24, rule to scrub: UX-PATTERNS D15, \"A family of tools is the same idiom, one level up\", says a family shares one button and press and hold lists the rest. The sculpting bar followed it on 2026-12-22 and the user could not find the brushes; the Brushes button that replaced it breaks the rule as written. Added to the checklist so the next bar is not built the old way."
     }
   ]
 }

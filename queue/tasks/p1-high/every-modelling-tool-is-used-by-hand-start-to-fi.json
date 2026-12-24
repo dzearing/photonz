@@ -4,12 +4,12 @@
   "goal": "Go through the modelling view as a person would, tool by tool, on shapes that have already been worked on, and write down everything that looks wrong, lags, hides its options or surprises. Then fix the list, worst first.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 18,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.472Z",
-  "updated": "2026-12-24T15:57:38.649Z",
+  "updated": "2026-12-24T20:11:53.302Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
@@ -30,6 +30,14 @@
     {
       "t": "2026-12-24T15:57:38.648Z",
       "note": "seq 135 -> 18"
+    },
+    {
+      "t": "2026-12-24T20:11:52.163Z",
+      "note": "digest 2026-12-24, to look at with the rest: the 18 tools are 18 pictures with no names, and only the sculpting bar has a word on it; the Brushes and Textures sheets cover the lower half of the model while open (2026-12-23-brushes-3-brushes-sc.png, 2026-12-24-texturing-1-gallery-sc.png)."
+    },
+    {
+      "t": "2026-12-24T20:11:53.301Z",
+      "note": "seq 18 -> 80"
     }
   ]
 }

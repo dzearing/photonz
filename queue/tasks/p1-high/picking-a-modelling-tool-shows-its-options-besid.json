@@ -4,12 +4,12 @@
   "goal": "Offset can make rounded or sharp corners, but the only ways to change it are tapping Option or finding a menu item, so a person sees rounded corners and no way to control them. Picking a tool that has choices should show those choices.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 14,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:37.243Z",
-  "updated": "2026-12-24T15:49:37.419Z",
+  "updated": "2026-12-24T20:12:39.462Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"third, it has rounded corners itself - while that's not bad, i see no way to control this. selecting the offset tool does not reveal any sub toolbar menus that can control characteristics of the offset.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe switch is ModelerSession.roundsCorners (ModelerSession.swift:1154): off by default, flipped by an Option tap (ModelerController.option, ModelerController.swift about 784) or Model > Shape > Round Corners, and kept from one offset to the next. So the user probably brushed Option with Offset in hand; that is a guess, not confirmed. The radius is fixed at the offset distance in offsetPath (ModelerOffset.swift, rho = abs(d)).\n\nRelated: the-modelling-mock-plans-the-car-toolset-before (seq 160) and the-modelling-tool-bar-holds-every-tool-in-a-few (seq 170) redraw this tool bar and come later; leave room for their groups and add a log line to both naming the place chosen here. Transient controls never float over the thing being worked on.",
@@ -33,6 +33,14 @@
     {
       "t": "2026-12-24T15:49:37.418Z",
       "note": "seq 135 -> 14"
+    },
+    {
+      "t": "2026-12-24T20:11:53.162Z",
+      "note": "seq 14 -> 50"
+    },
+    {
+      "t": "2026-12-24T20:12:39.461Z",
+      "note": "digest 2026-12-24: the rule for this already exists and the modeller never followed it. UX-PATTERNS D15 (\"A setting gets a capsule of its own above the bar, and the Inspector keeps it too\"): the settings of the tool in hand sit in a small capsule on their own row above the tool bar, with no press needed, gone when a tool has none, and the same values in Properties. Sharp or Round, the radius and the distance are settings by its test. Reuse the capsule the picture tools have."
     }
   ]
 }

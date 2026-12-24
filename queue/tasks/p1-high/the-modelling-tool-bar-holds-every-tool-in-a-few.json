@@ -4,12 +4,12 @@
   "goal": "The modelling tool bar has grown to 18 buttons in one flat row, and the car tools on the way will add more; the user said SketchUp's wall of buttons is what they do not want. After this the tool bar shows a short row of groups (drawing, shaping, measuring), each showing the tool last used in it, so a person sees fewer buttons and still reaches every tool in one click or by its key.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 38,
+  "seq": 190,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-24T15:57:39.792Z",
+  "updated": "2026-12-24T20:11:53.845Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -21,7 +21,8 @@
     "Every tool is still reachable by its single key (unchanged), from Edit > Tools, and in at most two clicks on the bar; a group's button shows the tool last picked from it and its key, as Photoshop and SketchUp flyouts do; pressing a key lights the right group",
     "The flyout is built once with our own glass and filmed beside the Mac's own menu for the same job on one card in the audit before any second variant is made (UX-PATTERNS, rule under the placement contract); the choice and why goes in the task log",
     "A walk under Scripts/playtest/ at Next defaults opens the modelling view, photographs the tool bar, opens each group, picks a tool from it by click and another by key, and photographs the result; the existing modeler walks that click tool bar buttons still pass (update their steps if a button moved into a group)",
-    "Audit written under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+    "Audit written under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not",
+    "No tool is reachable only by press and hold: one plain click on a button with a word on it shows every tool by name, picture and key, as the sculpting bar's Brushes button does (settled 2026-12-23)"
   ],
   "log": [
     {
@@ -75,6 +76,14 @@
     {
       "t": "2026-12-24T15:57:39.791Z",
       "note": "seq 170 -> 38"
+    },
+    {
+      "t": "2026-12-24T20:11:51.883Z",
+      "note": "digest 2026-12-24: the sculpting bar has settled the question this waited on. One Brushes button with a word on it opens all the brushes by name, picture and key, and the last four used sit beside it; the bar went from 10 things to 8, and a fresh judge matched 26 of 28 pictures to names (audit 2026-12-23-every-sculpting-brush-is-in-plain-sight-and-the, mock state mdBrushes). Use that here in place of groups that hide tools behind press and hold. One thing to do better: the open sheet covers the lower half of the model."
+    },
+    {
+      "t": "2026-12-24T20:11:53.844Z",
+      "note": "seq 38 -> 190"
     }
   ]
 }

@@ -98,7 +98,16 @@
     "Photonz Probe-2026-12-13-005727.ips": "probe|ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:)",
     "Photonz Probe-2026-12-16-085905.ips": "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)",
     "PhotonzMCP-2026-12-18-194332.ips": "not-photonz",
-    "PhotonzMCP-2026-12-18-201316.ips": "not-photonz"
+    "PhotonzMCP-2026-12-18-201316.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-124435.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-125548.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-134938.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-143141.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-145647.ips": "not-photonz",
+    "PhotonzMCP-2026-12-19-213354.ips": "not-photonz",
+    "Photonz Probe-2026-12-24-030925.ips": "probe|specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) < closure #1 in closure #1 in ModelerRenderedView.trace(_:)",
+    "PhotonzMCP-2026-12-24-092859.ips": "not-photonz",
+    "PhotonzMCP-2026-12-24-104942.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",
@@ -115,7 +124,8 @@
     "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)": "the-app-crashed-in-closure-3-in-static-screenstr",
     "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)": "the-app-crashed-in-specialized-collection-map-a",
     "probe|ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:)": "the-app-crashed-in-modelercontroller-session-get",
-    "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)": "the-app-crashed-in-closure-1-in-playtestwalkcame"
+    "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)": "the-app-crashed-in-closure-1-in-playtestwalkcame",
+    "probe|specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) < closure #1 in closure #1 in ModelerRenderedView.trace(_:)": "the-app-crashed-in-specialized-tasklocal-withval"
   },
   "faults": {
     "probe|macos-ax-notify": {

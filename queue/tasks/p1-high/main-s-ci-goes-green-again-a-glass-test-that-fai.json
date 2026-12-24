@@ -4,12 +4,12 @@
   "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next modeler release would too. Most runs now simply run out of their 30 minutes, because the suite grew from 14,756 to 20,052 tests; the same growth makes every commit here wait about 8 to 10 minutes instead of 2. Make the suite quick, then fix the few tests that still fail.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 5,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-24T15:57:38.999Z",
+  "updated": "2026-12-24T20:11:52.976Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).\n\nFolded 2026-12-21 from scripts-test-sh-takes-about-2-minutes-again-not: The full suite runs before every commit and CLAUDE.md promises about 2 minutes, but on 2026-12-16 a warm run took 622 s (89 s of build, then about 8.9 minutes of tests: 17,141 in the main run, 1,687, 419, 113 and 54 in the others). Dozens of suites each report about 455 s because they wait on the same contended pool the whole run. Find where the time went since 2026-10-30 (123 to 128 s for 14,756 tests) and bring a warm run back to about 2 minutes without dropping coverage. Found while timing the lean walk set (walk-testing-takes-minutes-not-hours-a-lean-set). The walk work added four quick tests; it did not cause this. Log of the run: suite phases print 'Test run with N tests ... passed after S seconds'.",
@@ -111,17 +111,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-24T15:57:38.998Z",
-      "note": "... 13 earlier entries elided",
-      "elided": 13
-    },
-    {
-      "t": "2026-12-15T11:15:49.404Z",
-      "note": "2026-12-15 local full Scripts/test.sh: IconPreviewRenderTests 'A whole strip of moving previews fits inside one frame of the loop' failed after 273.8 s (IconPreviewRenderTests.swift:372) in the full run and passed alone in 0.3 s; the precise-modelling runner touched no icon code. Another stopwatch flake under load."
-    },
-    {
-      "t": "2026-12-15T12:06:57.061Z",
-      "note": "Seen 2026-12-15 by the precise-modelling runner: run 49439533078 slice 3 parked in VideoExportBudgetTests.busySource / aChangedPictureReadsFarApart and DocumentMovieWriterTests.theMixRidesWithThePicture (DocumentMovieWriterTests.swift:194) until the 30 minute timeout. Full Scripts/test.sh passed locally the same day."
+      "t": "2026-12-24T20:11:52.975Z",
+      "note": "... 15 earlier entries elided",
+      "elided": 15
     },
     {
       "t": "2026-12-15T13:43:56.540Z",
@@ -510,6 +502,14 @@
     {
       "t": "2026-12-24T15:57:38.997Z",
       "note": "seq 140 -> 5"
+    },
+    {
+      "t": "2026-12-24T20:11:52.332Z",
+      "note": "digest 2026-12-24, last 24 hours on main (gh run list): 31 runs, 0 green, 3 failed, 27 cancelled, 1 still going. 51638371643 (fa0f0b3db): all three slices cut off at the 30 minute limit, and slice 3 also failed solidWordsStandTheFloorAtTheirOwnFoot (LitStageFloorStandTests.swift:128) after 832 s. A full run here took 16.6 minutes on 2026-12-24, with SculptTextureTests noSpurRolled holding the core tests for the last several."
+    },
+    {
+      "t": "2026-12-24T20:11:52.974Z",
+      "note": "seq 5 -> 10"
     }
   ]
 }

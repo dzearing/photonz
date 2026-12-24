@@ -1,0 +1,32 @@
+{
+  "id": "your-dev-app-gets-the-app-changes-a-task-has-lan",
+  "title": "Your Dev app gets the app changes a task has landed, even when that task's run is cut off",
+  "goal": "When a run saves app changes and then stops early (usage limit, sign in, a crash), the loop does not rebuild your Dev app, so you go on reviewing a build without them. It should be rebuilt whenever the app on main has moved, however the run ended.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 260,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:11:51.539Z",
+  "updated": "2026-12-24T20:11:54.130Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced by the digest 2026-12-24. node queue/bin/queue.mjs devapp -> \"Your dev app is 4 commits behind: it was built 11 hours ago and the newest change to the app landed 2 hours ago.\" strings on the two binaries: \"Table Lamp\" is in the Probe and not in the Dev app. Cause: in queue/bin/go-loop.sh refresh_dev_app is only called inside if [[ \"$OUTCOME\" == \"ok\" ]]; the sun and sky run landed 751384bde, 4611665b5 and fa0f0b3db and then exited 1 on the usage limit. REV_BEFORE is read again at the next claim, so nothing ever looks back at those commits. go-loop.sh runs while it is edited: see how earlier changes to it were made safely.",
+  "acceptance": [
+    "After a run that landed a change under Sources and then failed, the Dev app is rebuilt before the next task starts, with the same care as today: never while you are using it",
+    "A refresh that was skipped or missed is caught up between later tasks, judged by what the app was built from and not by what the last task changed",
+    "A drill covers a run that fails after landing code, one that fails without landing any, and one that succeeds",
+    "No second build when the app is already current"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:11:51.541Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-24T20:11:54.129Z",
+      "note": "seq 4130 -> 260"
+    }
+  ]
+}

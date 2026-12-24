@@ -4,12 +4,12 @@
   "goal": "With the canvas picked and the side panel at its normal width, the W and H labels are cut in half and the button reads \"Canvas S...\". Every label in the row should be readable.",
   "epic": "image-editing",
   "priority": "p2-normal",
-  "seq": 850,
+  "seq": 840,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T14:57:13.418Z",
-  "updated": "2026-12-23T15:13:56.464Z",
+  "updated": "2026-12-24T20:11:55.565Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by triage 2026-12-19 in queue/audits/2026-12-19-car-materials-5-studio-sc.png (a probe window 1600 points wide, Next defaults, the Canvas row picked); cropped in queue/audits/2026-12-19-triage-canvas-row-clipped-sc.png. Not run again by hand. The row is in Sources/Photonz/CanvasInspector.swift. The panel may now be as narrow as 260 points (2026-12-17, side pane never clipped).",
@@ -42,6 +42,10 @@
     {
       "t": "2026-12-23T15:13:56.463Z",
       "note": "seq 840 -> 850"
+    },
+    {
+      "t": "2026-12-24T20:11:55.564Z",
+      "note": "seq 850 -> 840"
     }
   ]
 }

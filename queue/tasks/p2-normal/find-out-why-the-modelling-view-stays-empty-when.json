@@ -1,0 +1,31 @@
+{
+  "id": "find-out-why-the-modelling-view-stays-empty-when",
+  "title": "Find out why the modelling view stays empty when an agent sculpts into an empty model that is open in it",
+  "goal": "If you have an empty model open in the modelling view and an agent adds a sculpt to it, nothing appears until you close the view and open it again, though the small picture in Layers does change. Seen once while testing something else. Find out whether it is real, and fix it if it is.",
+  "epic": "agent-drivable",
+  "priority": "p2-normal",
+  "seq": 870,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:11:51.585Z",
+  "updated": "2026-12-24T20:11:55.704Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "NOT REPRODUCED by triage; an open question. From the log of one-texturing-brush-lays-any-of-many-textures-on, 2026-12-24: \"model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task.\"",
+  "acceptance": [
+    "Tried on the probe at Next defaults: an empty modelled solid open in the modelling view, then model_solid with a layer, photographed before and after without reopening; the result is in the log whichever way it goes",
+    "If it happens, the cause is named and the sculpt appears in the open view within a second, with a test or a walk that fails before the fix",
+    "The same is tried with an ordinary shape (a box) in place of the sculpt"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:11:51.587Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-24T20:11:55.703Z",
+      "note": "seq 4100 -> 870"
+    }
+  ]
+}

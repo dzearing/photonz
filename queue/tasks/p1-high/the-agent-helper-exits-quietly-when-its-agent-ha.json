@@ -3,13 +3,13 @@
   "title": "The agent helper exits quietly when its agent hangs up, never crashing",
   "goal": "The small helper program that lets an agent talk to Photonz crashes whenever the agent on the other end closes the connection before the helper has finished answering. It should notice the agent has gone and exit cleanly, and crash reports from it should be counted as Photonz's own so a real crash there is never missed.",
   "epic": "agent-mcp",
-  "priority": "p2-normal",
-  "seq": 830,
+  "priority": "p1-high",
+  "seq": 270,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T13:15:39.043Z",
-  "updated": "2026-12-23T15:13:56.294Z",
+  "updated": "2026-12-24T20:11:54.174Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by the digest pass 2026-12-04 on .build/debug/PhotonzMCP:\n( printf '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"t\",\"version\":\"1\"}}}\\n'; sleep 2 ) | .build/debug/PhotonzMCP | true\nexit 134, stderr: *** Terminating app due to uncaught exception 'NSFileHandleOperationException', reason: '*** -[_NSStdIOFileHandle writeData:]: Broken pipe'.\nCause: Sources/PhotonzMCP/main.swift writeOut uses FileHandle.standardOutput.write(Data) with SIGPIPE ignored (signal(SIGPIPE, SIG_IGN) at line ~302), so a closed stdout raises an Objective-C exception and aborts. Use write(contentsOf:) with try and exit 0 on EPIPE, or POSIX write.\nSeen for real: four reports ~/Library/Logs/DiagnosticReports/PhotonzMCP-2026-12-03-204154/210541/211635/212748.ips (local time, during the Photonz reel take 2 build, whose scripts start and stop the helper per call), same stack ending in -[NSConcreteFileHandle writeData:]. queue/crash-watch.json marks all four 'not-photonz' because queue/bin/crash-watch.mjs:72 only knows apps by bundle id, and the helper has none.",
@@ -103,6 +103,18 @@
     {
       "t": "2026-12-23T15:13:56.293Z",
       "note": "seq 820 -> 830"
+    },
+    {
+      "t": "2026-12-24T20:11:52.420Z",
+      "note": "digest 2026-12-24: two more today, 09:28 and 10:49. Both opened: an uncaught exception from FileHandle writeData, once in Bridge.readAnswers and once in Bridge.answerWithError called from Bridge.dropped, so the write in both places needs the fix. Moved to p1: a crash with a known cause and a one line reproduction, under the user's quality first rule."
+    },
+    {
+      "t": "2026-12-24T20:11:52.587Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-24T20:11:54.173Z",
+      "note": "seq 830 -> 270"
     }
   ]
 }

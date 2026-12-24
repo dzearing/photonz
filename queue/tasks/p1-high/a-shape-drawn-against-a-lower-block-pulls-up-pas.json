@@ -4,12 +4,12 @@
   "goal": "Close a shape on the ground against the side of a block that already stands there and push-pull it up: it stops at the block's own height and refuses to go higher. It should rise to any height, joining the block where they touch.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 32,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T09:47:06.042Z",
-  "updated": "2026-12-24T15:57:39.535Z",
+  "updated": "2026-12-24T20:11:53.701Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-18 while reproducing a-line-drawn-across-a-face-splits-it-into-faces. Core repro: var b = ModelerBody(); drawEdges([(0,0,2),(0,0,4),(2,0,4),(2,0,2),(0,0,2)], on: .ground), pushPull by 0.8; then drawEdges([(0,0,2),(0,0,0),(2,0,0),(2,0,2)], on: .ground) and pushPull that face. Output: by 2.0 -> blocked(at: 0.8); by 0.9 -> blocked(at: 0.8); by 0.8 -> ok, 6 faces; by 0.5 -> ok, 12 faces. The other order (tall block first, low one closed against it) works. Pulling to 0.8 and then pulling on moves the fused top of both. Likely in push-pull's blocked check or fuseOnto (ModelerCloseLoops.swift, ModelerBody push-pull).",
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-24T15:57:39.534Z",
       "note": "seq 190 -> 32"
+    },
+    {
+      "t": "2026-12-24T20:11:53.700Z",
+      "note": "seq 32 -> 160"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 4120,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:05:22.916Z",
-  "updated": "2026-12-24T20:05:22.919Z",
+  "updated": "2026-12-24T20:11:51.425Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-24-030925.ips\nException: EXC_BAD_ACCESS SIGSEGV\nMessages: \nStack (app frames):\nspecialized TaskLocal.withValue<A>(_:operation:file:line:) (DocumentRenderer+Place.swift)\nDocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) (DocumentRenderer+Place.swift:245)\nclosure #1 in closure #1 in ModelerRenderedView.trace(_:) (ModelerRenderedView.swift:78)",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-24T20:05:22.918Z",
       "note": "created (crash-watch)"
+    },
+    {
+      "t": "2026-12-24T20:11:51.424Z",
+      "note": "a runner's half built probe, not landed code: crashed 03:09, the file first landed 04:55 (751384bde) without that call. Logged on sun-and-sky and on a-crash-in-a-runner-s-own-half-built-probe-is-lo"
     }
   ]
 }
