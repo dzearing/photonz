@@ -240,6 +240,21 @@ struct DaylightRenderTests {
         #expect(finished < 2, "\(finished)")
     }
 
+    /// A big finished still shares its samples out over more pixels, so 1080
+    /// lines take no more than two thirds longer than a picture half the size.
+    @Test func bigStillsShareTheirSamples() {
+        func samples(_ w: CGFloat, _ h: CGFloat) -> Int {
+            DocumentRenderer.placeQuality(finished: true, moving: false, still: true).shared(over: CGSize(width: w, height: h)).samples
+        }
+        #expect(samples(1280, 720) == 512)
+        #expect((280...320).contains(samples(1920, 1080)))
+        #expect(samples(3840, 2160) == 128)
+        #expect(samples(1920, 1080) % 16 == 0)
+        // A film's frames and a quick look are already as few as they can be.
+        #expect(DocumentRenderer.placeQuality(finished: true, moving: false, still: false).shared(over: CGSize(width: 1920, height: 1080)).samples == 128)
+        #expect(DocumentRenderer.placeQuality(finished: true, moving: false, still: true, look: true).shared(over: CGSize(width: 1920, height: 1080)).samples == 96)
+    }
+
     /// Light followed seven times round a white room is nearly all of it.
     @Test func enoughBouncesAreFollowed() throws {
         let seven = try #require(try Self.take(Self.room(9.5), samples: 32).ev)

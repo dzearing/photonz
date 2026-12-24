@@ -16,8 +16,24 @@ struct LitPhotoTests {
         var last = 0.0
         for l in [1e-6, 1e-4, 1e-2, 1, 10] {
             let shown = l * LitPhoto.scale(metered: l)
-            #expect(shown >= last && shown > 0.05, "\(l): \(shown)")
+            #expect(shown >= last && shown > 0.015, "\(l): \(shown)")
             last = shown
+        }
+    }
+
+    /// A room lit by the moon alone reads as night: well below a lamplit
+    /// one, and still there to be seen.
+    @Test func moonlightIsNotLiftedToNoon() {
+        func shown(_ l: Double) -> Double { l * LitPhoto.scale(metered: l) }
+        let lamplit = 0.012, moonlit = 0.000_01
+        #expect(shown(moonlit) < shown(lamplit) / 4)
+        #expect(shown(moonlit) > shown(lamplit) / 12)
+        // It eases in: no step anywhere from noon to a moonless night.
+        var last = shown(100)
+        for i in 1...140 {
+            let next = shown(100 * pow(10, -Double(i) / 20))
+            #expect(next <= last && next > last * 0.94)
+            last = next
         }
     }
 

@@ -91,6 +91,16 @@ public final class LightTransport {
         /// A finished picture of a daylit place, inside or out: light
         /// followed far enough round a white room, and enough of it.
         public static let place = placed(samples: 512)
+        /// A place's samples shared over a picture `size` big: past 1.25
+        /// megapixels each pixel gets fewer (never under 128), since smaller
+        /// pixels show less of their noise. At 512 each, a furnished room at
+        /// 1920 by 1080 took 125 to 148 seconds (2026-12-24).
+        func shared(over size: CGSize) -> Quality {
+            var q = self
+            let share = min(1, 1_250_000 / max(Double(size.width * size.height), 1))
+            q.samples = max(min(samples, 128), Int(Double(samples) * share) / 16 * 16)
+            return q
+        }
         public static func placed(samples: Int, bounces: Int = 7, displaces: Bool = true) -> Quality {
             var q = Quality(samples: samples, airSteps: 1, bounces: bounces, samplesPerPass: 4, displaces: displaces)
             q.isPlace = true
@@ -2020,8 +2030,9 @@ public final class LightTransport {
                 // Light that has bounced has few hard edges of its own, so it is
                 // let mix further than what is kept sharp: a plain wall's
                 // cloudiness against a long render's fell by a third to a half
-                // (measured 2026-12-24).
-                var apart = SIMD2<Float>(8, smoothsByWhatIsRound ? 1 : 0)
+                // (measured 2026-12-24). At 8 a dark wall at full size was still
+                // faintly mottled, at 16 it is even.
+                var apart = SIMD2<Float>(16, smoothsByWhatIsRound ? 1 : 0)
                 for i in 0..<Self.sharpPasses(quality) {
                     var step = Int32(1 << i)
                     smooth.setComputePipelineState(sharpAtrousPipe)

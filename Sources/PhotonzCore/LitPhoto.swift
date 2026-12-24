@@ -57,10 +57,13 @@ public struct LitPhoto: Hashable, Codable, Sendable {
 
     /// The scale a meter reading asks for: a middling tone put a little
     /// over middle grey by day, and a little under it the darker the place is, as eyes
-    /// and photographers both leave a night looking like night.
+    /// and photographers both leave a night looking like night. Below about a
+    /// candela a square metre (a room with every lamp off) it holds back
+    /// further, up to 2.2 stops, so moonlight is not lifted to noon.
     public static func scale(metered luminance: Double) -> Double {
         let l = max(luminance, 1e-7)
-        let under = min(0.22 * log10(l / 1.5), 0)
+        let dim = max(min(0.9 * log10(l / 0.001), 0), -2.2)
+        let under = min(0.22 * log10(l / 1.5), 0) + dim
         return 0.26 * pow(2, under) / l
     }
 

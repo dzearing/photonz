@@ -36,12 +36,13 @@ extension DocumentRenderer {
         guard let light = document.light, light.daylight != nil, let model = layer.model, model.modeled != nil,
               frame.width >= 1, frame.height >= 1 else { return nil }
         let moving = Self.drawsPlacesMoving
-        let quality = Self.placeQuality(finished: finishesRealLight, moving: moving, still: forStills, look: looksInPassing)
+        let asked = Self.placeQuality(finished: finishesRealLight, moving: moving, still: forStills, look: looksInPassing)
         var size = frame.size
         let most = finishesRealLight ? CGFloat(8192) : moving ? Self.placeSideMoving : Self.placeSide
         let longest = max(size.width, size.height)
         if longest > most { size = CGSize(width: size.width * most / longest, height: size.height * most / longest) }
         size = CGSize(width: max(size.width.rounded(), 8), height: max(size.height.rounded(), 8))
+        let quality = finishesRealLight ? asked.shared(over: size) : asked
         // What the pictures on it show is the document's to change.
         let shows = (model.screens ?? []).compactMap { document.layer(id: $0.source) }
         let key = PlaceKey(model: model, light: light.placeLight(moves: model.movesInTheWind), size: size, quality: quality, shows: shows)
