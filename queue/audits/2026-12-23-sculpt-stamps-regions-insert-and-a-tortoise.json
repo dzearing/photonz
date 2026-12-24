@@ -1,0 +1,120 @@
+{
+  "feature": "Sculpt organic forms, slice 7: pictures pressed in, regions, Insert, and a tortoise",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "Any brush that presses can now press a picture into the clay, from a layer or a file. You can paint a sculpt into regions to hide, show alone or mask, and stand copies of a ready part on its surface. The whole kit was then tried on one small tortoise, sculpted by an agent from photographs and lit like a real object: that film is A leaf, on the Reels page.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Start with any picture open that has a simple black and white shape on a layer. Window pictures and films come from the probe, driven by scripted pointer moves in the real window. More pictures beside this file: the tortoise over its drawings, the vase film and the ball film as sheets, and a paw a fresh agent made. The sheet that sets the tortoise beside the photographs is kept on this Mac only, at queue/reels/private/2026-12-23-tortoise-beside-photographs.png: the photographs are not ours and their licences were not written down.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, press K, drag from ball to ball to rough out an animal. The skin shows as you go.",
+      "shot": "2026-12-23-sculpt-stamps-4-balls-sc.png"
+    },
+    {
+      "do": "Press Return for the skin, then crease and lay scales with the brushes.",
+      "shot": "2026-12-23-sculpt-stamps-5-skin-sc.png"
+    },
+    {
+      "do": "Pick Clay, choose your layer in Texture, click once, then drag. One click stamps it whole, a drag rolls it out.",
+      "shot": "2026-12-23-sculpt-stamps-1-pressed-sc.png"
+    },
+    {
+      "do": "Press Shift M and paint two areas. Use the eyes, Show Only and Show All in Properties.",
+      "shot": "2026-12-23-sculpt-stamps-2-regions-sc.png"
+    },
+    {
+      "do": "Press A, choose a part of the model in Part, and click on the surface. Each copy leans the way the surface faces.",
+      "shot": "2026-12-23-sculpt-stamps-3-insert-sc.png"
+    },
+    {
+      "do": "Watch A leaf, then From a chain of balls to a tortoise, on the Reels page.",
+      "shot": "2026-12-23-tortoise-under-real-light.png"
+    },
+    {
+      "do": "Look at the finished tortoise in bare clay: head from the front and side, and the whole of it.",
+      "shot": "2026-12-23-tortoise-in-clay.png"
+    },
+    {
+      "do": "Compare with the mock: figures and all three panels.",
+      "shot": "2026-12-23-sculpt-stamps-beside-the-mock.png"
+    }
+  ],
+  "beside": [
+    "2026-12-23-tortoise-over-its-drawings.png",
+    "2026-12-23-stamps-regions-insert-sheet.png",
+    "2026-12-23-sculpt-stamps-agent-paw.png"
+  ],
+  "measured": {
+    "columns": [
+      "What",
+      "Result",
+      "Limit"
+    ],
+    "rows": [
+      [
+        "Brushes on 2.1 million triangles, 95% of moves, slowest brush (Scales)",
+        "13.7 ms",
+        "16.7 ms"
+      ],
+      [
+        "Slowest single move, any brush (Scales)",
+        "26.1 ms",
+        "33 ms"
+      ],
+      [
+        "Gap between pictures while filming a sculpt in the window",
+        "18 ms at most (vase and skin), 48 ms once (balls)",
+        "none set"
+      ],
+      [
+        "Ripple along a rolled out picture",
+        "0.3% (was 1.8%)",
+        "none set"
+      ],
+      [
+        "A fresh agent, from the skill alone: a paw with a pressed picture, a claw on each toe and the sole as a region",
+        "passed every check, 19 cm long for the 20 asked",
+        "pass"
+      ]
+    ],
+    "note": "A Remesh of 500,000 triangles and strokes at 60 pictures a second were measured in slices 3 to 5; this slice did not change that work. This run's speed check covers brushes only.",
+    "again": "Scripts/perf/sculpt-bench.sh, about a minute."
+  },
+  "judge": {
+    "what": "The brush marks were matched to their names by a fresh judge in every-sculpting-brush-is-in-plain-sight-and-the.",
+    "score": "26 of 28",
+    "note": "The four group buttons the task asked about no longer exist: one Brushes button replaced them."
+  },
+  "films": [
+    "Reels page: A leaf",
+    "Reels page: From a chain of balls to a tortoise",
+    "Reels page: Sculpting: press a picture in, paint regions, stand studs on"
+  ],
+  "film": {
+    "who": "You, and anyone who thinks this app only makes boxes.",
+    "message": "Something alive can come out of a chain of balls.",
+    "format": "A leaf is one slow shot with a tiny story: a leaf falls, the tortoise watches it land on its own nose, and gives in. Thumb piano. The other two are real recordings with the pointer.",
+    "gaps": [
+      "The balls play at 4 times real speed and the strokes at 2 times. The vase film plays at 1.6 times. The film with a stroke pulling out detail at real speed is Sculpt brushes 3, from 2026-12-22.",
+      "The hand made tortoise and the finished one are two different sculpts. The film dissolves from one to the other; the finished one was made by an agent's steps, not by the strokes you see.",
+      "The hand made one has a plain shell and a mouth that turns down a little.",
+      "A leaf ends on the tortoise, with no title or address."
+    ]
+  },
+  "evaluate": [
+    "Does the tortoise read as a real animal, and does anything about it look wrong to you?",
+    "Is Texture in Properties where you would look for a picture to press in?",
+    "Are regions clear enough beside the mask, or do they feel like the same thing twice?",
+    "Does an inserted part sit the way you expect, at the size of the ring?"
+  ],
+  "rough": [
+    "The tortoise was sculpted beside photographs and compared with them at each stage, but its front and side drawings were made after it, not stood behind it. They were used behind the hand made one in the film. Laid over the finished sculpt they agree on the whole; its shell rim is wider and its crown a little higher than drawn.",
+    "A picture rolled out along a stroke can end in a ragged half print where the stroke stops, as at the right end of the band on the vase.",
+    "Pebbles, or a large Texture, on a small body reads as blobs. Use a smaller brush.",
+    "set_model cannot colour one surface by itself, so an agent that wants a patterned shell in its own colour has to key the colour. A pattern under a keyed material is hidden and nothing says so.",
+    "Grab dragged more than about three and a half times its own radius still comes out lumpy; Pull is the brush for that.",
+    "The skin brushes and your own pictures are two ways to one thing. They become one tool in one-texturing-brush-lays-any-of-many-textures-on.",
+    "Mock difference: the mock draws a fold arrow beside each heading in Properties and the app does not. Settled by the-sections-inside-properties-fold-like-the-moc.",
+    "Mirror reads Off in the vase pictures only because the film turned it off. The app opens on Left and Right, as the first two pictures show."
+  ]
+}

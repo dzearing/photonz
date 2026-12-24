@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-24T04:49:34.674Z",
+  "updated": "2026-12-24T06:03:49.846Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -337,9 +337,33 @@
     {
       "t": "2026-12-24T04:49:34.673Z",
       "note": "runner could not sign in; handed back uncharged: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+    },
+    {
+      "t": "2026-12-24T05:02:22.944Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-24T05:02:51.573Z",
+      "note": "Restored the stash of the run that lost its sign in (stamps through any brush, regions, Insert, plus their tests) and carrying on from there: walks, commit, then the tortoise showcase built from photographs."
+    },
+    {
+      "t": "2026-12-24T05:04:04.619Z",
+      "note": "modeler-panel-shows-the-pick-walk fails at step 27 for an old reason: Finish starts folded since 3374a03f8 (2026-12-20) and the walk expects it open. It is retired, nothing runs it, and this slice does not touch that section."
+    },
+    {
+      "t": "2026-12-24T05:20:58.550Z",
+      "note": "Slice 7a pushed (18bd69868): any pressing brush presses through a picture, Regions to hide/show alone/mask, Insert stands ready parts on the skin; layer tile keeps a creature's head; a sculpt lands on the picture the way it was last seen. Scripts/test.sh green locally (EXIT 0, 10 min). Not CI verified, main was already red. Next: tortoise showcase from photographs, its films, audit."
+    },
+    {
+      "t": "2026-12-24T06:03:49.752Z",
+      "note": "Showcase done: a tortoise sculpted by agent steps (Scripts/new-3d-reels/tortoise.mjs), film A leaf, film From a chain of balls to a tortoise, film of stamps, regions and Insert; all on the Reels page. Fresh agent brief pangolin-paw-pressed-and-studded passes; sculpt-bench keeps up; Scripts/test.sh green locally, 15.5 min on a busy Mac (not CI verified, main was already red). Honest shortfall: the finished tortoise was sculpted beside photographs compared at each stage, but its front and side drawings were made after it and only laid over it to check; the hand made one in the film was built over them. Chose to keep it over sculpting it again because the overlay agrees apart from a wider shell rim and a higher crown."
+    },
+    {
+      "t": "2026-12-24T06:03:49.845Z",
+      "note": "left rough: a rolled out picture can end in a ragged half print where the stroke stops; Pebbles or a large Texture on a small body reads as blobs; set_model cannot colour one surface, and a pattern under a keyed material hides with no word; Grab is lumpy past 3.5 radii (Pull is the brush for that). The skin brushes and own pictures merge in one-texturing-brush-lays-any-of-many-textures-on."
     }
   ],
-  "started": "2026-12-24T04:49:31.246Z",
+  "started": "2026-12-24T05:02:22.943Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ],

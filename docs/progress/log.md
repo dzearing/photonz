@@ -25282,3 +25282,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
   frame at 2030 by 1736 for a 1.3 million triangle sculpt.
 - Tests: `ModelerGroundShadowTests`. One of them draws with the old floor and
   checks that the lower part goes missing, so the bar is known to catch it.
+
+## 2026-12-23: sculpting slice 7, pictures pressed in, regions, Insert, and the tortoise
+
+- Any pressing brush takes a Texture (a layer or a file); Regions (Shift M) hide, show alone or mask an area; Insert (A) stands copies of a part on the surface. All in `model_solid` and `recipes/modeling-sculpt.md`; brief `pangolin-paw-pressed-and-studded` passes from the skill alone.
+- Showcase: `Scripts/new-3d-reels/tortoise.mjs` sculpts a small tortoise as agent steps, `tortoise-film.mjs` lights and films it, `tortoise-tune.py` writes its music.
+- Gotchas: `set_model` cannot colour one surface, so a patterned part needs a keyed colour; a pattern under a keyed material is hidden; pressing a ball's rim resizes it, so start a limb nearer its middle.
+- Next: `one-texturing-brush-lays-any-of-many-textures-on` folds the skin brushes and Texture into one tool. Audit: `queue/audits/2026-12-23-sculpt-stamps-regions-insert-and-a-tortoise.json`.
