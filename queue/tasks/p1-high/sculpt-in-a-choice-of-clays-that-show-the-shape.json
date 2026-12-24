@@ -1,0 +1,41 @@
+{
+  "id": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+  "title": "Sculpt in a choice of clays that show the shape better than pale grey, each picked from a picture",
+  "goal": "While sculpting, everything is pale grey clay under soft light, so shallow marks, creases and bumps are hard to see. Offer a small set of sculpting materials that each reveal shape well, switched in one click, with the best of them there from the start.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 21,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T20:14:56.284Z",
+  "updated": "2026-12-24T20:14:56.496Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"i would lik to addd for soft modeling, i'd love to have multiple materials to work with, maybe grey clay isn't as good as other materials to mold creations. zbrush has this sort of red clay, but i don't know that we need to copy that precisely. i do howeverr think some materials can reveal shadowing better than others.\" So: several materials, chosen for how well they show shape; do not copy ZBrush's red wax as it is.\n\nToday, seen in queue/audits/2026-12-23-brushes-7-light-sc.png: a pale warm grey sculpt on a pale ground in the light window, with the strokes on it hard to make out. The brush pictures in the same window are drawn darker (SculptPicture.clay, Sources/PhotonzCore/SculptPicture.swift:38) and read better than the sculpt does. The viewport's plain shading is a lambert material in the model's colour (ModelerViewport.shadedFaces, Sources/PhotonzRender/ModelerViewport.swift about 616); that the sculpt's own drawing (ModelerSculptDrawing.swift) uses the same was not traced, so check.\n\nIdeas, not decisions: material capture shading (a lit ball looked up by the surface's direction) is what sculpting apps use because it is cheap and the light follows the eye; hollows can be darkened from the surface's own curvature. Any lit ball picture is made by us, never taken from another app. A light that follows the eye alone can hide marks facing the viewer, which is why the full circle test is there. The user asked for this by name, so it is allowed under the quality hold.",
+  "acceptance": [
+    "Before anything is built, one worked sculpt with shallow and deep marks (a face or an animal with skin, wrinkles and creases) is drawn from the same three views in today's clay and added to the Pictures page as the before; each round of materials is added as a next version, with what reads better and what does not",
+    "Candidates are tried side by side on that sculpt, at least eight, across the things that change how shape reads: a warm red brown wax or clay, a darker neutral clay, a soft sheen that catches ridges, a polished dark one whose highlights show bumps, a pale one with darkened hollows, and one with light from two sides in different colours. Four to six ship, each for a reason written in the audit in one line",
+    "Measured on the same views, with the light and dark window both: how much a shallow mark (a groove a hundredth of the model's width deep) stands out from the smooth surface beside it. Today's number is written down first; the new default at least doubles it, and every shipped material beats today's",
+    "No mark disappears because of where it is: the same groove turned through a full circle and moved across the form stays visible in the default material, and its worst angle is in the audit",
+    "Creases and hollows read darker and ridges lighter in the materials meant for that, without a halo at the outline or a change as the view zooms",
+    "The default is judged by a fresh agent shown unlabelled pairs and asked where the marks are; it finds more of them than in today's clay",
+    "Chosen from real pictures of each material on a ball or on the sculpt itself, placed by the table in docs/design/mocks/shared/UX-PATTERNS.md and drawn in docs/design/mocks/pages/modeler.html first; one click, the view changes at once, nothing covers the sculpt",
+    "It is how the sculpt looks while working, not its finish: the picture, its real material, painted colours and exports do not change, and the choice is remembered next time",
+    "Masks, regions, painted colour, the brush ring and a picked part still read clearly in every material, pictured",
+    "Brushing stays as smooth as now on the 200,000 triangle sculpt, frame times before and after; switching does not hitch",
+    "The brush pictures and the ball in the chooser still match what the brush does; whether they follow the chosen material is decided and logged",
+    "An agent can pick one for the looks it takes while sculpting, and the shipped Photonz skill says which to use when checking form",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T20:14:56.286Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T20:14:56.495Z",
+      "note": "seq 5 -> 21"
+    }
+  ]
+}
