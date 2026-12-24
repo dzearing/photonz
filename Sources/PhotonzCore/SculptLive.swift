@@ -38,6 +38,8 @@ public struct SculptChange: Sendable {
         public var mask: UInt8 = 0
         /// On a hard edge, such as the rim of a cut.
         public var hard = false
+        /// The region it is in, 0 for none.
+        public var region: UInt8 = 0
     }
 
     public struct Triangle: Sendable {
@@ -86,6 +88,8 @@ public final class SculptLive {
     /// has changed since they were read.
     private var clumps: SculptClumps
     private var isAhead = false
+    /// The triangles a ray goes through, while a region is hidden.
+    private var unseen: [Bool]?
     /// The clumps read again since the last change was handed out.
     private var touched: [Int] = []
     public let detail: Double
@@ -102,6 +106,7 @@ public final class SculptLive {
         edit = SculptEditMesh(mesh)
         clumps = SculptClumps(mesh)
         edit.log = SculptChangeLog()
+        if edit.hidesSome { unseen = edit.unseen }
         self.detail = detail
     }
 
@@ -121,7 +126,7 @@ public final class SculptLive {
     /// The nearest place `ray` meets the surface from outside.
     public func hit(_ ray: ModelerRay) -> SculptHit? {
         follow()
-        guard let first = clumps.first(ray, triangles: edit.triangles, positions: edit.positions, dead: edit.deadTriangle)
+        guard let first = clumps.first(ray, triangles: edit.triangles, positions: edit.positions, dead: unseen ?? edit.deadTriangle)
         else { return nil }
         let tri = edit.triangles[first.triangle]
         return SculptRayCast.hit(ray, first.t, edit.normal(at: Int(tri.x)) + edit.normal(at: Int(tri.y)) + edit.normal(at: Int(tri.z)))
@@ -136,6 +141,12 @@ public final class SculptLive {
     private func follow(_ edit: SculptEditMesh) {
         guard isAhead, let log = edit.log else { return }
         isAhead = false
+        if var now = unseen {
+            unseen = nil
+            now += repeatElement(true, count: edit.triangles.count - now.count)
+            for t in log.triangles { now[t] = edit.deadTriangle[t] || edit.isOut(t) }
+            unseen = now
+        }
         touched += clumps.follow(edit, log, edit.scratch.near)
     }
 
@@ -160,6 +171,12 @@ public final class SculptLive {
         var brush = SculptBrushRun(stroke: stroke, target: target)
         brush.setFrames(edit, at: start, reach: max(Float(stroke.radius), target * 3))
         guard !brush.frames.isEmpty else { throw SculptError("the brush is off the sculpt") }
+        if stroke.brush == .region, !stroke.invert {
+            // On a region already there it goes on with that one.
+            let here = edit.region.isEmpty ? 0 : Int(edit.region[brush.frames[0].seed])
+            guard let next = here > 0 ? here : edit.nextRegion else { throw SculptError("a sculpt takes 255 regions") }
+            brush.stroke.shape.region = next
+        }
         if stroke.brush.carries { brush.pickUp(edit) }
         brush.hide?.makeRoom(edit.positions.count)
         isAhead = true
@@ -260,7 +277,7 @@ public final class SculptLive {
         if brush.stroke.brush.carries { brush.remake(&edit) }
         brush.finish(&edit)
         if brush.stroke.brush.drags, !brush.stroke.brush.grows { edit.settle(newerThan: began, tip: brush.tip) }
-        edit.minds = brush.stroke.brush != .mask
+        edit.minds = !brush.stroke.brush.marks
         defer { edit.minds = true }
         edit.mendTouched(detail: brush.target, everywhere: false)
         guard edit.isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller brush or a shorter pull") }
@@ -302,19 +319,19 @@ public final class SculptLive {
     private func change(_ edit: SculptEditMesh, points: [Int], triangles: [Int]) -> SculptChange {
         var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count, placeCount: clumps.placeCount)
         let points = points.filter { !edit.deadPoint[$0] }
-        let mask = edit.mask
+        let mask = edit.mask, region = edit.region
         out.points = edit.reading { r in
             sculptMap(points.count) { i in
                 let p = points[i], normal = r.normal(at: p)
                 return .init(index: UInt32(p), position: r.positions[p], normal: normal,
-                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal))
+                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal), region: region.isEmpty ? 0 : region[p])
             }
         }
         let mark = edit.scratch.near
         mark.start(clumps.bounds.count)
         out.clumps = touched.filter { mark.mark($0) }.map { ($0, clumps.bounds[$0]) }
         touched = []
-        out.triangles = triangles.map { t in .init(index: UInt32(t), corners: edit.deadTriangle[t] ? .zero : edit.triangles[t],
+        out.triangles = triangles.map { t in .init(index: UInt32(t), corners: edit.deadTriangle[t] || edit.isOut(t) ? .zero : edit.triangles[t],
                                                   place: UInt32(clumps.place(of: t))) }
         return out
     }

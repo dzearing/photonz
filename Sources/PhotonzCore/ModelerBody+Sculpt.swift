@@ -72,6 +72,8 @@ public enum ModelerSculptStep: Hashable, Sendable {
     case remesh(detail: Double?)
     /// A sculpt's whole mask inverted, blurred or cleared.
     case mask(SculptMaskChange, on: ModelerSculptTarget)
+    /// A sculpt's regions shown, hidden, masked or made of the mask.
+    case region(SculptRegionChange, on: ModelerSculptTarget)
     /// The masked area lifted off as a shell this thick, a sculpt that goes
     /// to a part of its own.
     case extract(thickness: Double, name: String?, on: ModelerSculptTarget)
@@ -80,11 +82,11 @@ public enum ModelerSculptStep: Hashable, Sendable {
 }
 
 extension ModelerStep {
-    /// A stroke a person drew, already laid, or a mask, which is not seen
+    /// A stroke a person drew, already laid, or a mask or a region, which are not seen
     /// outside the modelling view.
     public var isBrushed: Bool {
         switch self {
-        case .sculpt(.brushed), .sculpt(.mask): true
+        case .sculpt(.brushed), .sculpt(.mask), .sculpt(.region): true
         default: false
         }
     }
@@ -174,6 +176,10 @@ extension ModelerBody {
                 let (id, s) = try sculpt(on, last: last)
                 sculpts?[id]?.mesh = s.mesh.masked(change)
                 return id
+            case .region(let change, let on):
+                let (id, s) = try sculpt(on, last: last)
+                sculpts?[id]?.mesh = try s.mesh.parted(change)
+                return id
             case .extract(let thickness, let name, let on):
                 let (id, s) = try sculpt(on, last: last)
                 let mesh = try s.mesh.extracted(thickness: thickness, detail: s.detail)
@@ -185,6 +191,7 @@ extension ModelerBody {
                 return id
             case .slice(let cut, let mirror, let on):
                 var (id, s) = try sculpt(on, last: last)
+                guard s.mesh.hidden == nil else { throw SculptError("part of the sculpt is hidden and would be cut unseen; show it all first") }
                 s.mesh = try s.mesh.sliced(cut, detail: s.detail, mirror: mirror)
                 // Its balls no longer say what it is.
                 s.strokes = (s.strokes ?? 0) + 1
@@ -321,9 +328,18 @@ extension ModelerRead {
         public var strokes: Int?
         /// How much of its surface is masked, 0 to 1; nil for no mask.
         public var masked: Double?
+        /// The regions painted on it; nil for none.
+        public var regions: [Region]?
         /// The shortest, middle and longest edge, metres: dynamic detail
         /// keeps the triangles under a brush near the detail size.
         public var edges: [Double]
+
+        public struct Region: Encodable, Hashable, Sendable {
+            public var id: Int
+            /// How much of the surface it has, 0 to 1.
+            public var share: Double
+            public var hidden: Bool?
+        }
 
         public struct Ball: Encodable, Hashable, Sendable {
             public var at: [Double]
@@ -345,6 +361,7 @@ extension ModelerRead {
                           detail: rounded(s.detail), triangles: s.mesh.triangles.count, points: s.mesh.positions.count,
                           closed: q.closed, smallestAngle: (q.smallestAngle * 10).rounded() / 10, volume: rounded(q.volume),
                           bounds: Bounds(min: triple(lo), max: triple(hi)), strokes: s.strokes, masked: s.mesh.mask.map { m in rounded(Double(m.filter { $0 >= 128 }.count) / Double(max(m.count, 1))) },
+                          regions: s.mesh.region == nil ? nil : s.mesh.regionShares.map { Sculpt.Region(id: $0.id, share: rounded($0.share), hidden: $0.hidden ? true : nil) },
                           edges: [rounded(q.shortestEdge), rounded(q.typicalEdge), rounded(q.longestEdge)])
         }
     }

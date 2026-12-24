@@ -24,10 +24,10 @@ public final class ModelerSculptDrawing {
         /// a triangle that ends there is lit as its other corners are, right
         /// up to the edge, and never by a mix of the edge's two sides
         /// (`ModelerViewport.litByNormalsAsGiven`).
-        init(_ p: SIMD3<Float>, _ whole: SIMD3<Float>, _ mask: UInt8, hard: Bool) {
+        init(_ p: SIMD3<Float>, _ whole: SIMD3<Float>, _ mask: UInt8, hard: Bool, tint: SIMD3<Float>) {
             let n = hard ? whole * 0.001 : whole
             let shade = 1 - 0.78 * Float(mask) / 255
-            (r, g, b) = (shade, shade, shade)
+            (r, g, b) = (shade * tint.x, shade * tint.y, shade * tint.z)
             (x, y, z, nx, ny, nz) = (p.x, p.y, p.z, n.x, n.y, n.z)
             // What `PrimitiveMesh.append` gives a sculpt, turned over as
             // SceneKit reads it.
@@ -64,6 +64,11 @@ public final class ModelerSculptDrawing {
     private var shown: [Int: Shown] = [:]
     /// How far its faces are drawn behind its own triangles' lines, metres.
     public private(set) var nudge: Float = 1e-4
+    /// Each painted region in a colour of its own, while they are what is
+    /// being painted. Shown from the next `show` on.
+    public var tintsRegions = false
+    private static let tints: [SIMD3<Float>] = (0..<256).map(SculptRegionTint.rgb)
+    private func tint(_ region: UInt8) -> SIMD3<Float> { tintsRegions ? Self.tints[Int(region)] : SIMD3(repeating: 1) }
     /// The mesh it shows, as the body has it: what tells whether the body's
     /// needs drawing again. A brush at work leaves it as it was.
     public private(set) var mesh: SculptMesh
@@ -140,13 +145,14 @@ public final class ModelerSculptDrawing {
     /// Fewer triangles than this are never worth reducing.
     private static let worthReducing = 60_000
 
-    public init?(id: Int, mesh: SculptMesh, device: MTLDevice) {
+    public init?(id: Int, mesh: SculptMesh, device: MTLDevice, tintsRegions: Bool = false) {
         let clumps = SculptClumps(mesh)
         let p = Self.room(for: mesh.positions.count), t = Self.room(for: clumps.placeCount)
         guard !mesh.triangles.isEmpty, let points = Self.points(p, device), let corners = Self.corners(t, device) else { return nil }
         (self.id, self.device, self.mesh) = (id, device, mesh)
         (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
         self.clumps = clumps
+        self.tintsRegions = tintsRegions
         write(mesh)
     }
 
@@ -166,19 +172,26 @@ public final class ModelerSculptDrawing {
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         (lo, hi) = (SIMD3(repeating: .infinity), SIMD3(repeating: -.infinity))
         for p in mesh.drawn {
-            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard)
+            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard, tint: tint(p.region))
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }
         let into = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
-        for (i, t) in clumps.order.enumerated() { Self.put(Int(t) < mesh.triangles.count ? mesh.triangles[Int(t)] : .zero, at: i, into: into) }
+        // A hidden region's triangles draw nothing and stop no ray.
+        let gone = mesh.outOfSight
+        for (i, t) in clumps.order.enumerated() {
+            let t = Int(t)
+            Self.put(t < mesh.triangles.count && (gone.isEmpty || !gone[t]) ? mesh.triangles[t] : .zero, at: i, into: into)
+        }
         clear(from: clumps.placeCount)
         (pointCount, triangleCount, written) = (mesh.positions.count, mesh.triangles.count, mesh.positions.count)
         let e = hi - lo
         nudge = max(max(e.x, e.y, e.z) * 0.0008, 1e-4)
-        isClosed = mesh.hasNoHoles
+        // With part of it hidden the inside shows, and a coarser drawing of
+        // it would bring that part back.
+        isClosed = gone.isEmpty && mesh.hasNoHoles
         levels = nil
-        making = mesh.triangles.count >= Self.worthReducing ? Making(clumps, mesh) : nil
+        making = gone.isEmpty && mesh.triangles.count >= Self.worthReducing ? Making(clumps, mesh) : nil
     }
 
     private static func put(_ t: SIMD3<UInt32>, at i: Int, into: UnsafeMutablePointer<UInt32>) {
@@ -230,7 +243,7 @@ public final class ModelerSculptDrawing {
         }
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         for p in change.points where Int(p.index) < pointRoom {
-            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard)
+            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard, tint: tint(p.region))
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }

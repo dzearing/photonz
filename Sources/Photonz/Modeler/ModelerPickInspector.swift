@@ -93,7 +93,7 @@ struct ModelerPickInspector: View {
     /// The heading over the values: a part by its name.
     @MainActor static func heading(_ modeler: ModelerController) -> String {
         if case .parts(let parts) = subject(modeler) { return parts.heading.title }
-        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : s.isSlicing ? "Slice" : "Brush" }
+        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : s.isSlicing ? "Slice" : s.desk.tool == .insert ? "Insert" : "Brush" }
         if !hasPick(modeler), let open = modeler.openPartNode { return "Part: \(open.name)" }
         return title(modeler)
     }
@@ -128,6 +128,11 @@ struct ModelerPickInspector: View {
                     if case .sculpting(let s) = Self.subject(modeler), s.desk.tool == .mask {
                         PropertiesSubsection(id: "modelerMask", title: "Mask", note: s.coveredText, help: nil, isFirst: false) {
                             maskRows(s, modeler)
+                        }
+                    }
+                    if case .sculpting(let s) = Self.subject(modeler), s.desk.tool == .regions {
+                        PropertiesSubsection(id: "modelerRegions", title: "Regions", note: nil, help: nil, isFirst: false) {
+                            regionRows(s)
                         }
                     }
                     if case .sculpting(let s) = Self.subject(modeler), !s.isDrawingBalls {
@@ -279,15 +284,19 @@ struct ModelerPickInspector: View {
     /// once, and how steady a line it is towed on.
     @ViewBuilder
     private func brushRows(_ s: ModelerSculpting) -> some View {
-        let set = s.desk.settings
+        let set = s.desk.settings, tool = s.desk.tool
+        if tool == .insert { insertRow(s) }
         softNumber("Size", set.size.rounded(), suffix: "pt", step: 1, floor: SculptBrushSettings.sizes.lowerBound,
                    ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(set.size.rounded()))", read: nil) { v in
             s.change { $0.settings.size = v }
         }
         .panelHelp("How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
-        percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
-        ForEach(SculptExtra.of(s.desk.tool), id: \.self) { extra in
-            let tool = s.desk.tool, by: Double = extra.isPercent ? 100 : 1, shown = (set[extra, tool] * by).rounded()
+        if tool != .insert, tool != .regions {
+            percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
+        }
+        if tool.takesTexture { textureRow(s) }
+        ForEach(SculptExtra.of(tool, textured: set.texture != nil), id: \.self) { extra in
+            let by: Double = extra.isPercent ? 100 : 1, shown = (set[extra, tool] * by).rounded()
             if extra.isSwitch {
                 let isOn = shown > 0
                 VideoKit.DropdownRow(label: extra.title(for: tool), value: isOn ? "On" : "Off", choices: [
@@ -296,19 +305,96 @@ struct ModelerPickInspector: View {
                 ])
                 .panelReadout(isOn ? "On" : "Off")
                 .playtestField("Modeler Over Skin")
-            } else { softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : nil, step: 1, floor: extra.range.lowerBound * by,
+            } else { softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : extra == .turn ? "\u{00B0}" : nil, step: 1, floor: extra.range.lowerBound * by,
                        ceiling: extra.range.upperBound * by, whole: true, shown: "\(Int(shown))", read: nil) { v in
                 s.change { $0.settings[extra, tool] = v / by }
             } }
         }
+        if tool != .insert, tool != .regions {
         VideoKit.DropdownRow(label: "Falloff", value: set.falloff.title, choices: SculptFalloff.allCases.map { f in
             .item(f.title, isOn: f == set.falloff) { s.change { $0.settings.falloff = f } }
         })
         .panelReadout(set.falloff.title)
         .playtestField("Modeler Falloff")
+        }
         mirrorRow(s)
-        percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
-            .panelHelp("Tows the brush on a line, for smooth curves.")
+        if tool != .insert {
+            percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
+                .panelHelp("Tows the brush on a line, for smooth curves.")
+        }
+    }
+
+    /// The picture the brush presses through: a layer of this document or a
+    /// file.
+    private func textureRow(_ s: ModelerSculpting) -> some View {
+        let now = s.texture, layers = s.textureLayers
+        return VideoKit.DropdownRow(label: "Texture", value: now?.name ?? "None", choices:
+            [.item("None", isOn: now == nil) { s.setTexture(nil) }]
+                + (layers.isEmpty ? [] : [.divider] + layers.map { layer in .item(layer.name, isOn: now?.name == layer.name) { s.setTexture(layer: layer.id) } })
+                + [.divider, .item("Choose File\u{2026}") { s.chooseTexture() }])
+            .panelReadout(now?.name ?? "None")
+            .playtestField("Modeler Texture")
+            .panelHelp("The brush presses through this picture. White presses, black does not.")
+    }
+
+    /// The part a click puts on the surface.
+    private func insertRow(_ s: ModelerSculpting) -> some View {
+        let parts = s.insertParts, now = s.insertSource
+        return VideoKit.DropdownRow(label: "Part", value: now?.name ?? "No parts yet", choices: parts.map { part in
+            .item(part.name, isOn: part.id == now?.id) { s.insertPart = part.id }
+        })
+        .panelReadout(now?.name ?? "No parts yet")
+        .playtestField("Modeler Insert Part")
+        .panelHelp("A click puts a copy on the surface, as wide as the ring.")
+    }
+
+    /// Each region by its colour, with its eye, and what is done to them.
+    @ViewBuilder
+    private func regionRows(_ s: ModelerSculpting) -> some View {
+        let all = s.regionList, inHand = s.regionInHand
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(all, id: \.id) { region in
+                let name = region.id == 0 ? "The rest" : "Region \(region.id)", tint = SculptRegionTint.rgb(region.id)
+                HStack(spacing: 7) {
+                    Button { s.pickedRegion = region.id } label: {
+                        HStack(spacing: 7) {
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Color(red: Double(tint.x) * 0.9, green: Double(tint.y) * 0.9, blue: Double(tint.z) * 0.9))
+                                .frame(width: 12, height: 12)
+                            Text(name).font(.system(size: 11.5, weight: region.id == inHand ? .semibold : .regular)).lineLimit(1)
+                            Spacer(minLength: 0)
+                            Text(region.share < 0.01 ? "<1%" : "\(Int((region.share * 100).rounded()))%")
+                                .font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(region.id == inHand ? .isSelected : [])
+                    .playtestControl(name, detail: "Regions")
+                    Button { s.setRegion(region.id, hidden: !region.hidden) } label: {
+                        Image(systemName: region.hidden ? "eye.slash" : "eye").font(.system(size: 11))
+                            .frame(width: EditorChromeLayout.panelEdgeIconWidth).contentShape(.rect)
+                    }
+                    .buttonStyle(.panelIcon(isOn: !region.hidden))
+                    .panelHelp(region.hidden ? "Show Region" : "Hide Region")
+                    .playtestControl("Eye \(name)", detail: "Regions")
+                }
+                .frame(height: 22)
+                .padding(.horizontal, 6)
+                .background(RoundedRectangle(cornerRadius: 5).fill(.primary.opacity(region.id == inHand ? 0.1 : 0)))
+            }
+            HStack(spacing: 6) {
+                sculptButton("Show Only", live: s.can(.only)) { s.changeRegions(.only) }
+                sculptButton("Show All", live: s.can(.showAll)) { s.changeRegions(.showAll) }
+            }
+            HStack(spacing: 6) {
+                sculptButton("Mask Region", live: s.can(.mask)) { s.changeRegions(.mask) }
+                sculptButton("From Mask", live: s.can(.fromMask)) { s.changeRegions(.fromMask) }
+            }
+            sculptButton("Clear Regions", live: s.can(.clear)) { s.changeRegions(.clear) }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
     }
 
     /// The mask as a whole, and the plate lifted off where it lies.

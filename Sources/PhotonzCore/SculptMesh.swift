@@ -27,6 +27,10 @@ public struct SculptMesh: Sendable {
     /// a plate or an opening, 3 the foot of a stud. Skin laid later goes
     /// round it, however long after. Nil is none.
     public var grown: [UInt8]?
+    /// The region each point is in, 0 for none (`SculptRegions.swift`), and
+    /// the regions hidden while it is sculpted. Nil is none.
+    public var region: [UInt8]?
+    public var hidden: [UInt8]?
 
     public init(positions: [SIMD3<Float>] = [], triangles: [SIMD3<UInt32>] = [], mask: [UInt8]? = nil, grown: [UInt8]? = nil) {
         self.positions = positions
@@ -212,7 +216,8 @@ public struct SculptMesh: Sendable {
         return SculptReader.reading(positions, triangles, fans) { r in
             sculptMap(positions.count, least: 4_096) { p in
                 let normal = r.normal(at: p)
-                return .init(index: UInt32(p), position: r.positions[p], normal: normal, mask: mask?[p] ?? 0, hard: r.isHard(p, normal))
+                return .init(index: UInt32(p), position: r.positions[p], normal: normal, mask: mask?[p] ?? 0, hard: r.isHard(p, normal),
+                             region: region?[p] ?? 0)
             }
         }
     }
@@ -288,7 +293,7 @@ public struct SculptMesh: Sendable {
 
 extension SculptMesh: Equatable, Hashable {
     public static func == (a: SculptMesh, b: SculptMesh) -> Bool {
-        a.positions == b.positions && a.triangles == b.triangles && a.mask == b.mask && a.grown == b.grown
+        a.positions == b.positions && a.triangles == b.triangles && a.mask == b.mask && a.grown == b.grown && a.region == b.region && a.hidden == b.hidden
     }
 
     /// Counts and a fixed sample of 32 points and triangles: equal meshes
@@ -301,11 +306,13 @@ extension SculptMesh: Equatable, Hashable {
         for k in 0..<min(32, m) { hasher.combine(triangles[k * m / min(32, m)]) }
         hasher.combine(mask != nil)
         hasher.combine(grown != nil)
+        hasher.combine(region != nil)
+        hasher.combine(hidden)
     }
 }
 
 extension SculptMesh: Codable {
-    enum CodingKeys: String, CodingKey { case points, triangles, mask, grown }
+    enum CodingKeys: String, CodingKey { case points, triangles, mask, grown, region, hidden }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -319,6 +326,8 @@ extension SculptMesh: Codable {
         try c.encode(tris.withUnsafeBytes { Data($0) }.base64EncodedString(), forKey: .triangles)
         if let mask { try c.encode(Data(mask).base64EncodedString(), forKey: .mask) }
         if let grown { try c.encode(Data(grown).base64EncodedString(), forKey: .grown) }
+        if let region { try c.encode(Data(region).base64EncodedString(), forKey: .region) }
+        try c.encodeIfPresent(hidden, forKey: .hidden)
     }
 
     public init(from decoder: Decoder) throws {
@@ -341,6 +350,9 @@ extension SculptMesh: Codable {
         if mask?.count != positions.count { mask = nil }
         grown = try c.decodeIfPresent(String.self, forKey: .grown).flatMap { Data(base64Encoded: $0) }.map { [UInt8]($0) }
         if grown?.count != positions.count { grown = nil }
+        region = try c.decodeIfPresent(String.self, forKey: .region).flatMap { Data(base64Encoded: $0) }.map { [UInt8]($0) }
+        if region?.count != positions.count { region = nil }
+        hidden = region == nil ? nil : try c.decodeIfPresent([UInt8].self, forKey: .hidden)
     }
 }
 

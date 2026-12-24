@@ -42,6 +42,12 @@ struct SculptEditMesh {
     /// one long before (`SculptMesh.grown`): skin laid after it fills in
     /// round them. Empty until there is any.
     private(set) var skinned: [UInt8] = []
+    /// The region each point is in; empty with none. `hides` says which are
+    /// out of sight, by number, and is empty when none is: no brush moves
+    /// what is hidden, the mask's and the regions' own included.
+    private(set) var region: [UInt8]
+    private let hides: [Bool]
+    private let hidden: [UInt8]?
     /// Whether the mask holds: not while the mask itself is painted.
     var minds = true
     /// Points that stay exactly where they are whatever is mended round them:
@@ -66,6 +72,14 @@ struct SculptEditMesh {
         isTouched = deadPoint
         mask = m.mask ?? []
         skinned = m.grown ?? []
+        region = m.region ?? []
+        hidden = m.region == nil ? nil : m.hidden
+        var hides: [Bool] = []
+        if let gone = hidden, !gone.isEmpty {
+            hides = [Bool](repeating: false, count: 256)
+            for r in gone { hides[Int(r)] = true }
+        }
+        self.hides = hides
         grain = [Float](repeating: 0, count: m.positions.count)
         around = SculptFans(points: m.positions.count, triangles: m.triangles)
     }
@@ -92,6 +106,10 @@ struct SculptEditMesh {
         if isGrown {
             let grown = Self.packed(skinned, newID, Int(points))
             if grown.contains(where: { $0 > 0 }) { out.grown = grown }
+        }
+        if region.contains(where: { $0 > 0 }) {
+            let parts = Self.packed(region, newID, Int(points))
+            if parts.contains(where: { $0 > 0 }) { (out.region, out.hidden) = (parts, hidden) }
         }
         out.triangles = triangles.withUnsafeBufferPointer { triangles in
             deadTriangle.withUnsafeBufferPointer { dead in
@@ -144,6 +162,7 @@ struct SculptEditMesh {
                 (positions[p], deadPoint[p], grain[p]) = (q, false, 0)
                 if !mask.isEmpty { mask[p] = 0 }
                 if !skinned.isEmpty { skinned[p] = 0 }
+                if !region.isEmpty { region[p] = 0 }
                 piece.points.append(p)
             } else {
                 piece.points.append(positions.count)
@@ -152,6 +171,7 @@ struct SculptEditMesh {
                 around.add()
                 if !mask.isEmpty { mask.append(0) }
                 if !skinned.isEmpty { skinned.append(0) }
+                if !region.isEmpty { region.append(0) }
             }
         }
         isTouched += [Bool](repeating: false, count: max(0, positions.count - isTouched.count))
@@ -261,6 +281,7 @@ struct SculptEditMesh {
     @inline(__always)
     func give(_ p: Int) -> Float {
         if !fixed.isEmpty, fixed.contains(p) { return 0 }
+        if !hides.isEmpty, isHidden(p) { return 0 }
         return mask.isEmpty || !minds ? 1 : 1 - Float(mask[p]) / 255
     }
 
@@ -270,7 +291,46 @@ struct SculptEditMesh {
 
     /// Whether the mask covers it, so the triangles there stay as they are.
     @inline(__always)
-    private func isCovered(_ p: Int) -> Bool { !mask.isEmpty && minds && mask[p] >= 128 }
+    private func isCovered(_ p: Int) -> Bool { (!mask.isEmpty && minds && mask[p] >= 128) || isHidden(p) }
+
+    // MARK: Regions
+
+    /// Whether it is in a region that is out of sight.
+    @inline(__always)
+    func isHidden(_ p: Int) -> Bool { !hides.isEmpty && !region.isEmpty && hides[Int(region[p])] }
+
+    /// Whether anything is.
+    var hidesSome: Bool { !hides.isEmpty && !region.isEmpty }
+
+    /// Whether every corner of triangle `t` is: it is not drawn, and a ray
+    /// goes through it.
+    func isOut(_ t: Int) -> Bool {
+        let tri = triangles[t]
+        return isHidden(Int(tri.x)) && isHidden(Int(tri.y)) && isHidden(Int(tri.z))
+    }
+
+    /// Each triangle, whether a ray goes through it: gone, or hidden.
+    var unseen: [Bool] {
+        guard hidesSome else { return deadTriangle }
+        return triangles.indices.map { deadTriangle[$0] || isOut($0) }
+    }
+
+    /// The number a new region takes; nil when all are used.
+    var nextRegion: Int? {
+        var used = [Bool](repeating: false, count: 256)
+        for (p, r) in region.enumerated() where !deadPoint[p] { used[Int(r)] = true }
+        return (1..<256).first { !used[$0] }
+    }
+
+    mutating func setRegion(_ p: Int, _ to: UInt8) {
+        if region.isEmpty {
+            guard to > 0 else { return }
+            region = [UInt8](repeating: 0, count: positions.count)
+        }
+        guard region[p] != to else { return }
+        region[p] = to
+        log?.point(p)
+    }
 
     /// How masked `p` is now, 0 to 255.
     mutating func setMask(_ p: Int, _ to: UInt8) {
@@ -552,6 +612,7 @@ struct SculptEditMesh {
         positions.append(place ?? (positions[a] + positions[b]) * 0.5)
         if !mask.isEmpty { mask.append(UInt8((Int(mask[a]) + Int(mask[b]) + 1) / 2)) }
         if !skinned.isEmpty { skinned.append(min(skinned[a], skinned[b])) }
+        if !region.isEmpty { region.append(region[a]) }
         deadPoint.append(false)
         around.add()
         let ga = grain[a], gb = grain[b]
@@ -688,6 +749,7 @@ struct SculptEditMesh {
         // As masked as the surface was where it now is: the darker of the two
         // would creep outward each time the rim is remade.
         if !mask.isEmpty { mask[b] = UInt8((Float(mask[b]) + (Float(mask[a]) - Float(mask[b])) * share).rounded()) }
+        if !region.isEmpty, share > 0.5 { region[b] = region[a] }
         place(b, at: to)
         return true
     }
@@ -1121,6 +1183,7 @@ struct SculptEditMesh {
         positions.append(place)
         if !mask.isEmpty { mask.append(0) }
         if !skinned.isEmpty { skinned.append(0) }
+        if !region.isEmpty { region.append(region[Int(tri.x)]) }
         deadPoint.append(false)
         grain.append(0)
         triangles[t] = SIMD3(tri.x, tri.y, UInt32(m))

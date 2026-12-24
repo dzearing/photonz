@@ -86,6 +86,8 @@ public enum ModelerReach {
         "stroke": [.menu("Draw"), .tool(.sculpt)],
         "remesh": [.menu("Remesh"), .rightClick("Remesh"), .panel("Remesh")],
         "mask": [.menu("Invert Mask"), .menu("Blur Mask"), .menu("Clear Mask"), .rightClick("Clear Mask"), .panel("Mask")],
+        "regions": [.menu("Show Only Region"), .menu("Hide Region"), .menu("Show All Regions"), .menu("Mask Region"), .menu("Region from Mask"), .menu("Clear Regions"),
+                    .rightClick("Hide Region"), .panel("Show Only")],
         "extract": [.menu("Extract"), .rightClick("Extract"), .panel("Extract")],
         "slice": [.menu("Lasso Slice"), .menu("Line Slice"), .menu("Curve Slice")],
     ]
@@ -112,6 +114,9 @@ public enum ModelerReach {
         "only": [.menu("Keep Only This Panel")],
         "mirror": [.panel("Mirror")],
         "symmetry": [.panel("Mirror")],
+        "texture": [.panel("Texture")],
+        "textureSize": [.panel("Texture Size")],
+        "region": [.menu("Regions"), .panel("Regions")],
         "detail": [.panel("Detail")],
         "strength": [.panel("Strength")],
         "falloff": [.panel("Falloff")],
@@ -175,6 +180,7 @@ public enum ModelerReach {
         "rotate": [.tool(.rotate)],
         "scale": [.tool(.scale)],
         "copy": [.menu("Leave a Copy")],
+        "insert": [.menu("Insert"), .panel("Part")],
         "component": [.menu("Make Component"), .layers("Make Component")],
         "unique": [.menu("Make Unique"), .layers("Make Unique")],
     ]

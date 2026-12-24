@@ -160,13 +160,15 @@ public enum ModelerPartAction: Hashable, Sendable {
     case rename(String, to: String)
     /// Moved into the group named (the top list when nil), below its rows.
     case regroup([String], into: String?)
+    /// Copies of a part stood on a sculpt's surface (`SculptInsert.swift`).
+    case insert(String, ModelerPartInsert)
 
     /// The rows this action names.
     public var names: [String] {
         switch self {
         case .hide(let n), .show(let n), .lock(let n), .unlock(let n), .component(let n), .unique(let n): n
         case .group(let n, _), .move(let n, _, _), .regroup(let n, _): n
-        case .solo(let n), .ungroup(let n), .rename(let n, _): [n]
+        case .solo(let n), .ungroup(let n), .rename(let n, _), .insert(let n, _): [n]
         case .showAll: []
         }
     }
@@ -175,12 +177,12 @@ public enum ModelerPartAction: Hashable, Sendable {
 extension AgentTools {
 
     static let arrangeWords = ["hide", "show", "solo", "showAll", "lock", "unlock", "group", "ungroup", "move", "rotate",
-                               "scale", "copy", "component", "unique", "rename", "regroup"]
+                               "scale", "copy", "component", "unique", "rename", "regroup", "insert"]
 
     /// The arrange list's schema, beside model_solid's steps.
     static let arrangeProperty: AgentJSON = [
         "type": "array",
-        "description": "Parts arranged after the steps, in order, by name or id (the answer lists them): {\"do\": \"hide\" or \"show\" or \"lock\" or \"unlock\" or \"component\" (copies made after share one body: change one, all change) or \"unique\" (a copy stops following), \"part\": name or [names]}, {\"do\": \"solo\", \"part\"} (shown alone), {\"do\": \"showAll\"}, {\"do\": \"group\", \"part\": [names], \"name\"}, {\"do\": \"ungroup\", \"part\"}, {\"do\": \"move\", \"part\", \"by\": [x,y,z]}, {\"do\": \"rotate\", \"part\", \"center\", \"angle\", \"axis\"}, {\"do\": \"scale\", \"part\", \"center\", \"factor\"}, {\"do\": \"copy\", \"part\", \"by\": [x,y,z] (or center and angle), \"copies\": n} (n copies a step apart, the part left where it was), {\"do\": \"rename\", \"part\", \"name\"}, {\"do\": \"regroup\", \"part\": [names], \"into\": a group's name (left out: the top of the list)}. A part or group moves whole, never stretching what it touches.",
+        "description": "Parts arranged after the steps, in order, by name or id (the answer lists them): {\"do\": \"hide\" or \"show\" or \"lock\" or \"unlock\" or \"component\" (copies made after share one body: change one, all change) or \"unique\" (a copy stops following), \"part\": name or [names]}, {\"do\": \"solo\", \"part\"} (shown alone), {\"do\": \"showAll\"}, {\"do\": \"group\", \"part\": [names], \"name\"}, {\"do\": \"ungroup\", \"part\"}, {\"do\": \"move\", \"part\", \"by\": [x,y,z]}, {\"do\": \"rotate\", \"part\", \"center\", \"angle\", \"axis\"}, {\"do\": \"scale\", \"part\", \"center\", \"factor\"}, {\"do\": \"copy\", \"part\", \"by\": [x,y,z] (or center and angle), \"copies\": n} (n copies a step apart, the part left where it was), {\"do\": \"rename\", \"part\", \"name\"}, {\"do\": \"regroup\", \"part\": [names], \"into\": a group's name (left out: the top of the list)}, {\"do\": \"insert\", \"part\", \"at\": [[x,y,z], ...], \"width\": metres, \"turn\", \"sink\", \"mirror\": true} (a copy stood on the nearest sculpt at each point, its base on the skin and its up the way the skin faces, or \"facing\": [x,y,z]; width is its foot's longer side, sink 0 to 1 how much is under the skin, 0.15 unsaid; the copies go in a group of their own: eyes, teeth, studs, buckles). A part or group moves whole, never stretching what it touches.",
         "items": ["type": "object", "properties": [
             "do": ["type": "string", "enum": .array(arrangeWords.map(AgentJSON.string))],
             "part": ["type": ["string", "array"]],
@@ -192,6 +194,12 @@ extension AgentTools {
             "angle": ["type": "number"],
             "factor": ["type": ["number", "array"]],
             "copies": ["type": "integer", "minimum": 1, "maximum": 100],
+            "at": ["type": "array", "items": ["type": "array", "items": ["type": "number"]], "minItems": 1, "maxItems": 200],
+            "width": ["type": "number", "exclusiveMinimum": 0],
+            "facing": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+            "turn": ["type": "number"],
+            "sink": ["type": "number", "minimum": 0, "maximum": 1],
+            "mirror": ["type": "boolean"],
         ]],
     ]
 
@@ -232,6 +240,32 @@ extension AgentTools {
         case "rename":
             guard let to = item["name"]?.stringValue, !to.isEmpty else { return fail("rename needs name, the new one.") }
             return .success(.rename(names[0], to: to))
+        case "insert":
+            let list = item["at"]?.arrayValue ?? []
+            // One point may be given bare.
+            let points = list.first?.doubleValue != nil ? [triple(item["at"])].compactMap { $0 } : list.compactMap { triple($0) }
+            guard !points.isEmpty, points.count == (list.first?.doubleValue != nil ? 1 : list.count), points.count <= 200 else {
+                return fail("insert needs at: [[x,y,z], ...], up to 200 places on the sculpt.")
+            }
+            var put = ModelerPartInsert(at: points)
+            if let raw = item["width"] {
+                guard let v = raw.doubleValue, v > 0, v.isFinite else { return fail("width is metres above 0.") }
+                put.width = v
+            }
+            if let raw = item["facing"] {
+                guard let v = triple(raw), v.length > 0 else { return fail("facing is [x,y,z], the way the copies stand.") }
+                put.facing = v
+            }
+            if let raw = item["turn"] {
+                guard let v = raw.doubleValue, v.isFinite else { return fail("turn is degrees.") }
+                put.turn = v
+            }
+            if let raw = item["sink"] {
+                guard let v = raw.doubleValue, (0...1).contains(v) else { return fail("sink is 0 to 1.") }
+                put.sink = v
+            }
+            put.mirror = item["mirror"]?.boolValue ?? false
+            return .success(.insert(names[0], put))
         case "move", "rotate", "scale", "copy":
             guard let by = vec("by"), let center = vec("center"), let axis = vec("axis") else {
                 return fail("by, center and axis are [x, y, z].")

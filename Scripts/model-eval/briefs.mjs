@@ -1064,4 +1064,29 @@ export const briefs = [
       };
     },
   },
+  {
+    // The pressed picture, the insert, and a region: what a sculpt takes from outside its brushes.
+    id: 'pangolin-paw-pressed-and-studded',
+    nouns: ['paw'],
+    ask: 'Sculpt a chunky animal paw standing on the ground, about 20 cm long (+z is the toes) and 12 cm across, one soft surface with four toes. Press a pattern you draw yourself, a field of small leaves, into the top of the paw as its hide. Model one claw as its own part and stand a copy of it on the end of each toe. Mark the sole as a region of its own, so I can hide it later. Plain clay.',
+    measure(parts) {
+      const holders = parts.filter(p => (p.body.sculpts || []).length);
+      const holder = holders.sort((a, b) => (b.body.sculpts[0].triangles || 0) - (a.body.sculpts[0].triangles || 0))[0] || null;
+      const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
+      const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
+      const claws = parts.filter(p => /claw/i.test(p.name || ''));
+      return {
+        error: ext ? rel(ext[2], 0.2) : null,
+        checks: [
+          { name: 'a sculpted paw with strokes on it', pass: !!s && (s.strokes || 0) >= 2, detail: s ? `${s.strokes || 0} strokes, ${s.triangles} triangles` : 'no sculpt' },
+          { name: 'fine enough to hold a pressed picture', pass: !!s && s.triangles >= 30000, detail: s ? `${s.triangles} triangles` : '-' },
+          { name: 'a claw on every toe, each its own part', pass: claws.length >= 4, detail: `${claws.length} claw parts` },
+          { name: 'the sole is a region', pass: !!s && (s.regions || []).length >= 1, detail: s ? `regions ${JSON.stringify(s.regions || [])}` : '-' },
+          { name: 'one closed skin', pass: !!s && s.closed && s.volume > 0, detail: s ? `closed ${s.closed}` : 'no sculpt' },
+          { name: 'about 20 cm long', pass: !!ext && rel(ext[2], 0.2) <= 0.25, detail: ext ? `${(ext[2] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.02, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+        ],
+      };
+    },
+  },
 ];

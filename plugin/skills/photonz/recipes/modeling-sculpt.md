@@ -179,6 +179,26 @@ A pass's strokes in one call's `steps`: far quicker.
   `"symmetry": "x"` cuts both sides. `masked` in the answer is the share
   covered.
 
+## Press a picture, hide a region, insert a part
+
+- **`"texture"`** on any brush that presses (`draw`, `clay`, `crease`): a
+  layer's id or a picture file. White presses in full, black not at all. One
+  point stamps it whole and upright; a longer `path` rolls it out. Real skin,
+  bark or cloth is a grey close-up with `"textureSize": 0.25`, `strength`
+  0.2 and `vary` 0.5. Draw your own (white `add_path` shapes on black), then hide
+  that layer.
+- **Regions** split a sculpt into areas to work one at a time (lips apart, an
+  ear off its head). `{"stroke": "region", "path", "radius"}` paints one and
+  numbers it (`region` adds to an old one); `sculpts` lists them. Then
+  `{"regions": "only", "region": 2}` hides the rest, `hide` hides it, `mask`
+  covers it, `fromMask` makes one of the masked area; `showAll` when done. No
+  stroke touches what is hidden; pictures still show it.
+- **Insert** stands ready parts on the skin: model the eye, claw, stud or
+  buckle once as a `part`, base down, then
+  `"arrange": [{"do": "insert", "part": "Claw", "at": [[x, y, z]], "width": 0.02,
+  "facing": [0, 0, 1], "mirror": true}]`. `width` is its foot, `sink` 0 to 1 how
+  much is under the skin. Copies stay parts of their own; `hide` the first one.
+
 ## Remesh
 
 `{"remesh": true, "detail": 0.005}` makes EVERYTHING in the part one
@@ -196,4 +216,5 @@ closed, even sculpt:
 Leave a tool in their hand (modelling view open): `modeler_brush` `brush`
 `balls`, or a brush above (`pull` is `snakeHook`). `modeler_make_skin`
 skins their balls, `modeler_remesh` `detail` remeshes, `modeler_mask`
-`change` works their mask, `modeler_extract` `thickness` lifts it off.
+`change` works their mask, `modeler_region` `change` the region they point
+at, `modeler_extract` `thickness` lifts it off.

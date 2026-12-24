@@ -1325,11 +1325,27 @@ extension EditorState {
     }
 
     /// Back to the canvas, with what was modelled picked.
+    /// A sculpt begun in the modelling view stands on the picture the way it
+    /// was last looked at.
+    private func turnAsSeen(_ id: UUID, _ camera: ModelerCamera) {
+        guard let document, let layer = document.layer(id: id), layer.turn3D == nil, let modeled = layer.model?.modeled else { return }
+        let body = assembledModel(modeled).body
+        guard body.sculpts?.isEmpty == false, let bounds = body.bounds(),
+              let way = ModelerPlacement.turned(layer.frame, bounds: bounds, seenFrom: camera, in: document.canvasSize) else { return }
+        perform { doc in
+            doc.updateLayer(id: id) {
+                $0.turn3D = LayerTurn3D(rotationY: way.degrees)
+                $0.frame = way.frame
+            }
+        }
+    }
+
     func closeModeler() {
         guard let modeler else { return }
         modeler.sculpting.finish()
         modeler.keepCamera()
-        let made = modeler.layerID
+        let made = modeler.layerID, camera = modeler.session.camera
+        if let made, modelBegunHere == made { turnAsSeen(made, camera) }
         pictureBarLeaving = false
         pictureBarFaded = false
         modelerBarArrival = nil

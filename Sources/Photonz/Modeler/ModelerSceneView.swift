@@ -766,10 +766,19 @@ final class ModelerStage {
         if let there = sculptDrawings[id] {
             there.show(mesh, again: again)
             if there.hasOutgrown { sculptsMade += 1 }
-        } else if let device, let new = ModelerSculptDrawing(id: id, mesh: mesh, device: device) {
+        } else if let device, let new = ModelerSculptDrawing(id: id, mesh: mesh, device: device, tintsRegions: controller.sculpting.showsRegions) {
             sculptDrawings[id] = new
             sculptsMade += 1
         }
+    }
+
+    /// The regions' colours come on or go.
+    func tintRegions(_ on: Bool) {
+        for drawing in sculptDrawings.values where drawing.tintsRegions != on {
+            drawing.tintsRegions = on
+            if drawing.mesh.region != nil { drawing.show(drawing.mesh, again: true) }
+        }
+        redraw()
     }
 
     /// What a brush changed of sculpt `id`, drawn at the next refresh.
@@ -1648,7 +1657,11 @@ final class ModelerSceneNSView: SCNView {
         let masks = sculpting.isMasked
             ? SculptMaskChange.allCases.compactMap { modelRow(.modelerMask, ["change": .string($0.rawValue)]) } + [modelRow(.modelerExtract)].compactMap { $0 } + [.separator()]
             : []
-        return masks + brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
+        // The region under the pointer is picked, and its rows are about it.
+        sculpting.pickRegion(r)
+        let regions = sculpting.regionList.isEmpty ? []
+            : [SculptRegionWord.only, .hide, .showAll, .mask].compactMap { modelRow(.modelerRegion, ["change": .string($0.rawValue)]) } + [.separator()]
+        return masks + regions + brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
     }
 
     @objc private func deleteBallFromMenu(_ sender: NSMenuItem) { controller.sculpting.deleteBall() }

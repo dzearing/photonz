@@ -87,6 +87,14 @@ extension SculptTool {
             // A ball with a cap laid over half of it.
             p.addEllipse(in: CGRect(x: 2, y: 2, width: 14, height: 14))
             m(9, 2); l(9, 16); m(12, 3.2); l(12, 14.8); m(14.6, 5.2); l(14.6, 12.8)
+        case .regions:
+            // A ball parted in three.
+            p.addEllipse(in: CGRect(x: 2, y: 2, width: 14, height: 14))
+            m(9, 9); l(9, 2); m(9, 9); l(3, 12.6); m(9, 9); l(15, 12.6)
+        case .insert:
+            // A cone put down on the surface.
+            m(1, 15); c(4.5, 12.6, 13.5, 12.6, 17, 15)
+            m(5.4, 10.4); l(9, 1.8, 12.6, 10.4); c(11.4, 11.4, 6.6, 11.4, 5.4, 10.4)
         case .sliceLasso:
             m(6.2, 12.4); c(-0.5, 9.5, 1.5, 2, 9, 2); c(16.5, 2, 18.5, 9.5, 11, 12); c(8.5, 12.8, 5, 13.2, 5.2, 11.4); c(5.5, 9.6, 8.6, 11.4, 7, 13.6); c(6.4, 14.6, 5, 15.4, 3.4, 15.8)
         case .sliceLine:

@@ -38,7 +38,8 @@ extension SculptMesh {
     static let clay = SIMD3<Float>(0.86, 0.84, 0.81)
 
     /// It as `eye` sees it, `width` by `height` pixels, clear where there is
-    /// nothing. What is masked is dark, as it is in the view.
+    /// nothing. What is masked is dark and each region has its colour, as they
+    /// are in the view.
     public func picture(_ eye: SculptEyepiece, width: Int, height: Int, finer: Int = 3) -> SculptPicture {
         let w = width * finer, h = height * finer
         var deep = [Float](repeating: .infinity, count: w * h)
@@ -91,7 +92,12 @@ extension SculptMesh {
                         let m = SIMD3(Float(mask[Int(t.x)]), Float(mask[Int(t.y)]), Float(mask[Int(t.z)]))
                         lit *= 1 - 0.6 * sculptDot(m, SIMD3(u, v, s)) / 255
                     }
-                    seen[y * w + x] = SIMD4(Self.clay * min(lit, 1.12), 1)
+                    var clay = Self.clay
+                    if let region {
+                        clay *= SculptRegionTint.rgb(Int(region[Int(t.x)])) * u + SculptRegionTint.rgb(Int(region[Int(t.y)])) * v
+                            + SculptRegionTint.rgb(Int(region[Int(t.z)])) * s
+                    }
+                    seen[y * w + x] = SIMD4(clay * min(lit, 1.12), 1)
                 }
             }
         }

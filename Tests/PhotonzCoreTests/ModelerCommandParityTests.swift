@@ -39,6 +39,13 @@ struct ModelerCommandParityTests {
     }
 
     /// A sculpted ball with its front masked.
+    /// Its regions kept, its mask gone.
+    static func cleared(_ body: ModelerBody) throws -> ModelerBody {
+        var b = body
+        try b.run([.sculpt(.mask(.clear, on: .last))])
+        return b
+    }
+
     static func masked() throws -> ModelerBody {
         var b = ModelerBody()
         try b.run([.sculpt(.skeleton([SculptBall(center: .zero, radius: 0.5, parent: nil)], mirror: false, detail: 0.06, on: nil)),
@@ -362,6 +369,18 @@ struct ModelerCommandParityTests {
         .modelerMask: {
             let b = try masked()
             return SculptMaskChange.allCases.map { Pair(body: b, steps: [.sculpt(.mask($0, on: .last))], agent: #"{"mask": "\#($0.rawValue)"}"#) }
+        },
+        .modelerRegion: {
+            let b = try masked()
+            var parted = b
+            try parted.run([.sculpt(.region(.fromMask, on: .last))])
+            var hidden = parted
+            try hidden.run([.sculpt(.region(.hide(1), on: .last))])
+            return try SculptRegionWord.allCases.map { word in
+                let from = word == .fromMask ? b : word == .showAll ? hidden : word == .mask ? try cleared(parted) : parted
+                return Pair(body: from, steps: word.change(1).map { [.sculpt(.region($0, on: .last))] },
+                            agent: word.needsRegion ? #"{"regions": "\#(word.rawValue)", "region": 1}"# : #"{"regions": "\#(word.rawValue)"}"#)
+            }
         },
         .modelerExtract: {
             let b = try masked()

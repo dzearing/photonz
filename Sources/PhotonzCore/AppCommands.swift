@@ -347,6 +347,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerRemesh = "modeler_remesh"
     case modelerMask = "modeler_mask"
     case modelerExtract = "modeler_extract"
+    case modelerRegion = "modeler_region"
     case modelerSolidFromSections = "modeler_solid_from_sections"
     case modelerKeepSectionHeight = "modeler_keep_section_height"
     case modelerRemoveTrim = "modeler_remove_trim"
@@ -1333,6 +1334,11 @@ public enum AppCommandTable {
                  options: [.init("change", .choice(SculptMaskChange.allCases.map(\.rawValue)),
                                  "invert covers what was bare, blur softens its edge, clear takes it off.", required: true)],
                  also: SculptMaskChange.allCases.map(\.title) + ["Unmask", "Soften Mask", "Mask All"]),
+            make(.modelerRegion, "Region", "Model > Sculpt", .edit, needs: "a sculpt with regions painted on it, or a mask for fromMask",
+                 options: [.init("change", .choice(SculptRegionWord.allCases.map(\.rawValue)),
+                                 "only shows one region alone, hide hides it, mask covers it, fromMask makes the masked area one, clear forgets them all.", required: true),
+                           .init("region", .amount(minimum: 0, maximum: 255), "The region's number, 0 for what is in none. Left out, the one picked in Properties.")],
+                 also: SculptRegionWord.allCases.map(\.title) + ["Hide Part of Sculpt", "Isolate"]),
             make(.modelerExtract, "Extract", "Model > Sculpt", .edit, needs: "a sculpt with a mask painted on it",
                  options: [.init("thickness", .amount(minimum: 0, maximum: 1000),
                                  "How thick the plate is, metres. Left out, the one Properties shows.")],

@@ -2509,10 +2509,30 @@ public final class DocumentRenderer: @unchecked Sendable {
             return resampled(rasterize(region: region, of: document, store: store),
                              maxDimension: maxDimension, minimumAspect: minimumAspect)
         }
+        if let solid = modelThumbnail(for: id, in: document, store: store, maxDimension: maxDimension) {
+            return resampled(solid, maxDimension: maxDimension, minimumAspect: minimumAspect)
+        }
         let outset = document.layer(id: id)?.outlineOutset ?? 0
         guard let sprite = renderSprite(for: id, in: document, store: store,
                                         padding: outset) else { return nil }
         return resampled(sprite, maxDimension: maxDimension, minimumAspect: minimumAspect)
+    }
+
+    /// A 3D model's tile, as the canvas draws it. What of it stands nearer than
+    /// its box is drawn past the box, and a picture the size of the box would
+    /// bring the eye right up to it: a creature's tile lost its head. Nil for
+    /// any other layer, and for one that hangs off the canvas.
+    private func modelThumbnail(for id: UUID, in document: PhotonzDocument, store: ImageStore, maxDimension: CGFloat) -> CGImage? {
+        guard let layer = document.layer(id: id), let model = layer.model, layer.transform.isIdentity,
+              let frame = document.canvasFrame(of: id), maxDimension > 0 else { return nil }
+        ModelRenderer.shared.readOutline(of: model, store: store)
+        let view = ModelView(projection: document.projection, depth: layer.turn3D?.depth ?? 0)
+        let room = PosedSolid(layer, box: frame)?.room(past: frame, view) ?? layer.modelRoom
+        let reach = frame.insetBy(dx: -room, dy: -room), canvas = CGRect(origin: .zero, size: document.canvasSize)
+        guard canvas.contains(frame), reach.width >= 1, reach.height >= 1 else { return nil }
+        let seen = reach.intersection(canvas), scale = min(1, maxDimension / max(seen.width, seen.height))
+        return render(document, store: store, only: id, scale: scale)?.cropping(to:
+            CGRect(x: seen.minX * scale, y: seen.minY * scale, width: seen.width * scale, height: seen.height * scale).integral)
     }
 
     /// `image` fitted inside `maxDimension` on its longer side, and centred on

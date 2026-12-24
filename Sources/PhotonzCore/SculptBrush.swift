@@ -83,6 +83,9 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     case opening
     /// Covers the surface so no other brush moves it (inverted, uncovers).
     case mask
+    /// Paints a region, which can be shown alone, hidden or masked
+    /// (`SculptRegions.swift`; inverted, takes it out of any).
+    case region
 
     /// Brushes whose path is a pull through space after its first point,
     /// not a line on the surface.
@@ -91,10 +94,13 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Brushes that pick the surface up once and carry the same points along.
     public var carries: Bool { self == .grab || self == .grabConnected }
 
+    /// Brushes that mark the surface and move none of it.
+    public var marks: Bool { self == .mask || self == .region }
+
     /// How its pull fades when a stroke does not say.
     public var standardFalloff: SculptFalloff {
         switch self {
-        case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask: .flat
+        case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask, .region: .flat
         // Fading over its outer half, so an area of skin ends softly.
         case .scales, .pebbles, .wrinkles, .grain: .smooth
         case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .horn, .spikes, .opening: .smooth
@@ -109,6 +115,8 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         case .clayLayers, .clayStrips: 14
         case .groove, .chisel, .crease: 12
         case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes, .opening: 8
+        // Its edge has no soft side to hide the triangles' own.
+        case .region: 24
         // Skin is as fine as its scales are, whatever the brush (`SculptHide`).
         case .scales, .pebbles, .wrinkles, .grain: 8
         }
@@ -192,6 +200,15 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var over: Bool?
     /// An opening: the ball its lids are laid on.
     public var ball: SculptBall?
+    /// The picture the brush presses through (`SculptTexture.swift`), and
+    /// how wide one of it is laid, a share of the ring's width.
+    public var texture: SculptTexture?
+    public var textureSize: Double?
+    /// Where an agent says the picture is, a layer's id or a file, until it is
+    /// read (`AgentModelerCall.readTextures`).
+    public var textureFrom: String?
+    /// The region the region brush paints; nil a new one.
+    public var region: Int?
 
     public init(size: Double? = nil, length: Double? = nil, along: [Double]? = nil, spacing: Double? = nil, lean: Vec3? = nil,
                 flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, root: Double? = nil, vary: Double? = nil, seed: Int? = nil, over: Bool? = nil) {
@@ -278,6 +295,7 @@ extension SculptMesh {
         guard !triangles.isEmpty else { throw said(0, SculptError("the sculpt has no surface to stroke")) }
         var edit = SculptEditMesh(self)
         for (i, stroke) in strokes.enumerated() {
+            if let from = stroke.shape.textureFrom { throw said(i, SculptError("the picture \(from) was not read")) }
             do {
                 try edit.lay(stroke, detail: sculptDetail, last: i == strokes.count - 1)
             } catch let error as SculptError {
@@ -302,7 +320,7 @@ extension SculptStroke {
             return min(detail ?? .infinity, skinSize * max(least, 0.05) / SculptHide.fineness(brush))
         }
         if brush.grows { return min(detail ?? .infinity, radius / 5) }
-        return min(detail ?? .infinity, radius / (brush.fineness / 2))
+        return min(detail ?? .infinity, radius / (brush == .region ? brush.fineness : brush.fineness / 2), textureTarget ?? .infinity)
     }
 
     /// Every path the brush is laid along. Skin fills the area between one
@@ -397,6 +415,7 @@ extension SculptEditMesh {
         if stroke.brush.drags, stroke.path.count < 2 {
             throw SculptError("\(stroke.brush.rawValue) needs two points or more: where it picks up the surface and where it pulls it to")
         }
+        if stroke.shape.texture != nil, !SculptTexture.fits(stroke.brush) { throw SculptError("\(stroke.brush.rawValue) has a shape of its own and takes no texture; draw, inflate or clayLayers do") }
         if stroke.brush == .opening {
             guard let ball = stroke.shape.ball, ball.radius > 0 else { throw SculptError("an opening needs its \"ball\", [x, y, z, radius]: the eye its lids are laid on") }
             guard stroke.path.count > 2 else { throw SculptError("an opening's path goes round its edge: three points or more") }
@@ -407,6 +426,10 @@ extension SculptEditMesh {
         startStroke()
         let began = positions.count
         var brush = SculptBrushRun(stroke: stroke, target: target)
+        if stroke.brush == .region, !stroke.invert, stroke.shape.region == nil {
+            guard let next = nextRegion else { throw SculptError("a sculpt takes 255 regions") }
+            brush.stroke.shape.region = next
+        }
         for (k, given) in stroke.rows.enumerated() where !given.isEmpty {
             brush.stroke.path = try seen(given, stroke)
             if !stroke.brush.drags {
@@ -441,7 +464,7 @@ extension SculptEditMesh {
         }
         brush.finish(&self)
         if stroke.brush.drags, !stroke.brush.grows { settle(newerThan: began, tip: brush.tip) }
-        minds = stroke.brush != .mask
+        minds = !stroke.brush.marks
         defer { minds = true }
         mendTouched(detail: target, everywhere: last)
         guard isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
@@ -466,7 +489,7 @@ extension SculptEditMesh {
         let span = span, way = through.normalized, far = Double(span) * 4 + 1
         func land(_ p: Vec3) -> Vec3? {
             let ray = ModelerRay(origin: p - way * far, direction: way)
-            if let hit = SculptRayCast.first(ray, triangles: triangles, positions: positions, dead: deadTriangle) { return ray.point(at: Double(hit.t)) }
+            if let hit = SculptRayCast.first(ray, triangles: triangles, positions: positions, dead: unseen) { return ray.point(at: Double(hit.t)) }
             // Just past its outline: the outline there.
             let from = SIMD3(Float(p.x), Float(p.y), Float(p.z)), w = SIMD3(Float(way.x), Float(way.y), Float(way.z))
             var best = max(Float(stroke.radius) * 1.5, span * 0.04), at: Int?
@@ -531,7 +554,16 @@ struct SculptBrushRun {
         /// (`SculptBrushMarks.swift`), and which way the stroke goes there.
         var facing = SIMD3<Float>.zero
         var heading = SIMD3<Float>.zero
+        /// Which way up a picture pressed through it lies, which way is
+        /// across it, how far it has rolled and where from.
+        var way = SIMD3<Float>.zero
+        var side = SIMD3<Float>.zero
+        var gone: Float = 0
+        var wasAt: SIMD3<Float>?
     }
+
+    /// The picture is pressed once, whole, and not rolled out.
+    var stampsAlone = false
 
     init(stroke: SculptStroke, target: Float) {
         self.stroke = stroke
@@ -696,12 +728,18 @@ struct SculptBrushRun {
             for f in frames.indices where edit.deadPoint[frames[f].seed] { frames[f].seed = edit.nearest(to: frames[f].center) ?? frames[f].seed }
             return
         }
+        roll(edit, to: at, ahead: ahead, alone: share == 1 && ahead == .zero)
         let w0 = Float(stroke.strength) * pressure
         if stroke.brush == .mask {
             cover(&edit, w0)
             return
         }
-        let owned = regions(edit)
+        if stroke.brush == .region {
+            part(&edit)
+            return
+        }
+        if stroke.shape.texture != nil { refineFirst(&edit) }
+        var owned = regions(edit)
         guard !owned.isEmpty else { return }
         // Which way the stroke is going here: pinch and crease pull
         // across it, toward its line, never along it (that bunches
@@ -710,7 +748,8 @@ struct SculptBrushRun {
         // Each frame's average plane under the brush.
         var planes: [(c: SIMD3<Float>, n: SIMD3<Float>)] = frames.map { _ in (.zero, .zero) }
         var totals = [Float](repeating: 0, count: frames.count)
-        let normals = edit.reading { r in sculptMap(owned.count) { r.normal(at: owned[$0].0) } }
+        let all = owned
+        let normals = edit.reading { r in sculptMap(all.count) { r.normal(at: all[$0].0) } }
         for (i, (p, f, w)) in owned.enumerated() {
             planes[f].c += edit.positions[p] * w
             planes[f].n += normals[i] * w
@@ -721,6 +760,9 @@ struct SculptBrushRun {
             let l = sculptLength(planes[f].n)
             planes[f].n = l > 0 ? planes[f].n / l : SIMD3(0, 1, 0)
         }
+        // What the picture lets through, once the plane under the whole
+        // brush is known.
+        let prints = printed(edit, &owned, share: share)
         // A pull toward the stroke's line that stops a third of a
         // triangle short of it, so points from either side never land
         // on top of each other (a pinch that cannot be joined away).
@@ -734,8 +776,9 @@ struct SculptBrushRun {
         // What evens a surface takes the skin on it away.
         let wears = [.smooth, .flatten, .polish, .trim].contains(stroke.brush)
         // Where each point goes, worked out on every core before any moves.
-        let moves = edit.reading { r in sculptMap(owned.count) { i -> SIMD3<Float> in
-            let (p, f, fall) = owned[i]
+        let under = owned
+        let moves = edit.reading { r in sculptMap(under.count) { i -> SIMD3<Float> in
+            let (p, f, fall) = under[i]
             let w = fall * w0
             let pos = r.positions[p]
             let (c, n) = planes[f]
@@ -759,8 +802,12 @@ struct SculptBrushRun {
                 // Hollows fill at once; above that it is laid on slowly and
                 // less the higher it stands, so passes side by side join
                 // into one smooth mass. Flat across its middle.
-                let up = height * sign, u = min(1, fall / 0.6) * w0, thick = 0.6 * radius
-                let lays = max(0, min(1.3, 1 - up / thick))
+                // Through a picture it lays the same at every dab: less as it
+                // rises, the first would lay more than the last, and rolled
+                // out that is a line across the print at each of them.
+                let prints = !prints.isEmpty
+                let up = height * sign, u = prints ? w : min(1, fall / 0.6) * w0, thick = 0.6 * radius
+                let lays = prints ? 1 : max(0, min(1.3, 1 - up / thick))
                 d = n * (sign * (thick * u * share * lays + max(0, -up) * min(1, u * share * 3)))
             case .smooth:
                 guard let mid = r.neighbourMean(p) else { return pos }
@@ -773,8 +820,8 @@ struct SculptBrushRun {
                 // A narrow V: deep only near the line, its sides drawn in.
                 d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
             case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
-                d = blade(at: pos, frames[f], height: height, share: share, strength: w0)
-            case .grab, .grabConnected, .snakeHook, .mask, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
+                d = blade(at: pos, frames[f], height: height, share: share, strength: w0) * (prints.isEmpty ? 1 : prints[i])
+            case .grab, .grabConnected, .snakeHook, .mask, .region, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
                 break
             }
             if stroke.brush == .polish, let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
@@ -930,7 +977,7 @@ struct SculptBrushRun {
         var place: [Int: Int] = [:]
         for (f, frame) in frames.enumerated() {
             let before = near.count
-            for p in edit.within(radius, of: frame.center, from: frame.seed) {
+            for p in edit.within(radius, of: frame.center, from: frame.seed) where !edit.isHidden(p) {
                 let d = sculptLength(edit.positions[p] - frame.center)
                 if isNear.mark(p) {
                     near.append((p, f, d))

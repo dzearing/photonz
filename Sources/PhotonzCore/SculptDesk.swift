@@ -17,14 +17,16 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case crease, groove, chisel, rake, opening
     case smooth, flatten, polish, trim, pinch
     case scales, pebbles, wrinkles, grain
-    case mask
+    case mask, regions
     case sliceLasso, sliceLine, sliceCurve
+    case insert
 
-    /// The brush it lays; nil for the balls and for the slicing tools.
+    /// The brush it lays; nil for the balls, the slicing tools and Insert.
     public var brush: SculptBrush? {
         switch self {
-        case .balls, .sliceLasso, .sliceLine, .sliceCurve: nil
+        case .balls, .sliceLasso, .sliceLine, .sliceCurve, .insert: nil
         case .mask: .mask
+        case .regions: .region
         case .draw: .draw
         case .clay: .clay
         case .clayLayers: .clayLayers
@@ -85,10 +87,18 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .scales: "e"
         case .mask: "m"
         case .sliceLasso: "l"
+        case .insert: "a"
         case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .opening, .polish, .trim, .sliceLine, .sliceCurve,
-             .pebbles, .wrinkles, .grain, .horn, .spikes: nil
+             .pebbles, .wrinkles, .grain, .horn, .spikes, .regions: nil
         }
     }
+
+    /// Whether a picture can be put on it.
+    public var takesTexture: Bool { brush.map(SculptTexture.fits) ?? false }
+
+    /// Whether a ring lies on the surface under the pointer while it is in
+    /// hand.
+    public var hasRing: Bool { brush != nil || self == .insert }
 
     public var keyName: String? { letter.map { String($0).uppercased() } }
 
@@ -125,6 +135,8 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .horn: "Drag draws a horn out of the surface"
         case .spikes: "Teeth, claws or spines along a line"
         case .mask: "Covers what stays put. \u{2325} uncovers"
+        case .regions: "Paint areas to hide, show or mask"
+        case .insert: "Click to stand a part on the surface"
         case .sliceLasso: "Cuts away what you circle"
         case .sliceLine: "Cuts one side off flat. \u{21E7} level"
         case .sliceCurve: "Cuts one side off along a curve"
@@ -134,7 +146,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 
 /// Brushes that do one kind of thing, a heading in the chooser.
 public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
-    case balls, build, move, carve, even, skin, mask, slice
+    case balls, build, move, carve, even, skin, mask, slice, stamp
 
     public var title: String { rawValue.capitalized }
 
@@ -146,8 +158,9 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
         case .carve: [.crease, .groove, .chisel, .rake, .opening]
         case .even: [.smooth, .flatten, .polish, .trim, .pinch]
         case .skin: [.scales, .pebbles, .wrinkles, .grain]
-        case .mask: [.mask]
+        case .mask: [.mask, .regions]
         case .slice: [.sliceLasso, .sliceLine, .sliceCurve]
+        case .stamp: [.insert]
         }
     }
 
@@ -159,7 +172,7 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
 
     /// The chooser's rows: two groups to a row where they fit, eight brushes
     /// across, what builds first.
-    public static let chooserRows: [[SculptGroup]] = [[.build, .mask], [.move, .carve], [.even, .slice], [.skin]]
+    public static let chooserRows: [[SculptGroup]] = [[.build, .stamp], [.move, .carve], [.even, .slice], [.skin, .mask]]
     /// Every full row is this many brushes, so the arrow keys go straight up
     /// and down.
     public static let chooserColumns = 8
@@ -189,9 +202,16 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
     case swell
     /// How far a pebble is drawn to a point, as a stud is.
     case point
+    /// How wide one picture of the brush's texture is laid.
+    case textureSize
+    /// How far round an inserted part is turned, degrees, and how much of it
+    /// is under the surface.
+    case turn, sink
 
-    public static func of(_ tool: SculptTool) -> [SculptExtra] {
-        switch tool {
+    /// The ones `tool` has; `textured` when it presses through a picture.
+    public static func of(_ tool: SculptTool, textured: Bool = false) -> [SculptExtra] {
+        if textured, tool.takesTexture { return [.textureSize, .vary] }
+        return switch tool {
         case .scales: [.size, .width, .vary, .over]
         case .pebbles: [.size, .width, .point, .flat, .lines, .vary, .over]
         case .wrinkles: [.size, .vary, .over]
@@ -199,6 +219,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .opening: [.size]
         case .horn: [.root, .swell, .lines, .rings, .flat, .vary]
         case .spikes: [.length, .spacing, .root, .swell, .lines, .flat, .vary]
+        case .insert: [.turn, .sink]
         default: []
         }
     }
@@ -224,6 +245,9 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .over: "Over Skin"
         case .swell: "Swell"
         case .point: "Point"
+        case .textureSize: "Texture Size"
+        case .turn: "Turn"
+        case .sink: "Sink"
         }
     }
 
@@ -234,12 +258,14 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .spacing: 0.5...5
         case .width: 0.5...4
         case .rings, .lines: 0...60
-        case .flat, .root, .vary, .over, .swell, .point: 0...1
+        case .flat, .root, .vary, .over, .swell, .point, .sink: 0...1
+        case .textureSize: 0.05...1
+        case .turn: -180...180
         }
     }
 
     /// Whether the panel shows it as a percentage.
-    public var isPercent: Bool { self != .rings && self != .lines }
+    public var isPercent: Bool { self != .rings && self != .lines && self != .turn }
 
     /// On or off.
     public var isSwitch: Bool { self == .over }
@@ -252,9 +278,11 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .width: 1
         case .rings: 0
         case .lines: tool == .horn ? 12 : 0
-        case .flat, .over, .swell, .point: 0
+        case .flat, .over, .swell, .point, .turn: 0
+        case .textureSize: 1
+        case .sink: 0.15
         case .root: SculptShape.root
-        case .vary: tool == .spikes ? 0.25 : 0.5
+        case .vary: tool == .spikes ? 0.25 : tool.takesTexture ? 0 : 0.5
         }
     }
 }
@@ -267,6 +295,8 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     /// 0 to 1.
     public var strength: Double
     public var falloff: SculptFalloff
+    /// The picture it presses through; nil for none.
+    public private(set) var texture: SculptTexture?
     /// What skin, horns and spikes are told besides; nil where each is still
     /// the brush's own.
     private var extras: [String: Double]?
@@ -278,6 +308,16 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     }
 
     public static let sizes: ClosedRange<Double> = 4...600
+
+    /// Puts a picture on `tool`, or takes it off. One pressed whole shows up
+    /// to its corners, which a brush that fades would round off: the fade
+    /// goes, and comes back with the picture's leaving, unless it was chosen.
+    public mutating func setTexture(_ next: SculptTexture?, on tool: SculptTool) {
+        let own = tool.brush?.standardFalloff ?? .smooth
+        if texture == nil, next != nil, falloff == own { falloff = .flat }
+        if texture != nil, next == nil, falloff == .flat { falloff = own }
+        texture = next
+    }
 
     /// One of the values only some brushes have.
     public subscript(_ extra: SculptExtra, _ tool: SculptTool) -> Double {
@@ -292,7 +332,8 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .grab, .grabConnected: SculptBrushSettings(size: 110, strength: 1)
         case .pull: SculptBrushSettings(size: 80, strength: 1)
         case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
-        case .mask: SculptBrushSettings(size: 60, strength: 1)
+        case .mask, .regions: SculptBrushSettings(size: 60, strength: 1)
+        case .insert: SculptBrushSettings(size: 60, strength: 1)
         case .opening: SculptBrushSettings(size: 60, strength: 1)
         case .crease, .groove: SculptBrushSettings(size: 36, strength: 0.6)
         case .pinch: SculptBrushSettings(size: 40, strength: 0.6)
@@ -399,7 +440,9 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         let radius = max(own.size / 2 * metresPerPoint, 1e-5)
         var stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
                                   symmetry: mirror ? .x : [])
-        for extra in SculptExtra.of(laid) {
+        let pressed = laid.takesTexture ? with.texture : nil
+        stroke.shape.texture = pressed
+        for extra in SculptExtra.of(laid, textured: pressed != nil) {
             let v = with[extra, laid]
             switch extra {
             case .size: stroke.shape.size = v * radius * 2
@@ -414,10 +457,12 @@ public struct SculptDesk: Hashable, Codable, Sendable {
             case .over: stroke.shape.over = v > 0.5
             case .swell: stroke.shape.swell = v
             case .point: stroke.shape.point = v
+            case .textureSize: stroke.shape.textureSize = v
+            case .turn, .sink: break
             }
         }
         // Skin is as fine as its scales, whatever the brush.
-        stroke.detail = brush.isSkin || brush.grows ? stroke.target(detail: detail) : min(detail ?? .infinity, radius / brush.fineness)
+        stroke.detail = brush.isSkin || brush.grows ? stroke.target(detail: detail) : min(detail ?? .infinity, radius / brush.fineness, stroke.textureTarget ?? .infinity)
         return stroke
     }
 

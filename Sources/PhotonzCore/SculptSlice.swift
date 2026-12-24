@@ -421,6 +421,8 @@ extension SculptMesh {
             made.grown = grown
         }
 
+        if !edit.region.isEmpty { made.region = edit.region + [UInt8](repeating: 0, count: made.positions.count - edit.region.count) }
+
         // 4. The rim is mended without moving.
         return try made.mended(round: rim, detail: detail)
     }

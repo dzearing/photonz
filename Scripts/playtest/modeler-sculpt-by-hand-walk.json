@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-sculpt-by-hand-walk",
- "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click.",
+ "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click, and a stud of the same model put on with Insert.",
  "setup": {
   "forget": [
    "all"
@@ -647,6 +647,85 @@
   {
    "do": "snapshot",
    "name": "8-back"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$layer(Modelled Solid)\", \"part\": \"Stud\", \"steps\": [{\"draw\": \"circle\", \"on\": \"ground\", \"center\": [1.8, 0, 0], \"radius\": 0.1}, {\"pushPull\": \"last\", \"distance\": 0.2}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Texture",
+   "at": [
+    "centre",
+    "start",
+    "end"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Insert Part",
+   "at": [
+    "centre",
+    "start",
+    "end"
+   ],
+   "choose": "Stud"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    0.3,
+    1.7,
+    -0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "control": "Stud Copies",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "9-insert",
+   "note": "Texture is a row on a brush that presses; Insert stands a copy of a part on the surface where it is clicked, and one across the mirror"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-insert"
   }
  ]
 }

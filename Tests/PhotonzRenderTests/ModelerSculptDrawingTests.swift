@@ -55,6 +55,31 @@ struct ModelerSculptDrawingTests {
         return try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
     }
 
+    @Test("A hidden region is not drawn and stops no ray, its inside shows, and regions wear their colours when asked")
+    func regions() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        var cap = SculptStroke(brush: .region, path: [Vec3(0, 0.3, 0.3)], radius: 0.18, strength: 1, symmetry: [])
+        cap.shape.region = 1
+        let parted = try Self.ball().stroked(cap, detail: 0.03)
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: parted, device: device))
+        let plain = try Self.picture(drawing, .shaded)
+        drawing.tintsRegions = true
+        drawing.show(parted, again: true)
+        let coloured = try Self.picture(drawing, .shaded)
+        #expect(Self.differing(plain, coloured, by: 8) > 1_000, "the cap has its colour")
+        let ray = ModelerRay(origin: Vec3(0, 0.3, 2), direction: Vec3(0, 0, -1))
+        let front = try #require(drawing.hit(ray)).distance
+        drawing.show(try parted.parted(.hide(1)))
+        #expect(drawing.hit(ray) == nil, "through the hole, and the far wall faces away")
+        #expect(abs(front - 1.7) < 0.02)
+        // Its far wall, not what is behind the whole sculpt.
+        let open = try Self.picture(drawing, .shaded), middle = Int(open[80 * 160 + 80]), behind = Int(open[2])
+        #expect(Self.differing(coloured, open, by: 8) > 1_000, "the coloured cap is still there")
+        #expect(abs(middle - behind) > 40, "\(middle) against \(behind) behind")
+        drawing.show(try parted.parted(.showAll))
+        #expect(try #require(drawing.hit(ray)).distance == front)
+    }
+
     static func differing(_ a: [UInt8], _ b: [UInt8], by: Int = 24) -> Int {
         zip(a, b).filter { abs(Int($0) - Int($1)) > by }.count
     }

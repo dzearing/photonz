@@ -57,6 +57,12 @@ final class ModelerSculpting {
         /// Where the mirror's ring stands, when it shows.
         let mirror: CGPoint?
     }
+    /// The regions' colours are up.
+    @ObservationIgnored private(set) var showsRegions = false
+    /// The region Properties is about: the last one painted or clicked.
+    var pickedRegion: Int?
+    /// The part Insert puts down; nil the first there is.
+    var insertPart: UUID?
     /// New balls were asked for beside a sculpt already brushed.
     @ObservationIgnored private var startsNew = false
 
@@ -190,6 +196,7 @@ final class ModelerSculpting {
         controller.change { $0.clearPick() }
         if body.sculpts == nil, !controller.hasAnything { desk.take(.balls) } else { desk.takeBrush() }
         reset()
+        tint(desk.tool == .regions)
         controller.bump()
     }
 
@@ -202,6 +209,7 @@ final class ModelerSculpting {
         (ring, hover, startsNew) = (nil, nil, false)
         worker?.close()
         open = nil
+        tint(false)
     }
 
     func take(_ tool: SculptTool) {
@@ -211,6 +219,7 @@ final class ModelerSculpting {
         desk.take(tool)
         startsNew = false
         reset()
+        tint(tool == .regions)
         controller.bump()
         if tool == .balls, (sculpt?.strokes ?? 0) > 0 || (sculpt != nil && sculpt?.skeleton == nil) {
             // Its balls are gone under the strokes: new ones start another.
@@ -220,6 +229,14 @@ final class ModelerSculpting {
             controller.bump()
             controller.say("Click to start new balls")
         }
+    }
+
+    private func tint(_ on: Bool) {
+        guard on != showsRegions else { return }
+        showsRegions = on
+        controller.stage?.tintRegions(on)
+        // What is drawn was written afresh: so is what the brush works on.
+        if open != nil, sculpt?.mesh.region != nil { openForBrushing(again: true) }
     }
 
     func change(_ work: (inout SculptDesk) -> Void) {
@@ -240,6 +257,7 @@ final class ModelerSculpting {
         }
         desk.takeBrush()
         reset()
+        tint(desk.tool == .regions)
         controller.bump()
         controller.say(desk.tool.title)
     }
@@ -410,6 +428,7 @@ final class ModelerSculpting {
             self.open = (open.id, mesh)
             controller.stage?.settled(open.id, mesh)
             controller.apply([.sculpt(.brushed(mesh, on: open.id))])
+            if desk.tool == .regions, let at = ring?.hit.point { pickedRegion = mesh.region(at: at) }
             // Never under a stroke already begun: the next landing says so.
             if drag != .stroke, landing == 0, sculpt?.mesh != mesh || mostlyGone { openForBrushing(again: true) }
             pace.landed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
@@ -514,6 +533,10 @@ final class ModelerSculpting {
             controller.say("Not a sculpt yet. Make Sculpt first")
             return true
         }
+        if desk.tool == .insert {
+            insert(at: hit, scale: camera.metresPerPoint(at: hit.point, height: height))
+            return true
+        }
         // A locked or hidden part never gets here: it is not the open one.
         let scale = camera.metresPerPoint(at: hit.point, height: height)
         guard var stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
@@ -526,7 +549,7 @@ final class ModelerSculpting {
             stroke.through = camera.forward
             edge = [hit.point]
         }
-        if desk.tool != .mask, sculpt?.mesh.isCovered(at: hit.point) == true { controller.say("Masked here") }
+        if desk.tool != .mask, desk.tool != .regions, sculpt?.mesh.isCovered(at: hit.point) == true { controller.say("Masked here") }
         openForBrushing()
         drag = .stroke
         strokeRadius = stroke.radius

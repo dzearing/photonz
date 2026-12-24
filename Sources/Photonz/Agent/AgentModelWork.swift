@@ -164,6 +164,18 @@ enum AgentModelWork {
             }
             target = found
         }
+        var call = call
+        try call.readTextures { from in
+            if let id = UUID(uuidString: from) {
+                guard document.layer(id: id) != nil else { throw Failure("model_solid: texture: no layer \(from); read_document lists them.") }
+                guard let made = editor.sculptTexture(layer: id) else { throw Failure("model_solid: texture: layer \(from) is all one shade, so there is nothing to press.") }
+                return made
+            }
+            let url = URL(fileURLWithPath: (from as NSString).expandingTildeInPath)
+            guard FileManager.default.fileExists(atPath: url.path) else { throw Failure("model_solid: texture: there is no layer or file \(from).") }
+            guard let made = EditorState.sculptTexture(file: url) else { throw Failure("model_solid: texture: \(url.lastPathComponent) is no picture, or is all one shade.") }
+            return made
+        }
         var id: UUID
         var body: ModelerBody
         var part: UUID?

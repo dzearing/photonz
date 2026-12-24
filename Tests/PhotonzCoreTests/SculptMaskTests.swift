@@ -63,7 +63,7 @@ struct SculptMaskTests {
         #expect(abs(Self.maskAt(m, Vec3(0, 0, 0.1)) - 0.5) < 0.01)
     }
 
-    @Test("No brush moves what is wholly masked", arguments: SculptBrush.allCases.filter { $0 != .mask && $0 != .opening })
+    @Test("No brush moves what is wholly masked", arguments: SculptBrush.allCases.filter { !$0.marks && $0 != .opening })
     func protects(_ brush: SculptBrush) throws {
         let m = try Self.masked()
         let path = brush.drags ? [Vec3(0, 0.03, 0.095), Vec3(0, 0.09, 0.16)] : (0...12).map { i -> Vec3 in

@@ -213,6 +213,59 @@ extension EditorState {
         return made
     }
 
+    /// What a group of copies put on a surface is called after.
+    static let copiesEnding = " Copies"
+
+    /// Copies of the row `id`, one at each of `spots`, stood on the surface
+    /// there: parts of their own, in a group named for the original, one
+    /// undo step. Returns the copies; nil when one could not follow.
+    @discardableResult
+    func insertModelPart(_ layerID: UUID, _ id: UUID, at spots: [SculptInsert]) -> [UUID]? {
+        var made: [UUID]?
+        let changed = changeModelParts(layerID) { tree in
+            made = insert(id, at: spots, in: &tree)
+        }
+        return changed ? made : nil
+    }
+
+    private func insert(_ id: UUID, at spots: [SculptInsert], in tree: inout ModelerPartTree) -> [UUID]? {
+        guard let source = tree.node(id), let box = modelRowBounds(source), !spots.isEmpty else { return nil }
+        let was = tree
+        var made: [UUID] = []
+        for spot in spots {
+            // A group is reflected only if all of it can be, so its parts
+            // stay where they were to each other.
+            let inside = source.selfAndDescendants.filter { !$0.isGroup }
+            let flips = spot.isMirrored && inside.allSatisfy { partBody($0)?.reflected != nil }
+            let motions = spot.motions(low: box.0, high: box.1, reflected: flips)
+            let copy = motions.isEmpty ? nil : tree.duplicate(id, follow: { part in
+                guard var body = partBody(part) else { return false }
+                if flips, let other = body.reflected { body = other }
+                do { for m in motions { try body.moveWhole(m) } } catch { return false }
+                // Sized for its place, so it shares no body with the rest.
+                (part.body, part.component, part.place, part.hidden) = (keepModelerBody(body), nil, nil, false)
+                return true
+            })
+            guard let copy else {
+                tree = was
+                return nil
+            }
+            tree.update(copy) { ($0.hidden, $0.locked) = (false, false) }
+            made.append(copy)
+        }
+        let name = source.name + Self.copiesEnding
+        let group: UUID
+        if let there = tree.node(named: name), there.isGroup {
+            group = there.id
+        } else {
+            let new = ModelerPart(group: name, children: [])
+            tree.insert(new, into: tree.parent(of: id)?.id)
+            group = new.id
+        }
+        tree.move(made, into: group, at: .max)
+        return made
+    }
+
     /// One part carried by `motion`: its own body moved, or, for a
     /// component's copy, its place. False when it cannot follow (a copy is
     /// never stretched alone).
@@ -313,6 +366,18 @@ extension EditorState {
                     throw fail("a group cannot go inside itself or a group in it.")
                 }
             case .component: for id in ids { tree.makeComponent(id) }
+            case .insert(_, let put):
+                guard let id = ids.first, let node = tree.node(id), let box = modelRowBounds(node) else { throw fail("\(rows[0].name) has nothing in it to insert.") }
+                // The skin of everything but the part itself and copies of it.
+                let own = Set(node.selfAndDescendants.map(\.id)), copies = tree.node(named: node.name + Self.copiesEnding)
+                let ground = ([modeledBody(of: layer)] + tree.parts.filter { part in
+                    !own.contains(part.id) && copies?.selfAndDescendants.contains { $0.id == part.id } != true
+                }.map { partBody($0) }).compactMap { $0 }.filter { $0.sculpts != nil }
+                let foot = max(box.1.x - box.0.x, box.1.z - box.0.z)
+                guard let spots = put.spots(own: foot, surface: { p in
+                    ground.compactMap { $0.sculptSurface(near: p) }.min { ($0.point - p).length < ($1.point - p).length }
+                }) else { throw fail("there is no sculpt to put it on; say facing for anything else.") }
+                guard insert(id, at: spots, in: &tree) != nil else { throw fail("\(node.name) could not be sized and turned to stand there.") }
             case .unique:
                 for id in ids { tree.makeUnique(id, body: { part in partBody(part).map { keepModelerBody($0) } }) }
             case .move(_, let motion, let copies):

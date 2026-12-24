@@ -22,7 +22,7 @@ public enum SculptSample {
         guard let ball, let mesh = try? mark(tool, on: ball, coarse: coarse) else { return nil }
         // What stands up is seen against the sky, over the ball's shoulder;
         // what is cut in or laid on, straight on.
-        let stands: Set<SculptTool> = [.grab, .pull, .horn, .spikes, .flatten]
+        let stands: Set<SculptTool> = [.grab, .pull, .horn, .spikes, .flatten, .insert]
         let eye = if tool.slices {
             SculptEyepiece(target: Vec3(0, 0, 0), forward: Vec3(-0.3, -0.35, -1), height: 2.3)
         } else if stands.contains(tool) {
@@ -162,6 +162,23 @@ public enum SculptSample {
             s.detail = nil
             s.detail = s.target(detail: tool == .grain ? 0.014 : nil) * coarse
             return try lay([s])
+        case .regions:
+            // Two areas side by side, each its own.
+            var one = stroke(tool, wave(0.3, 0.05), 0.24), two = stroke(tool, wave(-0.2, 0.05), 0.24)
+            one?.shape.region = 1
+            two?.shape.region = 2
+            return try lay([one, two])
+        case .insert:
+            // A cone of its own, stood on the ground three times over.
+            guard var s = stroke(.horn, [], 0.13) else { return ball }
+            s.through = nil
+            s.shape.root = 0
+            return try lay([-0.42, 0.02, 0.44].map { a in
+                var one = s
+                let up = Vec3(sin(a), cos(a), 0)
+                one.path = [0.99, 1.1, 1.22, 1.34].map { up * $0 }
+                return one
+            })
         case .mask: return try lay([stroke(tool, wave(0.06, 0.18), 0.2, strength: 1)])
         case .sliceLasso, .sliceLine, .sliceCurve:
             var path: Path, closed = false

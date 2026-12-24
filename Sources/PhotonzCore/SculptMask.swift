@@ -44,9 +44,38 @@ extension SculptBrushRun {
     mutating func cover(_ edit: inout SculptEditMesh, _ strength: Float) {
         edit.minds = false
         defer { edit.minds = true }
+        refineRim(&edit)
+        var owned = regions(edit)
+        _ = printed(edit, &owned)
+        for (p, _, w) in owned {
+            let was = edit.mask.isEmpty ? 0 : edit.mask[p], to = UInt8(max(0, min(255, (w * strength * 255).rounded())))
+            edit.setMask(p, stroke.invert ? min(was, 255 - to) : max(was, to))
+        }
+    }
+
+    /// Splits what is still coarse under the ring before a picture is
+    /// pressed, or one press would be as rough as the clay was. It moves
+    /// nothing.
+    mutating func refineFirst(_ edit: inout SculptEditMesh) {
+        let long = target * target * 1.8
+        let coarse = regions(edit).map(\.0).filter { p in
+            edit.neighbours(p).contains { q in
+                let d = edit.positions[q] - edit.positions[p]
+                return sculptDot(d, d) > long
+            }
+        }
+        guard !coarse.isEmpty else { return }
+        edit.refine(edit.withRing(coarse), detail: target, ease: false, curved: true)
+        reseed(edit, near: coarse)
+    }
+
+    /// Splits the triangles along the edge of what a dab marks, so the edge
+    /// is clean, and moves nothing.
+    mutating func refineRim(_ edit: inout SculptEditMesh) {
         // Only where it is still coarse: a rim remade at every dab frays.
         let long = target * target * 1.8
-        let rim = regions(edit).filter { $0.2 < 0.98 }.map(\.0).filter { p in
+        let isTextured = stroke.shape.texture != nil
+        let rim = regions(edit).filter { isTextured || $0.2 < 0.98 }.map(\.0).filter { p in
             edit.neighbours(p).contains { q in
                 let d = edit.positions[q] - edit.positions[p]
                 return sculptDot(d, d) > long
@@ -55,10 +84,6 @@ extension SculptBrushRun {
         if !rim.isEmpty {
             edit.refine(edit.withRing(rim), detail: target, ease: false)
             reseed(edit, near: rim)
-        }
-        for (p, _, w) in regions(edit) {
-            let was = edit.mask.isEmpty ? 0 : edit.mask[p], to = UInt8(max(0, min(255, (w * strength * 255).rounded())))
-            edit.setMask(p, stroke.invert ? min(was, 255 - to) : max(was, to))
         }
     }
 }

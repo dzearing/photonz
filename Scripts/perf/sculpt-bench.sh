@@ -21,7 +21,7 @@ mkdir -p "$work/src"
 # Every sculpt file, less those that speak for the app: the agent's words,
 # the tool bar and its pictures, the worker's queue.
 for f in "$root"/Sources/PhotonzCore/Sculpt*.swift "$root/Sources/PhotonzCore/ModelerTriangulate.swift"; do
-  case ${f:t:r} in SculptAgent|SculptBrushDrag|SculptDesk|SculptMark|SculptSample|SculptSketch|SculptWorker) continue ;; esac
+  case ${f:t:r} in SculptAgent|SculptBrushDrag|SculptDesk|SculptInsert|SculptMark|SculptSample|SculptSketch|SculptWorker) continue ;; esac
   cp "$f" "$work/src/"
 done
 python3 - "$root" "$work" <<'PY'
@@ -40,6 +40,7 @@ def drop(f, start):
 for p in glob.glob(f"{work}/src/*.swift"):
     f = p.split("/")[-1][:-6]
     while "\nextension ModelerBody {" in open(p).read(): drop(f, "extension ModelerBody {")
+drop("SculptTexture", "extension AgentModelerCall {")
 drop("SculptMesh", "    public func moved(_ motion: ModelerMotion)")
 p = f"{work}/src/SculptSlice.swift"; s = open(p).read()
 open(p, "w").write(s[:s.index("// MARK: - Drawing a cut on the screen")])

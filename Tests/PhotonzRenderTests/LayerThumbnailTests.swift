@@ -148,4 +148,29 @@ struct LayerThumbnailTests {
         let rows = alphaProfile(thumb, alongRows: true)
         #expect(rows.indices.filter { rows[$0] > 240 } == [4, 5])
     }
+
+    /// A creature is deep: its head stands well out toward the eye.
+    @Test("A deep model's tile holds all of it, its head too")
+    func creature() throws {
+        var body = ModelerBody()
+        try body.run([.sculpt(.skeleton([SculptBall(center: .zero, radius: 0.3), SculptBall(center: Vec3(0, 0.2, 1), radius: 0.3, parent: 0)],
+                                        mirror: false, detail: 0.08, on: nil))])
+        let made = try #require(PrimitiveModel.make(body, colorHex: "#C8B8A8")), store = ImageStore()
+        let ref = ModelRef(fileExtension: ModeledSolid.fileExtension), kept = ModelRef(fileExtension: ModeledSolid.fileExtension)
+        store.register(model: made.data, as: ref)
+        store.register(model: body.stored(), as: kept)
+        var layer = Layer(name: "Beast", content: .image(store.register(solidImage(width: 4, height: 4, r: 0, g: 0, b: 0))),
+                          frame: CGRect(x: 700, y: 200, width: 440, height: 586))
+        layer.model = ModelContent(asset: ref)
+        layer.model?.modeled = ModeledSolid(body: kept, colorHex: "#C8B8A8")
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 1920, height: 1080))
+        doc.addLayer(layer)
+        let tile = try #require(DocumentRenderer().thumbnail(for: layer.id, in: doc, store: store, maxDimension: 80))
+        #expect(max(tile.width, tile.height) <= 80 && min(tile.width, tile.height) > 30)
+        #expect(pixel(tile, x: tile.width / 2, y: tile.height / 2).a > 200, "it is there")
+        for x in 0..<tile.width {
+            #expect(pixel(tile, x: x, y: 0).a < 40 && pixel(tile, x: x, y: tile.height - 1).a < 40, "cut off at \(x)")
+        }
+        for y in 0..<tile.height { #expect(pixel(tile, x: 0, y: y).a < 40 && pixel(tile, x: tile.width - 1, y: y).a < 40, "cut off at the side") }
+    }
 }

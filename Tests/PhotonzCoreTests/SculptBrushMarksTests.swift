@@ -293,7 +293,7 @@ struct SculptBrushMarksTests {
     @Test("Shift and a letter steps through a letter's group, from the brush last used there")
     func groups() {
         var d = SculptDesk()
-        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Skin", "Mask", "Slice"])
+        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Skin", "Mask", "Slice", "Stamp"])
         #expect(SculptGroup.build.tools == [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes], "clay first")
         #expect(d.worn(by: .build) == .clayLayers && d.worn(by: .carve) == .crease)
         d.take(.clayStrips)
@@ -321,7 +321,7 @@ struct SculptBrushMarksTests {
         #expect(Set(shown) == Set(SculptTool.allCases.filter { $0 != .balls }) && shown.count == SculptTool.allCases.count - 1)
         #expect(shown.first == .clayLayers)
         for row in SculptGroup.chooserRows.dropLast() { #expect(row.flatMap(\.tools).count == SculptGroup.chooserColumns, "\(row)") }
-        #expect(SculptTool.allCases.compactMap(\.letter).count == 13, "the letters keep working")
+        #expect(SculptTool.allCases.compactMap(\.letter).count == 14, "the letters keep working")
     }
 
     @Test("The bar keeps the four brushes last used; one taken from the chooser stands in for the longest unused, in its place")
