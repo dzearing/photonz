@@ -1,0 +1,36 @@
+{
+  "id": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+  "title": "The line a modelling tool is about to draw is easy to see on any face",
+  "goal": "While Offset is being dragged, the shape it will make is a hairline red outline on a blue picked face, and it can barely be made out. The preview of what a tool is about to make should be obvious at a glance on any surface.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 12,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:49:36.977Z",
+  "updated": "2026-12-24T15:49:37.153Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"second, it's a red line, so i can barely make it out.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe colour is ModelerSceneView.redline (Sources/Photonz/Modeler/ModelerSceneView.swift:955), FF3B30. That it is the colour used for this outline is from reading, not traced through; confirm it. The picked face is tinted blue, and red on that blue has little difference in lightness, so a new hue alone may not fix it: a light line with a dark edging holds on every surface. Mean contrast over the whole line can hide a bad stretch, so measure the worst stretch too.",
+  "acceptance": [
+    "Before and after pictures at full size of the report's case (Offset on a picked face), plus the same preview on a white face, a dark face, a mid grey face and the empty ground",
+    "Measured on those pictures: the line, with any edging it is given, reaches at least 3 to 1 contrast against what is behind it in every case, and the audit gives today's number for the picked blue face, which should fail",
+    "The line's width is measured on screen and stays the same at any zoom and on a Retina display; it is clearly heavier than the model's own edges",
+    "It does not read as the red axis line or as a picked edge, and matches what the line key in docs/design/mocks/shared/UX-PATTERNS.md says a preview is; if that needs a new entry, it is added",
+    "Every tool that previews a line is checked and pictured on one sheet: line, rectangle, circle, pen, path, Push Pull, Offset, tape measure, protractor",
+    "The distance label stays readable and does not sit on top of the outline being drawn",
+    "The view keeps its frame rate while dragging, measured before and after",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:49:36.979Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:49:37.152Z",
+      "note": "seq 135 -> 12"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "picking-a-modelling-tool-shows-its-options-besid",
+  "title": "Picking a modelling tool shows its options beside the tool bar, starting with Offset's corners and distance",
+  "goal": "Offset can make rounded or sharp corners, but the only ways to change it are tapping Option or finding a menu item, so a person sees rounded corners and no way to control them. Picking a tool that has choices should show those choices.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 14,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T15:49:37.243Z",
+  "updated": "2026-12-24T15:49:37.419Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-24: \"third, it has rounded corners itself - while that's not bad, i see no way to control this. selecting the offset tool does not reveal any sub toolbar menus that can control characteristics of the offset.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe switch is ModelerSession.roundsCorners (ModelerSession.swift:1154): off by default, flipped by an Option tap (ModelerController.option, ModelerController.swift about 784) or Model > Shape > Round Corners, and kept from one offset to the next. So the user probably brushed Option with Offset in hand; that is a guess, not confirmed. The radius is fixed at the offset distance in offsetPath (ModelerOffset.swift, rho = abs(d)).\n\nRelated: the-modelling-mock-plans-the-car-toolset-before (seq 160) and the-modelling-tool-bar-holds-every-tool-in-a-few (seq 170) redraw this tool bar and come later; leave room for their groups and add a log line to both naming the place chosen here. Transient controls never float over the thing being worked on.",
+  "acceptance": [
+    "Drawn first in docs/design/mocks/pages/modeler.html and passing docs/design/mocks/shared/UX-PATTERNS.md, then built to match, with both side by side in the audit",
+    "With Offset in hand its options show at once, before anything is clicked: corners Sharp or Round, the corner radius when Round, and the distance; each changes the copy being drawn live",
+    "The corner radius is its own number. Today it always equals the offset distance; that stays the starting value until the person sets one, and a radius too big for the shape is held to the largest that fits and says so",
+    "A new person's first Offset on a square-cornered face has sharp corners, checked in a test and by hand in the probe",
+    "Option and Model > Shape > Round Corners still work and the options show the change; a tap of Option meant for something else (a system shortcut, Option-click, switching apps) does not flip the corners",
+    "The options use the tool bar's own material, never cover the picked face or its handles even when the model fills the view (measured), and nothing shows for a tool with no options",
+    "The same place is used for the other tools' hidden choices, listed in the audit with which are moved now and which are filed: at least Bevel's shape, steps and profile, and the helix's turns",
+    "The controls on screen are counted before and after with Select in hand, and the count does not go up",
+    "The radius can be set by an agent through model_solid, and the shipped Photonz skill says how",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T15:49:37.245Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-24T15:49:37.418Z",
+      "note": "seq 135 -> 14"
+    }
+  ]
+}
