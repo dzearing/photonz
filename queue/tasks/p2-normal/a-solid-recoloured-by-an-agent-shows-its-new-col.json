@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p2-normal",
   "seq": 231.5,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "modeler",
   "created": "2026-12-25T06:06:50.891Z",
-  "updated": "2026-12-25T06:06:50.894Z",
+  "updated": "2026-12-25T14:20:30.694Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced twice 2026-12-24 while testing, on the build before and after the picks moved into the scene: open a red solid (Layer > Model a Solid), then model_solid with that layer, color #22A83C and one more step. The new box appears in the view, the layer tile is green, the model stays red: queue/audits/2026-12-24-open-model-keeps-old-colour-repro.png. The step reaches the session, the colour does not. Not looked into: the finish and the material by the same call.",
@@ -23,6 +23,10 @@
     {
       "t": "2026-12-25T06:06:50.893Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-25T14:20:30.693Z",
+      "note": "duplicate of find-out-why-the-modelling-view-stays-empty-when: the open modelling view not following an agent; its checklist and picture moved there"
     }
   ]
 }

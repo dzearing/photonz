@@ -4,12 +4,12 @@
   "goal": "When someone lights a set with their own HDR or EXR picture of a place, the picture stays with the document, so moving or deleting the original file, or opening the document on another Mac, keeps the same light instead of quietly falling back to a plain room.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 630,
+  "seq": 480,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T07:16:08.189Z",
-  "updated": "2026-12-25T00:41:11.238Z",
+  "updated": "2026-12-25T14:20:48.064Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From ambient-light-that-feels-natural-a-studio-or-sky (2026-12-09). Today SceneLight.environment (LitEnvironment.kind .picture) stores picturePath, an absolute path; LightTransport.environment(_:) loads it with ImageIO (EnvironmentMap(picture:env:)) and returns nil when it will not open, so the scene renders with the plain ambient. ImageStore holds 8-bit pictures; a float store or a copy in the document package is needed. Reproduce: aPersonsOwnEXRLightsTheScene in LightEnvironmentRenderTests renders a missing path as the plain room (luma < 0.02 under no other light).",
@@ -62,6 +62,10 @@
     {
       "t": "2026-12-25T00:41:11.237Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A wrong result or a stall in what already ships, so it runs before every feature."
+    },
+    {
+      "t": "2026-12-25T14:20:48.063Z",
+      "note": "seq 630 -> 480"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "A person can draw a shape that stands up in the air (a roof's end profile beside the walls) and pull it into a solid, by hand in the modelling view, the way an agent now can. Today the drawing tools only draw on the ground or on a face, so a pitched roof with overhangs cannot be built by hand.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 192,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T09:08:41.960Z",
-  "updated": "2026-12-24T20:19:51.093Z",
+  "updated": "2026-12-25T14:20:50.459Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found building the house showcase on 2026-12-14. The kernel already draws a polygon in its own best plane (ModelerBody.draw(_:on: nil)); that task exposed it to agents as model_solid {\"draw\":\"polygon\",\"on\":\"air\"}; a shape so drawn must rest 1 mm clear of what it sits on (see the log). The view has no way to reach it: ModelerSession's Line draws on a picked face or the ground only. The house's roof and upper storey were built through the agent tool for this reason.",
@@ -82,6 +82,10 @@
     {
       "t": "2026-12-24T20:19:51.092Z",
       "note": "manager pass 2026-12-24: moved from p1 to p2. It adds something new and was filed by the loop, not asked for by the user, so it waits while quality comes first."
+    },
+    {
+      "t": "2026-12-25T14:20:50.458Z",
+      "note": "seq 192 -> 110"
     }
   ],
   "walks": [

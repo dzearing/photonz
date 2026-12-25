@@ -4,12 +4,12 @@
   "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next one would too. Once the test run is quick again, fix the few tests that still fail there and get three green runs in a row.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 55,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-25T12:59:01.810Z",
+  "updated": "2026-12-25T14:20:44.416Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,17 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-25T12:59:01.809Z",
-      "note": "... 22 earlier entries elided",
-      "elided": 22
-    },
-    {
-      "t": "2026-12-15T19:48:11.311Z",
-      "note": "Run 49597856194 (9dc9429b8), seen by the follow-path-blends runner: slice 2 failed 'Four 4K blueprints add under 1 ms to a four-up orbit frame' (cost 1.254 against < 1.0, ModelerViewportPerfTests.swift:550); slice 3 failed 'Under a real spot at a graze: the close framing still resolves the stripes' (close 0.0 >= 0.55, DeviceScreenCloseUpTests.swift:108, after 'command buffer exited with error status' GPU errors) and materialBallsQuickLookStaysInsideThePreviewBudget varnishedWood; slices 1 and 3 hit the 30 minute timeout."
-    },
-    {
-      "t": "2026-12-15T20:51:57.347Z",
-      "note": "Main red on 2026-12-15 (run 49597856194, commit 9dc9429b8), slice 2: ModelerViewportPerfTests.swift:550 'Four 4K blueprints add under 1 ms to a four-up orbit frame' read 1.254 ms on the CI runner (< 1.0 expected). Seen by an-agent-builds-3d-models-accurately-from-the-ph, which does not touch the renderer."
+      "t": "2026-12-25T14:20:44.415Z",
+      "note": "... 24 earlier entries elided",
+      "elided": 24
     },
     {
       "t": "2026-12-15T22:58:35.874Z",
@@ -507,6 +499,14 @@
     {
       "t": "2026-12-25T12:59:01.808Z",
       "note": "Again locally 2026-12-25, in a full run: RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, kind spot, off by 0.126 (limit 0.08). Alone it passes 3 of 3 in under 3 s. Third sighting of this same test and lamp."
+    },
+    {
+      "t": "2026-12-25T14:20:31.827Z",
+      "note": "digest 2026-12-25: run 51779470743 (bdb88f12c), all three slices red. Slice 1: LitStageFloorStandTests:128 again, and 'Four 4K blueprints' 16.4 ms against 1. Slice 2: parked with no output about five and a half minutes in and stopped by the wrapper, exit 4; the parked tests are named in its log. Slice 3: fifty trees 43.5 ms against 16.7, then the 30 minute limit. Three of these are speed budgets or time limits on GitHub's virtual graphics chip; the floor shadow is the one plain wrong answer, and it has failed in every finished run looked at."
+    },
+    {
+      "t": "2026-12-25T14:20:44.414Z",
+      "note": "seq 55 -> 20"
     }
   ]
 }

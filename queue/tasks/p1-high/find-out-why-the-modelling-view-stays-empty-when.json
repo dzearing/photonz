@@ -1,22 +1,23 @@
 {
   "id": "find-out-why-the-modelling-view-stays-empty-when",
-  "title": "Find out why the modelling view stays empty when an agent sculpts into an empty model that is open in it",
-  "goal": "If you have an empty model open in the modelling view and an agent adds a sculpt to it, nothing appears until you close the view and open it again, though the small picture in Layers does change. Seen once while testing something else. Find out whether it is real, and fix it if it is.",
-  "epic": "agent-drivable",
+  "title": "A model you have open shows what an agent does to it: a first shape, a sculpt, a new colour",
+  "goal": "With a model open in the modelling view, some of what an agent does to it never shows there. A first shape or a sculpt leaves the view empty, and a new colour leaves the model the old one, while the small picture in Layers does change. You have to leave and come back to see it.",
+  "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 259,
+  "seq": 290,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.585Z",
-  "updated": "2026-12-24T20:22:50.505Z",
+  "updated": "2026-12-25T14:20:46.572Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "NOT REPRODUCED by triage; an open question. From the log of one-texturing-brush-lays-any-of-many-textures-on, 2026-12-24: \"model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task.\"",
+  "notes": "Two tasks merged by the digest 2026-12-25: the empty view, and a-solid-recoloured-by-an-agent-shows-its-new-col. Cases 1 and 3 are reproduced (walk queue/manager/shots/2026-12-24-walks/mgr-stale.json; picture queue/audits/2026-12-24-open-model-keeps-old-colour-repro.png, seen twice). Case 2 was seen once in a walk and has not been tried again. All three are the open view not following the document; for case 1 the cause was read as ModelerController.syncFromDocument returning at 'guard let layerID'.\n\nNOT REPRODUCED by triage; an open question. From the log of one-texturing-brush-lays-any-of-many-textures-on, 2026-12-24: \"model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task.\"",
   "acceptance": [
-    "Tried on the probe at Next defaults: an empty modelled solid open in the modelling view, then model_solid with a layer, photographed before and after without reopening; the result is in the log whichever way it goes",
-    "If it happens, the cause is named and the sculpt appears in the open view within a second, with a test or a walk that fails before the fix",
-    "The same is tried with an ordinary shape (a box) in place of the sculpt"
+    "Reproduce first, each photographed before and after without reopening: (1) nothing modelled yet, then model_solid makes a box; (2) an empty solid open, then a sculpt; (3) a red solid open, then model_solid with color #22A83C",
+    "After: each shows in the open view within a second, with nothing picked or being drawn lost",
+    "The same for the finish, and for one undo of each",
+    "A test that fails on today's build for the cases that reproduce; a case that does not reproduce is said so in the log"
   ],
   "log": [
     {
@@ -38,6 +39,10 @@
     {
       "t": "2026-12-24T20:22:50.504Z",
       "note": "seq 870 -> 259"
+    },
+    {
+      "t": "2026-12-25T14:20:46.571Z",
+      "note": "seq 259 -> 290"
     }
   ]
 }

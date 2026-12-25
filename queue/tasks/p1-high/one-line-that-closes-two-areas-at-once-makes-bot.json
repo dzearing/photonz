@@ -4,12 +4,12 @@
   "goal": "Drawing a ramp over a step, the second sloping line closes the far side and the slope together, but only the side becomes a face and the slope stays open. In SketchUp both fill in.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 255,
+  "seq": 250,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T07:40:21.183Z",
-  "updated": "2026-12-24T20:19:49.749Z",
+  "updated": "2026-12-25T14:20:46.252Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced in core on 2026-12-17: ModelerLineSnapTests.stepped() has 8 faces; the line (0,2,2.3)-(0,0.8,4.335) makes 9, then (2.37,2,2.3)-(2.37,0.8,4.335) makes 10, where 11 is right. ModelerSession.landing stops at the first plane that makes a face, because a second .lines step on the slope plane is a stroke over an edge already there: closeUnchecked returns early when newEdges is empty. Found while doing the-line-tool-snaps-to-every-corner-you-can-see.",
@@ -46,6 +46,10 @@
     {
       "t": "2026-12-24T20:19:49.748Z",
       "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
+    },
+    {
+      "t": "2026-12-25T14:20:46.251Z",
+      "note": "seq 255 -> 250"
     }
   ]
 }

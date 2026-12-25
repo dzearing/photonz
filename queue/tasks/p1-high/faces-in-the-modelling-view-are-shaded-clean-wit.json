@@ -4,12 +4,12 @@
   "goal": "A plain box in the modelling view shows faint smudged bands just inside its edges, on faces that should be one even tone. Make flat faces read flat, and keep the soft shadow on the ground.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 230,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T23:45:38.599Z",
-  "updated": "2026-12-24T20:11:54.034Z",
+  "updated": "2026-12-25T14:20:45.676Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-23 in queue/audits/2026-12-23-ground-5-standing-before-after.png (both halves: it is not new). Drawn offscreen with ModelerGroundShadowTests.picture: with the 400 m shadow floor hidden (isHidden, not only left out of the camera) the bands go, with it in the key light category they are there, whether or not the camera draws it. So the key light fits its 2048 shadow map to a 400 m floor, about 0.2 m a texel, and the model shadows itself. Likely ways: a floor sized to the model, or a set orthographicScale. See Sources/PhotonzRender/ModelerGroundShadow.swift.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-24T20:11:54.033Z",
       "note": "seq 197.5 -> 230"
+    },
+    {
+      "t": "2026-12-25T14:20:45.675Z",
+      "note": "seq 230 -> 180"
     }
   ]
 }

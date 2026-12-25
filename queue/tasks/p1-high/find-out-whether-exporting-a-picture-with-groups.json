@@ -1,22 +1,25 @@
 {
   "id": "find-out-whether-exporting-a-picture-with-groups",
-  "title": "Find out whether exporting a picture with groups six or more deep can run a background thread out of stack",
-  "goal": "Drawing one moment of a document takes more stack the deeper its groups go, and export, Ask and several panels draw on background threads that have far less stack than the main thread. Measured outside the app, a plain moving box eight groups deep already needs more than such a thread has. Find out whether a real document can crash the app this way, and if it can, make deep groups draw within it.",
+  "title": "Grouping layers inside groups never crashes the app, however deep the groups go",
+  "goal": "Put groups inside groups and the app quits, taking unsaved work with it. In a still picture it happens as the ninth level is made. In a video with something moving, it happens at six levels, as soon as an agent asks to see a frame. Nesting should be safe at any depth a person could reach.",
   "epic": "image-editing",
   "priority": "p1-high",
-  "seq": 63,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:33:53.206Z",
-  "updated": "2026-12-25T00:41:07.139Z",
+  "updated": "2026-12-25T14:20:44.340Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "From the-app-crashed-in-specialized-collection-map-a (2026-12-09). Scripts/perf/stack-depth.sh builds PhotonzCore -c release in its own package and measures drawn(atTimeMS:) on a painted 16 MB stack: a box 1/2/4/8 groups deep takes 218/272/380/596 KB after that task's fix (about 54 KB a level, Motion Blur now adding nothing). A background task's thread (Task.detached, Dispatch) has 512 KB. Cause: Layer holds a UUID, which this macOS's Foundation keeps resilient, so Layer's size is runtime-only and every Layer a function holds is its own dynamic stack allocation (mov sp, xN) for the whole call. Recursive tree walks hold many: an llvm-objdump scan of the release binary lists rebound 58, PullApart walk 41, outlineStroke 40, mergedShown 25, withTransitionDrawn 24, mapLayers walk 23, movedTree(toMotionTimeMS:) 22 per level; drawn(atTimeMS:) itself has a 98 KB frame (lldb). The fix pattern used for smeared and movedTree(atDocumentTimeMS:): keep the recursing function's own Layer values to the one it returns and move everything else into @inline(never) helpers (Layer.childList(of:), setChildList). The other route is RoomyStack.run (Sources/Photonz/RoomyStack.swift, 8 MB thread), used now for Library title tiles. Background drawers found by grep: EditorState+VideoExport, +LayersPanel, +Regions, +MeasurePanel, EditorState, MusicPresets, AskHistoryCard. Not reproduced in the app: no crash report has shown it outside the title tiles.",
+  "notes": "REPRODUCED by the digest 2026-12-25 on the probe built 06:02 that day (275141e72), so this is a crash and no longer a question.\nCommand: node queue/audits/2026-12-25-deep-groups-crash-repro.mjs -> 'stopped at 8 groups deep: add_shape: Photonz quit before it answered.' (twice)\nCommand: the same with 'video 5' -> 'no crash at 5 groups deep'; with 'video 6' -> 'stopped at 6 groups deep: video_frame: Photonz quit before it answered.' Also 6, 7 and 8 deep by an earlier script; 3 and 5 drew and exported.\nReports: ~/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-25-0615*.ips to 0619*.ips, eight of them, all 'Thread stack size exceeded' on a 544 KB cooperative thread. Two stacks: (a) RenderScheduler.drain > renderInteractiveFrame > RenderDiff.dirtyRegion > markChanges > Layer == (derived, recursive through GroupContent), user-initiated; this is the plain window redraw, so no agent is needed. (b) AgentWork.videoFrame > DocumentFrames.fetched > drawn(atTimeMS:) > withTransitionDrawn, recursive.\nScripts/perf/stack-depth.sh the same morning: 238/295/413/650 KB at 1/2/4/8 deep, up from 218/272/380/596 on 2026-12-09. Not tried by hand with Command G.\n\nFrom the-app-crashed-in-specialized-collection-map-a (2026-12-09). Scripts/perf/stack-depth.sh builds PhotonzCore -c release in its own package and measures drawn(atTimeMS:) on a painted 16 MB stack: a box 1/2/4/8 groups deep takes 218/272/380/596 KB after that task's fix (about 54 KB a level, Motion Blur now adding nothing). A background task's thread (Task.detached, Dispatch) has 512 KB. Cause: Layer holds a UUID, which this macOS's Foundation keeps resilient, so Layer's size is runtime-only and every Layer a function holds is its own dynamic stack allocation (mov sp, xN) for the whole call. Recursive tree walks hold many: an llvm-objdump scan of the release binary lists rebound 58, PullApart walk 41, outlineStroke 40, mergedShown 25, withTransitionDrawn 24, mapLayers walk 23, movedTree(toMotionTimeMS:) 22 per level; drawn(atTimeMS:) itself has a 98 KB frame (lldb). The fix pattern used for smeared and movedTree(atDocumentTimeMS:): keep the recursing function's own Layer values to the one it returns and move everything else into @inline(never) helpers (Layer.childList(of:), setChildList). The other route is RoomyStack.run (Sources/Photonz/RoomyStack.swift, 8 MB thread), used now for Library title tiles. Background drawers found by grep: EditorState+VideoExport, +LayersPanel, +Regions, +MeasurePanel, EditorState, MusicPresets, AskHistoryCard. Not reproduced in the app: no crash report has shown it outside the title tiles.",
   "acceptance": [
-    "A document with a moving part eight groups deep is exported from the probe and the result recorded (crash or not), with the crash report if it dies",
-    "If it can crash: Scripts/perf/stack-depth.sh shows a box eight groups deep drawing in under 384 KB, and the export no longer dies",
-    "If it cannot: the task log says why (which thread export draws on and how much stack it has)"
+    "Reproduce first: node queue/audits/2026-12-25-deep-groups-crash-repro.mjs stops at 8 groups deep on a still picture, and with `video 6` it quits on the first frame. Both are written in the audit before and after",
+    "After: a still picture reaches 40 groups deep and a video with a moving part reaches 40, each drawn, exported and undone in the probe with no crash report",
+    "Both causes are fixed: comparing two versions of the picture for the window's redraw, and working out one moment of a video. Every other walk down the layers that runs on a background thread is listed in the audit as safe or fixed",
+    "A test in the repo draws and compares a deeply nested document on a thread with a background thread's stack, and fails on today's build",
+    "The window's redraw keeps its speed, measured before and after, since it runs every frame",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
   ],
   "log": [
     {
@@ -82,6 +85,14 @@
     {
       "t": "2026-12-25T00:41:07.138Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Lost work, a crash or a wrong export, so it runs right after the faults the user reported."
+    },
+    {
+      "t": "2026-12-25T14:20:30.532Z",
+      "note": "digest 2026-12-25: was 'Find out whether exporting a picture with groups six or more deep can run a background thread out of stack'. It can, and so can the window's own redraw. Rewritten as the crash it is, and moved to the head of p1 because it takes unsaved work with it."
+    },
+    {
+      "t": "2026-12-25T14:20:44.339Z",
+      "note": "seq 63 -> 10"
     }
   ]
 }

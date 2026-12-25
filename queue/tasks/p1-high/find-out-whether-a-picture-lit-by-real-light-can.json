@@ -4,12 +4,12 @@
   "goal": "Five different checks of real light pictures have each failed once in a busy full test run with the light wildly wrong, then passed alone. If the renderer can hand back an unfinished picture under load, a person exporting a lit scene while the Mac is busy could get a wrong frame and no warning. Find out which it is, the tests or the renderer, and fix it if it is the renderer.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 600,
+  "seq": 450,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T15:13:34.219Z",
-  "updated": "2026-12-25T00:41:10.419Z",
+  "updated": "2026-12-25T14:20:47.832Z",
   "deps": [],
   "blockedBy": [],
   "notes": "NOT REPRODUCED on purpose by anyone yet; an open question. Sightings, all from the log of main-s-ci-goes-green-again-a-glass-test-that-fai, all in full local runs, each passing alone after: SolidGlowRenderTests theGlowLightsTheHazeInFrontOfIt (2026-12-22, 0.0 light where over 0.005 is wanted); RealLightSetTests aSoftRimsShadowFadesOverThreeTimesTheWidth (2026-12-22, .11 against .91 alone); RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, spot (2026-12-22, off by 1.82); RealLightDocumentTests lightPassesThroughWhereAPieceIsClear (2026-12-22 23:50, load near 80, .155 where over .8 is wanted); SolidGlowRenderTests aPanesLightIsCountedOnceWhetherSampledOrMetByABounce (2026-12-23, 4.7 and 7.1 times off). A lead from the dragon run, 2026-12-23 13:07Z: two mesh tests failed only beside a new suite because both drew with one shared renderer still making its shaders. The test side of this (green runs) stays on the CI task; this one owns whether a person can be handed a wrong picture. Related: a-gif-or-heic-export-on-a-busy-mac-never-loses-a.",
@@ -40,6 +40,14 @@
     {
       "t": "2026-12-25T00:41:10.418Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A wrong result or a stall in what already ships, so it runs before every feature."
+    },
+    {
+      "t": "2026-12-25T14:20:31.594Z",
+      "note": "digest 2026-12-25: another sighting, from the CI task's log: RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, spot, off by 0.126 in a full local run on 2026-12-25 and 3 of 3 alone. That is the third time for this test and lamp, so start with it."
+    },
+    {
+      "t": "2026-12-25T14:20:47.831Z",
+      "note": "seq 600 -> 450"
     }
   ]
 }

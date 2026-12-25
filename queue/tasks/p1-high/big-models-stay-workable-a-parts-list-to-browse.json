@@ -4,12 +4,12 @@
   "goal": "A model with hundreds of parts and millions of faces should turn as smoothly as a small one and stay light on memory, with wheels, bolts and vents sharing one original. The list to browse, find, hide and isolate parts is already built.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 840,
+  "seq": 690,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:40.707Z",
-  "updated": "2026-12-25T13:22:44.757Z",
+  "updated": "2026-12-25T14:21:35.655Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -101,6 +101,18 @@
     {
       "t": "2026-12-25T13:22:44.756Z",
       "note": "Found 2026-12-25 with a sample of the probe on one body of 24,576 faces: after every landed step the main thread is held 20 s (Return on a push) to 34 s (an offset), though the step itself takes 0.13 s. All of it is SceneKit letting go of the canvas's old picture of the layer: C3DTransactionFlush > _C3DGeometryCFFinalize > _C3DMaterialCFFinalize > SCNMTLResourceManager _materialWillDie, which walks every material for each one freed, and the canvas gives each face a material of its own. Share one material per look (the modelling view already does: ModelerViewport.Shape.grouped). Making the same body with 63 copies of 384 faces takes 21 s in the kernel."
+    },
+    {
+      "t": "2026-12-25T14:20:30.854Z",
+      "note": "digest 2026-12-25: the 20 to 34 second stall after each step moved to cutting-a-panel-and-letting-go-of-a-drag-on-a-cu, where it is a checklist item. The slow open found with it was fixed in 275141e72 (56 s to 2 s). What stays here is copies that share one original, and speed at millions of faces."
+    },
+    {
+      "t": "2026-12-25T14:20:49.738Z",
+      "note": "seq 840 -> 690"
+    },
+    {
+      "t": "2026-12-25T14:21:35.654Z",
+      "note": "digest 2026-12-25, correcting the line above: the stall from trying every far face is NOT fixed. It moved to cutting-a-panel-and-letting-go-of-a-drag-on-a-cu as well."
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Turning a group never changes which of its overlapping pieces is on top.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 254,
+  "seq": 240,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:30:45.458Z",
-  "updated": "2026-12-24T20:19:49.479Z",
+  "updated": "2026-12-25T14:20:46.151Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-20 while building trails and bursts. A flat group stands as one card; turned, it stands apart into its members (Layer.standsApartInLight), all at the same depth, and the trace picks one at a tie. LitStageGroups.swift, LitStage.scene. Present before the sparks work.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-24T20:19:49.478Z",
       "note": "manager pass 2026-12-24: moved from p2 to p1, behind the modelling fixes already there and ahead of every new feature. The loop takes all of p1 before any p2, so at p2 this fault would have waited behind about 20 feature tasks, against the user's rule of 2026-12-24 that quality comes first."
+    },
+    {
+      "t": "2026-12-25T14:20:46.150Z",
+      "note": "seq 254 -> 240"
     }
   ]
 }

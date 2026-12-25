@@ -4,12 +4,12 @@
   "goal": "What a person sees while modelling is what they get in the finished picture or video, and modelling a big object stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 210,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-24T20:22:50.078Z",
+  "updated": "2026-12-25T14:20:45.520Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -95,6 +95,10 @@
     {
       "t": "2026-12-24T20:22:50.077Z",
       "note": "manager pass 2026-12-24: the line about the angle the solid has after Done is now its own task, pressing-done-leaves-the-model-on-the-canvas-the, much earlier in line; light, materials and speed stay here."
+    },
+    {
+      "t": "2026-12-25T14:20:45.519Z",
+      "note": "seq 210 -> 160"
     }
   ]
 }

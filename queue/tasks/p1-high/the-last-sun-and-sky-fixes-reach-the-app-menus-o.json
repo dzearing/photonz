@@ -4,12 +4,12 @@
   "goal": "The run that built Sun and Sky was cut off by the usage limit with its last fixes finished but not saved to the app. Menus still wait while a daylit view sharpens, exporting a daylit video still draws half of it twice, and picking a model still does not show the Light settings its own write-up tells you to try. Put those fixes in.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 60,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.487Z",
-  "updated": "2026-12-24T20:11:53.207Z",
+  "updated": "2026-12-25T14:20:44.496Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From git stash 0aa10635a0db, checked by the digest 2026-12-24: git apply --check passes on 3eb00ab35. What the runner had seen before it was cut off (queue/loop.log, before 12:05): the picture is byte for byte the same, graphics passes went from about 950 ms in one piece to strips of about 24 ms (LightTransport.stripRows), the walk passed 5 of 5 on the release build, and the full tests had one failure, a stopwatch on blueprints in the orbit view that this does not touch; it was running those again when it stopped. The audit queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json is on disk but not committed, and already describes these fixes as done.",
@@ -30,6 +30,14 @@
     {
       "t": "2026-12-24T20:11:53.206Z",
       "note": "seq 0 -> 60"
+    },
+    {
+      "t": "2026-12-25T14:20:31.910Z",
+      "note": "digest 2026-12-25: the set aside changes no longer apply with git apply: docs/progress/log.md has moved on. Nothing else conflicts, so take the stash with git stash apply (or leave that one file out) and write the log entry again."
+    },
+    {
+      "t": "2026-12-25T14:20:44.495Z",
+      "note": "seq 60 -> 30"
     }
   ]
 }

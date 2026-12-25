@@ -5,11 +5,11 @@
   "epic": "video-audio",
   "priority": "p1-high",
   "seq": 62,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T20:52:10.193Z",
-  "updated": "2026-12-25T00:41:06.868Z",
+  "updated": "2026-12-25T14:20:31.993Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-03 in music-comes-in-stems-walk (4-scored-with-stems.mp4) and a throwaway walk placing the energetic preset under the same talk (writeVideo mp4, quality small, p720, 30 s). Method: ffmpeg decoded the export and ~/Library/Caches/Photonz/Tutorials/Long Talk.mov (mono) to 44.1 kHz WAV, aligned the export by the 2112 sample AAC priming, then a least squares fit of the export onto [music stems or preset file, talk] over 8.5 to 15 s and 15 to 25 s: music coefficient 0.62 to 0.67, talk coefficient -0.016 to 0.028. Not confirmed: the walk may open a different copy of the talk, or the talk may be offset in the edit, which would read as missing. Not stems: the preset run (no stems) read the same.",
@@ -93,6 +93,15 @@
     {
       "t": "2026-12-25T00:41:06.867Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Lost work, a crash or a wrong export, so it runs right after the faults the user reported."
+    },
+    {
+      "t": "2026-12-25T14:20:30.612Z",
+      "note": "digest 2026-12-25: ANSWERED, the voice is there. On the probe (275141e72): Long Talk.mov, first 12 s, exported alone and again with the energetic preset under it. Matched against the recording from 2 to 10 s, the talk comes through at gain 1.41 (correlation 0.997) alone and 1.25 with music (0.72, the rest being the music). The two exports against each other, each 2 s: talk gain 0.85 to 1.0. The talk is about 1 dB quieter with music, not missing. What was wrong in December: the talk was lined up at the encoder's 2,112 sample offset, but it sits 2,484 samples the other way, and at the wrong offset even the export with no music reads about 0.05. Measured, not listened to by ear."
+    },
+    {
+      "t": "2026-12-25T14:20:31.991Z",
+      "note": "Answered: an export with music under a recording keeps the recording's voice, about 1 dB quieter. The December reading lined the two up at the wrong offset."
     }
-  ]
+  ],
+  "completed": "2026-12-25T14:20:31.992Z"
 }

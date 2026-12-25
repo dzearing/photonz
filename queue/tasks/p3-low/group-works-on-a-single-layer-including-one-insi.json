@@ -4,12 +4,12 @@
   "goal": "Layer > Group refuses when one layer inside a group is picked, saying nothing is picked. Photoshop groups a single layer; Photonz should too.",
   "epic": "image-editing",
   "priority": "p3-low",
-  "seq": 240,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T03:37:22.379Z",
-  "updated": "2026-12-24T20:11:55.956Z",
+  "updated": "2026-12-25T14:20:55.246Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03: run_command group {layers:[B84E9B8A-F1CA-401D-B629-0F09ADA8EFB9]} (a plate copy inside group editor pieces, picked) answered \"Group cannot run now: it needs one or more layers picked.\" With two layers the same call works.",
@@ -81,6 +81,10 @@
     {
       "t": "2026-12-24T20:11:55.955Z",
       "note": "seq 230 -> 240"
+    },
+    {
+      "t": "2026-12-25T14:20:55.245Z",
+      "note": "seq 240 -> 160"
     }
   ],
   "walks": []

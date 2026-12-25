@@ -4,12 +4,12 @@
   "goal": "The four building surfaces that are still told from a real photograph every time (100 percent of 20 trials each on 2026-12-21) become as hard to tell as stucco, slate and painted wall already are.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 180,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "modeler",
   "created": "2026-12-21T21:14:40.126Z",
-  "updated": "2026-12-22T13:21:04.172Z",
+  "updated": "2026-12-25T14:20:50.302Z",
   "deps": [],
   "blockedBy": [],
   "notes": "What the judge names: brick pits are even noise and every edge wobbles alike, real bricks chip, crack and differ; carpet loops are too regular; granite grains have no crystal shapes; marble veins run side by side too neatly. Shader: Sources/PhotonzRender/BuiltSurfaceShader.swift. Audit: queue/audits/2026-12-21-surfaces-a-building-is-made-of.json.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-22T13:21:04.171Z",
       "note": "seq 175 -> 180"
+    },
+    {
+      "t": "2026-12-25T14:20:50.301Z",
+      "note": "seq 180 -> 90"
     }
   ]
 }

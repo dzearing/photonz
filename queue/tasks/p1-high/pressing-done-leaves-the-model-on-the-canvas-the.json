@@ -4,12 +4,12 @@
   "goal": "Build a box with a hole through it, press Done, and the picture shows a plain cream rectangle: the model is turned dead front on, so the hole and every other side are gone. A person who just made something should see that thing, from the side they were looking at.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 105,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:22:49.758Z",
-  "updated": "2026-12-24T20:22:49.991Z",
+  "updated": "2026-12-25T14:20:44.970Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day, at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-workflow.json --no-build -> rc 0; 4-hole-sc.png against 8-done-sc.png. Kept: queue/manager/shots/2026-12-24-the-same-model-before-done.jpg and queue/manager/shots/2026-12-24-done-shows-a-flat-rectangle.jpg (a 474 x 296 cream rectangle, Surface: Face9).\n\nTaken out of a-modelled-solid-looks-the-same-in-the-modelling, where it was one line of seven at seq 210; matching the light and materials stays there. The Face9 name was logged as rough on part 1 on 2026-12-13 and has now been seen again. Traps: a layer's turn is the thing people key in videos, so never overwrite a set one; the modelling view is in perspective and the canvas may not be, so pick what keeps the outline closest and log it.",
@@ -31,6 +31,14 @@
     {
       "t": "2026-12-24T20:22:49.990Z",
       "note": "seq 7.5 -> 105"
+    },
+    {
+      "t": "2026-12-25T14:20:31.516Z",
+      "note": "digest 2026-12-25: still there on today's build: the walk in the notes ends on the same 474 x 296 cream rectangle, Surface Face9."
+    },
+    {
+      "t": "2026-12-25T14:20:44.969Z",
+      "note": "seq 105 -> 90"
     }
   ]
 }

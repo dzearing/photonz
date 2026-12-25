@@ -4,12 +4,12 @@
   "goal": "Go through the modelling view as a person would, tool by tool, on shapes that have already been worked on, and write down everything that looks wrong, lags, hides its options or surprises. Then fix the list, worst first.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 80,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.472Z",
-  "updated": "2026-12-24T20:22:50.676Z",
+  "updated": "2026-12-25T14:20:44.727Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
@@ -20,7 +20,8 @@
     "Movement is judged from a film stepped frame by frame, never from still pictures",
     "The three Offset faults and the selection lag the user reported on 2026-12-24 are looked for without being told the answer; the audit says honestly which of them this method finds on the build from before their fixes",
     "Findings are grouped by cause and filed as p1 tasks sequenced ahead of all new modelling features, each with its picture; small ones are fixed here",
-    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not",
+    "The four things the digest saw in the 2026-12-25 audit pictures (in this task's log) are each tried and answered"
   ],
   "log": [
     {
@@ -42,6 +43,14 @@
     {
       "t": "2026-12-24T20:22:50.675Z",
       "note": "manager pass 2026-12-24: 1,309 walks are in Scripts/playtest and one short walk of the modelling view takes about 12 s on the built probe, so stepping every tool through the five shapes with small scratch walks is cheap. Write them outside the repo; the folder may only shrink."
+    },
+    {
+      "t": "2026-12-25T14:20:30.936Z",
+      "note": "digest 2026-12-25: seen in today's audit pictures, not tried by hand. (1) An offset too big to make says only 'Draw it on the face', which does not say why nothing happened (2026-12-25-typed-size-14-offset-refused-landed-sc.png). (2) In the same picture the Front is the blue face while Properties describes the Top. (3) While a round is dragged, a long white line runs from the first click to the pointer across the model, and white now means 'about to be drawn' (2026-12-25-typed-size-15-bevel-max-typed-sc.png). (4) In that picture 'Draw it on the face' is still up during a Bevel, left over from the tool before."
+    },
+    {
+      "t": "2026-12-25T14:20:44.726Z",
+      "note": "seq 80 -> 60"
     }
   ]
 }

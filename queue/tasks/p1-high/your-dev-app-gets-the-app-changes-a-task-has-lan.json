@@ -4,12 +4,12 @@
   "goal": "When a run saves app changes and then stops early (usage limit, sign in, a crash), the loop does not rebuild your Dev app, so you go on reviewing a build without them. It should be rebuilt whenever the app on main has moved, however the run ended.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 260,
+  "seq": 300,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.539Z",
-  "updated": "2026-12-24T20:11:54.130Z",
+  "updated": "2026-12-25T14:20:46.648Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by the digest 2026-12-24. node queue/bin/queue.mjs devapp -> \"Your dev app is 4 commits behind: it was built 11 hours ago and the newest change to the app landed 2 hours ago.\" strings on the two binaries: \"Table Lamp\" is in the Probe and not in the Dev app. Cause: in queue/bin/go-loop.sh refresh_dev_app is only called inside if [[ \"$OUTCOME\" == \"ok\" ]]; the sun and sky run landed 751384bde, 4611665b5 and fa0f0b3db and then exited 1 on the usage limit. REV_BEFORE is read again at the next claim, so nothing ever looks back at those commits. go-loop.sh runs while it is edited: see how earlier changes to it were made safely.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-24T20:11:54.129Z",
       "note": "seq 4130 -> 260"
+    },
+    {
+      "t": "2026-12-25T14:20:46.647Z",
+      "note": "seq 260 -> 300"
     }
   ]
 }

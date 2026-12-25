@@ -1,15 +1,15 @@
 {
   "id": "cutting-a-panel-and-letting-go-of-a-drag-on-a-cu",
-  "title": "A model with many cut panels opens in the modelling view in two seconds, not forty five, and shaping it never stalls",
+  "title": "Big and heavily cut models open in the modelling view in two seconds, and no step on one stalls the app",
   "goal": "Opening the finished sports car to model it freezes the app for about 45 seconds, and the first change after that freezes it again. The parts list, hinges and plain Properties built on 2026-12-20 are for exactly this kind of model, so nobody can use them on it without that wait. Dragging a body with a door cut in it also stutters. All of it should feel as quick as a model with no cuts.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 130,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T09:53:07.422Z",
-  "updated": "2026-12-24T20:11:53.543Z",
+  "updated": "2026-12-25T14:21:35.576Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.\n\nReproduced by triage 2026-12-21 on the built probe: car.photonz from the film build (rebuild with Scripts/sports-car-reel.mjs if /private/tmp/car3/film is gone), walk open > selectRow \"Sports car\" > agentTool run_command model_a_solid > wait 1 s, run with Scripts/playtest.sh <walk> --no-build. log.json said: \"mainBusy 45524.4ms over 431 passes, longest 44683.7ms\". One run.",
@@ -20,7 +20,9 @@
     "What is shown matches what cutting it again would give, tested on a body with several cuts",
     "On the same body no main-thread pass over 16 ms from a cut while dragging, and none over 50 ms on letting go or on Shift P, measured in the release probe before and after",
     "The gap still measures within 0.1 mm once settled",
-    "Undo, picking and the Measures row never read a half-finished cut"
+    "Undo, picking and the Measures row never read a half-finished cut",
+    "On one plain body of 24,576 faces, landing a push or an offset holds the main thread under 100 ms; it was 20 s for a push and 34 s for an offset on 2026-12-25",
+    "A body of 4,096 level boxes opens, and takes a step, without holding the main thread over 100 ms; it was held for minutes on 2026-12-25"
   ],
   "log": [
     {
@@ -82,6 +84,18 @@
     {
       "t": "2026-12-24T20:11:53.542Z",
       "note": "seq 26 -> 130"
+    },
+    {
+      "t": "2026-12-25T14:20:30.777Z",
+      "note": "digest 2026-12-25: taken in from big-models-stay-workable-a-parts-list-to-browse, because an app that stops for 20 to 34 seconds is a fault and that task is mostly new work. Measured by the typed sizes runner today: after every landed step on a 24,576 face body the main thread is held 20 s (push) to 34 s (offset), though the step takes 0.13 s. Cause from a sample: SceneKit freeing the canvas's old picture, one material per face (C3DTransactionFlush > SCNMTLResourceManager _materialWillDie). Fix named there: share one material per look, as ModelerViewport.Shape.grouped does. Opening the same model went from 56 s to 2 s in 275141e72, so measure the car's opening again first."
+    },
+    {
+      "t": "2026-12-25T14:20:45.126Z",
+      "note": "seq 130 -> 110"
+    },
+    {
+      "t": "2026-12-25T14:21:35.575Z",
+      "note": "digest 2026-12-25: also taken in, a second stall that is still open: on a body of 4,096 level boxes, opening it and every step after holds the main thread for minutes. From a sample: ModelerController.refreshPickFacts > ModelerPickFacts.sizable(nil) > steps(setting:) tries a push of every far face to learn whether the height can be typed. Work it out only when Properties asks, off the main thread. The 56 s to 2 s gain in 275141e72 was on a different body and does not cover this."
     }
   ]
 }

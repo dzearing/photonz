@@ -4,12 +4,12 @@
   "goal": "While painting on a picture, hold Control and Option and drag to change the brush without going to a control, as Photoshop does on the Mac and as sculpting now does. The ring shows the change where the drag began.",
   "epic": "image-paint",
   "priority": "p3-low",
-  "seq": 200,
+  "seq": 140,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T22:42:50.709Z",
-  "updated": "2026-12-24T20:11:55.751Z",
+  "updated": "2026-12-25T14:20:55.088Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building brush-size-and-strength-change-with-one-quick-dr, whose notes ask for this to be filed rather than built there. Today the paint brush has only [ and ] (EditorState+Brush.swift stepBrushSize); no Control Option handling in the canvas. Reuse SculptBrushDrag (PhotonzCore): the axis choice, the travel to size mapping and labelFrame are not about sculpting. docs/design/brushes.md already reserves Control-Option on a brush drag for Photoshop.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-24T20:11:55.750Z",
       "note": "seq 195 -> 200"
+    },
+    {
+      "t": "2026-12-25T14:20:55.087Z",
+      "note": "seq 200 -> 140"
     }
   ]
 }
