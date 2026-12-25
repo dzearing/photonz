@@ -542,31 +542,43 @@ struct ModelerViewportPerfTests {
     @Test("Four 4K blueprints add under 1 ms to a four-up orbit frame, and every viewport draws them")
     func fourBlueprintsCostUnderAMillisecond() throws {
         _ = Self.shape
-        let stage = try #require(FourUp(width: 1015, height: 868))
-        stage.draw(0)
-        stage.draw(1)
-        func frames(_ label: String, from: Int) -> [Double] {
-            var out: [Double] = []
-            // This Mac, 2026-12-14: see the [perf] line.
-            _ = MachineSpeed.checkFrames(label, baselineMS: 1.2, frames: 30) { step in
-                let start = ContinuousClock.now
-                stage.draw(from + step)
-                out.append(Self.ms(ContinuousClock.now - start))
-            }
-            return out.sorted()
-        }
-        let without = frames("Modelling view four-up orbit, no blueprints", from: 2)
-        let before = (0..<4).map { stage.picture($0) }
+        // Two four-ups, alike but for the blueprints.
+        let bare = try #require(FourUp(width: 1015, height: 868)), stage = try #require(FourUp(width: 1015, height: 868))
+        for step in 0...1 { bare.draw(step); stage.draw(step) }
         let placed = Self.addBlueprints(to: stage)
         #expect(placed.count == 4)
         // The first frame uploads the four pictures (and makes their
         // mipmaps): a one-off on placing them, read separately.
         let upload = ContinuousClock.now
-        stage.draw(100)
+        stage.draw(2)
         let uploadMS = Self.ms(ContinuousClock.now - upload)
-        stage.draw(101)
-        let with = frames("Modelling view four-up orbit, four 4K blueprints", from: 102)
-        let after = (0..<4).map { stage.picture($0) }
+        stage.draw(3)
+        // Turn about, a frame of each and which goes first swapped every
+        // time, so whatever else the machine takes up is in both. Thirty of
+        // one and then thirty of the other read 1.6, 3.7 and 3.7 ms on
+        // unchanged code when something started in between (2026-12-22 and
+        // 12-25), where alone they read nothing.
+        var without: [Double] = [], with: [Double] = []
+        func timed(_ four: FourUp, _ step: Int) -> Double {
+            let start = ContinuousClock.now
+            four.draw(step)
+            return Self.ms(ContinuousClock.now - start)
+        }
+        // This Mac, 2026-12-14: see the [perf] line.
+        _ = MachineSpeed.checkFrames("Modelling view four-up orbit, without and with four 4K blueprints",
+                                     baselineMS: 2.4, frames: 40) { step in
+            if step % 2 == 0 {
+                without.append(timed(bare, step + 4)); with.append(timed(stage, step + 4))
+            } else {
+                with.append(timed(stage, step + 4)); without.append(timed(bare, step + 4))
+            }
+        }
+        let costs = zip(with, without).map { $0 - $1 }.sorted()
+        without.sort()
+        with.sort()
+        bare.draw(100)
+        stage.draw(100)
+        let before = (0..<4).map { bare.picture($0) }, after = (0..<4).map { stage.picture($0) }
         // Every viewport draws them: a good part of each picture changed.
         for pane in 0..<4 {
             if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"] {
@@ -576,13 +588,12 @@ struct ModelerViewportPerfTests {
             let changed = Self.changedShare(before[pane], after[pane])
             #expect(changed > 0.03, "viewport \(pane + 1): \(changed) of its picture changed")
         }
-        let cost = with[with.count / 2] - without[without.count / 2]
+        let cost = costs[costs.count / 2]
         let worst = with[with.count * 95 / 100] - without[without.count * 95 / 100]
         print(String(format: "[perf] modelling view four-up, four 4K blueprints (4096x2304, all four standing in Iso too), orbiting Iso: frame median %.2fms without, %.2fms with, cost %.2fms median, %.2fms at the 95th; first frame after placing them %.1fms",
                      without[without.count / 2], with[with.count / 2], cost, worst, uploadMS))
-        // The bar from the task: under 1 ms a frame. Read as the difference
-        // of two medians taken back to back on this machine, so the machine's
-        // own speed is in both and cancels.
+        // The bar from the task: under 1 ms a frame, the typical round's
+        // difference.
         if MachineSpeed.isGating { #expect(cost < 1.0, "four 4K blueprints cost \(cost)ms a frame") }
     }
 
