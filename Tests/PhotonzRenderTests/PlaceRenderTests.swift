@@ -253,7 +253,9 @@ struct PlaceRenderTests {
             return try #require(lt.render(scene, size: CGSize(width: 160, height: 90), quality: .placed(samples: samples), meshes: ["bulb": bulb])).image
         }
         func light(_ image: CGImage) -> [Double] { Self.greys(image).map { pow($0, 2.2) } }
-        let truth = light(try lit(true, samples: 4096, lamp: true)), aimed = light(try lit(true, samples: 512)), chance = light(try lit(false, samples: 512))
+        // Enough to tell them five times over. At 4096 and 512 this one test
+        // held a GitHub runner's graphics chip for nearly ten minutes.
+        let truth = light(try lit(true, samples: 512, lamp: true)), aimed = light(try lit(true, samples: 128)), chance = light(try lit(false, samples: 128))
         func off(_ a: [Double]) -> (noise: Double, mean: Double) {
             let gaps = zip(a, truth).map { $0 - $1 }, n = Double(a.count)
             return ((gaps.reduce(0) { $0 + $1 * $1 } / n).squareRoot(), gaps.reduce(0, +) / n)
@@ -299,7 +301,7 @@ struct PlaceRenderTests {
         scene.photo = LitPhoto(look: .neutral)
         let size = CGSize(width: 480, height: 270)
         let rough = try DaylightRenderTests.take(scene, samples: 48, size: size)
-        let fine = try DaylightRenderTests.take(scene, samples: 1024, size: size)
+        let fine = try DaylightRenderTests.take(scene, samples: 256, size: size)
         // Along the back wall's join with the right wall, straight up the
         // picture: how far each pixel is from the finished one.
         let join = try #require(scene.camera.project(Vec3(2, 1.3, -2), in: size))

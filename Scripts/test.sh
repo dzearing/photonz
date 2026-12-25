@@ -120,7 +120,7 @@ if [[ -n "$shard" ]]; then
   # there (2026-12-25).
   if [[ "${GITHUB_ACTIONS:-}" == "true" && -f Scripts/test-weights-github.tsv ]]; then
     weights=Scripts/test-weights-github.tsv
-    checks_weight=120
+    checks_weight=240   # two minutes alone, and the weights count two tests at once
   fi
   [[ -f "$weights" ]] || weights=/dev/null
   while IFS= read -r unit; do
