@@ -193,7 +193,7 @@ extension ModelerSession {
     private func facePlanes(through points: [Vec3]) -> [(face: Int, plane: ModelerPlane)] {
         body.faces.keys.sorted().compactMap { id in
             guard let plane = picker.plane(of: id), points.allSatisfy({ Self.lies($0, in: plane) }) else { return nil }
-            let runs = body.faces[id]?.loops.map { body.polygon(of: $0, detail: .coarse) } ?? []
+            let runs = picker.soft?.faceOutlines[id] ?? body.faces[id]?.loops.map { body.polygon(of: $0, detail: .coarse) } ?? []
             // On the face, not only in its plane.
             let touches = points.allSatisfy { p in
                 runs.contains { run in

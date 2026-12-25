@@ -180,6 +180,12 @@ starts a new one, whose layer is made by the first step.
   too; straight edges meeting in line at a corner left with two edges become
   one); the only edge of an open face takes the face; an edge where faces meet
   at an angle is refused (`wouldOpen`), so a solid never opens by accident.
+* **A face as seen.** Rounds and bevels are kept beside the sharp body, so a
+  face has two outlines: the sharp one the solid is made of, and the one drawn
+  with its rounds taken off. Everything a person or an agent reads or aims at
+  (offset, snapping, tape, sizes) uses the second, `seenSides` in
+  `ModelerSeenFace.swift`, as lines and true arcs. A stroke that ends on it is
+  carried on under the round to the sharp edge, when that closes something.
 * **In the view:** Line (L) clicks corners on a face or the ground, snapping to
   the first corner (closing makes a face), to corners and edges lying in the
   plane (within 0.01 rad of the eye), or the grid; a run that divides a face

@@ -186,9 +186,13 @@ extension ModelerBody {
 
     /// The biggest size `edge` takes as `shape` before its round would run
     /// past the faces beside it.
-    public func largestSoftSize(_ edge: Int, shape: ModelerSoftening.Shape) -> Double? {
+    ///
+    /// `together` are the edges softened in the same step; with `fitting` it
+    /// is the largest that fits what is there now (`softRoom`).
+    public func largestSoftSize(_ edge: Int, shape: ModelerSoftening.Shape, together: Set<Int> = [],
+                                fitting: Bool = false) -> Double? {
         guard softenProblem(edge) == nil, let geo = softGeometry(edge, ModelerSoftening(shape, size: 1)) else { return nil }
-        let reach = softReach(edge)
+        let reach = softRoom(edge, together: together, fitting: fitting)
         // Setback per unit size: 1 for a bevel, 1 / tan(theta/2) for a round.
         let perSize = geo.setback
         guard perSize > 0 else { return nil }
@@ -241,9 +245,16 @@ extension ModelerBody {
             var s = softening
             s.profile = min(max(s.profile, 0), 1)
             if let n = s.segments { s.segments = min(max(n, 1), 64) }
-            if let most = largestSoftSize(id, shape: s.shape), s.size > most {
-                s.size = most
-                clamped[id] = most
+            if var most = largestSoftSize(id, shape: s.shape, together: Set(good)), s.size > most {
+                // Never less than it has, while that fits.
+                if let has = softenings?[id], has.shape == s.shape, has.size > most,
+                   let fits = largestSoftSize(id, shape: s.shape, fitting: true), has.size <= fits * (1 + 1e-6) {
+                    most = has.size
+                }
+                if s.size > most {
+                    s.size = most
+                    clamped[id] = most
+                }
             }
             map[id] = s
         }
@@ -311,7 +322,7 @@ extension ModelerBody {
             guard let s = map[id] else { continue }
             if let problem = softenProblem(id) {
                 drop(id, problem, problem.contains("curved") ? "by a curved face" : "no edge left")
-            } else if let most = largestSoftSize(id, shape: s.shape), s.size > most * (1 + 1e-6) {
+            } else if let most = largestSoftSize(id, shape: s.shape, fitting: true), s.size > most * (1 + 1e-6) {
                 drop(id, "its edge is now too short for it", "too short")
             }
         }
@@ -620,6 +631,15 @@ public struct ModelerSoftened: Sendable {
     /// Each flat face's outline as drawn, cut back where it meets a round:
     /// outer loop first, then its holes.
     public var faceOutlines: [Int: [[Vec3]]] = [:]
+    /// Where each face's corners went, by "face.loop.index": the point its
+    /// outline turns at, or the run of points a round ending on the face
+    /// leaves there, and which of those runs are drawn from a true curve; and
+    /// the points between the ends of an edge whose radius changes. What
+    /// `ModelerBody.seenSides` reads the face's outline from.
+    var cornerPoints: [String: Vec3] = [:]
+    var cornerTakes: [String: [Vec3]] = [:]
+    var curvedCorners: Set<String> = []
+    var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
     /// Softened edges that were left sharp this time (a corner they meet at
     /// cannot be built yet).
     public var dropped: Set<Int> = []
@@ -823,6 +843,10 @@ extension ModelerBody {
         result.triangles = tris
         result.pieces = built.pieces
         result.faceOutlines = built.faceOutlines
+        result.cornerPoints = built.cornerPoints
+        result.cornerTakes = built.cornerTakes
+        result.curvedCorners = built.curvedCorners
+        result.between = built.between
         return result
     }
 
@@ -839,6 +863,10 @@ extension ModelerBody {
         var triangles: [ModelerSoftened.Triangle] = []
         var pieces: [ModelerSoftLine] = []
         var faceOutlines: [Int: [[Vec3]]] = [:]
+        var cornerPoints: [String: Vec3] = [:]
+        var cornerTakes: [String: [Vec3]] = [:]
+        var curvedCorners: Set<String> = []
+        var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
         var dropped: Set<Int> = []
         var sound = true
     }
@@ -1065,6 +1093,9 @@ extension ModelerBody {
                     take.append(points[i])
                 }
                 cornerTake[ckey(c)] = take
+                if softAt(v, soft).allSatisfy({ soft[$0]?.shape == .round && softenings?[$0]?.segments == nil }) {
+                    out.curvedCorners.insert(ckey(c))
+                }
                 continue
             }
             if stayed.count > 1 {
@@ -1081,6 +1112,9 @@ extension ModelerBody {
         if !out.dropped.isEmpty { return out }
 
         // 5. The faces, cut back.
+        out.cornerPoints = cornerPoint
+        out.cornerTakes = cornerTake
+        out.between = between
         for (fid, f) in faces.sorted(by: { $0.key < $1.key }) {
             guard case .plane(let pl) = f.surface else {
                 for (a, b, c) in faceTriangles(fid, f, detail: detail) {

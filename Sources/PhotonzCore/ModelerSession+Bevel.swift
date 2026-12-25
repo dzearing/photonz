@@ -125,7 +125,7 @@ extension ModelerSession {
     /// to what fits.
     mutating func updateBevelPreview() {
         guard case .bevel(var d)? = draft else { return }
-        let largest = d.edges.compactMap { body.largestSoftSize($0, shape: d.softening.shape) }.min()
+        let largest = d.edges.compactMap { body.largestSoftSize($0, shape: d.softening.shape, together: Set(d.edges)) }.min()
         d.largest = largest.flatMap { d.softening.size > $0 ? $0 : nil }
         draft = .bevel(d)
         guard d.softening.size > ModelerBody.tolerance * 100 else {

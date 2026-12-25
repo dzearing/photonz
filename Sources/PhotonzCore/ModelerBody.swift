@@ -287,8 +287,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// ready to be pushed in or pulled out. With no target the shape's own best
     /// fitting plane is used. Corners a hair off the plane are put onto it.
     @discardableResult
-    public mutating func draw(_ outline: ModelerOutline, on target: ModelerTarget?) throws -> Int {
+    public mutating func draw(_ drawn: ModelerOutline, on target: ModelerTarget?) throws -> Int {
         let saved = self
+        var outline = drawn
+        if case .face(let host)? = target { outline = carriedUnderRounds(drawn, on: host) }
         do {
             let id = try drawUnchecked(outline, on: target)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
@@ -442,9 +444,12 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// to another, splitting it in two. Returns the two halves (the first keeps
     /// the face's id).
     @discardableResult
-    public mutating func split(_ faceID: Int, from a: Vec3, to b: Vec3) throws -> (Int, Int) {
+    public mutating func split(_ faceID: Int, from a0: Vec3, to b0: Vec3) throws -> (Int, Int) {
         let saved = self
+        let run = carriedUnderRounds([a0, b0], on: faceID)
+        let a = run[0], b = run[run.count - 1]
         do {
+            guard run.count == 2 else { throw ModelerError.outsideFace }
             let r = try splitUnchecked(faceID, from: a, to: b)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return r
@@ -452,7 +457,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             // Running past the face's edges or across a hole: cut it in where
             // it lies on the face.
             self = saved
-            let pieces = try drawLine([a, b], on: faceID)
+            let pieces = try drawLine(run, on: faceID)
             guard pieces.count >= 2 else { throw ModelerError.outsideFace }
             return (pieces[0], pieces[1])
         } catch {

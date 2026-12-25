@@ -584,6 +584,30 @@ export const briefs = [
     },
   },
   {
+    id: 'even-panel-under-a-rounded-top',
+    nouns: ['bread bin'],
+    ask: 'Model a bread bin 400 mm wide, 250 mm tall and 250 mm deep, standing on the floor. Round its top front edge with a 60 mm radius. Then sink a panel 10 mm deep into the flat of its front, leaving an even 30 mm border on all four sides of the flat part you see.',
+    measure(parts) {
+      const s = sizes(parts, [0.25, 0.25, 0.4], '400 x 250 x 250 mm');
+      const soft = parts.flatMap(p => p.body.softened || []);
+      const near = (v, w) => Math.abs(v - w) < 0.0002;
+      // The flat runs from the floor to 190 mm, so its panel is 340 by 130, its middle 95 mm up.
+      const panel = faces(parts).filter(f => f.shape === 'flat' && near(f.size[0], 0.34) && near(f.size[1], 0.13));
+      const v = volume(parts);
+      const want = 0.4 * (0.25 * 0.25 - (1 - Math.PI / 4) * 0.06 * 0.06) - 0.34 * 0.13 * 0.01;
+      return {
+        error: Math.max(s.error, Math.abs(v - want) / want),
+        checks: [
+          s.check,
+          { name: 'one edge rounded 60 mm', pass: soft.length === 1 && soft[0].shape === 'round' && near(soft[0].size, 0.06), detail: soft.map(e => `${e.shape} ${(e.size * 1000).toFixed(1)} mm`).join(', ') || 'none softened' },
+          { name: 'the panel 340 x 130 mm, 30 mm from every side of the flat', pass: panel.some(f => near(f.center[1], 0.095)), detail: panel.map(f => `centre ${f.center}`).join('; ') || 'no 340 x 130 mm face' },
+          { name: 'sunk 10 mm', pass: Math.abs(v - want) / want <= TOL, detail: `${(v * 1e6).toFixed(0)} cm3, want ${(want * 1e6).toFixed(0)} cm3` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'l-block-notch-closed-diagonally',
     nouns: ['corner block'],
     ask: 'Model a corner block. Start with an L-shaped block on the floor, 600 by 600 mm overall and 200 mm tall, each arm 300 mm wide. Then close the inside of the L with one straight diagonal wall from the inner end of one arm to the inner end of the other, filled solid, so it ends as one five-sided block.',

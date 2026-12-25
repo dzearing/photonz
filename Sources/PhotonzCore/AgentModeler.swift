@@ -667,6 +667,7 @@ extension ModelerBody {
         switch error {
         case .tooFewCorners:
             if case .drawPath = step { return "a path needs at least two points apart." }
+            if step.isOffset { return "there is no room for a copy of \(subject)'s outline that far from it; offset it by less\(step.roundsCorners ? ", or with sharp corners" : "")." }
             return "the shape on \(subject) has no area: it needs three corners not in one line, or a radius above 0."
         case .notFlat:
             return "the shape's corners do not lie flat on \(subject)."
@@ -871,9 +872,11 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
     public init(_ body: ModelerBody) {
         var out: [Face] = []
         let names = ModelerPickFacts.faceNames(body)
+        // A flat face reads as it is seen, a round's strip taken off it.
+        let seen = body.seenSoft().map(ModelerBody.seenFaceTriangles) ?? [:]
         for fid in body.faces.keys.sorted() {
             guard let f = body.faces[fid] else { continue }
-            let tris = body.faceTriangles(fid, f, detail: .standard)
+            let tris = seen[fid] ?? body.faceTriangles(fid, f, detail: .standard)
             var area = 0.0
             var centre = Vec3.zero
             for t in tris {

@@ -64,7 +64,7 @@ struct ComboRandom: RandomNumberGenerator, Sendable {
 struct ComboFace {
     var id: Int
     var plane: ModelerPlane
-    /// Its loops in the plane's own coordinates, finely drawn.
+    /// Its loops as seen, in the plane's own coordinates, finely drawn.
     var loops: [[(Double, Double)]]
     /// A point well inside it (in no hole) and how far it is from any edge.
     var inside: (Double, Double)
@@ -72,7 +72,10 @@ struct ComboFace {
 
     init?(_ body: ModelerBody, _ id: Int) {
         guard let f = body.faces[id], case .plane(let p) = f.surface else { return nil }
-        let loops = f.loops.map { body.polygon(of: $0, detail: .standard).map(p.local) }
+        // The face as it is seen, its rounds taken off, which is what a person
+        // aims at: a line runs to the edge drawn, not the one before rounding.
+        let seen = body.softenings?.isEmpty == false ? body.softened(detail: .standard).faceOutlines[id] : nil
+        let loops = (seen ?? f.loops.map { body.polygon(of: $0, detail: .standard) }).map { $0.map(p.local) }
         guard let outer = loops.first, outer.count >= 3 else { return nil }
         var lo = outer[0], hi = outer[0]
         for q in outer {

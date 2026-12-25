@@ -249,7 +249,7 @@ extension ModelerSession {
         guard tool == .pushPull || tool == .offset,
               let face = picks.reversed().lazy.compactMap({ pick -> Int? in if case .face(let f) = pick { f } else { nil } }).first,
               case .plane(let plane)? = body.faces[face]?.surface else { return false }
-        let ring = body.outline(of: face) ?? []
+        let ring = picker.soft?.faceOutlines[face]?.first ?? body.outline(of: face) ?? []
         let middle = ring.isEmpty ? plane.origin : ring.reduce(Vec3.zero, +) * (1 / Double(ring.count))
         setTool(tool)
         startDraft(on: face, plane: plane, at: middle)

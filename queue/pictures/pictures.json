@@ -248,5 +248,45 @@
     "task": "sun-and-sky-by-place-date-and-time-realistic-day",
     "made": "2026-12-24T18:14:09.775Z",
     "added": "2026-12-24T19:33:52.304Z"
+  },
+  {
+    "file": "2026-12-25-offset-beside-a-rounded-edge-before.jpg",
+    "of": "Offset beside a rounded edge",
+    "version": "Before",
+    "says": "A 250 mm offset on the front of a box with a 300 mm rounded top edge was refused, and the face read 2 m tall.",
+    "kind": "before",
+    "task": "offset-drawing-and-sizes-follow-the-face-you-see",
+    "made": "2026-12-25T01:09:20.232Z",
+    "added": "2026-12-25T01:09:20.364Z"
+  },
+  {
+    "file": "2026-12-25-offset-beside-a-rounded-edge-now.jpg",
+    "of": "Offset beside a rounded edge",
+    "version": "Now",
+    "says": "The copy sits 250 mm in from all four edges you see, and the face reads 1.7 m tall.",
+    "kind": "now",
+    "task": "offset-drawing-and-sizes-follow-the-face-you-see",
+    "made": "2026-12-25T01:09:20.243Z",
+    "added": "2026-12-25T01:09:20.480Z"
+  },
+  {
+    "file": "2026-12-25-a-line-down-a-face-with-a-rounded-top-before.jpg",
+    "of": "A line down a face with a rounded top",
+    "version": "Before",
+    "says": "A line from the rounded edge to the floor stayed loose and the face stayed whole.",
+    "kind": "before",
+    "task": "offset-drawing-and-sizes-follow-the-face-you-see",
+    "made": "2026-12-25T01:09:20.236Z",
+    "added": "2026-12-25T01:09:20.583Z"
+  },
+  {
+    "file": "2026-12-25-a-line-down-a-face-with-a-rounded-top-now.jpg",
+    "of": "A line down a face with a rounded top",
+    "version": "Now",
+    "says": "The same line cuts the face in two, and each half reads its own size.",
+    "kind": "now",
+    "task": "offset-drawing-and-sizes-follow-the-face-you-see",
+    "made": "2026-12-25T01:09:20.253Z",
+    "added": "2026-12-25T01:09:20.688Z"
   }
 ]

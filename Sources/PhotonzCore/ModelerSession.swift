@@ -1893,7 +1893,7 @@ public struct ModelerSession: Sendable {
         roundsCorners.toggle()
         guard case .offset(let face, let plane, let d, _, _, let to)? = draft else { return }
         draft = .offset(face: face, plane: plane, distance: d, round: roundsCorners,
-                        outline: body.offsetOutline(face, hole: offsetHole, by: d, round: roundsCorners) ?? [], to: to)
+                        outline: body.offsetOutline(face, hole: offsetHole, by: d, round: roundsCorners, soft: picker.soft) ?? [], to: to)
     }
 
     /// What the tape measure starts from under the pointer: a point worth
@@ -1906,9 +1906,9 @@ public struct ModelerSession: Sendable {
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil, grid: 0)
             if points.contains(found.kind) { return .point(found.point) }
         }
-        if let found = picker.edge(along: ray, throughFaces: seesThrough), let edge = body.edges[found.edge],
-           case .line = edge.curve {
-            let a = body.position(edge.start), b = body.position(edge.end)
+        // The line as it is drawn: a round's own line, not the sharp edge.
+        if let found = picker.line(along: ray, throughFaces: seesThrough), let id = found.line.part.edge,
+           case .line? = body.edges[id]?.curve, found.line.isStraight, let (a, b) = found.line.ends {
             if (b - a).length > 1e-9 { return .edge(through: a, along: (b - a).normalized) }
         }
         if let guide = ModelerPicker.guide(along: ray, in: snapGuides) {
@@ -2082,12 +2082,12 @@ public struct ModelerSession: Sendable {
             let found = infer(ray, on: plane, near: p, onFace: true, grid: 0)
             let exact = found.kind != .grid && found.kind != .onFace
             inference = exact ? found : nil
-            guard var d = body.offsetDistance(of: exact ? found.point : p, from: face, hole: offsetHole) else { return }
+            guard var d = body.offsetDistance(of: exact ? found.point : p, from: face, hole: offsetHole, soft: picker.soft) else { return }
             if !exact, grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
             // Round a hole only outward: into the hole is nothing to draw on.
             if offsetHole > 0 { d = max(d, 0) }
             self.draft = .offset(face: face, plane: plane, distance: d, round: round,
-                                 outline: body.offsetOutline(face, hole: offsetHole, by: d, round: round) ?? [], to: p)
+                                 outline: body.offsetOutline(face, hole: offsetHole, by: d, round: round, soft: picker.soft) ?? [], to: p)
         case .protractor(let plane, let centre, let base, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let p = plane.project(ray.point(at: t))
@@ -2500,6 +2500,7 @@ public struct ModelerSession: Sendable {
     public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
         if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
         if case .finish? = step, case .wouldBreak(let words) = error { return finishLabel(words) }
+        if step?.isOffset == true, case .tooFewCorners = error { return "No room to offset that far" }
         return label(for: error)
     }
 

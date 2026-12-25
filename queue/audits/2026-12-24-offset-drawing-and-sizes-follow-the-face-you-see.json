@@ -1,0 +1,148 @@
+{
+ "feature": "Tools follow the face you see after an edge is rounded",
+ "epic": "modeler-3d",
+ "task": "offset-drawing-and-sizes-follow-the-face-you-see",
+ "summary": "Round or bevel an edge of a box and the faces beside it get smaller. Offset, drawing, sizes and the tape measure now go by the face as it is drawn, not by the sharp face it had before. A copy sits the same distance in from every edge you can see, and a small offset beside a big round lands instead of being refused.",
+ "setup": "Nothing to turn on. Model a box 3 m wide, 2 m deep and 2 m tall, and round its top front edge by 300 mm.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Click the front face. Properties reads 3 m by 1.7 m and 5.1 m².",
+   "shot": "2026-12-24-face-as-seen-1-front-size-sc.png"
+  },
+  {
+   "do": "Press F, click the face, and move the pointer 250 mm below the rounded edge. The label reads 0.25 m in.",
+   "shot": "2026-12-24-face-as-seen-2-offset-label-sc.png"
+  },
+  {
+   "do": "Type 250mm and press Return. The copy is the same distance in from all four edges.",
+   "shot": "2026-12-24-face-as-seen-3-offset-landed-sc.png"
+  },
+  {
+   "do": "Press P, click the copy, type -300mm and press Return. It pushes in and the round stays.",
+   "shot": "2026-12-24-face-as-seen-4-pushed-in-sc.png"
+  },
+  {
+   "do": "On a fresh copy of the box, press T and measure from the edge you see down the face. The tape starts on that edge.",
+   "shot": "2026-12-24-face-as-seen-5-tape-sc.png"
+  },
+  {
+   "do": "Press L and draw from the rounded edge straight down to the floor. The face is cut in two.",
+   "shot": "2026-12-24-face-as-seen-6-line-splits-sc.png"
+  },
+  {
+   "do": "Press F on the right side and type 150mm. The copy follows the rounded corner.",
+   "shot": "2026-12-24-face-as-seen-7-side-offset-sc.png"
+  }
+ ],
+ "gaps": {
+  "about": "Gap in mm from a 250 mm copy to each visible edge of a 3 m by 2 m face, its edges rounded or bevelled by 200 mm. After, every point of the copy is within 0.1 mm.",
+  "columns": [
+   "Edges softened (round and bevel alike)",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "Top only",
+    "top 50, the other three 250",
+    "250 on all four"
+   ],
+   [
+    "Two",
+    "50 on those two, 250 on the others",
+    "250 on all four"
+   ],
+   [
+    "All four",
+    "50 on all four",
+    "250 on all four"
+   ],
+   [
+    "1 m box, 300 mm round, 100 mm in",
+    "refused: That would break the solid",
+    "100 on all four, and it pushes in and out"
+   ]
+  ]
+ },
+ "tools": {
+  "columns": [
+   "Tool on the same box",
+   "Found",
+   "Now"
+  ],
+  "rows": [
+   [
+    "Offset: preview, label, landed shape",
+    "measured from the edge before rounding",
+    "fixed"
+   ],
+   [
+    "Offset with round corners, and round a hole",
+    "the same",
+    "fixed"
+   ],
+   [
+    "Offset of a flat face with curved sides (half a circle, a rounded inset)",
+    "refused, called round",
+    "fixed"
+   ],
+   [
+    "Offset beside a round whose radius changes",
+    "measured from the edge before rounding",
+    "fixed, with sharp or round corners"
+   ],
+   [
+    "Push Pull",
+    "right: it moves the face and keeps the round",
+    "right"
+   ],
+   [
+    "Line",
+    "stayed loose when it ended on the edge you see",
+    "fixed: it runs on under the round and cuts the face"
+   ],
+   [
+    "Rectangle and other shapes with a side on that edge",
+    "stopped short of the sharp edge",
+    "fixed: the side is taken to it"
+   ],
+   [
+    "Circle or shape that stops on the round itself",
+    "refused with the reason",
+    "unchanged"
+   ],
+   [
+    "Snapping to a face's edges and corners",
+    "went to the edge before rounding",
+    "fixed"
+   ],
+   [
+    "Tape measure",
+    "started in the air where the edge used to be",
+    "fixed"
+   ],
+   [
+    "Properties: a face's size and area, an edge's length",
+    "read the size before rounding",
+    "fixed, and a size typed there is the size shown"
+   ],
+   [
+    "model_solid",
+    "offset and sizes as before rounding",
+    "fixed: the same outline and sizes as on screen"
+   ]
+  ]
+ },
+ "resizing_the_round_afterwards": "The copy stays where it was put. A smaller or removed round leaves both sound, and the gap above the copy grows by the difference. A bigger round is held just short of the copy (2 per cent of the room), and Bevel and Round say the size it stopped at.",
+ "evaluate": [
+  "Is the copy the same distance from every edge you can see?",
+  "Do the sizes in Properties match what you would measure on the picture?",
+  "Is it right that the copy stays put when you change the round afterwards, rather than moving with it?",
+  "Does a line that ends on the rounded edge do what you meant?"
+ ],
+ "rough": [
+  "Shell still measures its thickness from the sharp faces, since it hollows the solid before the rounds go on.",
+  "The probe pictures were taken before the last change, which only lets a round cornered copy land beside a round whose radius changes. Tests cover that one."
+ ]
+}

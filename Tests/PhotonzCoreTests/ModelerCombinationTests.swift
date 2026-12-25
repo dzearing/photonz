@@ -346,12 +346,21 @@ struct ModelerCombinationTests {
         }
     }
 
-    /// Shapes drawn or offset onto a round's strip are refused with a
-    /// sentence, never landed torn.
-    @Test("A shape drawn or offset onto a round is refused, and says why", arguments: [
-        ModelerStep.offset(.id(22), by: -0.15, round: true),
-        .offset(.id(9), by: -0.15, round: false),
-        .draw(.circle(center: Vec3(1, 1, 0), radius: 0.9), on: .id(24)),
+    /// An offset is measured from the edge a rounded face shows, so one less
+    /// than the round's size lands clear of it (it was refused until
+    /// 2026-12-24, measured from the edge before the rounding).
+    @Test("An offset smaller than the round beside it lands inside the face seen", arguments: [
+        ModelerStep.offset(.id(22), by: -0.15, round: true), .offset(.id(9), by: -0.15, round: false),
+    ])
+    func offsetBesideARound(_ step: ModelerStep) throws {
+        var b = try ComboStart.roundedBox.body()
+        #expect(Combo.run(step, on: &b) == .works)
+    }
+
+    /// Shapes drawn onto a round's strip are refused with a sentence, never
+    /// landed torn.
+    @Test("A shape drawn onto a round is refused, and says why", arguments: [
+        ModelerStep.draw(.circle(center: Vec3(1, 1, 0), radius: 0.9), on: .id(24)),
     ])
     func ontoARound(_ step: ModelerStep) throws {
         var b = try ComboStart.roundedBox.body()

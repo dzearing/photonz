@@ -345,7 +345,7 @@ final class ModelerStage {
             if session.grid > 0, let (face, plane) = Self.plane(of: draft) {
                 let runs = ModelerSnap.gridLines(
                     on: plane, around: outline.first ?? plane.origin, spacing: session.grid, reach: 3,
-                    inside: face.flatMap { session.body.outline(of: $0) })
+                    inside: face.flatMap { session.picker.soft?.faceOutlines[$0]?.first ?? session.body.outline(of: $0) })
                     .map { $0.map { $0 + plane.normal * 0.0005 } }
                 if let grid = Self.lines(runs, colour: Self.redline.withAlphaComponent(0.18)) {
                     draftNode.addChildNode(grid)

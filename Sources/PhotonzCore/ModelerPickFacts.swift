@@ -182,12 +182,14 @@ public enum ModelerPickFacts {
 
     /// What `pick` is in `body`: a face's, an edge's or the model's facts. A
     /// pick that is gone reads as nothing picked.
-    public static func facts(of pick: ModelerPick?, in body: ModelerBody) -> Facts {
+    /// Faces and edges read as they are drawn, cut back where they meet a
+    /// round; `soft` is the rounds as built, when the caller has them.
+    public static func facts(of pick: ModelerPick?, in body: ModelerBody, soft: ModelerSoftened? = nil) -> Facts {
         switch pick {
         case .face(let id)?:
-            if let facts = faceFacts(id, in: body) { return .face(facts) }
+            if let facts = faceFacts(id, in: body, soft: soft) { return .face(facts) }
         case .edge(let id)?:
-            if let facts = edgeFacts(id, in: body) { return .edge(facts) }
+            if let facts = edgeFacts(id, in: body, soft: soft) { return .edge(facts) }
         case .vertex(let id)?:
             if let v = body.vertices[id] { return .vertex(VertexFacts(id: id, position: v.position)) }
         case nil:
@@ -200,11 +202,12 @@ public enum ModelerPickFacts {
 
     /// What several picks are: one alone reads as itself, more as how many
     /// of each.
-    public static func facts(of picks: [ModelerPick], in body: ModelerBody) -> Facts {
-        guard picks.count > 1 else { return facts(of: picks.first, in: body) }
+    public static func facts(of picks: [ModelerPick], in body: ModelerBody, soft given: ModelerSoftened? = nil) -> Facts {
+        let soft = picks.isEmpty ? nil : body.seenSoft(given)
+        guard picks.count > 1 else { return facts(of: picks.first, in: body, soft: soft) }
         let count = ModelerPickCount(picks)
         var length = 0.0
-        for case .edge(let id) in picks { length += edgeFacts(id, in: body)?.length ?? 0 }
+        for case .edge(let id) in picks { length += edgeFacts(id, in: body, soft: soft)?.length ?? 0 }
         return .several(SeveralFacts(vertices: count.vertices, edges: count.edges, faces: count.faces, length: length))
     }
 
@@ -227,31 +230,40 @@ public enum ModelerPickFacts {
         units.words([p.x, p.z, p.y], separator: ", ")
     }
 
-    static func faceFacts(_ id: Int, in body: ModelerBody) -> FaceFacts? {
+    static func faceFacts(_ id: Int, in body: ModelerBody, soft: ModelerSoftened? = nil) -> FaceFacts? {
         guard let face = body.faces[id] else { return nil }
-        let read = ModelerRead(body).faces.first { $0.id == id }
-        var slope: Double?
-        var isFlat = false
-        if case .plane(let p) = face.surface {
-            isFlat = true
-            if Side(normal: p.normal) == nil {
-                slope = acos(min(1, abs(p.normal.normalized.y))) * 180 / .pi
-            }
+        guard case .plane(let p) = face.surface else {
+            let read = ModelerRead(body).faces.first { $0.id == id }
+            return FaceFacts(id: id, name: faceNames(body)[id], width: read?.size.first ?? 0,
+                             height: read?.size.dropFirst().first ?? 0, area: body.area(of: id), slope: nil, isFlat: false)
         }
-        return FaceFacts(id: id, name: faceNames(body)[id], width: read?.size.first ?? 0,
-                         height: read?.size.dropFirst().first ?? 0, area: body.area(of: id),
-                         slope: slope, isFlat: isFlat)
+        // As it is seen: a round takes its strip off the face.
+        let triangles = body.seenSoft(soft).flatMap { ModelerBody.seenFaceTriangles($0)[id] }
+            ?? body.faceTriangles(id, face, detail: .standard)
+        let (across, up) = p.drawingAxes
+        let points = triangles.flatMap { [$0.0, $0.1, $0.2] }
+        var slope: Double?
+        if Side(normal: p.normal) == nil { slope = acos(min(1, abs(p.normal.normalized.y))) * 180 / .pi }
+        return FaceFacts(id: id, name: faceNames(body)[id], width: extent(points, along: across), height: extent(points, along: up),
+                         area: triangles.reduce(0) { $0 + ($1.1 - $1.0).cross($1.2 - $1.0).length / 2 }, slope: slope, isFlat: true)
     }
 
-    static func edgeFacts(_ id: Int, in body: ModelerBody) -> EdgeFacts? {
+    static func extent(_ points: [Vec3], along axis: Vec3) -> Double {
+        let ds = points.map { $0.dot(axis) }
+        return (ds.max() ?? 0) - (ds.min() ?? 0)
+    }
+
+    static func edgeFacts(_ id: Int, in body: ModelerBody, soft: ModelerSoftened? = nil) -> EdgeFacts? {
         guard let edge = body.edges[id] else { return nil }
-        let points = body.points(ofEdge: id)
-        var length = 0.0
-        for i in points.indices.dropFirst() { length += (points[i] - points[i - 1]).length }
         let straight: Bool
         if case .line = edge.curve { straight = true } else { straight = false }
+        // An edge that ends at a round is drawn cut back to it.
+        let drawn = straight ? body.seenSoft(soft)?.pieces.first { $0.part == .edge(id) }?.points : nil
+        let points = drawn ?? body.points(ofEdge: id)
+        var length = 0.0
+        for i in points.indices.dropFirst() { length += (points[i] - points[i - 1]).length }
         return EdgeFacts(id: id, name: edgeName(id, in: body, names: faceNames(body)), length: length,
-                         start: body.position(edge.start), end: body.position(edge.end), isStraight: straight)
+                         start: drawn?.first ?? body.position(edge.start), end: drawn?.last ?? body.position(edge.end), isStraight: straight)
     }
 
     // MARK: Keeping the pick across an edit
@@ -356,6 +368,9 @@ public enum ModelerPickFacts {
         default:
             return nil
         }
+        // What the size reads now: the face or edge as it is seen, which a
+        // round leaves shorter than from corner to corner.
+        let shown = pick.flatMap { _ in reading(dimension, of: pick, in: body) }
         /// Whether `steps` run, and leave the pick reading the number typed:
         /// a wall pushed in under its roof runs and leaves the width alone.
         func lands(_ steps: [ModelerStep]) -> Bool {
@@ -368,7 +383,7 @@ public enum ModelerPickFacts {
         for t in tries {
             let along = t.points.map { $0.dot(t.axis) }
             guard let lo = along.min(), let hi = along.max() else { continue }
-            let delta = value - (hi - lo)
+            let delta = value - (shown ?? hi - lo)
             guard abs(delta) > 1e-9 else { return nil }
             // The far side first, then the near one.
             for (sign, level) in [(1.0, hi), (-1.0, lo)] {
@@ -413,7 +428,7 @@ extension ModelerPickFacts {
                              in picker: ModelerPicker) -> Facts {
         let body = picker.body
         guard picks.count == 1, let pick = picks.first, case .edge(let id) = pick, let part = parts[pick],
-              let softening = body.softening(of: id) else { return facts(of: picks, in: body) }
+              let softening = body.softening(of: id) else { return facts(of: picks, in: body, soft: picker.soft) }
         let word = softening.shape == .round ? "round" : "bevel"
         let lines = picker.seenLines
         switch part {
@@ -434,6 +449,6 @@ extension ModelerPickFacts {
         case .edge:
             break
         }
-        return facts(of: picks, in: body)
+        return facts(of: picks, in: body, soft: picker.soft)
     }
 }

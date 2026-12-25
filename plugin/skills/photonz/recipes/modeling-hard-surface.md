@@ -39,7 +39,8 @@ read `recipes/modeling.md` first.
 - `{"offset": face, "distance": -t}` copies the face's outline t inside it (a
   new inset face, `"last"`), positive outside; `"round": true` rounds its
   corners; `"hole": n` copies the face's nth hole outward instead (a frame
-  round an opening).
+  round an opening). t is from the outline
+  as seen.
 
 ## Soft edges: round or bevel
 
@@ -49,8 +50,9 @@ then how far the cut runs back along each face, `"segments": n` its flat
 steps. `{"soften": {"face": id}}` takes every edge of a face, `{"solid": id}`
 every edge of its solid, `"all"` the body's. Soften an edge again to change
 it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
-on their own. Faces stay sharp underneath (ids read as drawn). Split and
-pushPull keep rounds; a shape or offset crossing a round is refused. `softened` lists each
+on their own. A face's `size` and `center` read as seen;
+draw up to that edge. Split and pushPull keep rounds; a shape ending
+on one is refused. `softened` lists each
 edge with `size` and `largest` (a size past it was clamped): a full half
 circle (a pill) wants `largest` read first. A radius that
 changes along the edge: `"radii": [[0, r], [0.5, r2], [1, r]]` in place of

@@ -10,11 +10,9 @@ import Foundation
 // plane to draw on, so outward there is refused rather than leaving lines
 // hanging in the air (SketchUp would; our solids stay sound).
 //
-// Sides stay straight and corners sharp (each corner where the two offset
-// sides meet), or every corner is rounded with a true arc of the offset's own
-// radius: outward round a corner that is the arc round the old corner, as a
-// pencil run round the shape at that distance would draw. A circle's offset
-// is a circle. An outline with arcs among straight sides is not offset yet.
+// The outline copied is the one the face shows, cut back where its edges are
+// rounded or bevelled (`ModelerBody.seenSides`): never where its edges were
+// before. The copy is worked out in `ModelerOffsetPath.swift`.
 
 extension ModelerBody {
 
@@ -45,38 +43,26 @@ extension ModelerBody {
     /// The copy `offset` would draw, as a closed run of points (the first
     /// repeated at the end), for a view to show while the distance is
     /// chosen; nil when it cannot be drawn.
-    public func offsetOutline(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool) -> [Vec3]? {
-        guard let (outer, plane) = offsetRing(faceID, hole: hole),
-              let path = try? offsetPath(outer, plane: plane, by: distance, round: round) else { return nil }
+    /// `soft` is the body's rounds as built, when the caller has them: a
+    /// pointer moving asks this every frame.
+    public func offsetOutline(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool, soft: ModelerSoftened? = nil) -> [Vec3]? {
+        guard let (sides, plane) = seenSides(faceID, hole: hole, soft: soft),
+              let path = try? OffsetPath(sides, plane: plane, by: distance, round: round) else { return nil }
         let pts = path.samples(detail: .standard)
         guard let first = pts.first else { return nil }
         return pts + [first]
     }
 
-    /// Signed distance from `p` (on the face's plane) to the face's
-    /// outline: negative inside, positive outside. Nil for a face that is not
-    /// flat.
-    public func offsetDistance(of p: Vec3, from faceID: Int, hole: Int = 0) -> Double? {
-        guard let (outer, plane) = offsetRing(faceID, hole: hole) else { return nil }
-        let ring = polygon(of: outer, detail: .standard).map(plane.local)
-        guard ring.count >= 2 else { return nil }
+    /// Signed distance from `p` (on the face's plane) to the outline the face
+    /// shows: negative inside, positive outside. Nil for a face that is not
+    /// flat. With `sharp`, to where its edges were before any rounding (a
+    /// shell's walls are as thick as they are in from there).
+    public func offsetDistance(of p: Vec3, from faceID: Int, hole: Int = 0, soft: ModelerSoftened? = nil,
+                               sharp: Bool = false) -> Double? {
+        guard let (sides, plane) = seenSides(faceID, hole: hole, soft: soft, sharp: sharp), !sides.isEmpty else { return nil }
         let q = plane.local(p)
-        var best = Double.infinity
-        for i in ring.indices {
-            let a = ring[i], b = ring[(i + 1) % ring.count]
-            best = min(best, Self.distance2(q, a, b))
-        }
-        return ModelerTriangulate.contains(ring, q, strictly: false) ? -best : best
-    }
-
-    /// The loop an offset copies, anticlockwise round its plane's normal:
-    /// the face's outline, or one of its holes turned round (so outward is
-    /// away from the hole, into the face). Nil for a face that is not flat
-    /// or a hole it does not have.
-    func offsetRing(_ faceID: Int, hole: Int) -> ([Coedge], ModelerPlane)? {
-        guard let f = faces[faceID], case .plane(let plane) = f.surface, f.loops.indices.contains(hole) else { return nil }
-        let loop = f.loops[hole]
-        return (hole == 0 ? loop : loop.reversed().map(\.reversed), plane)
+        let far = Self.distance(q, to: sides)
+        return OffsetPath.isInside(q, sides, ring: Self.ring(sides, detail: .standard)) ? -far : far
     }
 
     /// What Offset works on when things are picked first (SketchUp's
@@ -116,13 +102,14 @@ extension ModelerBody {
         if hole > 0 {
             // Round a hole: outward, on this face; into the hole there is
             // nothing to draw on.
-            guard let (ring, _) = offsetRing(faceID, hole: hole) else { throw ModelerError.noSuchFace }
+            guard let (ring, _) = seenSides(faceID, hole: hole) else { throw ModelerError.noSuchFace }
             guard distance > 0 else { throw ModelerError.outsideFace }
-            let path = try offsetPath(ring, plane: plane, by: distance, round: round)
+            let path = try OffsetPath(ring, plane: plane, by: distance, round: round)
             let samples = path.samples(detail: .coarse)
             return try place(build(path), outline: samples, in: faceID)
         }
-        let path = try offsetPath(outer, plane: plane, by: distance, round: round)
+        guard let (sides, _) = seenSides(faceID) else { throw ModelerError.notAFlatFace }
+        let path = try OffsetPath(sides, plane: plane, by: distance, round: round)
         let samples = path.samples(detail: .coarse)
         if distance < 0 {
             let loop = build(path)
@@ -166,160 +153,22 @@ extension ModelerBody {
         }
         return loop
     }
-
-    /// The offset of `loop` as straight sides and arcs, anticlockwise round
-    /// the plane's normal.
-    func offsetPath(_ loop: [Coedge], plane: ModelerPlane, by d: Double, round: Bool) throws -> OffsetPath {
-        guard abs(d) > Self.tolerance * 100 else { throw ModelerError.zeroDistance }
-        // A whole circle: a circle.
-        if loop.count == 1, let e = edges[loop[0].edge], case .arc(let c, _, let r) = e.curve, e.start == e.end {
-            let radius = r + d
-            guard radius > Self.tolerance * 1000 else { throw ModelerError.tooFewCorners }
-            return OffsetPath(plane: plane, shape: .circle(centre: plane.project(c), radius: radius))
-        }
-        for c in loop {
-            guard case .line? = edges[c.edge]?.curve else { throw ModelerError.notAFlatFace }
-        }
-        // The corners, anticlockwise, with corners on a straight run dropped.
-        var ring = polygon(of: loop, detail: .coarse).map(plane.local)
-        if ModelerTriangulate.signedArea(ring) < 0 { ring.reverse() }
-        ring = Self.withoutStraightCorners(ring)
-        let n = ring.count
-        guard n >= 3 else { throw ModelerError.tooFewCorners }
-        // Each side moved out by d along its outward normal (right of the way
-        // it runs, for an anticlockwise ring).
-        typealias P = (Double, Double)
-        var dirs: [P] = []
-        for i in 0..<n {
-            let a = ring[i], b = ring[(i + 1) % n]
-            let len = hypot(b.0 - a.0, b.1 - a.1)
-            dirs.append(((b.0 - a.0) / len, (b.1 - a.1) / len))
-        }
-        // Corner i is where side i-1 meets side i.
-        var corners: [P] = []
-        for i in 0..<n {
-            let u1 = dirs[(i + n - 1) % n], u2 = dirs[i]
-            let n1: P = (u1.1, -u1.0), n2: P = (u2.1, -u2.0)
-            let p1: P = (ring[i].0 + n1.0 * d, ring[i].1 + n1.1 * d)
-            let p2: P = (ring[i].0 + n2.0 * d, ring[i].1 + n2.1 * d)
-            let denom = u1.0 * u2.1 - u1.1 * u2.0
-            guard abs(denom) > 1e-12 else { throw ModelerError.tooFewCorners }
-            let t = ((p2.0 - p1.0) * u2.1 - (p2.1 - p1.1) * u2.0) / denom
-            corners.append((p1.0 + u1.0 * t, p1.1 + u1.1 * t))
-        }
-        // Folded over: a side turned round, or the outline crosses itself.
-        for i in 0..<n {
-            let a = corners[i], b = corners[(i + 1) % n]
-            let along = (b.0 - a.0) * dirs[i].0 + (b.1 - a.1) * dirs[i].1
-            guard along > Self.tolerance * 1000 else { throw ModelerError.tooFewCorners }
-        }
-        guard ModelerTriangulate.signedArea(corners) > 0, !ModelerTriangulate.crossesItself(corners) else {
-            throw ModelerError.tooFewCorners
-        }
-        let to3: (P) -> Vec3 = { plane.point($0.0, $0.1) }
-        guard round else {
-            return OffsetPath(plane: plane, shape: .pieces(corners.map { OffsetPath.Piece(start: to3($0), curve: .line) }))
-        }
-        // Every corner rounded with an arc of radius |d| touching both sides.
-        let rho = abs(d)
-        var cut: [Double] = []
-        var turns: [Double] = []
-        for i in 0..<n {
-            let u1 = dirs[(i + n - 1) % n], u2 = dirs[i]
-            let cross = u1.0 * u2.1 - u1.1 * u2.0
-            let phi = atan2(abs(cross), u1.0 * u2.0 + u1.1 * u2.1)
-            cut.append(rho * tan(phi / 2))
-            turns.append(cross)
-        }
-        for i in 0..<n {
-            let a = corners[i], b = corners[(i + 1) % n]
-            guard cut[i] + cut[(i + 1) % n] <= hypot(b.0 - a.0, b.1 - a.1) + Self.tolerance * 1000 else {
-                throw ModelerError.tooFewCorners
-            }
-        }
-        var pieces: [OffsetPath.Piece] = []
-        for i in 0..<n {
-            let u1 = dirs[(i + n - 1) % n], u2 = dirs[i]
-            let p = corners[i]
-            let t1: P = (p.0 - u1.0 * cut[i], p.1 - u1.1 * cut[i])
-            // Left of the way in for a left turn, right for a right turn.
-            let side = turns[i] > 0 ? 1.0 : -1.0
-            let centre: P = (t1.0 - u1.1 * rho * side, t1.1 + u1.0 * rho * side)
-            let axis = turns[i] > 0 ? plane.normal : -plane.normal
-            pieces.append(.init(start: to3(t1), curve: .arc(centre: to3(centre), axis: axis, radius: rho)))
-            let t2: P = (p.0 + u2.0 * cut[i], p.1 + u2.1 * cut[i])
-            let next = corners[(i + 1) % n]
-            let nextCut = cut[(i + 1) % n]
-            let t1Next: P = (next.0 - u2.0 * nextCut, next.1 - u2.1 * nextCut)
-            if hypot(t1Next.0 - t2.0, t1Next.1 - t2.1) > Self.tolerance * 1000 {
-                pieces.append(.init(start: to3(t2), curve: .line))
-            }
-        }
-        return OffsetPath(plane: plane, shape: .pieces(pieces))
-    }
-
-    /// A ring with every corner that does not turn taken out (a side split
-    /// by a line drawn to it is still one side).
-    static func withoutStraightCorners(_ ring: [(Double, Double)]) -> [(Double, Double)] {
-        var out = ring
-        var i = 0
-        while out.count > 3, i < out.count {
-            let a = out[(i + out.count - 1) % out.count], b = out[i], c = out[(i + 1) % out.count]
-            let ab = hypot(b.0 - a.0, b.1 - a.1), bc = hypot(c.0 - b.0, c.1 - b.1)
-            let cross = (b.0 - a.0) * (c.1 - b.1) - (b.1 - a.1) * (c.0 - b.0)
-            let dot = (b.0 - a.0) * (c.0 - b.0) + (b.1 - a.1) * (c.1 - b.1)
-            if ab < 1e-9 || bc < 1e-9 || (abs(cross) <= 1e-9 * ab * bc && dot > 0) {
-                out.remove(at: i)
-            } else {
-                i += 1
-            }
-        }
-        return out
-    }
 }
 
-/// An offset outline before it is made of edges.
-struct OffsetPath {
-    struct Piece {
-        /// Where it starts; it ends where the next piece starts.
-        var start: Vec3
-        var curve: ModelerCurve
+extension ModelerStep {
+    /// An outline copied a distance inside or outside a face or a hole.
+    var isOffset: Bool {
+        switch self {
+        case .offset, .offsetHole: true
+        default: false
+        }
     }
 
-    enum Shape {
-        case circle(centre: Vec3, radius: Double)
-        case pieces([Piece])
-    }
-
-    var plane: ModelerPlane
-    var shape: Shape
-
-    /// Points round it, the first not repeated.
-    func samples(detail: ModelerDetail) -> [Vec3] {
-        switch shape {
-        case .circle(let c, let r):
-            let n = max(12, detail.segments(radius: r, sweep: 2 * .pi))
-            return (0..<n).map { i in
-                let t = 2 * Double.pi * Double(i) / Double(n)
-                return c + plane.u * (cos(t) * r) + plane.v * (sin(t) * r)
-            }
-        case .pieces(let pieces):
-            var out: [Vec3] = []
-            for (i, piece) in pieces.enumerated() {
-                out.append(piece.start)
-                guard case .arc(let c, let axis, let r) = piece.curve else { continue }
-                let end = pieces[(i + 1) % pieces.count].start
-                let a = piece.start - c, b = end - c
-                var sweep = atan2(axis.dot(a.cross(b)), a.dot(b))
-                if sweep <= 0 { sweep += 2 * .pi }
-                let steps = max(2, detail.segments(radius: r, sweep: sweep))
-                let other = axis.cross(a)
-                for k in 1..<steps {
-                    let t = sweep * Double(k) / Double(steps)
-                    out.append(c + a * cos(t) + other * sin(t))
-                }
-            }
-            return out
+    /// An offset whose corners are rounded.
+    var roundsCorners: Bool {
+        switch self {
+        case .offset(_, _, let round), .offsetHole(_, _, _, let round): round
+        default: false
         }
     }
 }

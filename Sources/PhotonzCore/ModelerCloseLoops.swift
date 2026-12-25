@@ -59,9 +59,27 @@ extension ModelerBody {
         guard pts.count >= 2 else { throw ModelerError.tooFewCorners }
         let size = Self.size(of: pts)
         for p in pts where abs(plane.distance(to: p)) > Self.flatness(size: size) { throw ModelerError.notFlat }
-        let flat = pts.map { plane.local(plane.project($0)) }
-        let curves = (0..<(flat.count - 1)).map { Curve2.line(flat[$0], flat[$0 + 1]) }
-        return try drawEdges(curves: curves, on: plane)
+        func curves(_ pts: [Vec3]) -> [Curve2] {
+            let flat = pts.map { plane.local(plane.project($0)) }
+            return (0..<(flat.count - 1)).map { Curve2.line(flat[$0], flat[$0 + 1]) }
+        }
+        // Ending on the edge a rounded face shows: carried on under the
+        // round to the edge it stands for, when that closes something. When
+        // it does not, the line lies as it was drawn.
+        if softenings?.isEmpty == false {
+            var trial = self
+            var run = pts
+            let soft = seenSoft()
+            for fid in faces.keys.sorted() where faceLies(fid, in: plane, tol: Self.imprintTolerance) == true {
+                run = carriedUnderRounds(run, on: fid, soft: soft)
+            }
+            let wired = trial.carryWiresUnderRounds(joinedTo: pts, on: plane, soft: soft)
+            if wired || run != pts, let made = try? trial.drawEdges(curves: curves(run), on: plane), !made.isEmpty {
+                self = trial
+                return made
+            }
+        }
+        return try drawEdges(curves: curves(pts), on: plane)
     }
 
     /// `drawEdges` for curves already in the plane's own two directions.
@@ -573,7 +591,11 @@ extension ModelerBody {
             plane = plane.flipped
         }
         let ends = [first, last]
+        // An edge a rounded face shows is an edge to land on as well.
+        let soft = seenSoft()
+        let shown = soft == nil ? [] : faces.keys.sorted().filter { faceLies($0, in: plane, tol: tol) == true }.compactMap { seenRim($0, soft: soft) }
         let landed = ends.allSatisfy { p in
+            shown.contains { $0.shows(p) } ||
             edges.keys.contains { eid in
                 guard edgeLies(eid, in: plane, tol: tol), let e = edges[eid] else { return false }
                 return onEdge(eid, p, tolerance: tol) || [e.start, e.end].contains { (position($0) - p).length <= tol }

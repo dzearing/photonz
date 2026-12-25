@@ -249,7 +249,7 @@ extension ModelerSession {
     mutating func followShell(_ ray: ModelerRay) {
         guard case .shell(let open, let plane, _, _)? = draft, let lead = open.last, let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
         let p = plane.project(ray.point(at: t))
-        guard var d = body.offsetDistance(of: p, from: lead) else { return }
+        guard var d = body.offsetDistance(of: p, from: lead, sharp: true) else { return }
         if grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
         inference = nil
         draft = .shell(open: open, plane: plane, thickness: -d, to: p)

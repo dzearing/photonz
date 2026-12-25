@@ -42,7 +42,7 @@ extension ModelerController {
     }
 
     func defaultSoftSize(_ edges: [Int], _ shape: ModelerSoftening.Shape) -> Double {
-        let most = edges.compactMap { session.body.largestSoftSize($0, shape: shape) }.min() ?? 0.01
+        let most = edges.compactMap { session.body.largestSoftSize($0, shape: shape, together: Set(edges)) }.min() ?? 0.01
         return max(most * 0.25, ModelerBody.tolerance * 1_000)
     }
 

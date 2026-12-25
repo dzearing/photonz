@@ -25314,3 +25314,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - GitHub: a push of queue records or docs alone no longer starts, or cancels, CI. `records.yml` runs the tests that read them.
 - Gotcha: optimised frames are large, and the app's worker threads have 512 KB of stack. A recursive function over `Layer` keeps its big locals in a helper that is not inlined (`ComponentInstances.swift`).
 - Open: once in seven runs two real light pictures came out wrong while the chip was busy, and it did not come back in ten tries at it or four more full runs. `RealLightMemo.trace` now logs a frame that could not be traced.
+
+## 2026-12-24: modelling tools follow the face as it is seen
+
+- With an edge rounded or bevelled, Offset (preview, label, landed shape), drawing, snapping, the tape measure, Properties and `model_solid` read the face with its rounds taken off. A 250 mm copy beside a 200 mm round was 50 mm from the visible edge; it is now 250 from all four, within 0.1 mm. 100 mm in on a 1 m box with a 300 mm round lands instead of being refused.
+- The solid under the rounds stays sharp. `ModelerSeenFace.swift` reads a face's outline as seen (lines and true arcs) and carries a stroke that ends on it to the sharp edge beneath, only when that closes something. `ModelerOffsetPath.swift` moves lines and arcs, so a flat face with curved sides offsets too (task offset-works-on-a-flat-face-with-curved-sides-a, taken in here).
+- The random combination runs now aim at the face as seen, which found lines near a corner and shapes drawn out from a rounded edge.
+- A round made bigger after an offset is held just short of the copy; the copy stays where it was put.
+- Audit: `queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json`. Eval brief `even-panel-under-a-rounded-top` passes from the skill alone.
