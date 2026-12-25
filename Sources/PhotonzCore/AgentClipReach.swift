@@ -368,7 +368,7 @@ extension AgentTools {
             name: "set_clip",
             description: "Set what a clip on a video's timeline does, as its panel rows do: a screen recording's click effect (Clicks, Style, Color, Size), its keycaps (the shortcuts it kept, drawn as keys), a callout pinned to a spot of it, the curve its picture fades run on, and how a speed ramp blends between its stops. Every field left out stays. read_document gives each back on the clip. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The clip's layer id from read_document's tracks."],
                 "clicks": ["type": "boolean", "description": "A recording: true draws an effect at every click it kept, false stops."],
                 "clickStyle": ["type": "string", "enum": .array(ClickEffectStyle.allCases.map { .string($0.rawValue) }),
@@ -398,7 +398,7 @@ extension AgentTools {
             name: "set_camera",
             description: "The one camera every frame is seen through: a real lens (focalLength mm, aperture f-number, focusDistance m, focusOn a layer), depth pushes in, x and y slide, zoom, roll, tip, swing. Its own setting, or keys at seconds so it travels. move keys a whole move in one step: drift, push, whip, orbit, dolly zoom, shake. Fast moves smear. read_document gives it back under camera. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "seconds": ["type": "number", "minimum": 0, "description": "Key each value given at this moment, on the video's clock. Left out, they are the camera's own, unkeyed."],
                 "focalLength": ["type": "number", "minimum": 12, "maximum": 200, "description": "The lens in millimetres on a full frame camera: 14 to 24 wide (space, drama, near things loom), 35 to 50 natural, 85 to 135 long (a product or a face, flat and calm, the background melts). The canvas stays framed, the camera stepping back for a long lens, so changing it changes the depth, not the size. With seconds, a key: keyed against depth it is a dolly zoom."],
                 "aperture": ["type": "number", "minimum": 0, "maximum": 22, "description": "The lens's f-number: 1.4 to 2.8 wide open, what is off the focus melts; 8 to 16 nearly everything sharp. 0 closes the lens to a pinhole (nothing blurs). Traced through the glass under a real light. With seconds, a key."],
@@ -791,7 +791,7 @@ extension AgentTools {
             name: "set_mask",
             description: "Cut a layer to the one under it, as the Compositing section's Masked by does (Photoshop's clipping mask: footage inside big words), or key a colour out of it (a green screen). read_document gives both back on the layer. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
                 "maskedBy": ["type": "string", "enum": .array((LayerMatte.allCases.map(\.rawValue) + ["none"]).map { .string($0) }),
                              "description": "shape shows it only where the layer under it is solid; brightness where that layer is light; none takes the mask away. The layer under it stops drawing on its own."],

@@ -55,7 +55,13 @@ enum AgentWork {
             let heard = await MusicHearing.shared.analyses(for: document)
             switch AgentMusicTime.resolve(tool: tool, arguments: arguments, document: document, analyses: heard) {
             case .failure(let refused): throw Failure(refused.message)
-            case .success(let resolved):
+            case .success(var resolved):
+                // Into the document whose music was counted, though another
+                // may have become this session's while it was heard.
+                if let id = editor.agentID, case .object(var fields) = resolved {
+                    fields["document"] = .string(id)
+                    resolved = .object(fields)
+                }
                 switch AgentTools.request(tool: tool, arguments: resolved) {
                 case .failure(let refused): throw Failure(refused.message)
                 case .success(.musicTime): throw Failure("\(tool): a bar could not be turned into seconds.")
@@ -328,6 +334,7 @@ enum AgentWork {
                         && (files.isEmpty || files.contains { $0.resolvingSymlinksInPath() == resolved })
                 }
             if let match {
+                AgentDocuments.took(match)
                 return .json(listing(match, front: AgentDocuments.front === match))
             }
             try await Task.sleep(for: .milliseconds(100))

@@ -412,7 +412,7 @@ extension AgentTools {
             name: "set_sound",
             description: "Set how loud a sound plays and how it sounds, as the panel's Volume, Gain, Fades and Audio Effects do: volume, fades, level points with a curve on each stretch, an EQ, a compressor, noise reduction. With stem, one part of music with stems: its volume, level points (drums out for a stretch at -90 dB), muted, soloed. read_document gives it back on each clip, stems too. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The sound's or clip's layer id from read_document's tracks."],
                 "volumeDB": ["type": "number", "maximum": 6, "description": "The fader, in decibels: 0 as recorded, -12 well under a voice, -90 or lower silent."],
                 "gainDB": ["type": "number", "minimum": -48, "maximum": 48, "description": "Gain before the fader, in decibels, for a recording far too quiet or too loud."],
@@ -449,7 +449,7 @@ extension AgentTools {
             name: "add_lens",
             description: "Draw a lens with the Lens tool: a box that changes what is under it. spotlight dims and softens everything outside the box (a rectangle or an ellipse); blur, pixelate, greyscale, invert, brightness and colorGrade change what is inside. With layer, change a lens already there. On a video it takes seconds, lengthSeconds and track like add_text. One undo step.",
             inputSchema: schema(timePlacementProperties.merging([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "A lens's id from read_document, to change it rather than draw a new one."],
                 "frame": boxProperty("The box, in canvas points from the top left. Needed for a new lens."),
                 "does": ["type": "string", "enum": .array(LensAdjustment.allCases.map { .string($0.rawValue) }),
@@ -468,7 +468,7 @@ extension AgentTools {
             name: "set_effect",
             description: "Change an effect added with run_command add_effect, as its row in the panel does: a material's finish, roundness and thickness, a bloom's amount, halation and fringe, grain's amount, motion blur's shutter, a glow's colour, size, softness and strength, a blur's radius and whether it blurs the layer or what is behind it. effect counts from 0 in read_document's effects. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
                 "effect": ["type": "integer", "minimum": 0, "maximum": 99, "description": "Which effect, counting from 0 in the order read_document lists them."],
                 "on": ["type": "boolean", "description": "Switch it on or off; off keeps its settings. Works on a shadow, border or colour grade too."],

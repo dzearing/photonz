@@ -93,7 +93,7 @@ extension AgentTools {
             name: "set_captions",
             description: "Dress captions as the panel's Captions and Text sections do: a style, how many words show, the word being said (colour, pill, glow, outline, scale, animation) and the type (font, size, weight, colours, plate, shadow, alignment). run_command add_captions writes them; with none yet it sets the look they come out in. read_document gives it back on the Captions layer. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "A Captions layer's id, or any caption in it. The first Captions layer when left out."],
                 "style": ["type": "string", "enum": .array(CaptionLook.Preset.allCases.map { .string($0.rawValue) }),
                           "description": "A style tile: caption (white on a dark plate), lowerThird, karaoke (each word lights as it is said), boldPop (big, one or two words at a time), neon. Keeps the font and size; the other fields set after it."],

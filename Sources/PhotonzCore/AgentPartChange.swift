@@ -103,7 +103,7 @@ extension AgentTools {
             description: "Change one part of something already made, in place: a painting's strokes of that part, or the layers of that name in a drawing (read_document lists a painting's parts and every layer's name). Recolour it toward color, keeping its shading, or shift its hue, saturation or lightness; grow or shrink it about its middle with scale; move it by dx and dy; or remove it. Nothing else moves. One undo step.",
             inputSchema: ["type": "object", "properties": [
                 "document": ["type": "string",
-                             "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                             "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "part": ["type": "string", "description": "The part by its name in read_document: a painting's part (water, sun) or a layer's name."],
                 "layer": ["type": "string", "description": "A layer's id to look in: the painting's paint layer, or the drawing's group. Left out, the whole document."],
                 "color": ["type": "string", "description": "#RRGGBB: the part's main colour becomes this; its lighter and darker shades keep their difference. The way to make a part bluer, redder, more purple or any colour: give that colour."],

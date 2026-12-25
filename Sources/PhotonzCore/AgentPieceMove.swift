@@ -161,7 +161,7 @@ extension AgentTools {
             name: "move_piece",
             description: "Give a piece on a video one move real things make: deal, drawer, hinge, flip, press (lights as it goes down), extrude, fly-to, spring-open, lift (hold settles it back). Arriving moves end where it sits now, slowing in and never dipping behind its surface. Times may be bars. click: true has the pointer press it as it starts. Ordinary keys. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The piece's id from read_document."],
                 "move": ["type": "string", "enum": .array(PieceMoveKind.allCases.map { .string($0.rawValue) }),
                          "description": "Which move."],

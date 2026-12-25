@@ -67,7 +67,7 @@ extension AgentTools {
 
     private static let videoDocument: AgentJSON = [
         "type": "string",
-        "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front.",
+        "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front.",
     ]
 
     private static func secondsProperty(_ words: String) -> AgentJSON {

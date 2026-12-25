@@ -60,7 +60,7 @@ extension AgentTools {
         name: "key_shape",
         description: "Key a number that made a modelled solid's shape on a video's timeline: pushPull is how far a flat face stands from the face behind it, in metres, so a wall rises out of its footprint over time. The answer's built is what it was made at. Keys already there stay unless replace is true. One undo step. How: recipes/modeling.md in the Photonz skill.",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents. The document in front when left out."],
+            "document": ["type": "string", "description": "The document's id from list_documents. Left out: the one you last made or opened, else the one in front."],
             "layer": ["type": "string", "description": "The model layer's id from read_document or model_solid's answer."],
             "part": ["type": "string", "description": "The part the face is on, by name or id, when the model has parts and the face is in one."],
             "face": ["type": "integer", "description": "The face's id, as model_solid's answer lists faces (for a part, its answer with that part)."],

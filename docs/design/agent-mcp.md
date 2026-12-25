@@ -166,9 +166,16 @@ editor (when the window is seeded, and again when its canvas joins the window,
 which is the only moment a file handed to the app as it starts is seen), and
 stay the same for as long as that window is open.
 `list_documents` lists them with their titles, files and which one is in front.
-With no `document` given, a tool uses the one in front: the editor window
-highest in the app's window order (not the key window, which a walk or another
-app may be holding).
+With no `document` given, a tool uses the one this session made or opened last
+(`new_video`, `new_picture`, `open_document`, a reel `make_reel` made). A
+session is one connection to the socket, which a bridge holds for as long as
+its agent runs, so two agents, or an agent and a person bringing their own
+window forward, never land in each other's documents
+(`AgentSessionDocument`, `AgentDocuments.session`;
+`Scripts/agent-own-document-drill.mjs`). If that document has been closed the
+call is refused and names the open ones. A session that has made or opened
+nothing uses the one in front: the editor window highest in the app's window
+order (not the key window, which a walk or another app may be holding).
 
 ## What works on a locked screen
 

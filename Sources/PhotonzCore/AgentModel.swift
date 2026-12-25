@@ -552,7 +552,7 @@ extension AgentTools {
             name: "add_model",
             description: "Bring a 3D model file on this Mac (USDZ, USD, OBJ, PLY, STL) in as a layer: a real object lit by the scene light (set_light), seen through the camera, casting its shadow on the layers behind. Turn and place it with set_layer's tip, swing, rotation and depth; put a picture or clip on a surface with set_model. read_document lists its surfaces.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "path": ["type": "string", "description": "The model file's full path on this Mac."],
                 "frame": boxProperty("The box the model is fitted in, in canvas points. Centred, half the canvas's shorter side, when left out."),
                 "name": ["type": "string", "description": "The layer's name in the Layers list. The file's name when left out."],
@@ -561,7 +561,7 @@ extension AgentTools {
             name: "set_model",
             description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording), or words, a picture or a clip on a solid box's face (a terminal on a glass pane), part of the box from then on; take it off with show null; or dress a surface or the whole model in a real material with a pattern (boards, tiles, grain). One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document."],
                 "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. With material, finish or pattern it may also be a part's or a group's name: every surface of it is dressed in one step. Leave it out with material to dress the whole model."],
                 "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there (on a face, words or a drawing too); null takes it off."],
@@ -578,7 +578,7 @@ extension AgentTools {
         name: "extrude",
         description: "Push words, a shape, a path or a still picture back into a solid, lit by set_light, turned with set_layer's tip and swing. Words stay editable and, in a lit room, stand on the floor by their baseline where they were laid flat; group a line's words to turn them as one. Use 3D type rarely, on one solid colour, and let light and a slow turn do the work. depth 0 or look flat makes it flat again.",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
             "layer": ["type": "string", "description": "The layer's id from read_document."],
             "look": ["type": "string", "enum": .array((ExtrusionFinish.looks.map(\.rawValue) + ["flat"]).map { .string($0) }), "description": "A whole look sized to the letters: satin (the standard, a soft sheen with a thin chamfer catching one line of light), brushed (the colour as brushed metal), glass (clear, tinted by the colour), graphite (a dark block, the face keeps its colour) or flat (no 3D)."],
             "depth": ["type": "number", "description": "How far the block goes back, in points. A look sets about a sixth of the letters' height; 0 makes it flat again."],
@@ -597,7 +597,7 @@ extension AgentTools {
         name: "set_device",
         description: "Show a picture or clip layer inside a device Photonz draws (MacBook Pro, Studio Display, iPhone, iPad), lit by the scene light, its screen playing the clip under faint glass, with a soft contact shadow. It lands turned three quarter; turn it with set_layer tip and swing, key those with set_keys (Ease out back settles like a spring). The frame becomes the device. remove: true takes it out.",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
             "layer": ["type": "string", "description": "The picture or clip layer's id from read_document."],
             "device": ["type": "string", "enum": .array(DeviceKind.allCases.map { .string($0.rawValue) }), "description": "macbook-pro (the standard), display (Studio Display on its stand), iphone (upright) or ipad (landscape)."],
             "finish": ["type": "string", "enum": .array(DeviceFinish.allCases.map { .string($0.rawValue) }), "description": "light (silver, the standard) or dark (near black)."],

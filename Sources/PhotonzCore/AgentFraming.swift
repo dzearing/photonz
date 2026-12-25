@@ -78,7 +78,7 @@ extension AgentTools {
             name: "set_framing",
             description: "Frame recordings like a product film: each becomes a card a little smaller than the frame, with rounded corners and a soft shadow, on a moving backdrop under the picture, so no black bars. Every recording when clips is left out; none takes it off. Zooms stay inside the card. A picture file can be the backdrop instead of the look's own. read_document gives framing and backdrop back. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "look": ["type": "string",
                          "enum": .array((FramingLook.allCases.map(\.rawValue) + ["none"]).map { .string($0) }),
                          "description": "cleanLight: pastel gradient. deepDark: navy and violet. aurora: moving light. blurred: a soft dim copy of the recording. floating: pastel, the card tilted and drifting in 3D. none: back to filling the frame."],

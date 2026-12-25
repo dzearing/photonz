@@ -161,7 +161,7 @@ extension AgentTools {
             name: "make_music",
             description: "Write an original instrumental track or a sound bed (wind, waves, a room) with the music model on this Mac (Sequence > Make Music): a genre from list_music_genres or words, made to the edit's length or its In to Out range, its biggest moment at peakSeconds; a soundscape loops with no seam. Puts the best take on a sound track as one undo step unless place is false. Answers tempo and beats.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "genre": ["type": "string", "description": "A genre from list_music_genres by its id or name, such as \"abstract-piano\" or \"Beach and waves\": its words, its tempo, and no peak for one that never builds, as the Genre menu sets them. prompt, if given too, replaces its words."],
                 "prompt": ["type": "string", "description": "The music in words: \"an epic build that drops at the reveal\", \"calm, premium, soft piano and strings\". Needed unless genre is given."],
                 "seconds": ["type": "number", "minimum": 1, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
@@ -180,13 +180,13 @@ extension AgentTools {
             name: "list_music_takes",
             description: "The takes make_music (or Sequence > Make Music) made for this video, best first, each with its length, tempo, beat times, whether it ends on the edit's last frame, how far it jumps at its peak, and which one is under the edit now.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents. Left out: the one you last made or opened, else the one in front."],
             ])),
         AgentTool(
             name: "place_music",
             description: "Put a take (from 1, as list_music_takes lists them) under the edit in place of the music there, as one undo step. Made for another length or peak, it is re-cut by its own bars (played again or left out, every stem with them) to fill the edit with its hit exactly on peakSeconds; with stems the drums sit out its open.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "take": ["type": "integer", "minimum": 1, "description": "Which take, counting from 1."],
                 "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its hit lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card."],
@@ -203,7 +203,7 @@ extension AgentTools {
             name: "place_music_preset",
             description: "Put a music preset under the edit as one clip on one sound track, in place of the music there now, as one undo step. It is arranged to the length from its own bars: it starts with the music, builds into its biggest moment at peakSeconds, and ends on its own final hit at the end. Answers the clip, its tempo, and where its sections, bars, beats, biggest moment and final hit land.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "preset": ["type": "string", "description": "The preset's id or name from list_music_presets, such as \"epic\" or \"Tense epic\"."],
                 "seconds": ["type": "number", "minimum": 4, "maximum": 380, "description": "How long. The edit's length, or its In to Out range, when left out."],
                 "peakSeconds": ["type": "number", "minimum": 1, "description": "Where its biggest moment lands, in seconds from where the music starts. Left out: a marker named Drop, else the start of the end card, else where it falls in the preset."],
@@ -212,7 +212,7 @@ extension AgentTools {
             name: "add_sound_effect",
             description: "A sound effect cut from the music under the video, so it is in the song's key and sound and never the same twice: tap (a press, a send), whoosh (a cut), riser (a swell into a reveal) or hit (the reveal). Lands on seconds (a whoosh peaks there, a riser ends there) on a Sound Effects track at its level against the music, as one undo step. Needs music first.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "kind": ["type": "string", "enum": ["tap", "whoosh", "riser", "hit"], "description": "Which effect."],
                 "seconds": AgentMusicTime.property("The moment it lands on, from the video's start. The playhead when left out."),
             ], required: ["kind"])),

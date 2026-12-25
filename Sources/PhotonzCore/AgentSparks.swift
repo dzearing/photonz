@@ -102,7 +102,7 @@ extension AgentTools {
             name: "set_sparks",
             description: "Give a keyed piece in a real-light scene a trail of light and bursts of sparks, or change or remove them, in one call instead of keying dots by hand. The trail follows its keys; a burst fires where it lands, on the music, or at moments. They are real light: they bloom, light what is near and pass behind things. Answers with every setting and the seconds each burst fires. How: recipes/reel-sets.md.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents. The document in front when left out."],
+                "document": ["type": "string", "description": "The document's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The layer's id from read_document."],
                 "part": ["type": "string", "description": "On a modelled solid: the part or group they come from, by name or id. The whole layer when left out."],
                 "trail": either("true for one as it starts, its settings, or false to take it away.", false),

@@ -127,7 +127,7 @@ extension AgentTools {
             name: "fly_camera",
             description: "One take: the camera flies one smooth path through stops instead of cutting. Each stop looks at a layer or a point from a side and a height, filling a share of the frame, and holds there creeping in. Between stops it arcs, rises, comes down, banks and clears pieces in the way; it eases at stops it holds and flies through others. The lens stays set_camera's. stop: true takes it off. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "stops": ["type": "array", "minItems": 2, "description": "Where it goes, two or more, each with its own moment; the camera arrives at seconds and leaves hold later. Leave time between one stop leaving and the next arriving: that is the flight.",
                           "items": stopItem],
                 "bank": ["type": "number", "minimum": 0, "maximum": 30, "description": "The most the camera banks into a turn, in degrees: 6 as standard, 0 stays level."],

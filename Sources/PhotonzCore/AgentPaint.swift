@@ -310,7 +310,7 @@ extension AgentTools {
     private static func paintSchema(_ properties: [String: AgentJSON], required: [String] = []) -> AgentJSON {
         var all = properties
         all["document"] = ["type": "string",
-                           "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."]
+                           "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."]
         return ["type": "object", "properties": .object(all),
                 "required": .array(required.map(AgentJSON.string)), "additionalProperties": false]
     }

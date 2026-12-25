@@ -1,0 +1,26 @@
+{
+  "feature": "An agent's work stays in its own document",
+  "epic": "agent-mcp",
+  "task": "an-agent-call-with-no-document-named-lands-in-th",
+  "summary": "When an agent does not say which document it means, its work now goes into the one it made or opened last. Before, it went into whatever window was in front, which could be yours or another agent's.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. You need an agent connected to Photonz Dev. Checked on the loop's own copy of the app with two agents working at once; the pictures are drawn by the app from the documents, not photographs of the windows.",
+  "switched": {},
+  "try": [
+    { "do": "Ask an agent to make a new video in Photonz and add three title cards, one at a time.", "shot": "2026-12-25-agent-own-document-1-first-agent.png" },
+    { "do": "While it works, open a picture of your own so its window is in front.", "shot": "2026-12-25-agent-own-document-3-persons-picture.png" },
+    { "do": "When the agent finishes, look at the Layers list of your picture. Nothing was added." },
+    { "do": "Look at the agent's video. Every title is there." },
+    { "do": "Start a second agent and have both make a video at the same time. Each keeps to its own.", "shot": "2026-12-25-agent-own-document-2-second-agent.png" },
+    { "do": "In a new agent session, ask what is in the open document. It answers about the window in front." }
+  ],
+  "evaluate": [
+    "Did anything an agent made turn up in a window that was not its own?",
+    "After an agent has made something, when you say \"this picture\" about another window, does it work in the one you mean?",
+    "If you close the agent's document while it works, is it right that it stops and asks which one, rather than carrying on elsewhere?"
+  ],
+  "rough": [
+    "Helpers started by one agent share its connection, so Photonz cannot tell them apart. The skill tells them to always name the document.",
+    "A script that opens a new connection for every call has made nothing on that connection, so its calls still go to the window in front unless it names one.",
+    "Closing the agent's document mid work is covered by a unit test, not tried in the running app."
+  ]
+}

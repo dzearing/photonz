@@ -25375,3 +25375,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - macOS's encoder helper (`VTEncoderXPCService`) locks up on GitHub's virtual Macs and every request for an encoder waits for good. `Scripts/test.sh` restarts it there after an idle minute, never on a person's Mac. Drilled here by freezing one; not yet needed on a runner since.
 - A parked run's report now prints what each test's thread is stuck under. "Test started" lines do not say what is running there: only two tests run at once and the rest are waiting their turn.
 - Left: two more green runs in a row, and a release with its tests run. An export in the app would also wait for good on a locked up encoder; never seen on a real Mac.
+
+## 2026-12-25: an agent's call with no document lands in its own document (go loop)
+- Each agent connection now remembers the document it made or opened last (`AgentSessionDocument`, PhotonzCore), and a call that names none goes there instead of to the window in front. `AgentDocuments.session` is a task local set in `AgentChannel`, so the calls a tool makes in turn (add_shot, make_reel) follow it too.
+- A new tool that makes or opens a document must call `AgentDocuments.took(editor)`.
+- If that document has been closed the call is refused and names the open ones; it never falls back to somebody else's window. A session that has made nothing still gets the front window. Ask and walks are unchanged.
+- A moment written as a bar is now set in the same document whose music was counted.
+- `node Scripts/agent-own-document-drill.mjs` (8 s, on the probe): 8 failures on the build before, all 14 checks pass now.
+- Gotcha: the test runner and the release probe build share `.build`'s lock, so running both at once only makes one wait. Gotcha: the skill is within 3 bytes of its size limit; the next addition has to cut something.

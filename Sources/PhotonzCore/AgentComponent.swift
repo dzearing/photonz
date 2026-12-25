@@ -1134,7 +1134,7 @@ extension AgentTools {
             name: "add_component",
             description: "Make a new Library component with every look it has: the parts of its first look (boxes, ovals, words, Pen paths) and, for each other look (a state such as Hover, Pressed, Disabled, On, Selected), only what changes. Each look is a named version of the one component, laid in a row from x and y. The answer's layer is the first look. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "name": ["type": "string", "description": "What the Library calls it: Button, Toggle, Text Field."],
                 "x": ["type": "number", "description": "Left edge of its first look, in canvas points."],
                 "y": ["type": "number", "description": "Top edge of its looks, in canvas points."],

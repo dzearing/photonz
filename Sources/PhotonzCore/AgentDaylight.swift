@@ -204,7 +204,7 @@ extension AgentTools {
         name: "set_daylight",
         description: "Light a modelled solid by the true sun, sky and moon of a place, date and time, through its windows, with its lamps (model_solid lamp). The layer becomes a photograph taken from view by a camera that meters itself. With seconds the time is keyed and a day passes. read_document gives it back under daylight. One undo step. How: recipes/modeling-light.md.",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents. The document in front when left out."],
+            "document": ["type": "string", "description": "The document's id from list_documents. Left out: the one you last made or opened, else the one in front."],
             "on": ["type": "boolean", "description": "False takes the sun and sky away and puts the model back as it was."],
             "place": ["type": "string", "description": "A city (Oslo, San Francisco), or \"latitude, longitude\"."],
             "date": ["type": "string", "description": "2026-06-21, or 06-21."],

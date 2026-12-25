@@ -77,6 +77,7 @@ enum AgentDrawingWork {
         // File > New Blank Canvas, once its size has been chosen.
         let window = coordinator.newBlankCanvasWindow(size: BlankCanvas.normalized(size))
         if let made = try await AgentDocuments.editor(seededFrom: window, patience: AgentWork.openPatienceSeconds) {
+            AgentDocuments.took(made)
             return made
         }
         throw Failure("The new picture did not open within \(Int(AgentWork.openPatienceSeconds)) seconds.")

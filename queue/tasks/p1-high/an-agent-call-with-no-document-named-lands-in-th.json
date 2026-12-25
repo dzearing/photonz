@@ -5,11 +5,11 @@
   "epic": "agent-mcp",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T18:42:12.790Z",
-  "updated": "2026-12-25T14:20:44.572Z",
+  "updated": "2026-12-25T23:30:37.929Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-07 in the reel-cost eval (task a-sizzle-reel-made-in-photonz-itself-not-as-an-h): two claude -p sessions on the probe at once (Scripts/sizzle-cost-eval.sh). The Photonz session ran new_video (d1), then four add_shot calls with no document; the Ghoztty session's new_video had brought d3 forward, so the four shots landed in d3, and the agent said so in its final words, deleted them by hand and rebuilt in d1. Transcript: ~/Library/Caches/photonz-sizzle-eval/2026-12-07-after/photonz-native/transcript.jsonl (add_shot doc= undefined, then list_documents shows d3 front). Sources/Photonz/Agent/AgentDocuments.swift editor(nil) returns open.first. A fix could have the MCP bridge (Sources/PhotonzMCP) remember the id new_video/new_picture/open_document answered for its connection and fill document when a call leaves it out. Mitigated in the skill (SKILL.md, the person may be working: pass document on every call) and add_shot pins all its parts to one document.",
@@ -78,6 +78,28 @@
     {
       "t": "2026-12-25T14:20:44.571Z",
       "note": "seq 64 -> 40"
+    },
+    {
+      "t": "2026-12-25T22:58:59.762Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T23:30:37.642Z",
+      "note": "Reproduced first on the build before the fix (Scripts/agent-own-document-drill.mjs): agent one's text and shot landed in agent two's video, and both agents' text landed in the person's own picture. 8 checks failed; all 14 pass now."
+    },
+    {
+      "t": "2026-12-25T23:30:37.731Z",
+      "note": "Chose the app over the bridge to remember the document, because make_reel, add_shot and bar times make calls of their own inside the app. Chose refusing over falling back to the front window when the session's document has been closed, because that window is somebody else's."
+    },
+    {
+      "t": "2026-12-25T23:30:37.827Z",
+      "note": "left rough: subagents share their parent's connection, so they still need to pass document (the skill says so). A script that connects anew for each call, as Scripts/mcp-call.mjs does, has made nothing and still gets the front window; its header now says so. Not known whether that is what the 2026-12-25 script did. The closed document refusal is unit tested, not driven in the app."
+    },
+    {
+      "t": "2026-12-25T23:30:37.927Z",
+      "note": "Each agent connection remembers the document it made or opened last, and a call that names none goes there. Two agents at once plus a person's window brought in front: 14 of 14 drill checks on the probe (8 failed before). Full suite green. Skill, tool descriptions and docs/design/agent-mcp.md say the new rule. Audit: queue/audits/2026-12-25-agent-own-document.json"
     }
-  ]
+  ],
+  "started": "2026-12-25T22:58:59.761Z",
+  "completed": "2026-12-25T23:30:37.928Z"
 }

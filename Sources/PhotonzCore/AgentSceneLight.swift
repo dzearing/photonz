@@ -275,7 +275,7 @@ extension AgentTools {
             name: "set_light",
             description: "Light the scene with one light, as the Light section does: a layer moved forward (set_layer depth) casts a soft shadow onto the layers behind it, shaped by them, larger, softer and lighter the further in front it is. Layers at the same depth cast nothing on each other. Angle and altitude are Photoshop's Global Light. read_document gives it back under light. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "seconds": ["type": "number", "minimum": 0, "description": "Key each number given (angle, altitude, softness, strength, environmentStrength) at this moment, on the video's clock, so the light travels: a light swinging round the set. Left out, they are the light's own, unkeyed. The keys sit on the timeline's Camera row."],
                 "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
                          "description": "How the keys at seconds ease, as a key's right-click menu offers."],

@@ -36,18 +36,32 @@ enum AgentDocuments {
     /// looking at, whether or not it holds the keys right now.
     static var front: EditorState? { open.first }
 
-    /// The editor an agent named, or the one in front when it named none.
+    /// The session whose call is being carried out, and every call that one
+    /// makes in turn. Nil for work from inside the app (Ask, a walk), which
+    /// names its document.
+    @TaskLocal static var session: AgentSession?
+
+    /// The session at work made or opened this document: from here on its
+    /// calls that name none are for this one.
+    static func took(_ editor: EditorState) {
+        guard let id = editor.agentID else { return }
+        session?.document.took(id)
+    }
+
+    /// The editor an agent named; when it named none, the one its session made
+    /// or opened last, or the one in front if it has done neither.
     static func editor(_ id: String?) -> Result<EditorState, AgentWork.Failure> {
         let open = open
-        guard let id else {
-            if let front = open.first { return .success(front) }
-            return .failure(.init("No document is open in Photonz. Open one with open_document."))
+        let working = session?.document ?? AgentSessionDocument()
+        switch working.pick(named: id, open: open.compactMap(\.agentID)) {
+        case .failure(let refused):
+            return .failure(.init(refused.message))
+        case .success(let picked):
+            guard let editor = open.first(where: { $0.agentID == picked }) else {
+                return .failure(.init("There is no document \(picked)."))
+            }
+            return .success(editor)
         }
-        if let editor = open.first(where: { $0.agentID == id }) { return .success(editor) }
-        let ids = open.compactMap(\.agentID).joined(separator: ", ")
-        return .failure(.init(ids.isEmpty
-            ? "There is no document \(id), and none is open. Open one with open_document."
-            : "There is no document \(id). The open ones are \(ids)."))
     }
 
     /// The editor seeded from `window` once it holds its document, waited for
@@ -70,6 +84,14 @@ enum AgentDocuments {
         [editor.documentURL, editor.openedFileURL, editor.recordingURL, editor.sourceCaptureURL]
             .compactMap { $0?.standardizedFileURL }
     }
+}
+
+/// One agent's connection to the app, for as long as it lasts: what the app
+/// remembers about it between calls.
+@MainActor
+final class AgentSession {
+    var document = AgentSessionDocument()
+    nonisolated init() {}
 }
 
 extension EditorState {

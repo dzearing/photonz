@@ -91,10 +91,10 @@ takes it there, so you never click.
   layer it cannot carry as a vector is listed in the answer as a picture.
 - Video frames come back on black, as the MP4 holds them.
 - If a call is refused, its one sentence says why and what to do instead. Read it.
-- The person may be working in the app while you do. Never close their windows or
+- The person may be working in the app too. Never close their windows or
   touch documents they did not mention; `new_picture` and `new_video` give you
-  your own. Pass its id as `document` on every call after: left out, a call
-  goes to whichever window is in front, which may be theirs.
+  your own. A call with no `document` goes to the one you last made or opened
+  (none: the front window). When agents share a connection, pass it.
 
 ## The Photonz look
 

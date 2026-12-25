@@ -6,6 +6,9 @@
 //   node Scripts/mcp-call.mjs <tool> ['<json arguments>'] [--save <file.png>]
 //   node Scripts/mcp-call.mjs --list            every tool's name and description
 //
+// Every run is a session of its own, so it has made nothing: pass "document",
+// or the call goes to whichever window is in front.
+//
 // Prints the tool's answer text. A picture in the answer (video_frame,
 // contact_sheet, render_picture) is written to --save, or to a file under
 // /tmp named for the tool, and its path printed. Exits 1 when the call is refused.

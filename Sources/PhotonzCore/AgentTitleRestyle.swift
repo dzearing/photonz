@@ -304,7 +304,7 @@ extension AgentTools {
             name: "restyle_title",
             description: "Restyle a title as the panel's Title and Part sections do: its theme (colours), font pair, energy, intensity, background, a moving background's knobs, its whoosh, and how one part comes in, holds and goes off. Give the title's id or any part of it. Every field left out stays. read_document gives each back under the title's title settings. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The title's id from add_title or read_document, or any part inside it."],
                 "theme": ["type": "string", "description": .string("The colours: original (the style's own), \(AgentTitleRestyle.themeNames.joined(separator: ", ")), or recording (taken from the recording under the title).")],
                 "fonts": ["type": "string", "description": .string("The font pair: original, \(TitleFontPair.curated.map { "\($0.name) (\($0.display) over \($0.text))" }.joined(separator: ", ")).")],

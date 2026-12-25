@@ -151,6 +151,8 @@ final class AgentChannel: @unchecked Sendable {
         private var pending = Data()
         private var isClosed = false
         private let onClose: (Connection) -> Void
+        /// A connection is one agent session: its bridge holds it open.
+        private let session = AgentSession()
 
         init(fd: Int32, server: AgentMCP.Server, onClose: @escaping (Connection) -> Void) {
             self.fd = fd
@@ -198,8 +200,8 @@ final class AgentChannel: @unchecked Sendable {
             case .reply(let reply):
                 send(reply)
             case .call(let id, let request):
-                Task { @MainActor [weak self] in
-                    let answer = await AgentWork.run(request)
+                Task { @MainActor [weak self, session] in
+                    let answer = await AgentDocuments.$session.withValue(session) { await AgentWork.run(request) }
                     let reply = AgentMCP.result(id: id, content: answer.content, isError: answer.isError)
                     self?.queue.async { self?.send(reply) }
                 }

@@ -405,7 +405,7 @@ extension AgentTools {
             name: "watch_video",
             description: "Watch a stretch of a video as export draws and mixes it: stutters and jumps, jittering letters, blank or flashing frames, blinking transitions, cuts and type against the beat, type too brief or faint to read, and the sound (silences, clipping, loudness, the ending, a hit on the reveal, a fader slam). problems says what to fix; a sheet shows the key frames. Run it after every change to a reel.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "fromSeconds": ["type": "number", "minimum": 0, "description": "Where the stretch starts. The start of the video when left out."],
                 "toSeconds": ["type": "number", "minimum": 0, "description": "Where it ends. The end of the video when left out; at most 120 s after fromSeconds."],
                 "beats": ["type": "array", "items": ["type": "number"],

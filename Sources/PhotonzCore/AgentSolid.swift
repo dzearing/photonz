@@ -186,7 +186,7 @@ extension AgentTools {
         name: "add_solid",
         description: "Add a solid made from numbers for a real light's set: sphere, box, cylinder, cone, torus, pedestal, arch, a turned cup or vase from your profile, cloth draped over a plinth, block or ball, or a pleated curtain. Laid just over another solid or the floor, it rests on it. Dress it in a material here or per surface with set_model; give layer to remake one. One undo step.",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
             "kind": ["type": "string", "enum": .array(SolidKind.allCases.map { .string($0.rawValue) }), "description": "The solid. Needed for a new one."],
             "layer": ["type": "string", "description": "An existing solid's id from read_document, to make it again: what you leave out stays."],
             "frame": boxProperty("Its box in canvas points: its size, and where it stands. Its shape is kept inside it. Lay a piece's bottom on the top edge of what it stands on, or near the floor, and it rests there. Centred, half the canvas's shorter side, when left out."),

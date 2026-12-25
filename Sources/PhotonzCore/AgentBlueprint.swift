@@ -86,7 +86,7 @@ extension AgentTools {
         name: "set_blueprint",
         description: "Reference drawings to trace in the modelling view (a car's side, top, front, back): each stands in one flat view, behind the model, never rendered or exported. Add with path and view; real size by measure (two pixels and the metres between) or width; line up with center or move; opacity, locked, perspective, remove. One undo per call; answers list the blueprints (call with nothing to read them).",
         inputSchema: schema([
-            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
             "path": ["type": "string", "description": "A picture file to add as a new blueprint."],
             "blueprint": ["type": "string", "description": "A blueprint's id from an earlier answer, to change it."],
             "view": ["type": "string", "enum": ["top", "front", "right", "back", "left", "bottom"], "description": "The flat view it stands in. A new one is front when left out."],

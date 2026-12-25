@@ -113,7 +113,7 @@ extension AgentTools {
             name: "add_pointer",
             description: "A big product-shot pointer on a video: it flies in turning in space, presses each spot (a squash, a lean, its shadow closing) and sends a ring out. One layer with ordinary keys, worked out from its clicks. fromClip makes the clicks a recording kept; layer adds clicks to a pointer or changes its look. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "A pointer's id from read_document, to add clicks to it or change it rather than make a new one."],
                 "clicks": ["type": "array", "description": "Where it presses and when: the spot its tip lands on, in canvas points from the top left, and the moment the button goes down. At least 0.45 s apart.",
                            "items": ["type": "object", "properties": [

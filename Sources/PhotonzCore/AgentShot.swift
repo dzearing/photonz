@@ -705,7 +705,7 @@ extension AgentTools {
             name: "add_shot",
             description: "One beat of a demo or sizzle reel from a screenshot, in one call: the part of it that matters (focus) stands on a lit set, turned toward the frame's middle, and settles as the beat plays; the headline and line are set big beside it; the pointer presses each click, given in the screenshot's own pixels. Shots take turns right, left and close. Ordinary layers and keys. One undo step.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
+                "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Left out: the one you last made or opened, else the one in front."],
                 "path": ["type": "string", "description": "The screenshot: an absolute path to a PNG, JPEG or HEIC."],
                 "historyIndex": ["type": "integer", "minimum": 0, "description": "Or the screenshot by its place in list_history."],
                 "seconds": ["type": "number", "minimum": 0, "description": "When the beat starts, on the video's clock."],

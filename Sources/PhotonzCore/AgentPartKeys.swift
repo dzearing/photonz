@@ -126,7 +126,7 @@ extension AgentTools {
             name: "key_part",
             description: "Key one part or group of a modelled solid on a video's timeline: a hinged piece swings open, a group lifts off, a part fades, recolours or turns into another material. move is x, y, z metres, turn degrees about its pivot or hinge, size, opacity and light (a lamp's) percents. A group's keys carry its parts. Keys already there stay unless replace is true. One undo step. How: recipes/modeling.md.",
             inputSchema: schema([
-                "document": ["type": "string", "description": "The document's id from list_documents. The document in front when left out."],
+                "document": ["type": "string", "description": "The document's id from list_documents. Left out: the one you last made or opened, else the one in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document or model_solid's answer."],
                 "part": ["type": "string", "description": "The part or group by its name or id, as model_solid's answer lists them."],
                 "property": ["type": "string", "enum": .array(AgentPartKeyed.allCases.map { .string($0.rawValue) }),

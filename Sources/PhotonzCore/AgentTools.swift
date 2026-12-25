@@ -223,7 +223,7 @@ public enum AgentTools {
 
     private static let documentProperty: AgentJSON = [
         "type": "string",
-        "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front.",
+        "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front.",
     ]
 
     private static let maxSizeProperty: AgentJSON = [

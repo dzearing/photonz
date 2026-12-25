@@ -220,6 +220,7 @@ enum AgentVideoWork {
                                                            patience: AgentWork.openPatienceSeconds) else {
             throw Failure("The new video did not open within \(Int(AgentWork.openPatienceSeconds)) seconds.")
         }
+        AgentDocuments.took(editor)
         var clips: [Placed] = []
         if !urls.isEmpty {
             try await editor.agentStep {

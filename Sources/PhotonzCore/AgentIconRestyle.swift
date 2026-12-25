@@ -55,7 +55,7 @@ extension AgentTools {
             description: "Change a whole icon in place: every part alike, none added or taken away. One undo step.",
             inputSchema: ["type": "object", "properties": [
                 "document": ["type": "string",
-                             "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front."],
+                             "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front."],
                 "look": ["type": "string", "enum": ["outline", "filled"], "description": "outline: drawn in lines. filled: solid shapes."],
                 "weight": ["type": "string", "enum": ["thicker", "thinner"], "description": "Every line a step thicker or thinner."],
                 "color": ["type": "string", "description": "#RRGGBB: the icon's colour."],

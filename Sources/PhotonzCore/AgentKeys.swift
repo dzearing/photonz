@@ -182,7 +182,7 @@ extension AgentTools {
 
     private static let documentWords: AgentJSON = [
         "type": "string",
-        "description": "The document's id from list_documents, such as d1. Leave it out to use the document in front.",
+        "description": "The document's id from list_documents, such as d1. Left out: the one you last made or opened, else the one in front.",
     ]
 
     private static let propertyNames: AgentJSON = .array(MotionProperty.allCases.map { .string($0.rawValue) })
