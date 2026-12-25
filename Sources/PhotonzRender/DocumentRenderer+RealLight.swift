@@ -283,7 +283,10 @@ extension DocumentRenderer {
         unfocused.camera?.focus = nil
         unfocused.camera?.frameSmear = nil
         let traceKey = RealLightKey(document: unfocused, scale: contentScale, quality: quality)
-        Self.watchesStage?.saw(scene, pieces: pieces)
+        if let watch = Self.watchesStage {
+            watch.saw(scene, pieces: pieces)
+            if !watch.traces { return nil }
+        }
         let kept = keeps ? RealLightMemo.shared.traced(for: traceKey) : nil
         guard let frames = kept.flatMap({ focus == nil || $0.allSatisfy { $0.frame.depth != nil } ? $0 : nil })
                 ?? Self.traced(scene, fades: fades, size: size, quality: quality, finished: finished,
@@ -386,6 +389,11 @@ extension DocumentRenderer {
 final class RealLightStageWatch: @unchecked Sendable {
     private let lock = NSLock()
     private var seen: (scene: LitScene, pieces: [LitStagePiece])?
+    /// False for a test that measures the room and never looks at the
+    /// picture: the room is stood up and no light is traced through it.
+    let traces: Bool
+
+    init(traces: Bool = true) { self.traces = traces }
 
     func saw(_ scene: LitScene, pieces: [LitStagePiece]) {
         lock.withLock { seen = (scene, pieces) }

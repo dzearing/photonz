@@ -30,7 +30,7 @@ struct StageFloorsRenderTests {
     @Test func theRoomTheFloorsAreReadInIsTheRenderersRoom() throws {
         let store = ImageStore()
         let document = try FrostedGlassLookTests.scene(.frostedGlass, store: store)
-        let watch = RealLightStageWatch()
+        let watch = RealLightStageWatch(traces: false)
         RealLightMemo.shared.letGo()
         _ = try #require(DocumentRenderer.$watchesStage.withValue(watch) {
             DocumentRenderer(forStills: true).render(document, store: store, scale: 0.1)

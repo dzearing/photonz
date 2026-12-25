@@ -264,7 +264,7 @@ struct SolidPlacementTests {
     /// Where the real-light renderer itself puts every corner of the model's
     /// mesh on the canvas, in its own room through its own camera.
     static func litBox(_ doc: PhotonzDocument, _ layer: Layer, store: ImageStore) throws -> CGRect {
-        let watch = RealLightStageWatch()
+        let watch = RealLightStageWatch(traces: false)
         RealLightMemo.shared.letGo()
         _ = DocumentRenderer.$watchesStage.withValue(watch) {
             DocumentRenderer(forStills: true).render(doc, store: store, scale: 0.1)

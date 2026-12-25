@@ -17,6 +17,8 @@
 //
 //   gh run download <run id> -p 'test-events-slice-*' -D /tmp/events
 //   node Scripts/test-slowest.mjs /tmp/events/*/all.jsonl --weights > Scripts/test-weights-github.tsv
+//
+// Give it more than one run's files and each suite takes its lowest reading.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -32,7 +34,9 @@ const path = args[0];
 if (!path) { console.error('usage: test-slowest.mjs <folder or .jsonl> [--width 2] [--top 25] [--weights]'); process.exit(2); }
 const files = args.flatMap((p) => statSync(p).isDirectory()
   ? readdirSync(p).filter((f) => f.endsWith('.jsonl')).map((f) => join(p, f)) : [p]);
-const table = [];
+// Suite to seconds, for --weights. Each reading is an upper bound, so with
+// several runs' files the lowest is the closest.
+const table = new Map();
 
 for (const file of files) {
   const began = new Map(), suites = new Map(), tests = [], ends = [];
@@ -56,7 +60,12 @@ for (const file of files) {
     }
   }
   if (!tests.length) { console.log(`${file}: no finished tests in it.`); continue; }
-  if (forTable) { table.push(...suites); continue; }
+  if (forTable) {
+    // A suite the run was stopped in the middle of has not said what it takes.
+    const cut = new Set([...began.keys()].map((id) => id.split('/')[0]));
+    for (const [name, w] of suites) if (!cut.has(name)) table.set(name, Math.min(w, table.get(name) ?? Infinity));
+    continue;
+  }
   const show = (rows) => rows.sort((a, b) => b[0] - a[0]).slice(0, top)
     .forEach(([s, name]) => console.log(`  ${s.toFixed(1).padStart(7)} s  ${name}`));
   console.log(`==> ${file}: ${tests.length} tests finished in ${(last - first).toFixed(0)} s, ${began.size} started and not finished.`);
@@ -69,6 +78,6 @@ if (forTable) {
   console.log(`# Suite<TAB>weight in seconds on a GitHub runner, whose graphics chip traces
 # light some 27 times slower than this Mac's. Read by Scripts/test.sh there in
 # place of test-weights.tsv. Made by Scripts/test-slowest.mjs --weights.`);
-  table.filter(([, w]) => w >= 0.5).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  [...table].filter(([, w]) => w >= 0.5).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .forEach(([name, w]) => console.log(`${name}\t${w.toFixed(1)}`));
 }

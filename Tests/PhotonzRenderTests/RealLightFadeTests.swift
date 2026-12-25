@@ -114,7 +114,7 @@ struct RealLightFadeTests {
     @Test func theModelStandsWhereItDidHoweverFadedItsPartsAre() throws {
         let store = ImageStore()
         func solid(_ left: Double, _ right: Double) throws -> LitSolid {
-            let watch = RealLightStageWatch()
+            let watch = RealLightStageWatch(traces: false)
             let document = Self.room([try Self.model(left: left, right: right, store: store)])
             _ = try DocumentRenderer.$watchesStage.withValue(watch) { try Self.shot(document, store) }
             return try #require(watch.last?.scene.solids.first { $0.name.hasPrefix("piece") })

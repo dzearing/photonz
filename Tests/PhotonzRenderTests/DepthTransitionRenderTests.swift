@@ -127,7 +127,7 @@ struct DepthTransitionRenderTests {
                 guard !blurred else {
                     // With motion blur the frame is reported, not gated.
                     var samples: [Double] = []
-                    for step in 1...20 {
+                    for step in 1...MachineSpeed.rounds(20) {
                         let began = ContinuousClock.now
                         _ = renderer.renderInteractive(scenes[step], store: store)
                         samples.append(Self.milliseconds(ContinuousClock.now - began))
