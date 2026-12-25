@@ -26371,13 +26371,13 @@
 {"t":"2026-12-21T16:53:26.906Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T16:54:02.624Z","ev":"triage","summary":"3 merged, 1 moved to p1, 3 narrowed, 1 filed, 0 reset; 171 open to 169; car opening freeze reproduced at 44.7 s"}
 {"t":"2026-12-21T16:54:02.652Z","ev":"digest","file":"2026-12-21.md"}
-{"t":"2026-12-21T16:54:20.836Z","ev":"task_started","id":"find-out-whether-meta-s-deformer-can-split-our-m","title":"Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows","priority":"p1-high"}
+{"t":"2026-12-21T16:54:20.836Z","ev":"task_started","id":"find-out-whether-meta-s-deformer-can-split-our-m","title":"Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows","priority":"p1-high","repeats":1,"until":"2026-12-21T16:54:20.836Z","rolledUp":true}
 {"t":"2026-12-21T16:56:09.980Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T16:56:10.059Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
 {"t":"2026-12-21T16:56:10.143Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
 {"t":"2026-12-21T16:56:10.224Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
 {"t":"2026-12-21T16:56:10.325Z","ev":"task_done","id":"find-out-whether-meta-s-deformer-can-split-our-m","from":"in_progress","note":"Not adopted, on the licence. DeFormer is CC BY-NC 4.0 (code and weights, read at Meta's repository and model card), which does not cover the ads and product reels people make with Photonz, so the task stopped at the audit as its first item says. It was never run, so nothing was measured or heard. No app code changed; music keeps its four parts. Audit: queue/audits/2026-12-21-deformer-stems-licence.json"}
-{"t":"2026-12-21T16:57:12.964Z","ev":"task_started","id":"architectural-surfaces-textured-painted-walls-ma","title":"Architectural surfaces: textured painted walls, marble, granite and quartz countertops, tile, brick, concrete, carpet and metal rails that read as real in a render","priority":"p1-high"}
+{"t":"2026-12-21T16:57:12.964Z","ev":"task_started","id":"architectural-surfaces-textured-painted-walls-ma","title":"Architectural surfaces: textured painted walls, marble, granite and quartz countertops, tile, brick, concrete, carpet and metal rails that read as real in a render","priority":"p1-high","repeats":1,"until":"2026-12-21T16:57:12.964Z","rolledUp":true}
 {"t":"2026-12-21T16:57:33.836Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T17:07:36.802Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-21T17:49:41.561Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
@@ -26396,7 +26396,7 @@
 {"t":"2026-12-21T21:19:56.814Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-21T21:19:56.901Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-21T21:20:10.594Z","ev":"task_done","id":"architectural-surfaces-textured-painted-walls-ma","from":"in_progress","note":"Walls, stone, tile, brick, concrete, carpet and rail metals, all grown by code; 6 of 10 pass the blind pick (bar 6); rows always say layout, cut and treatment; plain walls render even; audit and reel up. Scripts/test.sh green, 20,176 tests."}
-{"t":"2026-12-21T21:22:54.718Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
+{"t":"2026-12-21T21:22:54.718Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high","repeats":3,"until":"2026-12-21T23:45:45.633Z","rolledUp":true}
 {"t":"2026-12-21T22:16:40.804Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T22:17:35.097Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T22:17:35.178Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
@@ -26408,7 +26408,6 @@
 {"t":"2026-12-21T22:17:35.643Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T22:17:35.719Z","ev":"task_walks","id":"foliage-and-water-in-a-model-trees-shrubs-grass","walks":[]}
 {"t":"2026-12-21T22:18:37.755Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 1 (water) landed in 64e03afc6: Water material with Wind, moving ripples, refraction, Fresnel and pool-floor caustics, tested and taught (model-eval brief passes). Left: trees, shrubs, hedges, grass and potted plants by rules; instancing and the 16 ms preview bar; shoreline; app size; blind pick; the garden, interior and leaf reel audits."}
-{"t":"2026-12-21T22:19:07.116Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
 {"t":"2026-12-21T22:19:38.598Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T23:04:45.070Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T23:04:45.162Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
@@ -26417,7 +26416,6 @@
 {"t":"2026-12-21T23:39:22.785Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T23:39:22.858Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T23:39:22.932Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 2 (plants) landed; sway, instancing at 16 ms, shoreline, blind pick, reel and plants in the modelling view remain"}
-{"t":"2026-12-21T23:45:45.633Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
 {"t":"2026-12-21T23:46:10.149Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-22T01:03:30.972Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-22T01:04:06.046Z","ev":"task_created","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","priority":"p1-high","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts"}
@@ -26425,7 +26423,7 @@
 {"t":"2026-12-22T01:08:54.745Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-22T01:08:54.817Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-22T01:08:54.891Z","ev":"task_dropped","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Stopped by the user on 2026-12-21 ('no more foliage and water work'). Landed: water with wind, refraction and pool caustics (64e03afc6); plants grown by rules with seasons and backlit leaves (126385206); sway in the wind and plants drawn in the modelling view with shared shapes, 50 trees + lawn at 1.1 to 4.6 ms a frame (56f60f606). Not done and not filed, per the user: shoreline, blind pick, app size, a panel control."}
-{"t":"2026-12-22T01:21:29.573Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
+{"t":"2026-12-22T01:21:29.573Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high","repeats":6,"until":"2026-12-22T13:22:10.472Z","rolledUp":true}
 {"t":"2026-12-22T01:21:55.758Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-22T01:23:44.449Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T01:23:44.528Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
@@ -26436,7 +26434,6 @@
 {"t":"2026-12-22T02:54:56.415Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T02:54:56.498Z","ev":"task_walks","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","walks":[]}
 {"t":"2026-12-22T02:55:09.621Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 1 of 4 shipped (ball skeleton skinned into one even surface, agent steps, skill, eval brief passing); brushes with dynamic detail, Remesh and part-to-sculpt, the 500k speed bar, and the modelling view's skeleton tool and brushes (mock first) are still open, so the task stays open."}
-{"t":"2026-12-22T03:06:57.687Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
 {"t":"2026-12-22T03:07:23.284Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-22T03:47:53.569Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T03:47:53.649Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
@@ -26447,7 +26444,6 @@
 {"t":"2026-12-22T06:10:12.112Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T06:10:12.185Z","ev":"task_walks","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","walks":[]}
 {"t":"2026-12-22T06:10:36.890Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 2 of 4 shipped (nine brushes with dynamic detail as agent stroke steps, skill, eval brief passing from the skill alone; commit 979e6276a). Still open: slice 3 (whole-object Remesh, turning any part into a sculpt, GPU speed to 500k triangles at 60 fps) and slice 4 (skeleton tool and brushes in the modelling view, mock first, the walk, the creature showcase and reel)."}
-{"t":"2026-12-22T06:11:05.780Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
 {"t":"2026-12-22T06:11:34.234Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-22T07:08:25.232Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T07:08:25.319Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
@@ -26460,7 +26456,6 @@
 {"t":"2026-12-22T08:13:02.258Z","ev":"loop_reloaded","from":"246ce256e514","to":"f29c230aaecc"}
 {"t":"2026-12-22T08:13:02.377Z","ev":"loop_started","pid":8405}
 {"t":"2026-12-22T08:13:02.422Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
-{"t":"2026-12-22T08:13:02.677Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
 {"t":"2026-12-22T08:16:28.860Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T09:33:21.757Z","ev":"task_walks","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","walks":["modeler-sculpt-by-hand-walk"]}
 {"t":"2026-12-22T10:42:12.777Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
@@ -26470,7 +26465,6 @@
 {"t":"2026-12-22T10:55:01.339Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T10:57:25.605Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T10:57:25.680Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress"}
-{"t":"2026-12-22T11:08:57.083Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
 {"t":"2026-12-22T11:11:42.141Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T11:11:42.233Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-22T13:16:44.715Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
@@ -26596,7 +26590,6 @@
 {"t":"2026-12-22T13:21:55.391Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T13:21:55.442Z","ev":"triage","summary":"0 merged, 1 moved p1 to p2, 1 narrowed, 2 given a new check, 2 given findings, 0 filed, 0 reset; 168 open before and after; two thirds of cancelled GitHub runs traced to record-only pushes"}
 {"t":"2026-12-22T13:21:55.469Z","ev":"digest","file":"2026-12-22.md"}
-{"t":"2026-12-22T13:22:10.472Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
 {"t":"2026-12-22T13:26:22.984Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T15:27:39.388Z","ev":"task_created","id":"sculpt-a-dragon-that-holds-up-beside-professiona","priority":"p1-high","title":"Sculpt a dragon that holds up beside professional ZBrush work, and close every gap that stops us getting there"}
 {"t":"2026-12-22T15:27:39.527Z","ev":"task_resequenced","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":85,"to":10.5}
@@ -26607,7 +26600,7 @@
 {"t":"2026-12-22T16:29:36.975Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T16:29:37.053Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
 {"t":"2026-12-22T16:29:37.127Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 6 of 7 shipped (e9979c6b9, 27c327576): Mask with Invert, Blur and Clear, Extract, Lasso, Line and Curve Slice, for a person and an agent, two films, audit 2026-12-22-sculpt-mask-slice. Open for slice 7: the showcase creature and its films; regions, stamps and Insert; a fresh judge matching the brush marks (4 groups, 13 of 17 marks) and redrawing failures; the layer thumbnail cutting off a creature's head; the view angle after Done; Grab going lumpy past 3.5 radii."}
-{"t":"2026-12-22T16:30:01.660Z","ev":"task_started","id":"sculpt-a-dragon-that-holds-up-beside-professiona","title":"Sculpt a dragon that holds up beside professional ZBrush work, and close every gap that stops us getting there","priority":"p1-high"}
+{"t":"2026-12-22T16:30:01.660Z","ev":"task_started","id":"sculpt-a-dragon-that-holds-up-beside-professiona","title":"Sculpt a dragon that holds up beside professional ZBrush work, and close every gap that stops us getting there","priority":"p1-high","repeats":1,"until":"2026-12-22T16:30:01.660Z","rolledUp":true}
 {"t":"2026-12-22T16:32:50.355Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
 {"t":"2026-12-22T16:32:50.444Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T16:35:04.164Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
@@ -27173,3 +27166,167 @@
 {"t":"2026-12-24T23:54:30.535Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-24T23:54:30.618Z","ev":"task_note","id":"the-full-test-run-is-quick-again-on-this-mac-and"}
 {"t":"2026-12-24T23:54:30.739Z","ev":"task_done","id":"the-full-test-run-is-quick-again-on-this-mac-and","from":"in_progress","note":"The full test run takes 216 to 224 s in place of 1,055, three green runs in a row, with no test removed (20,608 before, 20,612 after). Two minutes was not reached; CLAUDE.md gives the real figure and why. A push of records or docs alone no longer cancels CI: seen on GitHub with bc2b8970e. Audit: queue/audits/2026-12-24-the-full-test-run-is-quick-again.json"}
+{"t":"2026-12-25T00:09:37.148Z","ev":"task_started","id":"offset-drawing-and-sizes-follow-the-face-you-see","title":"Offset, drawing and sizes follow the face you see after an edge is rounded, not the sharp face it had before","priority":"p1-high"}
+{"t":"2026-12-25T00:36:44.545Z","ev":"task_resequenced","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","from":21,"to":95}
+{"t":"2026-12-25T00:40:05.078Z","ev":"task_resequenced","id":"sun-and-sky-by-place-date-and-time-realistic-day","from":330,"to":560}
+{"t":"2026-12-25T00:40:05.169Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-25T00:41:06.396Z","ev":"task_reprioritized","id":"find-out-why-open-videos-vanished-from-the-probe","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:06.487Z","ev":"task_resequenced","id":"find-out-why-open-videos-vanished-from-the-probe","from":190,"to":61}
+{"t":"2026-12-25T00:41:06.592Z","ev":"task_note","id":"find-out-why-open-videos-vanished-from-the-probe"}
+{"t":"2026-12-25T00:41:06.685Z","ev":"task_reprioritized","id":"find-out-whether-a-video-export-with-music-under","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:06.778Z","ev":"task_resequenced","id":"find-out-whether-a-video-export-with-music-under","from":230,"to":62}
+{"t":"2026-12-25T00:41:06.869Z","ev":"task_note","id":"find-out-whether-a-video-export-with-music-under"}
+{"t":"2026-12-25T00:41:06.959Z","ev":"task_reprioritized","id":"find-out-whether-exporting-a-picture-with-groups","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:07.048Z","ev":"task_resequenced","id":"find-out-whether-exporting-a-picture-with-groups","from":380,"to":63}
+{"t":"2026-12-25T00:41:07.140Z","ev":"task_note","id":"find-out-whether-exporting-a-picture-with-groups"}
+{"t":"2026-12-25T00:41:07.232Z","ev":"task_reprioritized","id":"an-agent-call-with-no-document-named-lands-in-th","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:07.332Z","ev":"task_resequenced","id":"an-agent-call-with-no-document-named-lands-in-th","from":120,"to":64}
+{"t":"2026-12-25T00:41:07.422Z","ev":"task_note","id":"an-agent-call-with-no-document-named-lands-in-th"}
+{"t":"2026-12-25T00:41:07.510Z","ev":"task_reprioritized","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:07.599Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":200,"to":500}
+{"t":"2026-12-25T00:41:07.702Z","ev":"task_note","id":"an-exported-video-s-sound-lines-up-with-the-pict"}
+{"t":"2026-12-25T00:41:07.793Z","ev":"task_reprioritized","id":"the-sound-of-the-whole-reference-edit-plays-with","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:07.884Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":320,"to":510}
+{"t":"2026-12-25T00:41:07.974Z","ev":"task_note","id":"the-sound-of-the-whole-reference-edit-plays-with"}
+{"t":"2026-12-25T00:41:08.073Z","ev":"task_reprioritized","id":"every-frame-the-whole-reference-edit-plays-is-th","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:08.161Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":390,"to":520}
+{"t":"2026-12-25T00:41:08.254Z","ev":"task_note","id":"every-frame-the-whole-reference-edit-plays-is-th"}
+{"t":"2026-12-25T00:41:08.343Z","ev":"task_reprioritized","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:08.431Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":410,"to":530}
+{"t":"2026-12-25T00:41:08.520Z","ev":"task_note","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a"}
+{"t":"2026-12-25T00:41:08.611Z","ev":"task_reprioritized","id":"a-60-frame-a-second-recording-edits-and-exports","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:08.702Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":360,"to":540}
+{"t":"2026-12-25T00:41:08.789Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-25T00:41:08.880Z","ev":"task_reprioritized","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:08.970Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":380,"to":550}
+{"t":"2026-12-25T00:41:09.071Z","ev":"task_note","id":"a-60-frame-a-second-edit-plays-every-one-of-its"}
+{"t":"2026-12-25T00:41:09.160Z","ev":"task_reprioritized","id":"a-recording-whose-picture-starts-a-moment-late-n","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:09.250Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":270,"to":560}
+{"t":"2026-12-25T00:41:09.339Z","ev":"task_note","id":"a-recording-whose-picture-starts-a-moment-late-n"}
+{"t":"2026-12-25T00:41:09.428Z","ev":"task_reprioritized","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:09.516Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":240,"to":570}
+{"t":"2026-12-25T00:41:09.605Z","ev":"task_note","id":"a-held-frame-can-still-move-keys-inside-a-freeze"}
+{"t":"2026-12-25T00:41:09.693Z","ev":"task_reprioritized","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:09.780Z","ev":"task_resequenced","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":210,"to":580}
+{"t":"2026-12-25T00:41:09.884Z","ev":"task_note","id":"a-keyed-scene-light-glides-between-its-keys-inst"}
+{"t":"2026-12-25T00:41:09.972Z","ev":"task_reprioritized","id":"real-light-lights-a-finished-edit-turned-windows","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:10.062Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":220,"to":590}
+{"t":"2026-12-25T00:41:10.153Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
+{"t":"2026-12-25T00:41:10.244Z","ev":"task_reprioritized","id":"find-out-whether-a-picture-lit-by-real-light-can","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:10.333Z","ev":"task_resequenced","id":"find-out-whether-a-picture-lit-by-real-light-can","from":190,"to":600}
+{"t":"2026-12-25T00:41:10.420Z","ev":"task_note","id":"find-out-whether-a-picture-lit-by-real-light-can"}
+{"t":"2026-12-25T00:41:10.508Z","ev":"task_reprioritized","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:10.599Z","ev":"task_resequenced","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o","from":70,"to":610}
+{"t":"2026-12-25T00:41:10.688Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
+{"t":"2026-12-25T00:41:10.778Z","ev":"task_reprioritized","id":"a-camera-focused-very-close-blurs-the-picture-in","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:10.867Z","ev":"task_resequenced","id":"a-camera-focused-very-close-blurs-the-picture-in","from":80,"to":620}
+{"t":"2026-12-25T00:41:10.956Z","ev":"task_note","id":"a-camera-focused-very-close-blurs-the-picture-in"}
+{"t":"2026-12-25T00:41:11.046Z","ev":"task_reprioritized","id":"an-environment-picture-travels-with-the-document","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:11.149Z","ev":"task_resequenced","id":"an-environment-picture-travels-with-the-document","from":50,"to":630}
+{"t":"2026-12-25T00:41:11.239Z","ev":"task_note","id":"an-environment-picture-travels-with-the-document"}
+{"t":"2026-12-25T00:41:11.327Z","ev":"task_reprioritized","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:11.418Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":230,"to":640}
+{"t":"2026-12-25T00:41:11.505Z","ev":"task_note","id":"recolouring-a-part-of-a-title-page-changes-it-in"}
+{"t":"2026-12-25T00:41:11.594Z","ev":"task_reprioritized","id":"an-agent-s-change-tool-never-answers-done-when-t","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:11.681Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":250,"to":650}
+{"t":"2026-12-25T00:41:11.770Z","ev":"task_note","id":"an-agent-s-change-tool-never-answers-done-when-t"}
+{"t":"2026-12-25T00:41:11.859Z","ev":"task_reprioritized","id":"making-text-bigger-widens-its-box-instead-of-bre","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:11.954Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":260,"to":660}
+{"t":"2026-12-25T00:41:12.044Z","ev":"task_note","id":"making-text-bigger-widens-its-box-instead-of-bre"}
+{"t":"2026-12-25T00:41:12.135Z","ev":"task_reprioritized","id":"a-push-between-enlarged-or-cropped-clips-slides","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:12.224Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":280,"to":670}
+{"t":"2026-12-25T00:41:12.311Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
+{"t":"2026-12-25T00:41:12.404Z","ev":"task_reprioritized","id":"find-out-why-moving-a-clip-onto-another-track-so","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:12.494Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":220,"to":680}
+{"t":"2026-12-25T00:41:12.581Z","ev":"task_note","id":"find-out-why-moving-a-clip-onto-another-track-so"}
+{"t":"2026-12-25T00:41:12.682Z","ev":"task_reprioritized","id":"a-clip-landing-where-another-sits-does-the-same","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:12.775Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":450,"to":690}
+{"t":"2026-12-25T00:41:12.862Z","ev":"task_note","id":"a-clip-landing-where-another-sits-does-the-same"}
+{"t":"2026-12-25T00:41:12.952Z","ev":"task_reprioritized","id":"a-cylinder-notched-at-its-rim-and-pushed-keeps-a","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:13.041Z","ev":"task_resequenced","id":"a-cylinder-notched-at-its-rim-and-pushed-keeps-a","from":100,"to":700}
+{"t":"2026-12-25T00:41:13.129Z","ev":"task_note","id":"a-cylinder-notched-at-its-rim-and-pushed-keeps-a"}
+{"t":"2026-12-25T00:41:13.219Z","ev":"task_reprioritized","id":"find-out-what-stops-the-modelling-view-for-a-ten","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:13.311Z","ev":"task_resequenced","id":"find-out-what-stops-the-modelling-view-for-a-ten","from":80,"to":710}
+{"t":"2026-12-25T00:41:13.399Z","ev":"task_note","id":"find-out-what-stops-the-modelling-view-for-a-ten"}
+{"t":"2026-12-25T00:41:13.488Z","ev":"task_reprioritized","id":"picking-a-caption-answers-at-once-again","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:13.575Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":370,"to":720}
+{"t":"2026-12-25T00:41:13.662Z","ev":"task_note","id":"picking-a-caption-answers-at-once-again"}
+{"t":"2026-12-25T00:41:13.752Z","ev":"task_reprioritized","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:13.842Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":350,"to":730}
+{"t":"2026-12-25T00:41:13.930Z","ev":"task_note","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an"}
+{"t":"2026-12-25T00:41:14.030Z","ev":"task_reprioritized","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:14.119Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":800,"to":740}
+{"t":"2026-12-25T00:41:14.208Z","ev":"task_note","id":"scrubbing-a-long-edit-shows-the-moment-under-the"}
+{"t":"2026-12-25T00:41:14.297Z","ev":"task_reprioritized","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:14.385Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":330,"to":750}
+{"t":"2026-12-25T00:41:14.473Z","ev":"task_note","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms"}
+{"t":"2026-12-25T00:41:14.563Z","ev":"task_reprioritized","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:14.651Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":430,"to":760}
+{"t":"2026-12-25T00:41:14.740Z","ev":"task_note","id":"an-edit-with-100-tracks-scrolls-plays-and-edits"}
+{"t":"2026-12-25T00:41:14.830Z","ev":"task_reprioritized","id":"a-corner-resize-that-keeps-proportions-still-sna","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-25T00:41:14.931Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":630,"to":770}
+{"t":"2026-12-25T00:41:15.020Z","ev":"task_note","id":"a-corner-resize-that-keeps-proportions-still-sna"}
+{"t":"2026-12-25T00:41:15.106Z","ev":"task_reprioritized","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":"p3-low","to":"p1-high"}
+{"t":"2026-12-25T00:41:15.194Z","ev":"task_resequenced","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":310,"to":780}
+{"t":"2026-12-25T00:41:15.283Z","ev":"task_note","id":"one-frame-of-the-reel-opening-at-4k-draws-withou"}
+{"t":"2026-12-25T00:41:15.371Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":300,"to":800}
+{"t":"2026-12-25T00:41:15.460Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-25T00:41:15.545Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":310,"to":810}
+{"t":"2026-12-25T00:41:15.635Z","ev":"task_note","id":"the-takes-one-request-returns-are-really-differe"}
+{"t":"2026-12-25T00:41:15.725Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":180,"to":820}
+{"t":"2026-12-25T00:41:15.813Z","ev":"task_note","id":"the-modelling-mock-plans-the-car-toolset-before"}
+{"t":"2026-12-25T00:41:15.904Z","ev":"task_resequenced","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","from":190,"to":830}
+{"t":"2026-12-25T00:41:15.991Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
+{"t":"2026-12-25T00:41:16.084Z","ev":"task_resequenced","id":"big-models-stay-workable-a-parts-list-to-browse","from":410,"to":840}
+{"t":"2026-12-25T00:41:16.176Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
+{"t":"2026-12-25T00:41:16.264Z","ev":"task_resequenced","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","from":95,"to":1000}
+{"t":"2026-12-25T00:41:16.353Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-25T00:41:16.441Z","ev":"task_resequenced","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":200,"to":1010}
+{"t":"2026-12-25T00:41:16.531Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-25T00:41:16.619Z","ev":"task_resequenced","id":"animate-inside-a-3d-model-on-the-timeline-parts","from":340,"to":1020}
+{"t":"2026-12-25T00:41:16.707Z","ev":"task_note","id":"animate-inside-a-3d-model-on-the-timeline-parts"}
+{"t":"2026-12-25T00:41:16.796Z","ev":"task_resequenced","id":"a-character-line-on-a-car-door-draw-a-curve-acro","from":350,"to":1030}
+{"t":"2026-12-25T00:41:16.885Z","ev":"task_note","id":"a-character-line-on-a-car-door-draw-a-curve-acro"}
+{"t":"2026-12-25T00:41:16.974Z","ev":"task_resequenced","id":"dimensions-in-the-modelling-view-a-length-label","from":360,"to":1040}
+{"t":"2026-12-25T00:41:17.063Z","ev":"task_note","id":"dimensions-in-the-modelling-view-a-length-label"}
+{"t":"2026-12-25T00:41:17.153Z","ev":"task_resequenced","id":"build-half-get-both-live-mirroring-and-soft-move","from":370,"to":1050}
+{"t":"2026-12-25T00:41:17.240Z","ev":"task_note","id":"build-half-get-both-live-mirroring-and-soft-move"}
+{"t":"2026-12-25T00:41:17.328Z","ev":"task_resequenced","id":"curves-in-real-3d-combine-a-side-view-line-and-a","from":380,"to":1060}
+{"t":"2026-12-25T00:41:17.417Z","ev":"task_note","id":"curves-in-real-3d-combine-a-side-view-line-and-a"}
+{"t":"2026-12-25T00:41:17.506Z","ev":"task_resequenced","id":"check-a-surface-like-a-car-studio-reflection-str","from":390,"to":1070}
+{"t":"2026-12-25T00:41:17.592Z","ev":"task_note","id":"check-a-surface-like-a-car-studio-reflection-str"}
+{"t":"2026-12-25T00:41:17.689Z","ev":"task_resequenced","id":"patterns-that-follow-a-surface-a-honeycomb-grill","from":400,"to":1080}
+{"t":"2026-12-25T00:41:17.779Z","ev":"task_note","id":"patterns-that-follow-a-surface-a-honeycomb-grill"}
+{"t":"2026-12-25T00:41:17.869Z","ev":"task_resequenced","id":"bring-models-in-and-send-them-out-obj-and-usdz-i","from":420,"to":1090}
+{"t":"2026-12-25T00:41:17.994Z","ev":"task_note","id":"bring-models-in-and-send-them-out-obj-and-usdz-i"}
+{"t":"2026-12-25T00:41:18.081Z","ev":"task_resequenced","id":"a-hyper-detailed-sports-car-built-only-with-the","from":430,"to":1100}
+{"t":"2026-12-25T00:41:18.169Z","ev":"task_note","id":"a-hyper-detailed-sports-car-built-only-with-the"}
+{"t":"2026-12-25T00:41:18.260Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":440,"to":1110}
+{"t":"2026-12-25T00:41:18.350Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-25T00:41:18.436Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":450,"to":1120}
+{"t":"2026-12-25T00:41:18.528Z","ev":"task_note","id":"three-showcase-objects-and-a-workflow-video-buil"}
+{"t":"2026-12-25T00:41:18.618Z","ev":"task_resequenced","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":460,"to":1130}
+{"t":"2026-12-25T00:41:18.706Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-25T00:41:18.794Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":470,"to":1140}
+{"t":"2026-12-25T00:41:18.884Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-25T00:41:18.977Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":480,"to":1150}
+{"t":"2026-12-25T00:41:19.085Z","ev":"task_note","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on"}
+{"t":"2026-12-25T00:41:19.170Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":520,"to":1160}
+{"t":"2026-12-25T00:41:19.261Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-12-25T00:41:19.345Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":530,"to":1170}
+{"t":"2026-12-25T00:41:19.433Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-12-25T00:41:19.522Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":540,"to":1180}
+{"t":"2026-12-25T00:41:19.611Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-12-25T00:41:19.700Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":550,"to":1190}
+{"t":"2026-12-25T00:41:19.790Z","ev":"task_note","id":"a-music-model-bake-off-by-ear-today-s-model-agai"}
+{"t":"2026-12-25T00:41:19.896Z","ev":"task_resequenced","id":"sun-and-sky-by-place-date-and-time-realistic-day","from":560,"to":2000}
+{"t":"2026-12-25T00:41:19.986Z","ev":"task_note","id":"sun-and-sky-by-place-date-and-time-realistic-day"}
+{"t":"2026-12-25T01:19:06.994Z","ev":"task_note","id":"offset-drawing-and-sizes-follow-the-face-you-see"}
+{"t":"2026-12-25T01:19:07.072Z","ev":"task_note","id":"offset-drawing-and-sizes-follow-the-face-you-see"}
+{"t":"2026-12-25T01:19:07.147Z","ev":"task_note","id":"offset-drawing-and-sizes-follow-the-face-you-see"}
+{"t":"2026-12-25T01:19:07.226Z","ev":"task_note","id":"offset-works-on-a-flat-face-with-curved-sides-a"}
+{"t":"2026-12-25T01:19:07.302Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
+{"t":"2026-12-25T01:19:07.379Z","ev":"task_walks","id":"offset-drawing-and-sizes-follow-the-face-you-see","walks":[]}
+{"t":"2026-12-25T01:19:07.456Z","ev":"task_walks","id":"offset-works-on-a-flat-face-with-curved-sides-a","walks":[]}
+{"t":"2026-12-25T01:19:16.275Z","ev":"task_done","id":"offset-works-on-a-flat-face-with-curved-sides-a","from":"pending","note":"Done inside offset-drawing-and-sizes-follow-the-face-you-see. Half circles and rounded insets offset, the four matrix cells read works. Audit: queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json"}
+{"t":"2026-12-25T01:19:16.362Z","ev":"task_done","id":"offset-drawing-and-sizes-follow-the-face-you-see","from":"in_progress","note":"Offset, drawing, snapping, tape and sizes go by the face as seen beside a round or bevel; a copy is the same distance from every visible edge. Audit: queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json"}
