@@ -1232,7 +1232,8 @@ final class ModelerController {
             setPositioningPattern(false)
             return true
         }
-        change { $0.holdOption(event.modifierFlags.contains(.option)) }
+        let option = event.modifierFlags.contains(.option)
+        if !session.hasOption(option) { change { $0.holdOption(option) } }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, leave the part, or leave the view
             if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil

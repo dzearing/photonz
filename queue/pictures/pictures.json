@@ -378,5 +378,65 @@
     "task": "picking-a-modelling-tool-shows-its-options-besid",
     "made": "2026-12-25T11:22:04.856Z",
     "added": "2026-12-25T11:22:05.717Z"
+  },
+  {
+    "file": "2026-12-25-offset-100mm-typed-before.jpg",
+    "of": "Offset, 100mm typed",
+    "version": "Before",
+    "says": "100mm is typed, but the outline is still where the pointer left it, 350 mm in.",
+    "kind": "before",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T12:35:53.930Z",
+    "added": "2026-12-25T13:27:31.079Z"
+  },
+  {
+    "file": "2026-12-25-offset-100mm-typed-follows-the-number.jpg",
+    "of": "Offset, 100mm typed",
+    "version": "Follows the number",
+    "says": "The outline moves to 100 mm as you type it, before Return.",
+    "kind": "now",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T13:16:53.875Z",
+    "added": "2026-12-25T13:27:31.177Z"
+  },
+  {
+    "file": "2026-12-25-push-pull-350mm-typed-before.jpg",
+    "of": "Push Pull, 350mm typed",
+    "version": "Before",
+    "says": "350mm is typed and the face has not moved.",
+    "kind": "before",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T12:35:51.608Z",
+    "added": "2026-12-25T13:27:31.283Z"
+  },
+  {
+    "file": "2026-12-25-push-pull-350mm-typed-follows-the-number.jpg",
+    "of": "Push Pull, 350mm typed",
+    "version": "Follows the number",
+    "says": "The face comes out 350 mm as you type it, exactly where Return lands it.",
+    "kind": "now",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T13:16:51.655Z",
+    "added": "2026-12-25T13:27:31.381Z"
+  },
+  {
+    "file": "2026-12-25-a-rectangle-wider-than-its-face-before.jpg",
+    "of": "A rectangle wider than its face",
+    "version": "Before",
+    "says": "1.5 by 0.3 is typed and the small dragged rectangle is still there.",
+    "kind": "before",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T12:36:21.211Z",
+    "added": "2026-12-25T13:27:31.476Z"
+  },
+  {
+    "file": "2026-12-25-a-rectangle-wider-than-its-face-grey-where-it-will-not-land.jpg",
+    "of": "A rectangle wider than its face",
+    "version": "Grey where it will not land",
+    "says": "White is what lands. The part that runs off the face is grey.",
+    "kind": "now",
+    "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+    "made": "2026-12-25T13:17:21.167Z",
+    "added": "2026-12-25T13:27:31.570Z"
   }
 ]

@@ -1,0 +1,216 @@
+{
+ "feature": "A size you type shows on the model as you type it",
+ "epic": "modeler-3d",
+ "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
+ "summary": "Type a size with any modelling tool in hand and the shape takes that size on every key, before you press Return. What you see is what lands. Delete takes it back a step, and with the number gone the shape goes back to your pointer.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view and make a box 1 m on each side.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Press F for Offset, click the front face, move in a little and type 100mm. The outline jumps to 100 mm from the edge.",
+   "shot": "2026-12-25-typed-size-05-offset-typed-sc.png"
+  },
+  {
+   "do": "Press Return. The line lands exactly where it was drawn.",
+   "shot": "2026-12-25-typed-size-05-offset.jpg"
+  },
+  {
+   "do": "Press P for Push Pull, click the front face, pull it out and type 2. with only the point after it. The face stands at 2 m, the last number that made sense.",
+   "shot": "2026-12-25-typed-size-17-half-typed-sc.png"
+  },
+  {
+   "do": "Press Delete until the number is gone. The face goes back to your pointer.",
+   "shot": "2026-12-25-typed-size-17-half-cleared-sc.png"
+  },
+  {
+   "do": "Press B for Bevel, click an edge and type 5. The round stops at the largest that fits and the label says so.",
+   "shot": "2026-12-25-typed-size-15-bevel-max-typed-sc.png"
+  },
+  {
+   "do": "Press R, start a rectangle on the top and type 1.5,0.3. The part that runs off the face is grey, because only the part on the face will land.",
+   "shot": "2026-12-25-typed-size-16-rectangle-off-typed-sc.png"
+  },
+  {
+   "do": "Press F for Offset, click the top, move outside it and type 900mm. Nothing is drawn, and Return says why.",
+   "shot": "2026-12-25-typed-size-14-offset-refused-landed-sc.png"
+  }
+ ],
+ "beside": [
+  "2026-12-25-typed-size-01-rectangle.jpg",
+  "2026-12-25-typed-size-02-circle.jpg",
+  "2026-12-25-typed-size-03-line.jpg",
+  "2026-12-25-typed-size-04-push.jpg",
+  "2026-12-25-typed-size-05-offset.jpg",
+  "2026-12-25-typed-size-06-bevel.jpg",
+  "2026-12-25-typed-size-07-tape.jpg",
+  "2026-12-25-typed-size-08-protractor.jpg",
+  "2026-12-25-typed-size-09-helix.jpg",
+  "2026-12-25-typed-size-10-move.jpg",
+  "2026-12-25-typed-size-11-rotate.jpg",
+  "2026-12-25-typed-size-12-scale.jpg",
+  "2026-12-25-typed-size-13-wall.jpg"
+ ],
+ "options": {
+  "about": "Every tool that takes a typed size: before this, with a size typed now, and after Return. Each picture is one row.",
+  "columns": [
+   "Tool",
+   "Typed",
+   "Follows as you type",
+   "Lands as drawn",
+   "Picture"
+  ],
+  "rows": [
+   [
+    "Rectangle",
+    "0.7,0.3",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-01-rectangle.jpg"
+   ],
+   [
+    "Circle",
+    "350mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-02-circle.jpg"
+   ],
+   [
+    "Line",
+    "0.7",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-03-line.jpg"
+   ],
+   [
+    "Push Pull",
+    "350mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-04-push.jpg"
+   ],
+   [
+    "Offset",
+    "100mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-05-offset.jpg"
+   ],
+   [
+    "Bevel",
+    "250mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-06-bevel.jpg"
+   ],
+   [
+    "Tape measure",
+    "300mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-07-tape.jpg"
+   ],
+   [
+    "Protractor",
+    "60",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-08-protractor.jpg"
+   ],
+   [
+    "Helix",
+    "0.8,5 (rise, turns)",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-09-helix.jpg"
+   ],
+   [
+    "Move",
+    "0.3",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-10-move.jpg"
+   ],
+   [
+    "Rotate",
+    "15",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-11-rotate.jpg"
+   ],
+   [
+    "Scale",
+    "0.5",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-12-scale.jpg"
+   ],
+   [
+    "Wall thickness",
+    "80mm",
+    "yes",
+    "yes",
+    "2026-12-25-typed-size-13-wall.jpg"
+   ]
+  ]
+ },
+ "measured": {
+  "columns": [
+   "What, on a model of 24,576 faces",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "One key while typing an offset: the longest the view waits, in the app",
+    "12 to 16 ms, label only",
+    "10 to 18 ms over two runs, label and shape"
+   ],
+   [
+    "One key while typing a push: the same",
+    "not measured in the app: a move of the pointer took 36 s",
+    "16 to 24 ms over two runs"
+   ],
+   [
+    "The pushed shape appears at the size typed",
+    "never, until Return",
+    "about 0.4 s after the key, the view free meanwhile"
+   ],
+   [
+    "Working out a push, on its own",
+    "18 s",
+    "0.13 s"
+   ],
+   [
+    "Opening the modelling view on this model",
+    "56 s",
+    "2 s"
+   ],
+   [
+    "Cutting the model into triangles for the view",
+    "0.85 s",
+    "0.04 s"
+   ]
+  ],
+  "about": "Before is the commit before this one, built and walked the same way."
+ },
+ "choices": [
+  "A size too big for a round or a push is drawn at the most that fits and the label says so, over refusing it. It is what Return did already.",
+  "A size that cannot be made is not drawn, or is grey where there is only an outline, over leaving the last good shape up. The last shape would look like the answer.",
+  "Return on a number that does not read yet (2. or a lone minus) lands nothing and gives the shape back to the pointer, over landing the last one that did.",
+  "A click with a size typed lands the typed size, as it is drawn, over the pointer's.",
+  "Models over 1,000 faces work the size out beside the view, over making you wait inside the key press."
+ ],
+ "evaluate": [
+  "Does the shape changing on every key feel right, or jumpy while a long number is half typed?",
+  "Is '5 · 0.49 m max' clear when a round is held to what fits?",
+  "Is grey clear for the part that will not land?",
+  "Does Delete taking the shape back a step feel natural?"
+ ],
+ "rough": [
+  "On a model of 24,576 faces Return still holds the app for 20 to 35 seconds while the picture behind the view redraws. Older than this change and not the step itself. Noted with its cause on big-models-stay-workable-a-parts-list-to-browse.",
+  "While a long number is typed the shape passes through the short ones: 350mm draws at 3 and 35 metres on the way. It is the rule asked for, each character drawn at the size so far.",
+  "A row of copies (x500) is not drawn before Return when it would come to over 60,000 faces.",
+  "A part carried whole and copied is not drawn as a row until Return, because the copies are made in the parts list.",
+  "With Offset a typed minus always goes in, while the options box says minus goes the other way. Older than this change."
+ ]
+}

@@ -234,6 +234,7 @@ extension ModelerSession {
     /// and keep it until the move lands (a tap turns it off again:
     /// `toggleCopying`), so typing a distance does not drop the copy.
     public mutating func holdOption(_ down: Bool) {
+        if hasOption(down) { return }
         if [.move, .rotate].contains(tool) {
             if down { setCopying(true) }
             return
@@ -241,6 +242,12 @@ extension ModelerSession {
         let on = down || leavesOutline
         guard on != copyFace else { return }
         underTyped { $0.copyFace = on }
+    }
+
+    /// Whether `holdOption(down)` would change nothing, as on nearly every
+    /// key: the view is not drawn again for it.
+    public func hasOption(_ down: Bool) -> Bool {
+        [.move, .rotate].contains(tool) ? !down || copyFace : (down || leavesOutline) == copyFace
     }
 
     /// Option tapped with Move or Rotate in hand: copy, or move again.

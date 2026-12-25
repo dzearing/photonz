@@ -396,6 +396,19 @@ struct ModelerTypedPreviewTests {
 
     // MARK: Typed with nothing being drawn
 
+    @Test("A key with Option as it was changes nothing, so the view need not draw again for it")
+    func optionAsItWas() throws {
+        for tool in [Tool.pushPull, .offset, .move, .rotate] {
+            var s = try tool.start()
+            #expect(s.hasOption(false))
+            #expect(!s.hasOption(true))
+            s.holdOption(true)
+            #expect(s.copyFace && s.hasOption(true))
+            s.holdOption(false)
+            #expect(s.hasOption(false))
+        }
+    }
+
     @Test("x3 after a copy shows the three, and a length typed to a measurement shows the model at it")
     func arraysAndResize() throws {
         var s = try Tool.copy.start()
