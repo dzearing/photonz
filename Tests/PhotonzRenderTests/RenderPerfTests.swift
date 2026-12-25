@@ -76,7 +76,7 @@ struct RenderPerfTests {
 
         var samples: [Double] = []
         let clock = ContinuousClock()
-        for _ in 0..<10 {
+        for _ in 0..<MachineSpeed.rounds(10) {
             let duration = clock.measure {
                 _ = renderer.render(doc, store: store)
             }
@@ -123,7 +123,7 @@ struct RenderPerfTests {
         var modelSamples: [Double] = []
         var renderSamples: [Double] = []
         let clock = ContinuousClock()
-        for round in 0..<10 {
+        for round in 0..<MachineSpeed.rounds(10) {
             let moment = round * 600
             var frame = doc
             modelSamples.append(ms(of: clock.measure { frame = doc.drawn(atTimeMS: moment) }))
@@ -172,7 +172,7 @@ struct RenderPerfTests {
 
         var samples: [Double] = []
         let clock = ContinuousClock()
-        for _ in 0..<10 {
+        for _ in 0..<MachineSpeed.rounds(10) {
             let duration = clock.measure {
                 _ = renderer.render(doc, store: store)
             }
@@ -214,7 +214,7 @@ struct RenderPerfTests {
             let start = doc.layer(id: dragged)!.frame
             var samples: [Double] = []
             let clock = ContinuousClock()
-            for step in 1...10 {
+            for step in 1...MachineSpeed.rounds(10) {
                 doc.updateLayer(id: dragged) {
                     $0.frame = start.offsetBy(dx: CGFloat(step) * 8, dy: CGFloat(step) * 6)
                 }
@@ -271,7 +271,7 @@ struct RenderPerfTests {
                                         magnifyNearest: zoom >= 2) != nil)
             var samples: [Double] = []
             let clock = ContinuousClock()
-            for step in 0..<10 {
+            for step in 0..<MachineSpeed.rounds(10) {
                 // Panning a little, so no frame is served straight from a cache
                 // that the real thing would also be missing.
                 let moved = region.offsetBy(dx: CGFloat(step), dy: CGFloat(step))
@@ -330,7 +330,7 @@ struct RenderPerfTests {
         #expect(renderer.renderTile(doc, store: store, region: region, scale: 8) != nil)
         var samples: [Double] = []
         let clock = ContinuousClock()
-        for step in 0..<10 {
+        for step in 0..<MachineSpeed.rounds(10) {
             let moved = region.offsetBy(dx: CGFloat(step), dy: CGFloat(step))
             let duration = clock.measure {
                 #expect(renderer.renderTile(doc, store: store, region: moved, scale: 8) != nil)
@@ -365,7 +365,7 @@ struct RenderPerfTests {
 
         var samples: [Double] = []
         let clock = ContinuousClock()
-        for _ in 0..<5 {
+        for _ in 0..<MachineSpeed.rounds(5) {
             let duration = clock.measure {
                 force(renderer.render(doc, store: store, scale: 2))
             }
@@ -405,7 +405,7 @@ struct RenderPerfTests {
         let dragged = doc.layers[2].id
         var samples: [Double] = []
         let clock = ContinuousClock()
-        for step in 1...10 {
+        for step in 1...MachineSpeed.rounds(10) {
             doc.updateLayer(id: dragged) {
                 $0.frame = CGRect(x: 2200 + step * 8, y: 300 + step * 6, width: 800, height: 600)
             }

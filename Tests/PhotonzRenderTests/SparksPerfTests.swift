@@ -29,13 +29,13 @@ struct SparksPerfTests {
             let alive = watch.last?.scene.sparks?.streaks.filter { !$0.isTrail }.count ?? 0
             #expect(alive >= 300, "\(alive) alive")
             var plain: [Double] = [], lit: [Double] = []
-            for _ in 0..<5 {
+            for _ in 0..<MachineSpeed.rounds(5) {
                 plain.append(time(without, finished: finished))
                 lit.append(time(with, finished: finished))
             }
             let a = try #require(MachineSpeed.median(of: plain)), b = try #require(MachineSpeed.median(of: lit))
             print(String(format: "[sparks] %@ frame: %.1f ms without, %.1f ms with %d sparks, %.2f times", finished ? "finished" : "canvas", a, b, alive, b / a))
-            #expect(b <= a * 1.5, "\(a) ms without, \(b) ms with")
+            if MachineSpeed.isGating { #expect(b <= a * 1.5, "\(a) ms without, \(b) ms with") }
         }
     }
 }

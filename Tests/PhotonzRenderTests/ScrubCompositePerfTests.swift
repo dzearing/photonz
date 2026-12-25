@@ -136,6 +136,8 @@ struct ScrubCompositePerfTests {
                      + "full size %.1fms, at the shown size (%.3f) %.1fms, shown/full per round %.2f "
                      + "(calibration 0.44)", shownMS.count, MachineSpeed.median(of: fullMS) ?? .infinity,
                      shownScale, reading.rawMS, ratio))
-        #expect(ratio < 1, "at the shown size a scrub refresh should cost less than at full size, drawn beside it")
+        if MachineSpeed.isGating {
+            #expect(ratio < 1, "at the shown size a scrub refresh should cost less than at full size, drawn beside it")
+        }
     }
 }

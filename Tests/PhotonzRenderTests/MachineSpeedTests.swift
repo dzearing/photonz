@@ -59,6 +59,12 @@ struct MachineSpeedTests {
         #expect(!MachineSpeed.gates(mode: "REPORT"))
     }
 
+    @Test func aReadingNothingJudgesTakesTwoRounds() {
+        #expect(MachineSpeed.rounds(30, gating: true) == 30)
+        #expect(MachineSpeed.rounds(30, gating: false) == 2)
+        #expect(MachineSpeed.rounds(1, gating: false) == 1)
+    }
+
     // MARK: Judged against a yardstick taken in the same rounds
     //
     // The factor measured once at process start says how fast the HARDWARE is.

@@ -22,7 +22,7 @@ struct LitBackdropPerfTests {
         let set = try Look.set(view), size = CGSize(width: 640, height: 360)
         var with = Double.infinity, without = Double.infinity
         _ = try set.shot(lt, size: size, quality: .preview)
-        for round in 1...40 {
+        for round in 1...MachineSpeed.rounds(40) {
             without = min(without, try set.shot(lt, size: size, quality: .preview, carriedOn: false).gpuMS)
             with = min(with, try set.shot(lt, size: size, quality: .preview).gpuMS)
             if round >= 8, fits(with, without) { break }
@@ -34,7 +34,7 @@ struct LitBackdropPerfTests {
         let fits = { (with: Double, without: Double) in with <= without * 1.2 + 0.5 }
         let (with, without) = try Self.cost(Look.view(), until: fits)
         print(String(format: "[backdrop] straight on, 360p quick look: %.2f ms, %.2f ms without (%.1f%%)", with, without, (with / without - 1) * 100))
-        #expect(fits(with, without), "\(without) ms -> \(with) ms")
+        if MachineSpeed.isGating { #expect(fits(with, without), "\(without) ms -> \(with) ms") }
     }
 
     /// Swung, the pixels that were empty are now wall, lit like the rest:
@@ -43,6 +43,6 @@ struct LitBackdropPerfTests {
         let fits = { (with: Double, without: Double) in with <= without * 1.35 + 0.5 }
         let (with, without) = try Self.cost(Look.view(swing: 25), until: fits)
         print(String(format: "[backdrop] swung 25: %.2f ms, %.2f ms with the wall ending", with, without))
-        #expect(fits(with, without), "\(without) ms -> \(with) ms")
+        if MachineSpeed.isGating { #expect(fits(with, without), "\(without) ms -> \(with) ms") }
     }
 }

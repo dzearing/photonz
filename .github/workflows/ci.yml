@@ -26,11 +26,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The tests, as three slices on three runners at once (Scripts/test.sh
+  # The tests, as four slices on four runners at once (Scripts/test.sh
   # --shard). One runner has three cores, and the whole suite on one was 21
-  # minutes of tests however it was ordered (2026-10-26).
+  # minutes of tests however it was ordered (2026-10-26). Four since
+  # 2026-12-25: tracing light had grown to about an hour of the runner's
+  # graphics chip and three slices ran out of their 30 minutes. With the
+  # bundle below that is the five macOS runners an account gets at once.
   test:
-    name: Test slice ${{ matrix.slice }} of 3
+    name: Test slice ${{ matrix.slice }} of 4
     # A release commit is tested by release.yml on its tag, slice for slice,
     # and both at once would ask for more macOS runners than an account gets.
     if: "!startsWith(github.event.head_commit.message, 'release: v')"
@@ -43,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slice: [1, 2, 3]
+        slice: [1, 2, 3, 4]
     steps:
       # Everything but queue/audits: 3.8 GB of audit pictures nothing here
       # reads, and fetching them was three of every run's minutes (2026-10-26).
@@ -90,7 +93,7 @@ jobs:
           PHOTONZ_BUILD_FLAGS: --disable-index-store
 
       # Kept as it stands after building, before any test runs, by one slice:
-      # all three built the same thing. Only main's runs are kept; a pull
+      # all of them built the same thing. Only main's runs are kept; a pull
       # request reads them and never writes.
       - name: Keep the build
         if: matrix.slice == 1 && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -117,7 +120,28 @@ jobs:
           # Width drag at 61.9 ms against 48, a long timeline at 204 ms
           # against 150 (2026-10-26).
           PHOTONZ_PERF_GATE: report
-        run: Scripts/test.sh --shard ${{ matrix.slice }}/3
+          PHOTONZ_TEST_EVENTS: ${{ runner.temp }}/test-events
+          # One light test waits up to three minutes for the runner's graphics
+          # chip, longer with another beside it, using no CPU and printing
+          # nothing: at the usual 180 s two slices were stopped as parked that
+          # were only drawing (runs 51689761348 and 51779470743).
+          PHOTONZ_TEST_QUIET_LIMIT: 600
+        run: Scripts/test.sh --shard ${{ matrix.slice }}/4
+
+      # Where the slice's time went, whether it finished or ran out of it. A
+      # test's own "passed after" is mostly its wait for a turn.
+      - name: The slowest tests
+        if: always()
+        run: node Scripts/test-slowest.mjs "${{ runner.temp }}/test-events" --width 2 || true
+
+      - name: Keep when every test ran
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-events-slice-${{ matrix.slice }}
+          path: ${{ runner.temp }}/test-events
+          if-no-files-found: ignore
+          retention-days: 14
 
       # What macOS wrote down about a test helper that died, kept beside the
       # run whether it then passed or not. The log already says the signal and

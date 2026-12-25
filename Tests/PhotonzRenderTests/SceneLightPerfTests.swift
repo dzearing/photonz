@@ -71,7 +71,7 @@ struct SceneLightPerfTests {
         let unlitFrames = (1...31).map { at($0, lit: false) }
         _ = renderer.renderInteractive(unlitFrames[0], store: store)
         var unlit: [Double] = []
-        for step in 1...30 {
+        for step in 1...MachineSpeed.rounds(30) {
             let began = ContinuousClock.now
             _ = renderer.renderInteractive(unlitFrames[step], store: store)
             let took = ContinuousClock.now - began

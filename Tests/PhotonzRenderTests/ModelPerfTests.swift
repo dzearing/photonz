@@ -61,7 +61,7 @@ struct ModelPerfTests {
         let without = (1...31).map { at($0, withModel: false) }
         _ = renderer.renderInteractive(without[0], store: store)
         var plain: [Double] = []
-        for step in 1...30 {
+        for step in 1...MachineSpeed.rounds(30) {
             let began = ContinuousClock.now
             _ = renderer.renderInteractive(without[step], store: store)
             let took = ContinuousClock.now - began
@@ -112,7 +112,7 @@ struct SolidPerfTests {
         let without = (1...31).map { at($0, withWords: false) }
         _ = renderer.renderInteractive(without[0], store: store)
         var plain: [Double] = []
-        for step in 1...30 {
+        for step in 1...MachineSpeed.rounds(30) {
             let began = ContinuousClock.now
             _ = renderer.renderInteractive(without[step], store: store)
             let took = ContinuousClock.now - began

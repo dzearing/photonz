@@ -46,14 +46,14 @@ struct LightTransportPerfTests {
         lt.smoothsBouncedLight = false
         _ = lt.render(scene, size: size, quality: q)
         var roughs: [Double] = [], smooths: [Double] = []
-        for _ in 0..<5 {
+        for _ in 0..<MachineSpeed.rounds(5) {
             lt.smoothsBouncedLight = false
             roughs.append(try #require(lt.render(scene, size: size, quality: q)).gpuMS)
             lt.smoothsBouncedLight = true
             smooths.append(try #require(lt.render(scene, size: size, quality: q)).gpuMS)
         }
         let roughMS = roughs.min() ?? 0, smoothMS = smooths.min() ?? 0
-        #expect(smoothMS <= roughMS * 1.2 + 4, "\(roughMS) ms -> \(smoothMS) ms")
+        if MachineSpeed.isGating { #expect(smoothMS <= roughMS * 1.2 + 4, "\(roughMS) ms -> \(smoothMS) ms") }
         print(String(format: "[light] dome smoothing: %.1f ms rough, %.1f ms smooth", roughMS, smoothMS))
     }
 

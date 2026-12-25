@@ -173,6 +173,24 @@ struct ModelerMarkLayerTests {
         #expect(across.count > 500 && across.at.x < 800 && across.at.y > 600)
     }
 
+    /// What lies behind the eye is brought up to just before it, and rounding
+    /// there must not put it back behind, which lost the whole line: 26 of
+    /// these 60 on this Mac, and the line above on GitHub's (2026-12-25).
+    @Test("No line that runs behind the eye is lost to a rounding")
+    func behindTheEyeAtEveryDepth() throws {
+        guard let stage = Stage() else { return }
+        let eye = Eye(distance: 2, yaw: 0, pitch: 0, target: .zero)
+        var lost: [Int] = []
+        for k in 0..<60 {
+            let a = Vec3(-0.3, -0.3, -1 - Double(k) * 0.037), b = Vec3(-0.3, -0.3, 3 + Double(k) * 0.113)
+            stage.show([.line([a, b], .redline, opacity: 1, width: 3, round: false)])
+            let px = try stage.seen(from: eye)
+            let p = try #require(eye.seen(Vec3(-0.3, -0.3, 0)))
+            if !Self.isRed(px.at(Int(p.x), Int(p.y))) { lost.append(k) }
+        }
+        #expect(lost.isEmpty, "\(lost.count) of 60 lines were not drawn: \(lost)")
+    }
+
     @Test("A wash fills a hollow outline and not its hollow")
     func area() throws {
         guard let stage = Stage() else { return }

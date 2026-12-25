@@ -113,6 +113,15 @@ if [[ -n "$shard" ]]; then
     exit 1
   fi
   weights=Scripts/test-weights.tsv
+  checks_weight=40   # the video kit and legibility checks, in slice 1
+  # GitHub's runners have weights of their own: a virtual graphics chip that
+  # traces light some 27 times slower than this Mac's, beside cores about three
+  # times slower, so slices dealt by this Mac's seconds were nothing like even
+  # there (2026-12-25).
+  if [[ "${GITHUB_ACTIONS:-}" == "true" && -f Scripts/test-weights-github.tsv ]]; then
+    weights=Scripts/test-weights-github.tsv
+    checks_weight=120
+  fi
   [[ -f "$weights" ]] || weights=/dev/null
   while IFS= read -r unit; do
     shard_units+=("$unit")
@@ -120,7 +129,7 @@ if [[ -n "$shard" ]]; then
   done < <(printf '%s\n' "$listing" \
     | grep -E '^[A-Za-z_][A-Za-z0-9_]*Tests\.' \
     | sed -E 's#/.*##' | LC_ALL=C sort -u \
-    | awk -F'\t' -v k="$shard_index" -v n="$shard_count" '
+    | awk -F'\t' -v k="$shard_index" -v n="$shard_count" -v checks="$checks_weight" '
         FNR == NR { if ($0 !~ /^#/ && NF >= 2) weight[$1] = $2 + 0; next }
         { units[++count] = $1; w[count] = ($1 in weight) ? weight[$1] : 0.1 }
         END {
@@ -132,7 +141,7 @@ if [[ -n "$shard" ]]; then
             }
             units[j + 1] = u; w[j + 1] = x
           }
-          load[1] = 40   # the video kit and legibility checks
+          load[1] = checks
           for (i = 1; i <= count; i++) {
             best = 1
             for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
@@ -419,8 +428,9 @@ after_checks() {
 }
 
 # PHOTONZ_TEST_EVENTS=<folder> keeps each run's swift-testing event stream
-# there (rest, core, heavy, timing and the three serial- .jsonl): when every test started and ended, which
-# is how the split runs were measured.
+# there (rest, core, heavy, timing and the three serial- .jsonl, or all.jsonl
+# for one run): when every test started and ended, which is how the split runs
+# were measured. Scripts/test-slowest.mjs reads one and names the slowest.
 events() {
   [[ -n "${PHOTONZ_TEST_EVENTS:-}" ]] || return 0
   mkdir -p "$PHOTONZ_TEST_EVENTS"
@@ -437,7 +447,8 @@ run_suite() {
   for name in "${serial_logs[@]}"; do : > "$name"; done
   serial_pids=(); core_pid=""; heavy_pid=""; checks_pid=""; checks_status=0; checks_done=0
   if (( ! split_runs )); then
-    swiftpm test ${shard_filters[@]+"${shard_filters[@]}"} "$@" 2>&1 | tee "$log"
+    # shellcheck disable=SC2046
+    swiftpm test $(events all) ${shard_filters[@]+"${shard_filters[@]}"} "$@" 2>&1 | tee "$log"
     status=${PIPESTATUS[0]}
     return
   fi

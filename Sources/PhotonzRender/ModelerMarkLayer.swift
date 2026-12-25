@@ -275,13 +275,15 @@ public final class ModelerMarkLayer: @unchecked Sendable {
         \(onScreen)
         // A place on the screen in pixels from its middle, y up, and how far
         // off it is. What is behind the eye is brought up to just before it,
-        // along the way to `to`.
+        // along the way to `to`: a little past the 0.011 under which nothing
+        // is drawn, or rounding leaves half of them under it and the whole
+        // line is gone.
         float3 photonzPixel(float3 p, float3 to, bool onView, float4x4 mvp, float2 halfView) {
             if (onView) { return float3(p.x - halfView.x, halfView.y - p.y, 1.0); }
             float4 c = mvp * float4(p, 1.0);
-            if (c.w < 0.011) {
+            if (c.w < 0.012) {
                 float4 t = mvp * float4(to, 1.0);
-                if (t.w > 0.011) { c = mix(t, c, (t.w - 0.011) / (t.w - c.w)); }
+                if (t.w > 0.012) { c = mix(t, c, (t.w - 0.012) / (t.w - c.w)); }
             }
             float w = max(c.w, 0.011);
             return float3(c.xy / w * halfView, c.w);

@@ -203,7 +203,7 @@ struct ModelerPlantsPerfTests {
             let median = frames[frames.count / 2]
             lines.append(String(format: "%@: built %.0fms, frame median %.2fms, slowest %.2fms (%d triangles)",
                                 display.title, built, median, frames.last ?? 0, Self.triangles(node)))
-            #expect(median < 16.7, "\(display.title) median \(median)")
+            if MachineSpeed.isGating { #expect(median < 16.7, "\(display.title) median \(median)") }
         }
         print("[perf] modelling view, 50 trees and a lawn, 2030x1736 4x MSAA orbit:\n  " + lines.joined(separator: "\n  "))
     }

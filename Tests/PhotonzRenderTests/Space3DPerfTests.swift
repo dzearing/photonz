@@ -103,7 +103,7 @@ struct Space3DPerfTests {
         flat.camera = nil
         for layer in flat.layers { flat.updateLayer(id: layer.id) { $0.turn3D = nil } }
         var flatSamples: [Double] = []
-        for step in 0..<30 {
+        for step in 0..<MachineSpeed.rounds(30) {
             var document = flat
             document.updateLayer(id: tilted[0]) { $0.frame.origin.x = CGFloat(120 + step) }
             let fresh = DocumentRenderer()

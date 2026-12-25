@@ -98,33 +98,36 @@ struct LitStageFloorStandTests {
                           frame: CGRect(x: 800, y: 940, width: 300, height: 68))
         words.extrusion = Extrusion(depth: 12, bevel: 1, finish: .satin)
         words.turn3D = LayerTurn3D(depth: 500)
-        let solid = try #require(words.extrudedStageSolid(named: "words"))
-        let stood = LitStagePiece(name: "words", frame: words.frame, lift: 500, solid: solid)
-        var listed = stood
-        listed.name = ""
+        var solid = try #require(words.extrudedStageSolid(named: "words"))
         // Through a longer lens than the stage's own, where a flat card and a
         // solid are laid out by different rules.
         var view = SceneCamera()
         view.lens = CameraLens()
         view.perspective = 2 * atan(12.0 / 50) * 180 / .pi
-        func scene(_ listed: LitStagePiece) -> LitScene {
+        // How the words stand is said here, not read: whether a renderer has
+        // lent the model its letters (`WordShapeBook`) depends on which tests
+        // ran before this one in the process.
+        func scene(asCard: Bool) -> LitScene {
+            let stood = LitStagePiece(name: "words", frame: words.frame, lift: 500, solid: solid)
             var light = SceneLight(haze: 0)
             light.real = .area
             light.floor = SceneFloor()
             return LitStage.scene(canvas: Self.canvas, light: light, setPicture: "set", pieces: [stood], seconds: 0,
-                                  view: view, floorPieces: [listed])
+                                  view: view,
+                                  floorPieces: [LitStagePiece(name: "", frame: words.frame, lift: 500,
+                                                              solid: asCard ? nil : solid)])
         }
-        // Where the words themselves end: their letters' own baseline once a
-        // renderer has lent the model its reader, their box's bottom before.
         func gap(_ scene: LitScene) throws -> Double {
             let made = try #require(scene.solids.first { $0.name == "words" })
             return LitStage.foot(of: made, as: solid) - (try #require(StageFloors.floorTop(of: scene)))
         }
-        let stands = scene(listed)
-        #expect(abs(try gap(stands)) < 0.003)
-        // A block stands in its flat card's own plane, so a list that says
-        // it is a card sinks nothing either.
-        let card = scene(LitStagePiece(name: "", frame: words.frame, lift: 500))
-        #expect(abs(try gap(card)) < 0.003)
+        // On their letters' own baseline, above their box's bottom.
+        solid.laid = LaidSolid(foot: 0.24, baseline: 0.24)
+        #expect(abs(try gap(scene(asCard: false))) < 0.003)
+        // A block that fills its box. It stands in its flat card's own plane,
+        // so a list that says it is a card sinks nothing either.
+        solid.laid = LaidSolid()
+        #expect(abs(try gap(scene(asCard: false))) < 0.003)
+        #expect(abs(try gap(scene(asCard: true))) < 0.003)
     }
 }

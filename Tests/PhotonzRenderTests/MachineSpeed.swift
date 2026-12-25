@@ -161,6 +161,14 @@ enum MachineSpeed {
         gates(mode: ProcessInfo.processInfo.environment["PHOTONZ_PERF_GATE"])
     }
 
+    /// How many rounds a stopwatch takes: all it asked for where its reading
+    /// is judged, and two where it is only printed. On GitHub's virtual
+    /// graphics chip a round costs 7 to 125 times what it does here, and full
+    /// rounds nothing judged ran a slice past its 30 minutes (2026-12-25).
+    static func rounds(_ asked: Int, gating: Bool = isGating) -> Int {
+        gating ? asked : min(asked, 2)
+    }
+
     // MARK: The yardsticks
 
     enum Yardstick: String {
@@ -539,6 +547,7 @@ enum MachineSpeed {
     static func measureInterleaved(yardstick: Yardstick = .filterGraph, rounds: Int = 15,
                                    alsoCPU: Bool = false,
                                    subject: () -> Void) -> Interleaved {
+        let rounds = Self.rounds(rounds)
         let reference = round(for: yardstick)
         let cpu = alsoCPU ? cpuRound() : nil
         // Warm both, so neither pays for a pipeline the other gets for free.

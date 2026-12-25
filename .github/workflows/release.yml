@@ -31,18 +31,18 @@ permissions:
   contents: write
 
 jobs:
-  # The tests, as three slices on three runners at once, as in ci.yml
+  # The tests, as four slices on four runners at once, as in ci.yml
   # (Scripts/test.sh --shard). One runner took 53 minutes of v0.19.0's run
   # one test at a time, and timed out at 65 on the next (2026-10-26).
   test:
-    name: Test slice ${{ matrix.slice }} of 3
+    name: Test slice ${{ matrix.slice }} of 4
     if: ${{ !inputs.skip_tests }}
     runs-on: macos-26
     timeout-minutes: 90
     strategy:
       fail-fast: true
       matrix:
-        slice: [1, 2, 3]
+        slice: [1, 2, 3, 4]
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
       # Collect the render timings, never gate on them. v0.15.0 failed to
@@ -94,7 +94,9 @@ jobs:
       # ci.yml's Run tests.
       - name: Run tests
         timeout-minutes: 30
-        run: Scripts/test.sh --shard ${{ matrix.slice }}/3
+        env:
+          PHOTONZ_TEST_QUIET_LIMIT: 600  # as in ci.yml
+        run: Scripts/test.sh --shard ${{ matrix.slice }}/4
 
   # Builds, signs, notarizes and packages the DMG while the tests run; the
   # release is published only once both are through (publish, below).
