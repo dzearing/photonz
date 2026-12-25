@@ -191,7 +191,15 @@ public final class LightTransport {
     static let smoothingPasses = 4
     private let blank: MTLTexture
     private var fieldCache: [String: TextField] = [:]
-    private var pictureCache: [ObjectIdentifier: MTLTexture] = [:]
+    /// A picture's texture, good only while that picture is still there: the
+    /// key is where it sits in memory, and once it is let go the next picture
+    /// made often sits in the same place. Kept by the key alone, a pane was
+    /// drawn in front of another document's wall (2026-12-25).
+    private struct KeptPicture {
+        weak var source: CGImage?
+        let texture: MTLTexture
+    }
+    private var pictureCache: [ObjectIdentifier: KeptPicture] = [:]
 
     /// `meshesInSoftware` walks meshes through a tree of boxes in the shader
     /// rather than the graphics chip's own ray tracing; nil does that only
@@ -688,7 +696,7 @@ public final class LightTransport {
     /// The most meshes kept on the graphics chip.
     static let mostLocalMeshes = 6
 
-    private func localMesh(_ mesh: LitMesh, name: String) -> LocalMesh? {
+    func localMesh(_ mesh: LitMesh, name: String) -> LocalMesh? {
         // The last corner too: a sheet laid on a face moves with what it
         // carries while the solid's own triangles stay where they were.
         let key = LocalMeshKey(name: name, triangles: mesh.triangleCount, extent: mesh.extent,
@@ -851,7 +859,12 @@ public final class LightTransport {
         let order: [UInt32]
         /// Three corners a triangle, in the mesh's own frame, unscaled.
         let corners: [SIMD4<Float>]
+        /// The triangles it was made from: a tree is theirs only while they
+        /// are there (`KeptPicture`).
+        weak var source: MTLBuffer?
     }
+    /// A mesh's triangles the soft library was made from, while they are there.
+    private struct KeptBuffer { weak var buffer: MTLBuffer? }
     /// The meshes' trees side by side in three buffers, and each one's place
     /// in the room this frame: the shader turns a ray into each mesh's own
     /// frame and walks its tree there.
@@ -865,15 +878,15 @@ public final class LightTransport {
         let instances: MTLBuffer
     }
     private var softTrees: [ObjectIdentifier: SoftTree] = [:]
-    private var lastSoftLibrary: (key: [ObjectIdentifier], nodes: MTLBuffer, order: MTLBuffer, corners: MTLBuffer,
+    private var lastSoftLibrary: (made: [KeptBuffer], nodes: MTLBuffer, order: MTLBuffer, corners: MTLBuffer,
                                   nodeBases: [UInt32])?
 
-    private func softTree(_ local: LocalMesh, mesh: LitMesh) -> SoftTree? {
+    func softTree(_ local: LocalMesh, mesh: LitMesh) -> SoftTree? {
         let id = ObjectIdentifier(local.buffer)
-        if let hit = softTrees[id] { return hit }
+        if let hit = softTrees[id], hit.source === local.buffer { return hit }
         guard let tree = LitMeshBVH(corners: mesh.positions) else { return nil }
         let made = SoftTree(nodes: tree.packed, order: tree.order,
-                            corners: mesh.positions.map { SIMD4($0, 0) })
+                            corners: mesh.positions.map { SIMD4($0, 0) }, source: local.buffer)
         if softTrees.count >= Self.mostLocalMeshes { softTrees.removeAll() }
         softTrees[id] = made
         return made
@@ -885,9 +898,9 @@ public final class LightTransport {
             guard let mesh = local.source, let tree = softTree(local, mesh: mesh) else { return nil }
             trees.append(tree)
         }
-        let key = places.map { ObjectIdentifier($0.0.buffer) }
         let library: (nodes: MTLBuffer, order: MTLBuffer, corners: MTLBuffer, nodeBases: [UInt32])
-        if let last = lastSoftLibrary, last.key == key {
+        if let last = lastSoftLibrary, last.made.count == places.count,
+           zip(last.made, places).allSatisfy({ $0.buffer === $1.0.buffer }) {
             library = (last.nodes, last.order, last.corners, last.nodeBases)
         } else {
             var nodes: [SIMD4<Float>] = [], order: [UInt32] = [], corners: [SIMD4<Float>] = []
@@ -904,7 +917,7 @@ public final class LightTransport {
                 }
             }
             guard let nb = buffer(nodes), let ob = buffer(order), let cb = buffer(corners) else { return nil }
-            lastSoftLibrary = (key, nb, ob, cb, bases)
+            lastSoftLibrary = (places.map { KeptBuffer(buffer: $0.0.buffer) }, nb, ob, cb, bases)
             library = (nb, ob, cb, bases)
         }
         // Instances: where each mesh's triangles start (the same numbering as
@@ -1144,9 +1157,9 @@ public final class LightTransport {
         return made
     }
 
-    private func pictureTexture(_ image: CGImage) -> MTLTexture? {
+    func pictureTexture(_ image: CGImage) -> MTLTexture? {
         let key = ObjectIdentifier(image)
-        if let hit = pictureCache[key] { return hit }
+        if let hit = pictureCache[key], hit.source === image { return hit.texture }
         let w = image.width, h = image.height
         guard w > 0, h > 0 else { return nil }
         var bytes = [UInt8](repeating: 0, count: w * h * 4)
@@ -1168,8 +1181,9 @@ public final class LightTransport {
                 tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: base, bytesPerRow: w * 4)
             }
         }
+        pictureCache = pictureCache.filter { $0.value.source != nil }
         if pictureCache.count > 8 { pictureCache.removeAll() }
-        pictureCache[key] = tex
+        pictureCache[key] = KeptPicture(source: image, texture: tex)
         return tex
     }
 
