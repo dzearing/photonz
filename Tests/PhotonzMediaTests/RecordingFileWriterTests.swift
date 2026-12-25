@@ -79,14 +79,16 @@ struct RecordingFileWriterTests {
         let start = 81_234.5
         for (index, buffer) in frames.enumerated() {
             let at = start + Double(index) / 30
-            var tries = 0
+            // By the clock, not a count: 200 tries were about a second, and
+            // GitHub's encoder, shared by the rest of the run, was once busy
+            // for longer (run 48968111769).
+            let asked = ContinuousClock.now
             while !writer.append(picture: try sample(buffer, at: at)) {
                 if let failure = writer.failure {
                     Issue.record("frame \(index) of \(frames.count): \(writer.frameCounts) \(failure)")
                     throw failure
                 }
-                tries += 1
-                try #require(tries < 200, "the encoder never took frame \(index)")
+                try #require(ContinuousClock.now - asked < .seconds(60), "the encoder never took frame \(index)")
                 try await Task.sleep(for: .milliseconds(5))
             }
             if sound { writer.append(sound: try tone(at: at, seconds: 1.0 / 30)) }
