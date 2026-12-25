@@ -27346,3 +27346,14 @@
 {"t":"2026-12-25T09:36:21.216Z","ev":"task_note","id":"the-line-a-modelling-tool-is-about-to-draw-is-ea"}
 {"t":"2026-12-25T09:36:21.293Z","ev":"task_note","id":"find-out-what-stops-the-modelling-view-for-a-ten"}
 {"t":"2026-12-25T09:37:12.838Z","ev":"task_done","id":"the-line-a-modelling-tool-is-about-to-draw-is-ea","from":"in_progress","note":"Shipped in 015583d89: every modelling tool's preview is a white line on a dark edging, one width on screen (Sources/PhotonzCore/ModelerPreviewMarks.swift), its size clear of it. Worst stretch on the picked blue face 1.12 to 6.28 to 1, lowest of 22 photographed cases 4.49. 119.7 fps dragging before and after. Full suite and the modelling walks green."}
+{"t":"2026-12-25T09:37:39.781Z","ev":"task_started","id":"picking-a-modelling-tool-shows-its-options-besid","title":"Picking a modelling tool shows its options beside the tool bar, starting with Offset's corners and distance","priority":"p1-high"}
+{"t":"2026-12-25T09:40:07.082Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
+{"t":"2026-12-25T09:40:07.156Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
+{"t":"2026-12-25T09:40:07.231Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T10:10:19.183Z","ev":"task_note","id":"the-modelling-mock-plans-the-car-toolset-before"}
+{"t":"2026-12-25T10:10:19.266Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
+{"t":"2026-12-25T11:02:23.712Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
+{"t":"2026-12-25T11:41:08.208Z","ev":"task_walks","id":"picking-a-modelling-tool-shows-its-options-besid","walks":["modeler-offset-walk","modeler-bevel-walk","modeler-follow-path-by-hand-walk","modeler-house-walk"]}
+{"t":"2026-12-25T11:41:08.287Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
+{"t":"2026-12-25T11:41:08.365Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
+{"t":"2026-12-25T11:41:36.418Z","ev":"task_done","id":"picking-a-modelling-tool-shows-its-options-besid","from":"in_progress","note":"Shipped in bdb88f12c on main. Picking Offset, Bevel, Helix or Follow Path shows its options in a capsule over the tool bar and in Properties; a strip across the top when a face fills the view. Offset's corner radius is its own number, held to the largest that fits; agents set it with radius in model_solid. Verified: full Scripts/test.sh green, 6 hand-driven walks and 6 repo modelling walks on the release probe, 0 overlap with the picked face in the sweep test, 55 controls with Select in hand before and after, eval soap-dish passes re-scored from its one recorded run. Not verified: Option taps in system shortcuts on a real keyboard (tests only); GitHub CI, which was already red. Audit: queue/audits/2026-12-25-picking-a-modelling-tool-shows-its-options.json"}
