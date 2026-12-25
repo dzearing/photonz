@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "blocked",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.487Z",
-  "updated": "2026-12-25T21:21:55.929Z",
+  "updated": "2026-12-25T22:53:55.760Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From git stash 0aa10635a0db, checked by the digest 2026-12-24: git apply --check passes on 3eb00ab35. What the runner had seen before it was cut off (queue/loop.log, before 12:05): the picture is byte for byte the same, graphics passes went from about 950 ms in one piece to strips of about 24 ms (LightTransport.stripRows), the walk passed 5 of 5 on the release build, and the full tests had one failure, a stopwatch on blueprints in the orbit view that this does not touch; it was running those again when it stopped. The audit queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json is on disk but not committed, and already describes these fixes as done.",
@@ -46,13 +46,35 @@
     {
       "t": "2026-12-25T21:21:55.928Z",
       "note": "runner failed (exit 1, attempt 1): API Error: No response from API (waited 3m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
+    },
+    {
+      "t": "2026-12-25T21:22:29.178Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T21:37:51.020Z",
+      "note": "runner failed (exit 1, attempt 2): API Error: No response from API (waited 3m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
+    },
+    {
+      "t": "2026-12-25T21:39:52.528Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T22:53:54.724Z",
+      "note": "parked after 3 runner failures in a row; last error: API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
+    },
+    {
+      "t": "2026-12-25T22:53:55.759Z",
+      "note": "ran out of turn with 9 file(s) still changed: Sources/Photonz/EditorState+VideoExport.swift, Sources/Photonz/InspectorPanel.swift, Sources/Photonz/VideoExportDialog.swift, Sources/PhotonzCore/DaylightDocument.swift, Sources/PhotonzRender/LightTransport.swift, Sources/PhotonzRender/LightTransportShaders.swift, Tests/PhotonzCoreTests/DaylightDocumentTests.swift, Tests/PhotonzRenderTests/DaylightRenderTests.swift, docs/design/rendering.md. Put aside so the next task started clean; restore with `git stash apply 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f` before carrying on."
     }
   ],
-  "started": "2026-12-25T20:59:38.038Z",
-  "failures": 1,
+  "started": "2026-12-25T21:39:52.527Z",
+  "failures": 3,
   "lastError": {
-    "at": "2026-12-25T21:21:55.927Z",
+    "at": "2026-12-25T22:53:54.723Z",
     "exit": 1,
-    "message": "API Error: No response from API (waited 3m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
-  }
+    "message": "API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
+  },
+  "parked": true,
+  "parkReason": "parked after 3 runner failures in a row; last error: API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
 }
