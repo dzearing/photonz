@@ -58,6 +58,9 @@ struct ModelingView: View {
                 viewport(view.active, four: false)
             }
         }
+        // Options with nowhere clear to float stand in a strip over the view.
+        .padding(.top, showsStrip ? ModelerOptionsPlace.stripHeight : 0)
+        .overlay(alignment: .topLeading) { ModelerToolOptions(controller: controller) }
         .overlay(alignment: .bottom) {
             VStack(spacing: 10) {
                 if let notice = controller.notice {
@@ -68,10 +71,12 @@ struct ModelingView: View {
                         .glassEffect(.regular, in: .capsule)
                         .transition(.opacity)
                         .playtestControl("Modeler notice", detail: notice)
+                        // Over the options when they stand over the bar.
+                        .padding(.bottom, floatsOverBar ? ModelerToolOptions.height + 10 : 0)
                 }
                 toolBar
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, Self.barFoot)
             .animation(.easeOut(duration: 0.18), value: controller.notice)
         }
         // An undo or redo from the menu changes the document under the view.
@@ -243,6 +248,11 @@ struct ModelingView: View {
         }
     }
 
+    private var showsStrip: Bool { !controller.session.options.isEmpty && controller.optionsPlace == .strip }
+    private var floatsOverBar: Bool { !controller.session.options.isEmpty && controller.optionsPlace == .overBar }
+
+    /// The bar's air under it.
+    static let barFoot: CGFloat = 16
     static var barHeight: CGFloat { max(Experiments.shared.toolBar.height, 38) }
 
     /// Stepping in from a picture whose bar was up: the glass starts at that

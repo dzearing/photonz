@@ -269,7 +269,12 @@ enum Combo {
             }
             return .transformSolid(.id(id), .scale(centre: c, factors: pick([Vec3(1.5, 1, 1), Vec3(0.5, 0.5, 0.5), Vec3(1, 2, 1)])))
         case .offset:
-            return .offset(.id(id), by: -f.clearance * pick([0.3, 0.5, 0.8]), round: pick([false, true]))
+            // Rounded by the distance, by a radius of its own that fits, or by
+            // one that has to be held: told apart by the face, not by another
+            // number drawn, so every seed still makes the solids it always did
+            // up to here.
+            let by = -f.clearance * pick([0.3, 0.5, 0.8]), round = pick([false, true])
+            return .offset(.id(id), by: by, round: round, radius: round ? [nil, 0.15, 5][id % 3].map { $0 * f.clearance } : nil)
         case .followPath:
             let path = ModelerSweepPath(start: c, segments: [.line(to: c + n * pick([0.3, 0.6]))])
             return .followFace(.id(id), along: .given(path), hold: .follow, capped: true, into: .none)

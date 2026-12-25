@@ -180,6 +180,12 @@ enum AgentModelWork {
         var body: ModelerBody
         var part: UUID?
         let before = editor.document
+        // What the steps are run on: the part or the loose solid named, or nothing yet.
+        let worked: ModelerBody = target.flatMap { document.layer(id: $0) }.flatMap { layer in
+            guard let said = call.part else { return editor.modeledBody(of: layer) }
+            let tree = layer.model?.modeled?.partTree
+            return (UUID(uuidString: said).flatMap { tree?.node($0) } ?? tree?.node(named: said)).flatMap { editor.partBody($0) }
+        } ?? ModelerBody()
         do {
             if let plant = call.plant {
                 (id, part, body) = try editor.modelPlant(target, part: call.part, group: call.group, plant: plant,
@@ -216,6 +222,7 @@ enum AgentModelWork {
             throw Failure("model_solid: \(failure.words) Nothing was changed.")
         }
         guard let layer = editor.document?.layer(id: id) else { throw Failure("model_solid: the layer went away.") }
+        let held = worked.heldCorners(call.steps)
         let tree = layer.model?.modeled?.partTree ?? ModelerPartTree()
         return .json(Modeled(layer: id.uuidString, name: layer.name,
                              frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
@@ -223,7 +230,8 @@ enum AgentModelWork {
                                                            height: Double(layer.frame.height)),
                              part: part.flatMap { tree.node($0)?.name },
                              body: ModelerRead(body),
-                             parts: tree.isEmpty ? nil : PartRead.list(tree, editor: editor)))
+                             parts: tree.isEmpty ? nil : PartRead.list(tree, editor: editor),
+                             held: held.isEmpty ? nil : held))
     }
 
     /// A model's parts as an agent reads them: name, the group round it,
@@ -362,6 +370,8 @@ enum AgentModelWork {
         var part: String?
         var body: ModelerRead
         var parts: [PartRead]?
+        /// Offsets whose corners were asked for rounder than fit.
+        var held: [String]?
     }
 
     private struct Solid: Encodable {

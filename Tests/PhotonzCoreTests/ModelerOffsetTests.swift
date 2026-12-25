@@ -264,7 +264,7 @@ struct ModelerOffsetTests {
         #expect(s.roundsCorners)
         #expect((s.draft?.outline.count ?? 0) > sharp)
         let steps = s.press(Self.ray(0.75, 0), at: Self.at)
-        guard case .offset(_, let d, true)? = steps?.first else {
+        guard case .offset(_, let d, true, _)? = steps?.first else {
             Issue.record("not a rounded offset: \(String(describing: steps))")
             return
         }
@@ -286,7 +286,7 @@ struct ModelerOffsetTests {
         s.replaceBody(body)
         let inset = try #require(made.last)
         let again = s.doubleClick(Self.ray(0, 0), at: Self.at)
-        guard case .offset(.id(inset), let d, false)? = again?.first, again?.count == 1 else {
+        guard case .offset(.id(inset), let d, false, _)? = again?.first, again?.count == 1 else {
             Issue.record("not the last offset again: \(String(describing: again))")
             return
         }

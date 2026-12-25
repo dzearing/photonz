@@ -111,6 +111,20 @@
    view is a second way of working on the same document. Each frame below is a
    strip of the real window: a .cnv holding the floating .tbar, the title bar's
    chip, a Layers row. */
+/* Tool options: the settings of the tool in hand, the one capsule over the bar
+   (UX-PATTERNS D15, the placement contract's Tool options row). */
+#modeler .md-opt{position:absolute;left:50%;bottom:calc(var(--s4) + 50px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:16px;
+  min-height:38px;padding:7px 16px;border-radius:21px;border:1px solid var(--edge-lo);background:var(--glass-chrome);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  box-shadow:inset 0 1px 0 var(--edge-hi),var(--lg-shadow);font-size:11px;white-space:nowrap;box-sizing:border-box}
+#modeler .md-opt .md-of{display:inline-flex;align-items:center;gap:8px;color:var(--dim)}
+#modeler .md-opt .stepper.sm{width:78px}
+#modeler .md-opt .md-most{color:var(--ink)}
+/* No clear spot left: a strip of its own across the top, and the view below it. */
+#modeler .md-opt.md-strip{left:0;right:0;top:0;bottom:auto;transform:none;justify-content:center;border-radius:0;border-width:0 0 1px;box-shadow:none;height:38px}
+#modeler .md-vps.md-below{top:38px}
+#modeler .md-opts{display:grid;grid-template-columns:150px 1fr;gap:var(--s3);align-items:center;margin:var(--s3) 0 var(--s5)}
+#modeler .md-opts .md-opt{position:static;transform:none;justify-self:start}
+#modeler .md-opts .md-ol{font-size:12px;font-weight:600}
 #modeler .md-doors{display:grid;grid-template-columns:1fr;gap:var(--s3);margin:var(--s3) 0 var(--s5)}
 #modeler .md-door{display:grid;grid-template-columns:150px 1fr;gap:var(--s3);align-items:center}
 #modeler .md-door .md-dl{font-size:11px;color:var(--dim);line-height:1.35}
@@ -231,6 +245,8 @@
       <button data-md-state="first">First open</button>
       <button data-md-state="sky">Rendered, Sun and Sky</button>
       <button data-md-state="lamp">A lamp picked</button>
+      <button data-md-state="offset">Offset in hand</button>
+      <button data-md-state="offsetfull">Offset, a face filling the view</button>
     </span>
   </div>
 
@@ -253,6 +269,7 @@
             <button class="tool" title="Move (M)"><i class="ic sm ic-move"></i></button>
             <button class="tool" title="Rotate (Q)"><i class="ic sm ic-rotate-right"></i></button>
             <button class="tool" title="Scale (S)"><i class="ic sm ic-scale"></i></button>
+            <button class="tool" title="Offset (F)" data-md-tool="offset"><i class="ic sm ic-marquee-rect"></i></button>
             <span class="tsep"></span>
             <button class="tool" title="Sculpt (K)"><i class="ic sm ic-brush"></i></button>
             <span class="tsep"></span>
@@ -279,6 +296,15 @@
     </div>
   </div>
 
+
+  <div class="md-h3" id="mdToolOptions">Tool options: what the tool in hand can do, shown the moment you pick it</div>
+  <div class="caption">
+    <div class="c"><div class="lab">One place</div><p>A tool with something to set shows it in one capsule over the tool bar, the same capsule the picture tools have, before anything is clicked. A tool with nothing to set shows nothing, and the bar never changes width. The same settings are in <b>Properties</b> while the tool is in hand.</p></div>
+    <div class="c"><div class="lab g2">Live</div><p>Every change shows on the copy being drawn at once. On the way to the capsule the copy waits where the pointer last rested. A distance typed there holds until the click that lands it; a distance typed on the model still works.</p></div>
+    <div class="c"><div class="lab g2">Its own radius</div><p><b>Radius</b> shows only with <b>Round</b>. It follows the distance until one is set, then it is its own number, kept for the next copy. One too big for the shape is held to the largest that fits, and <b>Largest</b> says so. Clear the box and it follows the distance again.</p></div>
+    <div class="c"><div class="lab g2">Never over your work</div><p>The capsule keeps clear of the face or edge in hand: over the bar, else beside it, else at the top. When the face fills the whole view it takes a strip across the top, and the view starts below it.</p></div>
+  </div>
+  <div class="md-opts" id="mdOptGallery"></div>
 
   <div class="md-h3">Getting in and out: how 3D sits with 2D</div>
   <div class="caption">
@@ -674,7 +700,7 @@
     const pr = v => cam.persp ? [v[0]/v[2], v[1]/v[2]] : [v[0], v[1]];
     const xs = all.map(v=>pr(v)[0]), ys = all.map(v=>pr(v)[1]);
     const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-    const availW = Wpx*0.62, availH = (Hpx-headerH-footer)*0.62;
+    const fill = opts.fill || 0.62, availW = Wpx*fill, availH = (Hpx-headerH-footer)*fill;
     const S = Math.min(availW/(maxx-minx), availH/(maxy-miny));
     const cx = Wpx/2 - S*(minx+maxx)/2, cy = headerH + (Hpx-headerH-footer)/2 + S*(miny+maxy)/2;
     const proj = p => { const v = toView(cam, p); if (cam.persp && v[2] < 0.5) return null; const q = pr(v); return [cx + S*q[0], cy - S*q[1]]; };
@@ -785,6 +811,17 @@
       return [P(x,k,z),P(x,D-k,z)];
     }
 
+    if (opts.copy) {
+      // the copy Offset is drawing, inside the front wall, its corners round
+      const d = opts.copy.d, q = opts.copy.r, x0 = d, x1 = W - d, z0 = d, z1 = H - d, run = [];
+      for (const [cx2, cz, a0] of [[x1-q,z1-q,0],[x0+q,z1-q,90],[x0+q,z0+q,180],[x1-q,z0+q,270]])
+        for (let a = 0; a <= 90; a += 10) { const t = (a0+a)*Math.PI/180; run.push(P(cx2+q*Math.cos(t),0,cz+q*Math.sin(t))); }
+      el('polygon', {points: ptsAttr(run), fill: 'none', stroke: '#16181d', 'stroke-width': 4.5, 'stroke-linejoin': 'round'});
+      el('polygon', {points: ptsAttr(run), fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round'});
+      const at = proj(P(x1 - q, 0, z0));
+      el('rect', {x: at[0]-34, y: at[1]-32, width: 68, height: 20, rx: 10, fill: '#f0412e'});
+      el('text', {x: at[0], y: at[1]-18, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12, 'font-weight': 600}).textContent = opts.copy.d + ' m in';
+    }
     if (opts.pickEdge) {
       const A = proj(ridge[0]), B = proj(ridge[1]);
       el('line', {x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#0a84ff','stroke-width':3,'stroke-linecap':'round'});
@@ -957,7 +994,38 @@
   const acts = (...names) => `<div class="md-acts">${names.map(n => `<button class="btn sm">${n}</button>`).join('')}</div>`;
   /* A folded section: its name and a twist, nothing of what is in it. Finish opens by itself once one is set. */
   const fold = (name) => `<div class="section"><button class="md-fold" aria-expanded="false">${name}<i class="ic xs ic-chevron-down" style="transform:rotate(-90deg)"></i></button></div>`;
+  /* The settings of the tool in hand, in the capsule and in Properties. */
+  const seg = (name, on, ...all) => `<span class="seg sm" role="radiogroup" aria-label="${name}">${all.map(a => `<button class="${a === on ? 'on' : ''}">${a}</button>`).join('')}</span>`;
+  const step = (v, unit, name) => `<span class="stepper sm"><input value="${v}" aria-label="${name}">${unit ? `<span class="u">${unit}</span>` : ''}</span>`;
+  const TOOL_OPTIONS = {
+    offset:  [['Corners', seg('Corners', 'Sharp', 'Sharp', 'Round')], ['Distance', step('0.2', 'm', 'Distance')]],
+    round:   [['Corners', seg('Corners', 'Round', 'Sharp', 'Round')], ['Radius', step('0.35', 'm', 'Radius')], ['Distance', step('0.2', 'm', 'Distance')]],
+    largest: [['Corners', seg('Corners', 'Round', 'Sharp', 'Round')], ['Radius', step('1.1', 'm', 'Radius') + '<span class="md-most">Largest</span>'], ['Distance', step('0.2', 'm', 'Distance')]],
+    bevelR:  [['Shape', seg('Shape', 'Round', 'Round', 'Bevel')], ['Size', step('80', 'mm', 'Size')]],
+    bevelB:  [['Shape', seg('Shape', 'Bevel', 'Round', 'Bevel')], ['Size', step('80', 'mm', 'Size')], ['Steps', step('3', '', 'Steps')], ['Profile', step('50', '%', 'Profile')]],
+    helix:   [['Turns', step('2', '', 'Turns')], ['Winds', seg('Winds', 'Right', 'Left', 'Right')]],
+    follow:  [['Hold', seg('Hold', 'Level', 'Level', 'Turn')]],
+  };
+  const optRow = key => TOOL_OPTIONS[key].map(([l, c]) => `<span class="md-of">${l}${c}</span>`).join('');
+  const optCapsule = (key, strip) => { const d = document.createElement('div'); d.className = 'md-opt' + (strip ? ' md-strip' : ''); d.innerHTML = optRow(key); return d; };
+  const optGallery = document.getElementById('mdOptGallery');
+  if (optGallery) optGallery.innerHTML = [['offset', 'Offset'], ['round', 'Offset, Round'], ['largest', 'A radius too big'], ['bevelR', 'Bevel, Round'], ['bevelB', 'Bevel, Bevel'], ['helix', 'Helix'], ['follow', 'Follow Path']]
+    .map(([k, t]) => `<span class="md-ol">${t}</span><div class="md-opt">${optRow(k)}</div>`).join('');
+
   const PANELS = {
+    offsetting: { kind: 'Face', html:
+      `<div class="section"><div class="sec-h">Offset</div>
+        ${row('Corners', seg('Corners', 'Round', 'Sharp', 'Round'))}
+        ${row('Radius', num('0.35', 'm', 'Radius'))}
+        ${row('Distance', num('0.2', 'm', 'Distance'))}
+      </div>
+      <div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Height', num('2.6', 'm', 'Height'))}
+        ${row('Area', ro('13 m²'))}
+        ${acts('Push Pull', 'Offset')}
+      </div>
+      ${fold('Finish')}` },
     face: { kind: 'Face', html:
       `<div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
         ${row('Width', num('5', 'm', 'Width'))}
@@ -1233,6 +1301,8 @@
       { view: 'iso', persp: true, mode: 'shaded' } ] },
     sky:    { quad: false, pick: 'sky', vps: [{ view: 'iso', persp: true, mode: 'lit' }] },
     lamp:   { quad: false, pick: 'lamp', vps: [{ view: 'iso', persp: true, mode: 'lit' }] },
+    offset: { quad: false, pick: 'offsetting', tool: 'offset', options: 'round', vps: [{ view: 'iso', persp: true, mode: 'shaded', pickFace: 'front', copy: { d: 0.2, r: 0.35 } }] },
+    offsetfull: { quad: false, pick: 'offsetting', tool: 'offset', options: 'round', strip: true, vps: [{ view: 'front', persp: false, mode: 'shaded', pickFace: 'front', fill: 1.7, copy: { d: 0.2, r: 0.35 } }] },
     first:  { quad: false, pick: 'none', navCard: true, vps: [{ view: 'iso', persp: true, mode: 'shaded' }] },
   };
   let state = null, stateKey = 'shaded';
@@ -1267,6 +1337,12 @@
     requestAnimationFrame(() => {
       vpsEl.querySelectorAll(':scope > .md-vp').forEach((vp, i) => { const svg = vp.querySelector(':scope > svg'); if (svg) draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])); });
     });
+    const cv = vpsEl.parentElement;
+    cv.querySelectorAll(':scope > .md-opt').forEach(n => n.remove());
+    document.getElementById('mdCnv').querySelectorAll(':scope > .md-opt').forEach(n => n.remove());
+    vpsEl.classList.toggle('md-below', !!state.strip);
+    if (state.options) (state.strip ? cv : document.getElementById('mdCnv')).appendChild(optCapsule(state.options, state.strip));
+    document.querySelectorAll('#mdCnv .tbar .tool').forEach(b => b.classList.toggle('on', state.tool ? b.dataset.mdTool === state.tool : b.title.startsWith('Select')));
     const p = PANELS[state.pick];
     kindEl.textContent = p.kind;
     props.innerHTML = p.html;

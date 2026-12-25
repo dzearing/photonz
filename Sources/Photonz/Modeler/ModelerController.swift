@@ -783,23 +783,26 @@ final class ModelerController {
         change { $0.setShift(down) }
     }
 
+    /// Where the tool's options stand (`ModelerController+Options.swift`).
+    var optionsPlace = ModelerOptionsPlace.overBar
+    /// The shape as the pointer last rested, and when it last moved.
+    @ObservationIgnored var rested: ModelerDraft?
+    @ObservationIgnored var pointerMovedAt: TimeInterval = 0
     /// Option tapped with Offset in hand rounds its corners, or makes them
     /// sharp again (SketchUp's tools toggle on a modifier tap the same way).
+    @ObservationIgnored var optionTap = ModelerOptionTap()
+    @ObservationIgnored var optionWasDown = false
+    @ObservationIgnored var pressesAtOption: [UInt32] = []
     @ObservationIgnored private var optionDown = false
 
     func option(_ down: Bool) {
         guard down != optionDown else { return }
         optionDown = down
-        if down, session.tool == .offset { toggleRoundCorners() }
-        if down, session.tool == .bevel { toggleBevelShape() }
         // Move and Rotate copy with Option held; the preview shows which.
         if down, [.move, .rotate].contains(session.tool) {
             change { $0.toggleCopying() }
             say(session.copyFace ? "Copy" : "Move")
         }
-        // Follow Path: level hold (a handrail stays upright) or turning
-        // with the path (a banked tube).
-        if down, session.tool == .followPath { toggleSweepHold() }
     }
 
     /// Model ▸ Shape ▸ Keep Level, and Option with Follow Path in hand.
@@ -1134,6 +1137,7 @@ final class ModelerController {
     /// view's (so no picture tool's letter fires under it); a key with
     /// Command goes on to the menus (Undo, Save).
     func keyDown(_ event: NSEvent) -> Bool {
+        optionTap.spoil()
         // An open chooser has its keys before the view has them.
         if sculpting.chooser.took(event) || sculpting.gallery.took(event) { return true }
         if sculpting.keyWhileSetting(event) { return true }

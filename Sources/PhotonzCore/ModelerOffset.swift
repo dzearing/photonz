@@ -27,11 +27,14 @@ extension ModelerBody {
     /// outline that is copied, outward only (away from the hole, into the
     /// face): a frame round a window cut through a wall. The frame is
     /// returned, the hole inside it.
+    ///
+    /// Rounded corners take `radius`, or `distance` when it is nil; one there
+    /// is no room for is held to the largest that fits (`offsetCorner`).
     @discardableResult
-    public mutating func offset(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool = false) throws -> Int {
+    public mutating func offset(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool = false, radius: Double? = nil) throws -> Int {
         let saved = self
         do {
-            let id = try offsetUnchecked(faceID, hole: hole, by: distance, round: round)
+            let id = try offsetUnchecked(faceID, hole: hole, by: distance, round: round, radius: radius)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return id
         } catch {
@@ -45,12 +48,19 @@ extension ModelerBody {
     /// chosen; nil when it cannot be drawn.
     /// `soft` is the body's rounds as built, when the caller has them: a
     /// pointer moving asks this every frame.
-    public func offsetOutline(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool, soft: ModelerSoftened? = nil) -> [Vec3]? {
+    public func offsetOutline(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool, radius: Double? = nil, soft: ModelerSoftened? = nil) -> [Vec3]? {
+        offsetCopy(faceID, hole: hole, by: distance, round: round, radius: radius, soft: soft)?.outline
+    }
+
+    /// `offsetOutline`, and the radius its corners came out with (nil when
+    /// they are sharp, or there are none).
+    public func offsetCopy(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool, radius: Double? = nil,
+                           soft: ModelerSoftened? = nil) -> (outline: [Vec3], corner: ModelerOffsetCorner?)? {
         guard let (sides, plane) = seenSides(faceID, hole: hole, soft: soft),
-              let path = try? OffsetPath(sides, plane: plane, by: distance, round: round) else { return nil }
+              let path = try? OffsetPath(sides, plane: plane, by: distance, round: round, radius: radius) else { return nil }
         let pts = path.samples(detail: .standard)
         guard let first = pts.first else { return nil }
-        return pts + [first]
+        return (pts + [first], path.corner)
     }
 
     /// Signed distance from `p` (on the face's plane) to the outline the face
@@ -95,7 +105,7 @@ extension ModelerBody {
         return hypot(q.0 - (a.0 + dx * t), q.1 - (a.1 + dy * t))
     }
 
-    private mutating func offsetUnchecked(_ faceID: Int, hole: Int, by distance: Double, round: Bool) throws -> Int {
+    private mutating func offsetUnchecked(_ faceID: Int, hole: Int, by distance: Double, round: Bool, radius: Double?) throws -> Int {
         guard let f = faces[faceID] else { throw ModelerError.noSuchFace }
         guard case .plane(let plane) = f.surface, let outer = f.loops.first else { throw ModelerError.notAFlatFace }
         guard distance.isFinite, abs(distance) > Self.tolerance * 100 else { throw ModelerError.zeroDistance }
@@ -104,12 +114,12 @@ extension ModelerBody {
             // nothing to draw on.
             guard let (ring, _) = seenSides(faceID, hole: hole) else { throw ModelerError.noSuchFace }
             guard distance > 0 else { throw ModelerError.outsideFace }
-            let path = try OffsetPath(ring, plane: plane, by: distance, round: round)
+            let path = try OffsetPath(ring, plane: plane, by: distance, round: round, radius: radius)
             let samples = path.samples(detail: .coarse)
             return try place(build(path), outline: samples, in: faceID)
         }
         guard let (sides, _) = seenSides(faceID) else { throw ModelerError.notAFlatFace }
-        let path = try OffsetPath(sides, plane: plane, by: distance, round: round)
+        let path = try OffsetPath(sides, plane: plane, by: distance, round: round, radius: radius)
         let samples = path.samples(detail: .coarse)
         if distance < 0 {
             let loop = build(path)
@@ -167,8 +177,46 @@ extension ModelerStep {
     /// An offset whose corners are rounded.
     var roundsCorners: Bool {
         switch self {
-        case .offset(_, _, let round), .offsetHole(_, _, _, let round): round
+        case .offset(_, _, let round, _), .offsetHole(_, _, _, let round, _): round
         default: false
+        }
+    }
+}
+
+// MARK: - Corners held to what fits
+
+extension ModelerBody {
+    /// What to tell an agent of the offsets in `steps`, run on this body, whose
+    /// corners were asked for rounder than fit: which step, and the radius they
+    /// got. Empty when every radius asked for was made.
+    public func heldCorners(_ steps: [ModelerStep]) -> [String] {
+        func inner(_ step: ModelerStep) -> ModelerStep { if case .finish(.made(let made, _)) = step { made } else { step } }
+        guard let final = steps.lastIndex(where: { inner($0).cornerRadius != nil }) else { return [] }
+        var body = self, last: Int?, held: [String] = []
+        for (i, step) in steps[...final].enumerated() {
+            let copy: (outline: [Vec3], corner: ModelerOffsetCorner?)? = switch inner(step) {
+            case .offset(let choice, let d, true, let radius?):
+                (try? body.face(choice, last: last)).flatMap { body.offsetCopy($0, by: d, round: true, radius: radius) }
+            case .offsetHole(let choice, let hole, let d, true, let radius?):
+                (try? body.face(choice, last: last)).flatMap { body.offsetCopy($0, hole: hole, by: d, round: true, radius: radius) }
+            default: nil
+            }
+            if let corner = copy?.corner, corner.isHeld, let asked = inner(step).cornerRadius {
+                held.append(String(format: "step %d: radius %g held to %.4g, the largest that fits", i + 1, asked, corner.radius))
+            }
+            guard let made = try? body.runOne(step, last: last) else { break }
+            last = made
+        }
+        return held
+    }
+}
+
+extension ModelerStep {
+    /// The radius asked for an offset's corners.
+    var cornerRadius: Double? {
+        switch self {
+        case .offset(_, _, true, let radius), .offsetHole(_, _, _, true, let radius): radius
+        default: nil
         }
     }
 }

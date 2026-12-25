@@ -2977,6 +2977,15 @@ changing either moves both. The cost, accepted knowingly: it covers a band
 across the bottom of the picture, which on a screenshot is often where the
 buttons being redlined are.
 
+**The modelling view does the same** (2026-12-25, `modeler.html`, "Tool
+options"): Offset, Bevel, Helix and Follow Path show their options over the
+modelling tool bar the moment they are picked, and in Properties. What is in
+hand there can fill the view, so the capsule never covers the face, edge or grip
+being worked on: it takes the first clear place from over the bar to the other
+corners, and with none it is a strip across the top that the 3D view starts
+under. It grows to the right only, so a choice that shows another box never
+slides out from under the pointer.
+
 **A setting the tool holds is not the same setting a drawn layer holds, and it
 never learns from it.** The Zoom Callout carries how much the NEXT callout
 magnifies, beside its shape; a callout already on the picture carries its own,

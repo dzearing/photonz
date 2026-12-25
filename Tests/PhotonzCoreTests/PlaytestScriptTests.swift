@@ -1617,6 +1617,7 @@ struct PlaytestScriptTests {
         // F8, Show Transform Values, as Photoshop's F8 is its Info panel.
         #expect(PlaytestKey("f8")?.keyCode == 100)
         #expect(PlaytestKey("f8")?.characters == "\u{F70B}")
+        #expect(PlaytestKey("option")?.keyCode == 58)
         #expect(PlaytestKey("return")?.characters == "\r")
         #expect(PlaytestKey("escape")?.keyCode == 53)
         #expect(PlaytestKey("tab")?.keyCode == 48)

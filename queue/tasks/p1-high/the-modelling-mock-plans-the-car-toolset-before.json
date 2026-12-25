@@ -9,7 +9,7 @@
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-25T00:41:15.812Z",
+  "updated": "2026-12-25T10:10:19.182Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -116,6 +116,10 @@
     {
       "t": "2026-12-25T00:41:15.811Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Quality of what already ships: after the bugs, before every feature."
+    },
+    {
+      "t": "2026-12-25T10:10:19.181Z",
+      "note": "Place chosen for a modelling tool's options (picking-a-modelling-tool-shows-its-options-besid): a capsule in the bar's glass over the tool bar, the same rows in Properties, and a strip across the top when a face fills the view; UX-PATTERNS D15 and modeler.html 'Tool options'. New car tools with choices put them there (ModelerOption in PhotonzCore)."
     }
   ]
 }

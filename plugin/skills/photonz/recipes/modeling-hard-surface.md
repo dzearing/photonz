@@ -31,16 +31,16 @@ read `recipes/modeling.md` first.
 
 - `{"pushPull": face, "distance": d}`: positive pulls the face out the way it
   faces, negative pushes it in. A lone face (on the ground or on air) becomes
-  a solid either way: negative pulls it against its facing. `"newFace": true`
+  a solid either way. `"newFace": true`
   leaves the old outline as a seam.
 - To make a face wider or taller, push or pull the face beside it.
 - Pushing a shape drawn on a face in by EXACTLY the solid's thickness there
   cuts a hole right through; less leaves a pocket.
 - `{"offset": face, "distance": -t}` copies the face's outline t inside it (a
-  new inset face, `"last"`), positive outside; `"round": true` rounds its
-  corners; `"hole": n` copies the face's nth hole outward instead (a frame
-  round an opening). t is from the outline
-  as seen.
+  new inset face, `"last"`), positive outside, measured as seen. Corners are
+  sharp; `"round": true` rounds them to t, `"radius": r` to r (too big is
+  cut to fit: read `held`). `"hole": n` copies the nth hole outward (a
+  frame round an opening).
 
 ## Soft edges: round or bevel
 

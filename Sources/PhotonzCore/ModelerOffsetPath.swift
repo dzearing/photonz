@@ -8,11 +8,24 @@ import Foundation
 // sides are run on until they meet, so corners stay sharp; where it makes them
 // cross, or leaves a short side no room, only the parts that are really that
 // far from the outline are kept, and those join up into the copy. Then, when
-// asked, every corner is rounded with an arc of the offset's own radius:
-// outward round a corner that is the arc round the old corner, as a pencil run
-// round the shape at that distance would draw.
+// asked, every corner is rounded with an arc of a radius of its own. Left
+// alone that is the offset's distance: outward round a corner, the arc round the
+// old corner, as a pencil run round the shape at that distance would draw. A
+// radius with no room is held to the largest that fits.
 //
 // A copy that would fall into two pieces, or into none, is refused.
+
+/// The radius an offset's corners were rounded to.
+public struct ModelerOffsetCorner: Hashable, Sendable {
+    public var radius: Double
+    /// The radius asked for had no room: this is the largest that fits.
+    public var isHeld: Bool
+
+    public init(radius: Double, isHeld: Bool) {
+        self.radius = radius
+        self.isHeld = isHeld
+    }
+}
 
 /// An offset outline before it is made of edges.
 struct OffsetPath {
@@ -29,6 +42,8 @@ struct OffsetPath {
 
     var plane: ModelerPlane
     var shape: Shape
+    /// The radius its corners were rounded to; nil with sharp corners, or none.
+    var corner: ModelerOffsetCorner?
 
     /// Points round it, the first not repeated.
     func samples(detail: ModelerDetail) -> [Vec3] {
@@ -64,8 +79,9 @@ extension OffsetPath {
     typealias P = (Double, Double)
 
     /// The copy of `sides` (anticlockwise round the plane's normal) `d` outside
-    /// them, or inside when it is negative.
-    init(_ sides: [ModelerSide], plane: ModelerPlane, by d: Double, round: Bool) throws {
+    /// them, or inside when it is negative. With `round`, corners of `radius`,
+    /// or of the distance when it is nil.
+    init(_ sides: [ModelerSide], plane: ModelerPlane, by d: Double, round: Bool, radius: Double? = nil) throws {
         guard abs(d) > ModelerBody.tolerance * 100 else { throw ModelerError.zeroDistance }
         // A whole circle: a circle.
         if sides.count == 1, case .arc(let c, let r, _, _) = sides[0].curve {
@@ -80,7 +96,22 @@ extension OffsetPath {
             return
         }
         guard ring.count >= 2 else { throw ModelerError.tooFewCorners }
-        if round { ring = try (try? Self.rounded(ring, by: abs(d))) ?? Self.opened(ring, by: abs(d)) }
+        var corner: ModelerOffsetCorner?
+        if round {
+            let asked = max(radius ?? abs(d), 0)
+            // Further and the copy would cross the outline it copies.
+            let limit = Self.clearOfTheOutline(ring, by: d, whole: ring.count == sides.count)
+            if asked <= limit, let made = Self.cornered(ring, by: asked) {
+                corner = ModelerOffsetCorner(radius: asked, isHeld: false)
+                ring = made
+            } else {
+                guard let most = Self.largestCorner(ring, upTo: limit), most < asked, let made = Self.cornered(ring, by: most) else {
+                    throw ModelerError.tooFewCorners
+                }
+                corner = ModelerOffsetCorner(radius: most, isHeld: true)
+                ring = made
+            }
+        }
         self.init(plane: plane, shape: .pieces(ring.map { s in
             let start = plane.point(s.start.0, s.start.1)
             switch s.curve {
@@ -88,7 +119,80 @@ extension OffsetPath {
             case .arc(let c, let r, _, let sweep):
                 return Piece(start: start, curve: .arc(centre: plane.point(c.0, c.1), axis: sweep > 0 ? plane.normal : -plane.normal, radius: r))
             }
-        }))
+        }), corner: corner)
+    }
+
+    /// The outline with its corners rounded to `rho`; nil when there is no
+    /// room for that. Beside an edge drawn in short straight steps, where the
+    /// arc takes up more than the sides next to it, by `opened`.
+    static func cornered(_ ring: [ModelerSide], by rho: Double) -> [ModelerSide]? {
+        guard rho > ModelerBody.tolerance * 1000 else { return ring }
+        if let made = try? rounded(ring, by: rho), !made.isEmpty,
+           !ModelerTriangulate.crossesItself(ModelerBody.ring(made, detail: .coarse)) { return made }
+        guard ring.contains(where: { $0.run != nil }) else { return nil }
+        // Now and then the steps of such an edge line up with the arc and it
+        // cannot be told which side of it they are on; a hair either way can.
+        for near in [1, 0.999, 1.001, 0.99] {
+            if let made = try? opened(ring, by: rho * near) { return made }
+        }
+        return nil
+    }
+
+    /// How far round a corner can go before its arc reaches the outline the
+    /// copy was made from: inside, at a corner that turns in (an L's notch);
+    /// outside, at one that turns out. It keeps a tenth of the distance clear.
+    /// `whole` when every side of the outline has its copy, so the outline's
+    /// own corner is across from each of these; else something may be nearer.
+    static func clearOfTheOutline(_ ring: [ModelerSide], by d: Double, whole: Bool) -> Double {
+        var most = Double.infinity
+        for i in ring.indices {
+            let x = ring[i], y = ring[(i + 1) % ring.count]
+            if let a = x.run, a == y.run { continue }
+            let u = way(x.curve, atEnd: true), v = way(y.curve, atEnd: false), t = turn(u, v)
+            guard t * d > 0 else { continue }
+            let long = 1 / cos(abs(atan2(t, u.0 * v.0 + u.1 * v.1)) / 2)
+            if long - 1 > 1e-9 { most = min(most, abs(d) * max(((whole ? long : 1) - 0.1) / (long - 1), 1)) }
+        }
+        return most
+    }
+
+    /// The largest radius `ring`'s corners can all have, no more than `limit`:
+    /// where the arcs at the two ends of a side meet in its middle. Exact
+    /// between straight sides, else found by halving.
+    static func largestCorner(_ ring: [ModelerSide], upTo limit: Double) -> Double? {
+        let n = ring.count
+        // How far along its sides each corner's arc begins, for a radius of 1.
+        let reach: [Double] = (0..<n).map { i in
+            let x = ring[i], y = ring[(i + 1) % n]
+            if let a = x.run, a == y.run { return 0 }
+            let u = way(x.curve, atEnd: true), v = way(y.curve, atEnd: false)
+            return tan(abs(atan2(turn(u, v), u.0 * v.0 + u.1 * v.1)) / 2)
+        }
+        var bound = limit, length = 0.0
+        for i in 0..<n {
+            let l = ring[i].curve.length(from: 0, to: 1), taken = reach[i] + reach[(i + n - 1) % n]
+            length += l
+            if case .line = ring[i].curve, taken > 1e-9 { bound = min(bound, l / taken) }
+        }
+        // Nothing past it fits between straight sides, so most often it is the answer.
+        if bound < length, cornered(ring, by: bound) != nil,
+           ring.allSatisfy({ if case .line = $0.curve { $0.run == nil } else { false } }) || bound == limit { return bound }
+        // Beside an edge drawn in short steps each try takes a while, and the
+        // pointer asks at every move: a thousandth will do there. A circle that
+        // fits inside is no bigger than the outline.
+        let runs = ring.contains { $0.run != nil }
+        let round = (abs(ModelerTriangulate.signedArea(ModelerBody.ring(ring, detail: .coarse))) / .pi).squareRoot()
+        var low = 0.0, high = min(length, limit, runs ? round : .infinity)
+        if bound < high, cornered(ring, by: bound) != nil { low = bound }
+        let close = runs ? high * 1e-3 : 1e-9
+        for _ in 0..<40 where high - low > close {
+            let mid = (low + high) / 2
+            // The last of an edge's short steps, all but rolled over, would be
+            // specks in the drawn model: no room for that much.
+            let made = cornered(ring, by: mid)
+            if let made, !runs || made.allSatisfy({ $0.curve.length(from: 0, to: 1) > length * 5e-4 }) { low = mid } else { high = mid }
+        }
+        return low > ModelerBody.tolerance * 1000 ? low : nil
     }
 
     /// The way a curve runs at one of its ends, unit length.
@@ -231,15 +335,28 @@ extension OffsetPath {
         return ModelerTriangulate.contains(ring, q, strictly: false)
     }
 
+    /// A box all of `c` is in: round its ends, let out by how far an arc
+    /// bows from its chord.
+    static func box(_ c: Curve2) -> CGRect {
+        let a = c.point(at: 0), b = c.point(at: 1)
+        var bow = 0.0
+        if case .arc(let o, let r, _, let sweep) = c {
+            if abs(sweep) >= .pi { return CGRect(x: o.0 - r, y: o.1 - r, width: 2 * r, height: 2 * r) }
+            bow = r * (1 - cos(sweep / 2))
+        }
+        return CGRect(x: min(a.0, b.0) - bow, y: min(a.1, b.1) - bow, width: abs(a.0 - b.0) + 2 * bow, height: abs(a.1 - b.1) + 2 * bow)
+    }
+
     /// The parts of the moved sides that are `d` from the outline they were
     /// moved from, joined end to end.
     static func trimmed(_ raw: [ModelerSide], from sides: [ModelerSide], by d: Double) throws -> [ModelerSide] {
         let tol = 1e-7
         let outline = ModelerBody.ring(sides, detail: .standard)
         var kept: [ModelerSide] = []
+        let boxes = raw.map { box($0.curve).insetBy(dx: -tol * 4, dy: -tol * 4) }
         for (i, s) in raw.enumerated() {
             var ts = [0.0, 1.0]
-            for (j, o) in raw.enumerated() where j != i {
+            for (j, o) in raw.enumerated() where j != i && boxes[i].intersects(boxes[j]) {
                 for p in Curve2.meetings(s.curve, o.curve, tol: tol) {
                     if let t = s.curve.parameter(of: p, tol: tol) { ts.append(t) }
                 }
@@ -249,7 +366,7 @@ extension OffsetPath {
             for t in ts.dropFirst() where s.curve.length(from: from, to: t) > tol * 4 {
                 defer { from = t }
                 let mid = s.curve.point(at: (from + t) / 2)
-                guard ModelerBody.distance(mid, to: sides) >= abs(d) - tol * 10, isInside(mid, sides, ring: outline) == (d < 0) else { continue }
+                guard sides.allSatisfy({ ModelerBody.distance(mid, to: $0.curve) >= abs(d) - tol * 10 }), isInside(mid, sides, ring: outline) == (d < 0) else { continue }
                 switch s.curve {
                 case .line: kept.append(ModelerSide(curve: .line(s.curve.point(at: from), s.curve.point(at: t)), run: s.run))
                 case .arc(let c, let r, let a0, let sweep):

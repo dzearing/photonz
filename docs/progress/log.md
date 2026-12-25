@@ -25339,3 +25339,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `ModelerTagPlace` stands the size and the snap hint clear of the line, and keeps their side while it stays clear.
 - 119.7 frames a second dragging, before and after. Moves reaching the model at half the screen's rate is older than this change.
 - Gotcha: `Scripts/playtest-all.sh --no-build modeler-` runs every modelling walk ever written, about ten minutes. Name the walk. And do not run walks beside `Scripts/test.sh`: two died that way with no crash report and passed alone.
+
+## 2026-12-25: picking a modelling tool shows its options (go loop)
+
+- Offset, Bevel, Helix and Follow Path show their choices in a capsule over the tool bar the moment the tool is picked, and in Properties too (UX-PATTERNS D15). The list is `ModelerSession.options`; a tool with none shows nothing. A new choice is a case of `ModelerOption`, not a new popover.
+- Offset's corner radius is its own number (the distance until set, held to the largest that fits). `largestCorner` finds it and `clearOfTheOutline` keeps the copy from crossing what it copies. Agents set it with `"radius"` in `model_solid`; the answer's `held` says when it was cut down.
+- `ModelerOptionsPlace` picks the place: over the bar, a corner, or a strip along the top that the view starts below. Tests sweep it for overlap with the picked face: none.
+- An Option tap flips the corners only when nothing else was pressed, clicked or scrolled meanwhile, here or in another app. Walks have an `option` key for it.
+- Left for the tool bar task: the copy choice of Move and Rotate, and Push Pull's kept outline.
+- Gotcha: a release probe build takes about ten minutes; for layout work a debug binary swapped into the probe bundle is under one. Put a release build back afterwards.

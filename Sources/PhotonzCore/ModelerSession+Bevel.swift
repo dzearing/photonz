@@ -93,9 +93,13 @@ extension ModelerSession {
         }
         // The edge the pointer is nearest grabs the drag.
         let lead = edges.min { a, b in Self.gap(ray, to: a, in: body) < Self.gap(ray, to: b, in: body) } ?? edges[0]
-        guard let edge = body.edges[lead], let geo = body.softGeometry(lead, ModelerSoftening(size: 1)) else { return }
-        let a = body.position(edge.start), b = body.position(edge.end)
-        let anchor = Self.nearestOnSegment(ray, a, b, hint: near)
+        guard let edge = body.edges[lead] else { return }
+        startBevel(edges, lead: lead, at: Self.nearestOnSegment(ray, body.position(edge.start), body.position(edge.end), hint: near))
+    }
+
+    /// A bevel begun on `edges`, grabbed at `anchor` on the edge `lead`.
+    mutating func startBevel(_ edges: [Int], lead: Int, at anchor: Vec3) {
+        guard let geo = body.softGeometry(lead, ModelerSoftening(size: 1)) else { return }
         let inward = (geo.wL + geo.wR).normalized
         var softening = body.softening(of: lead) ?? ModelerSoftening(bevelShape, size: 0, segments: bevelSegments,
                                                                       profile: bevelProfile)

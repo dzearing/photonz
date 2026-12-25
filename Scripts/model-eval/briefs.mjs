@@ -194,6 +194,27 @@ export const briefs = [
     },
   },
   {
+    id: 'soap-dish',
+    nouns: ['soap'],
+    ask: 'Model a soap dish 120 mm long, 80 mm wide and 25 mm tall with square outside corners. Its top has one pocket 15 mm deep that leaves a rim 8 mm wide all the way round, and the pocket\'s four corners are rounded to a radius of 12 mm.',
+    measure(parts) {
+      const s = sizes(parts, [0.025, 0.08, 0.12], '120 x 80 x 25 mm');
+      // A radius of its own, not the rim's width. Read off the faces: a
+      // volume this small is rounded away in the answer.
+      const floor = faces(parts).find(f => f.shape === 'flat' && Math.abs(f.size[0] - 0.104) < 5e-4 && Math.abs(f.size[1] - 0.064) < 5e-4);
+      const corners = faces(parts).filter(f => f.shape === 'round' && Math.abs(f.radius - 0.012) < 2e-4 && Math.abs(f.size[1] - 0.015) < 2e-4);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'a rim 8 mm wide', pass: Boolean(floor), detail: floor ? 'a pocket floor 104 x 64 mm' : 'no pocket floor 104 x 64 mm' },
+          { name: 'pocket corners 12 mm', pass: corners.length === 4, detail: `${corners.length} round corners of 12 mm, 15 mm deep` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'shelf-of-parts',
     nouns: ['bookshelf', 'bookcase'],
     ask: 'Model a bookshelf 1.8 m tall, 0.9 m wide and 0.3 m deep: two sides, a top, a bottom and four evenly spaced shelves between them, all 18 mm boards. Keep every board a separate piece I can move on its own, and make the four shelves identical so that changing one changes them all.',

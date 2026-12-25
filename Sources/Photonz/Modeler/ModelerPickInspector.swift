@@ -127,9 +127,16 @@ struct ModelerPickInspector: View {
                     }
                 }
                 if sky { skySections(modeler) }
+                // The tool in hand's own, as they stand over the tool bar.
+                let tool = !modeler.session.options.isEmpty
+                if tool {
+                    PropertiesSubsection(id: "modelerTool", title: modeler.session.tool.title, note: nil, help: nil, isFirst: lamp == nil && !sky) {
+                        ModelerToolOptionRows(controller: modeler)
+                    }
+                }
                 if !Self.isEmpty(modeler) {
                     PropertiesSubsection(id: "modelerPick", title: Self.heading(modeler), note: Self.headerName(modeler),
-                                         help: nil, isFirst: lamp == nil && !sky) {
+                                         help: nil, isFirst: lamp == nil && !sky && !tool) {
                         rows(modeler)
                     }
                     if case .sculpting(let s) = Self.subject(modeler), s.desk.tool == .mask {
@@ -164,7 +171,7 @@ struct ModelerPickInspector: View {
                 }
                 if Self.hasUnits(modeler) {
                     PropertiesSubsection(id: "modelerUnits", title: "Units", note: nil, help: nil,
-                                         isFirst: Self.isEmpty(modeler)) {
+                                         isFirst: Self.isEmpty(modeler) && !tool) {
                         unitRows(modeler.view.units)
                     }
                 }

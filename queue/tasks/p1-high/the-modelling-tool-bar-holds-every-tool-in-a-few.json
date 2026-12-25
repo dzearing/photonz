@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-25T00:41:15.990Z",
+  "updated": "2026-12-25T10:10:19.264Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -92,6 +92,10 @@
     {
       "t": "2026-12-25T00:41:15.989Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Quality of what already ships: after the bugs, before every feature."
+    },
+    {
+      "t": "2026-12-25T10:10:19.263Z",
+      "note": "Tool options now stand in a capsule over the modelling tool bar (picking-a-modelling-tool-shows-its-options-besid, UX-PATTERNS D15), so the redrawn bar keeps 48 points clear over it. Left for this task: Move and Rotate's Copy (Option) and Push Pull's kept outline, which are still modifier-only; add them as ModelerOption cases."
     }
   ]
 }

@@ -751,6 +751,8 @@ public struct PlaytestKey: Hashable, Sendable {
         "home": ("\u{F729}", 115), "end": ("\u{F72B}", 119),
         "forwarddelete": ("\u{F728}", 117),
         "f8": ("\u{F70B}", 100),
+        // On its own: Option tapped, as a modifier the front view is told of.
+        "option": ("", 58),
     ]
 }
 

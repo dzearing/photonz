@@ -948,9 +948,16 @@ final class ModelerSceneNSView: SCNView {
         // Keys reach the view through the window's key router, ahead of any
         // key equivalent (`TimelineKeyRouter`).
         if let window, let editor { TimelineKeyRouter.register(editor, in: window) }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
+        if let window {
+            NotificationCenter.default.addObserver(self, selector: #selector(windowLostKey), name: NSWindow.didResignKeyNotification, object: window)
+        }
         if let screen = window?.screen ?? NSScreen.main { preferredFramesPerSecond = screen.maximumFramesPerSecond }
         updateBackground()
     }
+
+    /// Option may come up again where this window cannot see it.
+    @objc private func windowLostKey(_ note: Notification) { controller.optionLost() }
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
@@ -1062,7 +1069,7 @@ final class ModelerSceneNSView: SCNView {
     override func flagsChanged(with event: NSEvent) {
         super.flagsChanged(with: event)
         controller.shift(event.modifierFlags.contains(.shift))
-        controller.option(event.modifierFlags.contains(.option))
+        controller.modifiers(event.modifierFlags, at: event.timestamp)
         controller.sculpting.dragSlice(to: nil, flags: event.modifierFlags)
     }
 
@@ -1081,6 +1088,7 @@ final class ModelerSceneNSView: SCNView {
 
     override func mouseMoved(with event: NSEvent) {
         controller.pointer(in: pane)
+        controller.pointerMovesOn(at: event.timestamp)
         if controller.session.tool == .sculpt {
             let r = ray(viewPoint(event))
             controller.sculpting.hover(r, camera: controller.camera(of: pane), height: Double(bounds.height))
@@ -1109,6 +1117,10 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        controller.optionTap.spoil()
+        // A number typed in the tool's options and not sent with Return is the
+        // size this very press is to draw.
+        if !controller.session.options.isEmpty { _ = NumberFieldDraft.landNow() }
         window?.makeFirstResponder(self)
         controller.activate(pane)
         controller.pointer(in: pane)
@@ -1314,6 +1326,7 @@ final class ModelerSceneNSView: SCNView {
     /// is the profile; the next click picks the path).
     override func menu(for event: NSEvent) -> NSMenu? {
         guard event.type == .rightMouseDown else { return nil }
+        controller.optionTap.spoil()
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
@@ -1953,6 +1966,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        controller.optionTap.spoil()
         let p = viewPoint(event)
         if event.hasPreciseScrollingDeltas {
             let fresh = event.phase == .began || event.phase == .mayBegin
@@ -2003,6 +2017,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func magnify(with event: NSEvent) {
+        controller.optionTap.spoil()
         pinch(by: Double(event.magnification), at: viewPoint(event))
     }
 

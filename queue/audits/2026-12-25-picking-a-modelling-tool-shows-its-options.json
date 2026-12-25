@@ -1,0 +1,131 @@
+{
+ "feature": "Picking a modelling tool shows its options",
+ "epic": "modeler-3d",
+ "task": "picking-a-modelling-tool-shows-its-options-besid",
+ "summary": "Pick Offset and its corners, radius and distance sit in a small capsule over the tool bar before you click anything. Each one changes the copy while you draw it. Bevel, Helix and Follow Path show theirs in the same place. When a face fills the view, the options move to a strip across the top.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view and draw a box 3 m by 2 m, 1 m tall.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Press F for Offset, or click it in the tool bar. Its options appear, with Corners on Sharp.",
+   "shot": "2026-12-25-tool-options-1-offset-in-hand-sc.png"
+  },
+  {
+   "do": "Click the top face and move the pointer in. The copy has sharp corners and Distance follows it.",
+   "shot": "2026-12-25-tool-options-2-sharp-sc.png"
+  },
+  {
+   "do": "Click Round in the capsule. The copy waits while the pointer is over the options, and Radius appears, the same as the distance.",
+   "shot": "2026-12-25-tool-options-3-round-sc.png"
+  },
+  {
+   "do": "Type 9 in Radius and press Return. It is held to the largest that fits and says Largest.",
+   "shot": "2026-12-25-tool-options-4-largest-sc.png"
+  },
+  {
+   "do": "Move back over the face and tap Option. The corners flip, and the capsule shows it."
+  },
+  {
+   "do": "Pick Bevel. Its shape and size are in the same place; choose Bevel there and Steps and Profile join them.",
+   "shot": "2026-12-25-tool-options-5-bevel-sc.png"
+  },
+  {
+   "do": "Look at a face straight on, zoom until it fills the view and press F. The options are across the top, off the face.",
+   "shot": "2026-12-25-tool-options-6-strip-sc.png"
+  },
+  {
+   "do": "Press V for Select. The options are gone.",
+   "shot": "2026-12-25-tool-options-7-select-sc.png"
+  }
+ ],
+ "beside": [
+  "2026-12-25-tool-options-mock-and-app.png",
+  "2026-12-25-tool-options-mock-and-app-full.png"
+ ],
+ "options": {
+  "about": "Every modelling tool with a choice that was hidden behind a key or a menu.",
+  "columns": [
+   "Tool",
+   "Choice",
+   "Where it is now"
+  ],
+  "rows": [
+   [
+    "Offset",
+    "Corners, corner radius, distance",
+    "moved to the capsule and Properties"
+   ],
+   [
+    "Bevel",
+    "Shape, size, steps, profile",
+    "moved"
+   ],
+   [
+    "Helix",
+    "Turns, which way it winds",
+    "moved"
+   ],
+   [
+    "Follow Path",
+    "Hold level or turn with the path",
+    "moved"
+   ],
+   [
+    "Move, Rotate",
+    "Leave a copy (Option)",
+    "left, noted on task the-modelling-tool-bar-holds-every-tool-in-a-few"
+   ],
+   [
+    "Push Pull",
+    "Keep the outline (Option)",
+    "left, noted on task the-modelling-tool-bar-holds-every-tool-in-a-few"
+   ]
+  ]
+ },
+ "measured": {
+  "columns": [
+   "What",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "Controls on screen, Select in hand",
+    "55",
+    "55"
+   ],
+   [
+    "Overlap of the options with the picked face or its handles",
+    "no options to measure",
+    "0 in every one of the hundreds of face places and view sizes the test tries"
+   ],
+   [
+    "Corners of a new person's first Offset",
+    "sharp, with nothing saying so",
+    "sharp, and the capsule says so"
+   ],
+   [
+    "Corner radius",
+    "always the distance",
+    "its own number, the distance until you set it"
+   ]
+  ]
+ },
+ "choices": [
+  "The capsule stands over the tool bar, as UX-PATTERNS D15 says for the picture tools, over a popover that opens on the tool. A popover needs a click before you know there is anything to set.",
+  "When a face leaves no clear room, a strip at the top that the view starts below, over a capsule on the model.",
+  "The copy waits while the pointer is over the options, over following it there. Otherwise reaching for Radius would change the distance."
+ ],
+ "evaluate": [
+  "Would you have found Sharp and Round without being told?",
+  "Is it right that Radius follows the distance until you set it?",
+  "Does the strip at the top feel like the same thing as the capsule?",
+  "Do the options ever get in the way of the face you are working on?"
+ ],
+ "rough": [
+  "The mock's tool bar shows fewer tools than the app's. The bar itself is redrawn in task the-modelling-tool-bar-holds-every-tool-in-a-few.",
+  "The capsule's glass is a little fuller than the bar's, so its words read over a pale model (UX-PATTERNS §10, \"Text is always legible\").",
+  "The chosen half of Sharp and Round is blue in the app and grey in the mock. The app draws it as UX-PATTERNS §10 asks, \"The one segmented control\".",
+  "An Option tap that belongs to a system shortcut or to switching apps is held off by tests only. It was not tried on a real keyboard."
+ ]
+}

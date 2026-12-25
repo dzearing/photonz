@@ -348,5 +348,35 @@
     "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
     "made": "2026-12-25T09:35:49.022Z",
     "added": "2026-12-25T09:35:49.175Z"
+  },
+  {
+    "file": "2026-12-25-offset-in-hand-before.jpg",
+    "of": "Offset in hand",
+    "version": "Before",
+    "says": "Offset rounds the corners and nothing on screen says why, or how to change it.",
+    "kind": "before",
+    "task": "picking-a-modelling-tool-shows-its-options-besid",
+    "made": "2026-12-24T15:49:43.488Z",
+    "added": "2026-12-25T11:22:05.531Z"
+  },
+  {
+    "file": "2026-12-25-offset-in-hand-with-its-options.jpg",
+    "of": "Offset in hand",
+    "version": "With its options",
+    "says": "Corners, radius and distance sit over the tool bar as soon as you pick Offset, and change the copy while you draw it.",
+    "kind": "now",
+    "task": "picking-a-modelling-tool-shows-its-options-besid",
+    "made": "2026-12-25T11:22:04.849Z",
+    "added": "2026-12-25T11:22:05.632Z"
+  },
+  {
+    "file": "2026-12-25-offset-a-face-filling-the-view-out-of-the-way.jpg",
+    "of": "Offset, a face filling the view",
+    "version": "Out of the way",
+    "says": "When the face fills the view the options move to a strip across the top, so they never cover it.",
+    "kind": "now",
+    "task": "picking-a-modelling-tool-shows-its-options-besid",
+    "made": "2026-12-25T11:22:04.856Z",
+    "added": "2026-12-25T11:22:05.717Z"
   }
 ]

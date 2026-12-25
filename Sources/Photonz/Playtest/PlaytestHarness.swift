@@ -1494,6 +1494,8 @@ private final class Run {
                 if let e = mouseEvent(.mouseMoved, at: p, on: scene, flags: eventFlags(modifiers), clicks: 0) {
                     scene.mouseMoved(with: e)
                 }
+                // Off whatever it was over: the tool's options, a button.
+                if let window { _ = PlaytestPointer.rest(at: scene.convert(p, to: nil), in: window) }
                 await sleep(0.05)
                 note(number, step.name, "to \(short(at.point)) in the modelling view")
                 break
@@ -22694,6 +22696,16 @@ private final class Run {
     @discardableResult
     private func press(_ key: PlaytestKey, modifiers: [PlaytestModifier], in window: NSWindow) -> String {
         let flags = eventFlags(modifiers)
+        if key.keyCode == 58 {
+            // Option itself goes down and comes up as a change of modifiers.
+            for held in [flags.union(.option), flags] {
+                if let event = NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: held,
+                                                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false,
+                                                keyCode: key.keyCode) { window.sendEvent(event) }
+            }
+            return "window"
+        }
         var takenBy = flags.isEmpty ? "window" : "nobody"
         for type in [NSEvent.EventType.keyDown, .keyUp] {
             let down = type == .keyDown

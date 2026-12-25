@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:37.243Z",
-  "updated": "2026-12-24T20:12:39.462Z",
+  "updated": "2026-12-25T11:41:08.364Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"third, it has rounded corners itself - while that's not bad, i see no way to control this. selecting the offset tool does not reveal any sub toolbar menus that can control characteristics of the offset.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe switch is ModelerSession.roundsCorners (ModelerSession.swift:1154): off by default, flipped by an Option tap (ModelerController.option, ModelerController.swift about 784) or Model > Shape > Round Corners, and kept from one offset to the next. So the user probably brushed Option with Offset in hand; that is a guess, not confirmed. The radius is fixed at the offset distance in offsetPath (ModelerOffset.swift, rho = abs(d)).\n\nRelated: the-modelling-mock-plans-the-car-toolset-before (seq 160) and the-modelling-tool-bar-holds-every-tool-in-a-few (seq 170) redraw this tool bar and come later; leave room for their groups and add a log line to both naming the place chosen here. Transient controls never float over the thing being worked on.",
@@ -41,6 +41,41 @@
     {
       "t": "2026-12-24T20:12:39.461Z",
       "note": "digest 2026-12-24: the rule for this already exists and the modeller never followed it. UX-PATTERNS D15 (\"A setting gets a capsule of its own above the bar, and the Inspector keeps it too\"): the settings of the tool in hand sit in a small capsule on their own row above the tool bar, with no press needed, gone when a tool has none, and the same values in Properties. Sharp or Round, the radius and the distance are settings by its test. Reuse the capsule the picture tools have."
+    },
+    {
+      "t": "2026-12-25T09:37:39.769Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T09:40:07.080Z",
+      "note": "Adversarial review before building: (1) a first-timer picks Offset and sees nothing to set; the capsule answers it. (2) The copy follows the pointer, so a pointer on its way to the capsule would change the distance: the capsule must hold the draft where it last rested. (3) A capsule above the bar covers a face that fills the view: it moves to a clear spot, and with none left it takes a strip of its own across the top, like Photoshop's options bar, and the 3D view starts below it. (4) Option flips corners on key DOWN today, so Option Tab, Option click and any Option shortcut flip them: it must be a clean tap."
+    },
+    {
+      "t": "2026-12-25T09:40:07.154Z",
+      "note": "Chose Offset, Bevel, Helix and Follow Path for the capsule now over every tool because those are the ones with a value or a choice kept from one use to the next; Move and Rotate's Copy and Push Pull's kept outline are go on the tool bar redraw's task."
+    },
+    {
+      "t": "2026-12-25T11:02:23.710Z",
+      "note": "Seen, not filed (3.5 mm long, on a face its rounds have almost eaten; not noticeable): a line does not split a small face once its solid is rounded wider than the face. ModelerLineSplitTests.touching(), then combo seed slice 1 k 19 with an extra random draw in the offset: face 87 (made by a line step, 0.15 x 0.13 m, round 0.2) is missed the same with a sharp, a round or an own-radius offset, so it is the line's, not the offset's."
+    },
+    {
+      "t": "2026-12-25T11:41:08.206Z",
+      "note": "owns these walks: modeler-offset-walk, modeler-bevel-walk, modeler-follow-path-by-hand-walk, modeler-house-walk"
+    },
+    {
+      "t": "2026-12-25T11:41:08.285Z",
+      "note": "left rough: an Option tap that belongs to a system shortcut or an app switch is held off by unit tests only, not tried on a real keyboard (walks cannot press system shortcuts)."
+    },
+    {
+      "t": "2026-12-25T11:41:08.363Z",
+      "note": "Eval soap-dish: the agent built it from the skill alone in one model_solid call. The brief's check first read the volume, which the answer rounds away at this size, so it reported a failure; it now reads the faces and the same recorded run passes. Not run a second time."
     }
+  ],
+  "started": "2026-12-25T09:37:39.768Z",
+  "walks": [
+    "modeler-offset-walk",
+    "modeler-bevel-walk",
+    "modeler-follow-path-by-hand-walk",
+    "modeler-house-walk"
   ]
 }

@@ -1148,13 +1148,26 @@ public struct ModelerSession: Sendable {
     public internal(set) var bevelProfile: Double = ModelerSoftening.defaultProfile
     /// The last bevel, which a double click repeats.
     public internal(set) var lastBevel: ModelerSoftening?
-    /// Offset rounds every corner (Option tapped, or Model ▸ Shape ▸ Round
-    /// Corners); kept from one offset to the next, as SketchUp keeps a
-    /// tool's toggles.
-    public private(set) var roundsCorners = false
+    /// Offset rounds every corner (its options, Option tapped, or Model ▸
+    /// Shape ▸ Round Corners); kept from one offset to the next, as SketchUp
+    /// keeps a tool's toggles.
+    public internal(set) var roundsCorners = false
+    /// The radius those corners were set to; nil follows the distance.
+    public internal(set) var cornerRadius: Double?
+    /// The radius the copy being drawn came out with; nil with sharp corners.
+    public internal(set) var offsetCorner: ModelerOffsetCorner?
+    /// A distance and a size set in the tool's options with nothing under way,
+    /// for the next press.
+    var nextOffset: Double?
+    var nextBevel: Double?
+    /// The size being drawn was set in the options: it no longer follows the
+    /// pointer (`ModelerSession+Options.swift`).
+    public internal(set) var holdsSize = false
+    /// The pointer is over the options: what is being drawn waits.
+    var waits = false
     /// Which loop the offset under way copies: 0 the face's outline, else
     /// that hole of it (a picked loop round a hole).
-    public private(set) var offsetHole = 0
+    public internal(set) var offsetHole = 0
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
     public internal(set) var picks: [ModelerPick] = [] {
@@ -1252,6 +1265,8 @@ public struct ModelerSession: Sendable {
         ask = nil
         pickNewPanels()
         draft = nil
+        holdsSize = false
+        waits = false
         preview = nil
         typed = ""
         if let face = hover?.face, body.faces[face] == nil { hover = nil }
@@ -1588,6 +1603,8 @@ public struct ModelerSession: Sendable {
 
     public mutating func setTool(_ tool: ModelerTool) {
         cancel()
+        nextOffset = nil
+        nextBevel = nil
         self.tool = tool
         if leavesOutline { (leavesOutline, copyFace) = (false, false) }
         hoverPick = nil
@@ -1603,6 +1620,9 @@ public struct ModelerSession: Sendable {
     public mutating func cancel() {
         measured = nil
         draft = nil
+        holdsSize = false
+        waits = false
+        offsetCorner = nil
         lineCarriesOn = nil
         lineBase = nil
         airPlane = nil
@@ -1793,10 +1813,12 @@ public struct ModelerSession: Sendable {
             let at = ray.hit(plane).map(ray.point(at:)) ?? hover?.point ?? plane.origin
             draft = .offset(face: source.face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: plane.project(at))
             inference = nil
+            takeSizeSet()
             return nil
         }
         if tool == .bevel {
             pressBevel(ray)
+            takeSizeSet()
             return nil
         }
         if draft == nil, pressToMoveCage(ray) { return nil }
@@ -1847,6 +1869,7 @@ public struct ModelerSession: Sendable {
             offsetHole = 0
             draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: hit.point)
             inference = nil
+            takeSizeSet()
         case .path:
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
@@ -1890,10 +1913,7 @@ public struct ModelerSession: Sendable {
             toggleBevelShape()
             return
         }
-        roundsCorners.toggle()
-        guard case .offset(let face, let plane, let d, _, _, let to)? = draft else { return }
-        draft = .offset(face: face, plane: plane, distance: d, round: roundsCorners,
-                        outline: body.offsetOutline(face, hole: offsetHole, by: d, round: roundsCorners, soft: picker.soft) ?? [], to: to)
+        setRoundCorners(!roundsCorners)
     }
 
     /// What the tape measure starts from under the pointer: a point worth
@@ -1927,6 +1947,7 @@ public struct ModelerSession: Sendable {
         if tool == .offset {
             offsetHole = 0
             draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: middle)
+            takeSizeSet()
         } else {
             draft = .pull(face: face, anchor: middle, normal: plane.normal, distance: 0)
             preview = nil
@@ -1994,7 +2015,7 @@ public struct ModelerSession: Sendable {
         if tool == .bevel { return repeatBevel(ray) }
         if tool == .offset {
             guard let lastOffset, let face = picker.surface(along: ray)?.face else { return nil }
-            return [.offset(.id(face), by: lastOffset, round: roundsCorners)]
+            return [.offset(.id(face), by: lastOffset, round: roundsCorners, radius: roundsCorners ? cornerRadius : nil)]
         }
         guard tool == .pushPull, let lastPull, let hit = picker.surface(along: ray), let face = hit.face,
               hit.plane != nil else { return nil }
@@ -2006,7 +2027,7 @@ public struct ModelerSession: Sendable {
             followCagePull(ray)
             return
         }
-        guard typed.isEmpty, let draft else { return }
+        guard typed.isEmpty, !holdsSize, !waits, let draft else { return }
         if case .divide = draft {
             followDivide(ray)
             return
@@ -2086,8 +2107,7 @@ public struct ModelerSession: Sendable {
             if !exact, grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
             // Round a hole only outward: into the hole is nothing to draw on.
             if offsetHole > 0 { d = max(d, 0) }
-            self.draft = .offset(face: face, plane: plane, distance: d, round: round,
-                                 outline: body.offsetOutline(face, hole: offsetHole, by: d, round: round, soft: picker.soft) ?? [], to: p)
+            drawOffset(face: face, plane: plane, by: d, round: round, to: p)
         case .protractor(let plane, let centre, let base, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let p = plane.project(ray.point(at: t))
@@ -2369,8 +2389,10 @@ public struct ModelerSession: Sendable {
         }
         if let air = inTheAir(draft) { return air }
         guard var steps = draft.steps(copyFace: copyFace) else { return nil }
-        if offsetHole > 0, case .offset(let face, let d, let round)? = steps.first, steps.count == 1 {
-            steps = [.offsetHole(face, hole: offsetHole, by: d, round: round)]
+        if case .offset(let face, let d, let round, _)? = steps.first, steps.count == 1 {
+            let radius = round ? cornerRadius : nil
+            steps = offsetHole > 0 ? [.offsetHole(face, hole: offsetHole, by: d, round: round, radius: radius)]
+                : [.offset(face, by: d, round: round, radius: radius)]
         }
         if case .pull(_, _, _, let d) = draft { lastPull = d }
         if case .offset(_, _, let d, _, _, _) = draft { lastOffset = d }
