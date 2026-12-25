@@ -107,7 +107,15 @@
     "PhotonzMCP-2026-12-19-213354.ips": "not-photonz",
     "Photonz Probe-2026-12-24-030925.ips": "probe|specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) < closure #1 in closure #1 in ModelerRenderedView.trace(_:)",
     "PhotonzMCP-2026-12-24-092859.ips": "not-photonz",
-    "PhotonzMCP-2026-12-24-104942.ips": "not-photonz"
+    "PhotonzMCP-2026-12-24-104942.ips": "not-photonz",
+    "Photonz Probe-2026-12-25-061528.ips": "probe|Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:)",
+    "Photonz Probe-2026-12-25-061535.ips": "probe|static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:)",
+    "Photonz Probe-2026-12-25-061635.ips": "probe|Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:)",
+    "Photonz Probe-2026-12-25-061653.ips": "probe|Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:)",
+    "Photonz Probe-2026-12-25-061720.ips": "probe|static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:)",
+    "Photonz Probe-2026-12-25-061748.ips": "probe|static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:)",
+    "Photonz Probe-2026-12-25-061930.ips": "probe|static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:)",
+    "Photonz Probe-2026-12-25-061947.ips": "probe|Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:)"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",
@@ -125,7 +133,9 @@
     "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)": "the-app-crashed-in-specialized-collection-map-a",
     "probe|ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:)": "the-app-crashed-in-modelercontroller-session-get",
     "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)": "the-app-crashed-in-closure-1-in-playtestwalkcame",
-    "probe|specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) < closure #1 in closure #1 in ModelerRenderedView.trace(_:)": "the-app-crashed-in-specialized-tasklocal-withval"
+    "probe|specialized TaskLocal.withValue<A>(_:operation:file:line:) < DocumentRenderer.renderedView(of:in:store:camera:size:sharpness:fallback:atMS:givesUp:) < closure #1 in closure #1 in ModelerRenderedView.trace(_:)": "the-app-crashed-in-specialized-tasklocal-withval",
+    "probe|Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:)": "find-out-whether-exporting-a-picture-with-groups",
+    "probe|static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:)": "find-out-whether-exporting-a-picture-with-groups"
   },
   "faults": {
     "probe|macos-ax-notify": {
