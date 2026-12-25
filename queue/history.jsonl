@@ -27357,3 +27357,19 @@
 {"t":"2026-12-25T11:41:08.287Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
 {"t":"2026-12-25T11:41:08.365Z","ev":"task_note","id":"picking-a-modelling-tool-shows-its-options-besid"}
 {"t":"2026-12-25T11:41:36.418Z","ev":"task_done","id":"picking-a-modelling-tool-shows-its-options-besid","from":"in_progress","note":"Shipped in bdb88f12c on main. Picking Offset, Bevel, Helix or Follow Path shows its options in a capsule over the tool bar and in Properties; a strip across the top when a face fills the view. Offset's corner radius is its own number, held to the largest that fits; agents set it with radius in model_solid. Verified: full Scripts/test.sh green, 6 hand-driven walks and 6 repo modelling walks on the release probe, 0 overlap with the picked face in the sweep test, 55 controls with Select in hand before and after, eval soap-dish passes re-scored from its one recorded run. Not verified: Option taps in system shortcuts on a real keyboard (tests only); GitHub CI, which was already red. Audit: queue/audits/2026-12-25-picking-a-modelling-tool-shows-its-options.json"}
+{"t":"2026-12-25T11:42:04.910Z","ev":"task_started","id":"a-size-you-type-shows-on-the-model-as-you-type-i","title":"A size you type shows on the model as you type it, so the outline and its label never disagree","priority":"p1-high"}
+{"t":"2026-12-25T11:55:20.567Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T12:03:32.738Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T12:05:35.570Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T12:18:25.831Z","ev":"task_note","id":"the-modelling-tests-check-that-a-tool-did-the-ri"}
+{"t":"2026-12-25T12:18:34.016Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T12:46:50.238Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
+{"t":"2026-12-25T12:59:01.811Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T13:22:44.758Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
+{"t":"2026-12-25T13:47:43.198Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T13:47:43.286Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T13:47:43.374Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T13:47:43.461Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T13:47:43.547Z","ev":"task_note","id":"a-size-you-type-shows-on-the-model-as-you-type-i"}
+{"t":"2026-12-25T13:47:43.633Z","ev":"task_walks","id":"a-size-you-type-shows-on-the-model-as-you-type-i","walks":[]}
+{"t":"2026-12-25T14:06:29.565Z","ev":"task_done","id":"a-size-you-type-shows-on-the-model-as-you-type-i","from":"in_progress","note":"Every modelling tool that takes a size redraws at it on each key, and what is drawn is what Return lands: 13 tools photographed typed and landed, and tested on rounded, bevelled, pushed and blended bodies. Full suite 20,740 tests green locally (GitHub's checks on main are red for older reasons, owned by main-s-ci-goes-green-again-a-glass-test-that-fai). On 24,576 faces a key holds the view 10 to 14 ms at worst, against 12 to 16 before. Commits 484227a32, 275141e72."}
