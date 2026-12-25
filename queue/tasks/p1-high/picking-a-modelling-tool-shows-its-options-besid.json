@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:37.243Z",
-  "updated": "2026-12-25T11:41:08.364Z",
+  "updated": "2026-12-25T11:41:36.417Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"third, it has rounded corners itself - while that's not bad, i see no way to control this. selecting the offset tool does not reveal any sub toolbar menus that can control characteristics of the offset.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe switch is ModelerSession.roundsCorners (ModelerSession.swift:1154): off by default, flipped by an Option tap (ModelerController.option, ModelerController.swift about 784) or Model > Shape > Round Corners, and kept from one offset to the next. So the user probably brushed Option with Offset in hand; that is a guess, not confirmed. The radius is fixed at the offset distance in offsetPath (ModelerOffset.swift, rho = abs(d)).\n\nRelated: the-modelling-mock-plans-the-car-toolset-before (seq 160) and the-modelling-tool-bar-holds-every-tool-in-a-few (seq 170) redraw this tool bar and come later; leave room for their groups and add a log line to both naming the place chosen here. Transient controls never float over the thing being worked on.",
@@ -69,6 +69,10 @@
     {
       "t": "2026-12-25T11:41:08.363Z",
       "note": "Eval soap-dish: the agent built it from the skill alone in one model_solid call. The brief's check first read the volume, which the answer rounds away at this size, so it reported a failure; it now reads the faces and the same recorded run passes. Not run a second time."
+    },
+    {
+      "t": "2026-12-25T11:41:36.415Z",
+      "note": "Shipped in bdb88f12c on main. Picking Offset, Bevel, Helix or Follow Path shows its options in a capsule over the tool bar and in Properties; a strip across the top when a face fills the view. Offset's corner radius is its own number, held to the largest that fits; agents set it with radius in model_solid. Verified: full Scripts/test.sh green, 6 hand-driven walks and 6 repo modelling walks on the release probe, 0 overlap with the picked face in the sweep test, 55 controls with Select in hand before and after, eval soap-dish passes re-scored from its one recorded run. Not verified: Option taps in system shortcuts on a real keyboard (tests only); GitHub CI, which was already red. Audit: queue/audits/2026-12-25-picking-a-modelling-tool-shows-its-options.json"
     }
   ],
   "started": "2026-12-25T09:37:39.768Z",
@@ -77,5 +81,6 @@
     "modeler-bevel-walk",
     "modeler-follow-path-by-hand-walk",
     "modeler-house-walk"
-  ]
+  ],
+  "completed": "2026-12-25T11:41:36.416Z"
 }
