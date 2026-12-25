@@ -1,0 +1,268 @@
+{
+  "id": "a-jump-on-a-wide-edit-shows-its-picture-whole-an",
+  "title": "A jump on a wide edit shows its picture whole, and Space with it starts sooner",
+  "goal": "Clicking somewhere new on a paused 50 track edit draws the new place in pieces, some clips missing until each is read, and Space pressed in the same instant waits a quarter to half a second. A jump should show the new place once, whole, and playing from it should follow as fast as it can.",
+  "epic": "video-perf",
+  "priority": "p1-high",
+  "seq": 730,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-11-25T19:45:41.201Z",
+  "updated": "2026-12-25T00:41:13.929Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-11-25: walk with setup {forget:[all],wideEdit:50}, steps speed pictures fromMS 10000 (and 62000) when [atOnce]: 5 nothing drawn at 0:10.0, 10 at 1:02.0, both in the one picture the jump itself submits (scrubDocument -> documentMomentChanged -> submit). speed starts when [atOnce] gives the waits. The wait is decoding: skipped/decoded counts per clip showed 30 to 110 samples from the key frame each, few of them skippable, about 600 a second on one decoder. Ideas not tried: hold the picture on a paused jump the way holdsPictureForStart does; small all-intra stand-ins kept per recording.",
+  "acceptance": [
+    "A jump while paused on the 50 track edit hands the canvas no picture with a clip missing or from another time (today 5 missing at 0:10, 10 at 1:02)",
+    "Space in the same instant as a jump: first moving picture stated before and after at 0:10, 0:30, 0:58 and 1:02 (today 545, 266, 230 and 409 ms), and lower at each",
+    "The starts held by play-starts-at-once-on-a-wide-edit-walk do not grow, and a scrub still shows a picture on every move"
+  ],
+  "log": [
+    {
+      "t": "2026-11-25T19:45:41.203Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-11-26T16:35:16.631Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-11-26T16:35:16.707Z",
+      "note": "Triage 2026-11-26: moved to p1 with the rest of the wide edit report. Clips missing from the picture after a jump is the 'no frame shows a blank or a stale picture' line of the focus, and a person clicking around a 50 track edit sees it."
+    },
+    {
+      "t": "2026-11-26T16:35:30.548Z",
+      "note": "seq 45 -> 40"
+    },
+    {
+      "t": "2026-11-26T18:25:30.009Z",
+      "note": "Possibly related, unmeasured: on the scrub task (pass 4, 2026-11-26) starting an AVAudioEngine at the press held the window server up about 40 ms later for 12-22 ms (main thread blocked in mach_msg send inside CA::Context::commit_transaction), fixed there by starting the scrub engine before the drag. DocumentAudioEngine starts the output at Space the same way, so Space's first frames may pay the same hold; worth a look when timing starts."
+    },
+    {
+      "t": "2026-11-27T14:49:22.483Z",
+      "note": "seq 40 -> 30"
+    },
+    {
+      "t": "2026-11-27T16:04:11.530Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T16:04:16.862Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T16:19:20.262Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T16:19:25.248Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T16:49:28.964Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T16:49:33.816Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T17:25:02.715Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T17:25:07.495Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T17:55:11.080Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T17:55:17.585Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T18:25:21.710Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T18:25:26.493Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T18:55:30.303Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T18:55:35.043Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T19:25:36.936Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T19:25:41.852Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T19:55:45.421Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T19:55:50.770Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T20:25:54.621Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T20:25:59.329Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-27T22:28:07.253Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-11-27T22:41:06.322Z",
+      "note": "runner failed (exit 1, not charged: runners are failing whichever task runs): You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+    },
+    {
+      "t": "2026-11-28T22:00:19.823Z",
+      "note": "priority p1-high -> p2-normal"
+    },
+    {
+      "t": "2026-11-28T22:00:19.910Z",
+      "note": "User, 2026-11-28: 'please, deprioritize the perf work if it's good enough'. Intake judged this good enough for now (or not user-visible) and moved it to p2 behind the sizzle reel work; pick it up when p1 is clear."
+    },
+    {
+      "t": "2026-11-29T14:48:59.831Z",
+      "note": "seq 30 -> 60"
+    },
+    {
+      "t": "2026-11-30T13:15:23.857Z",
+      "note": "seq 60 -> 80"
+    },
+    {
+      "t": "2026-11-30T13:16:13.667Z",
+      "note": "seq 80 -> 70"
+    },
+    {
+      "t": "2026-12-01T13:48:51.048Z",
+      "note": "seq 70 -> 130"
+    },
+    {
+      "t": "2026-12-01T13:50:34.216Z",
+      "note": "seq 130 -> 120"
+    },
+    {
+      "t": "2026-12-02T13:36:43.515Z",
+      "note": "seq 120 -> 150"
+    },
+    {
+      "t": "2026-12-03T13:34:49.672Z",
+      "note": "seq 150 -> 170"
+    },
+    {
+      "t": "2026-12-04T13:16:39.588Z",
+      "note": "seq 170 -> 260"
+    },
+    {
+      "t": "2026-12-04T13:18:17.211Z",
+      "note": "seq 260 -> 270"
+    },
+    {
+      "t": "2026-12-05T14:20:39.659Z",
+      "note": "seq 270 -> 310"
+    },
+    {
+      "t": "2026-12-06T13:07:31.863Z",
+      "note": "seq 310 -> 350"
+    },
+    {
+      "t": "2026-12-07T14:21:16.913Z",
+      "note": "seq 350 -> 410"
+    },
+    {
+      "t": "2026-12-08T14:41:01.295Z",
+      "note": "seq 410 -> 500"
+    },
+    {
+      "t": "2026-12-09T13:36:15.257Z",
+      "note": "seq 500 -> 560"
+    },
+    {
+      "t": "2026-12-10T13:32:02.639Z",
+      "note": "seq 560 -> 640"
+    },
+    {
+      "t": "2026-12-12T14:25:17.493Z",
+      "note": "seq 640 -> 690"
+    },
+    {
+      "t": "2026-12-13T14:32:03.154Z",
+      "note": "seq 690 -> 740"
+    },
+    {
+      "t": "2026-12-14T13:16:15.093Z",
+      "note": "seq 740 -> 180"
+    },
+    {
+      "t": "2026-12-16T13:20:45.790Z",
+      "note": "seq 180 -> 240"
+    },
+    {
+      "t": "2026-12-17T13:23:56.985Z",
+      "note": "seq 240 -> 260"
+    },
+    {
+      "t": "2026-12-18T13:59:32.984Z",
+      "note": "seq 260 -> 290"
+    },
+    {
+      "t": "2026-12-19T14:57:26.860Z",
+      "note": "seq 290 -> 300"
+    },
+    {
+      "t": "2026-12-20T14:20:01.884Z",
+      "note": "seq 300 -> 340"
+    },
+    {
+      "t": "2026-12-21T16:53:08.513Z",
+      "note": "seq 340 -> 330"
+    },
+    {
+      "t": "2026-12-22T13:21:05.504Z",
+      "note": "seq 330 -> 340"
+    },
+    {
+      "t": "2026-12-23T15:13:52.193Z",
+      "note": "seq 340 -> 350"
+    },
+    {
+      "t": "2026-12-25T00:41:13.750Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-25T00:41:13.840Z",
+      "note": "seq 350 -> 730"
+    },
+    {
+      "t": "2026-12-25T00:41:13.928Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A wrong result or a stall in what already ships, so it runs before every feature."
+    }
+  ],
+  "walks": [
+    "play-starts-at-once-on-a-wide-edit-walk"
+  ],
+  "started": "2026-11-27T22:28:07.252Z",
+  "lastError": {
+    "at": "2026-11-27T22:41:06.320Z",
+    "exit": 1,
+    "message": "You've hit your weekly limit · resets 12am (America/Los_Angeles)"
+  }
+}

@@ -4,12 +4,12 @@
   "goal": "A person or an agent should be able to paint a model the way they paint a picture: unwrap its surface in one step, then brush colour, roughness, metal and glow straight onto it, on hard parts and sculpted ones alike. Sculpting itself is already being built in its own task.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 480,
+  "seq": 1150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.870Z",
-  "updated": "2026-12-24T20:11:55.154Z",
+  "updated": "2026-12-25T00:41:19.078Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -94,6 +94,14 @@
     {
       "t": "2026-12-24T20:11:55.153Z",
       "note": "seq 360 -> 480"
+    },
+    {
+      "t": "2026-12-25T00:41:18.975Z",
+      "note": "seq 480 -> 1150"
+    },
+    {
+      "t": "2026-12-25T00:41:19.077Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A feature: it waits behind every bug fix in p1-high."
     }
   ]
 }

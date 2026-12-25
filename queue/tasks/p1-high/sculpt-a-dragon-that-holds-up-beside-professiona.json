@@ -4,12 +4,12 @@
   "goal": "Professional sculptors make dragons with thousands of separate scales, folded skin, sharp teeth, layered horns and torn wings. Our best so far is a smooth, friendly dragon head with a few carved lines. Pick real professional dragon sculpts as the target, try to reach that level of detail with Photonz's own sculpting tools, write down everything that gets in the way, build what is missing, and try again until the result stands beside the references.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 460,
+  "seq": 1130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T15:27:39.384Z",
-  "updated": "2026-12-24T20:11:55.066Z",
+  "updated": "2026-12-25T00:41:18.705Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-22: \"consider sculpts which have been built in zbrush ... i want you to target one or more examples, try and build that level of detail, and find gaps in the feature set to enable our ability to build highly detailed professional level artwork\". Their reference is an image search for \"zbrush sculpt examples dragon\"; the crop named above is a later screenshot of theirs (07.26.03), because the one they linked (07.24.08) could not be read. One reference on it is labelled \"148M polygons\", against the 500k triangles we have measured, so raw triangle count is a suspect from the start. Several are credited to 80 Level articles and ZBrushCentral threads: read those for METHOD (how scales, teeth and horns were made).\n\nBUILDS ON sculpt-organic-forms-sketch-a-creature-from-a-sk: let its remaining slices land first (masks, extract, slicing, then stamps, regions and insert). Do not rebuild them here. Its own showcase is a small charming creature; this task is the professional detail test.\n\nSUSPECTED gaps, from reading the recipe and the pictures only. None tried, so the first attempt confirms or drops each: (1) detail levels: working on the big shapes of a finely detailed sculpt without losing the detail, as ZBrush subdivision levels do; (2) far more triangles, or fine detail kept as displacement that the renderer draws; (3) stamps laid in a pattern along a stroke, so scales overlap, follow the form and change size; (4) repeating pieces along a curve (spikes down a spine, a row of teeth, whiskers), tapered and slightly varied; (5) detail in layers that can be turned down or off; (6) surface noise over an area, held to a mask; (7) brushes that build only in the recesses or only on the peaks, and masks made from them; (8) posing a finished sculpt; (9) a view with clay shading and darkened recesses, since the present pale shading hides form; (10) agent stroke lists: thousands of strokes need a compact way to say them (scatter within an area, along rows, with variation) or the agent runs out of room; (11) the agent judging its own sculpt from close pictures and correcting it. Colour is not part of this: a-3d-modeler-part-3-sculpt-by-brush-and-paint-on owns painting.\n\nTrap: a runner can pass by covering a weak shape in noise. Big and middle shapes are scored apart from fine detail for that reason: get the plain shape right, judged, before adding any scales. Trap: no generated 3D model, downloaded sculpt or stored scan stands in for the sculpting (objectives: tools yes, content no). Large: split into slices and log where each one ends.\n\nUSER 2026-12-22, second message: \"i think you might need a reference because you winging it really sucks bad\". This is the main lesson of the task: every sculpt so far was made from the agent's imagination. Work from pictures at every stage. Blueprints exist already (set_blueprint, plugin/skills/photonz/recipes/modeling-reference.md, Sources/Photonz/Modeler/ModelerController+Blueprints.swift) but the sculpting recipe never mentions them, and nobody has confirmed they work with a sculpt. Fix the recipe so any agent asked to sculpt gathers or asks for a reference first, stands it up, and compares after each stage.",
@@ -462,6 +462,14 @@
     {
       "t": "2026-12-24T20:11:55.065Z",
       "note": "seq 345 -> 460"
+    },
+    {
+      "t": "2026-12-25T00:41:18.616Z",
+      "note": "seq 460 -> 1130"
+    },
+    {
+      "t": "2026-12-25T00:41:18.704Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A feature: it waits behind every bug fix in p1-high."
     }
   ],
   "started": "2026-12-22T16:30:01.646Z"

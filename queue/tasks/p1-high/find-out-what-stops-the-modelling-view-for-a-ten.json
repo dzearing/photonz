@@ -1,0 +1,52 @@
+{
+  "id": "find-out-what-stops-the-modelling-view-for-a-ten",
+  "title": "Find out what stops the modelling view for a tenth of a second early in the first orbit",
+  "goal": "Once per session, about 2.7 seconds after the first orbit, pan or zoom in the modelling view, the picture stops for 50 to 130 milliseconds while the app itself is doing nothing. Find what holds it (the system, the window server, the harness) and remove it if it is ours.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 710,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T01:11:55.723Z",
+  "updated": "2026-12-25T00:41:13.398Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From orbiting-a-model-is-a-true-120-fps-on-a-promotio (2026-12-17). Measure: copy queue/audits/2026-12-17-orbit-120-fps-cube-walk.json to /tmp, then Scripts/playtest.sh /tmp/cube-orbit.json --no-build; read the modelerGesture lines in /tmp/orbit-meter/cube/log.json (longest gap before move ~330, worst frame). Seen in every run on 2026-12-17: first gesture worst 50-130 ms at ~2.7 s after the first move; probe in front (setup front:true) the same; split 1 s + 5 s gestures moves it into the second gesture at the same time since the first move. Ruled out: MTLCompilerService (no CPU change across the run), the probe window being behind others, the view cube backing-store redraw (removing it per move or painting to a CGImage did not remove the stall), the modeler timers (navigation card dismissal at move 1, camera keep at 600 ms after a pause). During it the main thread sits idle in its run loop and the harness 20 ms fallback timer also does not fire, so suspect the whole process not being scheduled (QoS, a system pause) or a kernel block. Next idea: xctrace System Trace (thread states and scheduling) across the first gesture, and the same measure with a plain SCNView test app to see if it is system-wide.",
+  "acceptance": [
+    "The cause is named with evidence (a trace or sample taken across the stall, showing what the app or the system waits on)",
+    "If it is ours: the first gesture of a session drops no more frames than a later one over 5 s (measured with the walk below, 3 runs)",
+    "If it is the system or the harness: the measured evidence is in this task log and the meter says so in its line"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T01:11:55.725Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:31.390Z",
+      "note": "seq 105 -> 110"
+    },
+    {
+      "t": "2026-12-19T14:57:24.865Z",
+      "note": "seq 110 -> 90"
+    },
+    {
+      "t": "2026-12-20T14:20:00.686Z",
+      "note": "seq 90 -> 80"
+    },
+    {
+      "t": "2026-12-25T00:41:13.216Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-25T00:41:13.309Z",
+      "note": "seq 80 -> 710"
+    },
+    {
+      "t": "2026-12-25T00:41:13.397Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A wrong result or a stall in what already ships, so it runs before every feature."
+    }
+  ],
+  "walks": []
+}

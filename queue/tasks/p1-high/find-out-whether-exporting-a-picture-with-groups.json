@@ -1,0 +1,87 @@
+{
+  "id": "find-out-whether-exporting-a-picture-with-groups",
+  "title": "Find out whether exporting a picture with groups six or more deep can run a background thread out of stack",
+  "goal": "Drawing one moment of a document takes more stack the deeper its groups go, and export, Ask and several panels draw on background threads that have far less stack than the main thread. Measured outside the app, a plain moving box eight groups deep already needs more than such a thread has. Find out whether a real document can crash the app this way, and if it can, make deep groups draw within it.",
+  "epic": "image-editing",
+  "priority": "p1-high",
+  "seq": 63,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-10T00:33:53.206Z",
+  "updated": "2026-12-25T00:41:07.139Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From the-app-crashed-in-specialized-collection-map-a (2026-12-09). Scripts/perf/stack-depth.sh builds PhotonzCore -c release in its own package and measures drawn(atTimeMS:) on a painted 16 MB stack: a box 1/2/4/8 groups deep takes 218/272/380/596 KB after that task's fix (about 54 KB a level, Motion Blur now adding nothing). A background task's thread (Task.detached, Dispatch) has 512 KB. Cause: Layer holds a UUID, which this macOS's Foundation keeps resilient, so Layer's size is runtime-only and every Layer a function holds is its own dynamic stack allocation (mov sp, xN) for the whole call. Recursive tree walks hold many: an llvm-objdump scan of the release binary lists rebound 58, PullApart walk 41, outlineStroke 40, mergedShown 25, withTransitionDrawn 24, mapLayers walk 23, movedTree(toMotionTimeMS:) 22 per level; drawn(atTimeMS:) itself has a 98 KB frame (lldb). The fix pattern used for smeared and movedTree(atDocumentTimeMS:): keep the recursing function's own Layer values to the one it returns and move everything else into @inline(never) helpers (Layer.childList(of:), setChildList). The other route is RoomyStack.run (Sources/Photonz/RoomyStack.swift, 8 MB thread), used now for Library title tiles. Background drawers found by grep: EditorState+VideoExport, +LayersPanel, +Regions, +MeasurePanel, EditorState, MusicPresets, AskHistoryCard. Not reproduced in the app: no crash report has shown it outside the title tiles.",
+  "acceptance": [
+    "A document with a moving part eight groups deep is exported from the probe and the result recorded (crash or not), with the crash report if it dies",
+    "If it can crash: Scripts/perf/stack-depth.sh shows a box eight groups deep drawing in under 384 KB, and the export no longer dies",
+    "If it cannot: the task log says why (which thread export draws on and how much stack it has)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-10T00:33:53.208Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-10T13:32:02.045Z",
+      "note": "seq 505 -> 510"
+    },
+    {
+      "t": "2026-12-12T14:25:15.861Z",
+      "note": "seq 510 -> 480"
+    },
+    {
+      "t": "2026-12-13T22:54:31.311Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:31.400Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.144Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> image-editing: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:23.135Z",
+      "note": "seq 480 -> 410"
+    },
+    {
+      "t": "2026-12-16T13:20:57.286Z",
+      "note": "seq 410 -> 400"
+    },
+    {
+      "t": "2026-12-17T13:24:02.809Z",
+      "note": "seq 400 -> 390"
+    },
+    {
+      "t": "2026-12-19T14:57:36.961Z",
+      "note": "seq 390 -> 400"
+    },
+    {
+      "t": "2026-12-21T16:53:15.442Z",
+      "note": "seq 400 -> 380"
+    },
+    {
+      "t": "2026-12-23T15:13:58.401Z",
+      "note": "seq 380 -> 370"
+    },
+    {
+      "t": "2026-12-24T20:11:56.598Z",
+      "note": "seq 370 -> 380"
+    },
+    {
+      "t": "2026-12-25T00:41:06.957Z",
+      "note": "priority p3-low -> p1-high"
+    },
+    {
+      "t": "2026-12-25T00:41:07.046Z",
+      "note": "seq 380 -> 63"
+    },
+    {
+      "t": "2026-12-25T00:41:07.138Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Lost work, a crash or a wrong export, so it runs right after the faults the user reported."
+    }
+  ]
+}

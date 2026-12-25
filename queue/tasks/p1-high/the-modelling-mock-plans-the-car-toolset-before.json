@@ -4,12 +4,12 @@
   "goal": "The modelling view's mock draws 10 tools, while the app already has 17 in one flat row plus a dozen more reached only by key or menu: shaping a smooth cage, surfaces from curves, cutting panels and walls. Mirroring, soft moves, patterns, a parts list and surface checks are still to come. Each runner has placed its own controls with nothing to follow, so draw the whole set: how many tools are grouped the way SketchUp and Shapr3D do, where each family lives, and how a person finds the ones that have no button.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 180,
+  "seq": 820,
   "status": "pending",
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-24T20:12:39.619Z",
+  "updated": "2026-12-25T00:41:15.812Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -108,6 +108,14 @@
     {
       "t": "2026-12-24T20:12:39.554Z",
       "note": "digest 2026-12-24, rule to scrub: UX-PATTERNS D15, \"A family of tools is the same idiom, one level up\", says a family shares one button and press and hold lists the rest. The sculpting bar followed it on 2026-12-22 and the user could not find the brushes; the Brushes button that replaced it breaks the rule as written. Added to the checklist so the next bar is not built the old way."
+    },
+    {
+      "t": "2026-12-25T00:41:15.723Z",
+      "note": "seq 180 -> 820"
+    },
+    {
+      "t": "2026-12-25T00:41:15.811Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Quality of what already ships: after the bugs, before every feature."
     }
   ]
 }

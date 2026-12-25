@@ -4,12 +4,12 @@
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 540,
+  "seq": 1180,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-24T20:11:55.426Z",
+  "updated": "2026-12-25T00:41:19.610Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -438,6 +438,14 @@
     {
       "t": "2026-12-24T20:11:55.425Z",
       "note": "seq 430 -> 540"
+    },
+    {
+      "t": "2026-12-25T00:41:19.519Z",
+      "note": "seq 540 -> 1180"
+    },
+    {
+      "t": "2026-12-25T00:41:19.609Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A feature: it waits behind every bug fix in p1-high."
     }
   ],
   "started": "2026-12-02T10:11:14.594Z",

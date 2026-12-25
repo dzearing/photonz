@@ -4,12 +4,12 @@
   "goal": "An agent can already make a model's door swing, its roof lift, a face pull out and a part change colour or material on the timeline. A person cannot: there are no rows for a model's parts, and no way to key one by hand. After this a person opens a model's parts on the timeline and keys them like any other layer, and the numbers that shaped a blend, a bevel or a crease can be keyed too.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 340,
+  "seq": 1020,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-24T20:11:54.518Z",
+  "updated": "2026-12-25T00:41:16.706Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -148,6 +148,14 @@
     {
       "t": "2026-12-24T20:11:54.517Z",
       "note": "seq 90 -> 340"
+    },
+    {
+      "t": "2026-12-25T00:41:16.617Z",
+      "note": "seq 340 -> 1020"
+    },
+    {
+      "t": "2026-12-25T00:41:16.705Z",
+      "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A feature: it waits behind every bug fix in p1-high."
     }
   ],
   "started": "2026-12-16T12:18:24.638Z",
