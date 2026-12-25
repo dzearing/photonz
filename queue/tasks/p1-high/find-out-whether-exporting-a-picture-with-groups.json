@@ -5,11 +5,11 @@
   "epic": "image-editing",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:33:53.206Z",
-  "updated": "2026-12-25T14:20:44.340Z",
+  "updated": "2026-12-25T15:14:56.786Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-25 on the probe built 06:02 that day (275141e72), so this is a crash and no longer a question.\nCommand: node queue/audits/2026-12-25-deep-groups-crash-repro.mjs -> 'stopped at 8 groups deep: add_shape: Photonz quit before it answered.' (twice)\nCommand: the same with 'video 5' -> 'no crash at 5 groups deep'; with 'video 6' -> 'stopped at 6 groups deep: video_frame: Photonz quit before it answered.' Also 6, 7 and 8 deep by an earlier script; 3 and 5 drew and exported.\nReports: ~/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-25-0615*.ips to 0619*.ips, eight of them, all 'Thread stack size exceeded' on a 544 KB cooperative thread. Two stacks: (a) RenderScheduler.drain > renderInteractiveFrame > RenderDiff.dirtyRegion > markChanges > Layer == (derived, recursive through GroupContent), user-initiated; this is the plain window redraw, so no agent is needed. (b) AgentWork.videoFrame > DocumentFrames.fetched > drawn(atTimeMS:) > withTransitionDrawn, recursive.\nScripts/perf/stack-depth.sh the same morning: 238/295/413/650 KB at 1/2/4/8 deep, up from 218/272/380/596 on 2026-12-09. Not tried by hand with Command G.\n\nFrom the-app-crashed-in-specialized-collection-map-a (2026-12-09). Scripts/perf/stack-depth.sh builds PhotonzCore -c release in its own package and measures drawn(atTimeMS:) on a painted 16 MB stack: a box 1/2/4/8 groups deep takes 218/272/380/596 KB after that task's fix (about 54 KB a level, Motion Blur now adding nothing). A background task's thread (Task.detached, Dispatch) has 512 KB. Cause: Layer holds a UUID, which this macOS's Foundation keeps resilient, so Layer's size is runtime-only and every Layer a function holds is its own dynamic stack allocation (mov sp, xN) for the whole call. Recursive tree walks hold many: an llvm-objdump scan of the release binary lists rebound 58, PullApart walk 41, outlineStroke 40, mergedShown 25, withTransitionDrawn 24, mapLayers walk 23, movedTree(toMotionTimeMS:) 22 per level; drawn(atTimeMS:) itself has a 98 KB frame (lldb). The fix pattern used for smeared and movedTree(atDocumentTimeMS:): keep the recursing function's own Layer values to the one it returns and move everything else into @inline(never) helpers (Layer.childList(of:), setChildList). The other route is RoomyStack.run (Sources/Photonz/RoomyStack.swift, 8 MB thread), used now for Library title tiles. Background drawers found by grep: EditorState+VideoExport, +LayersPanel, +Regions, +MeasurePanel, EditorState, MusicPresets, AskHistoryCard. Not reproduced in the app: no crash report has shown it outside the title tiles.",
@@ -93,6 +93,24 @@
     {
       "t": "2026-12-25T14:20:44.339Z",
       "note": "seq 63 -> 10"
+    },
+    {
+      "t": "2026-12-25T14:22:09.403Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T15:13:54.215Z",
+      "note": "Chose guarding the ways in (RoomyStack in PhotonzCore) over thinning each walk, because 177 functions call themselves down the layers and a new one would bring the crash back."
+    },
+    {
+      "t": "2026-12-25T15:13:54.289Z",
+      "note": "left rough: a project over about 100 groups deep is refused by Save (JSONEncoder stops at 512 nested levels; 100 round trips, 125 fails with an error, no crash). Out of reach by hand, so no task. Pictures opened: the window at 14 deep shows Group 14 and 30 layers; the 40 deep PNG and video frame show all 40 dots and the box where it belongs. Main's red CI (LitStageFloorStand, four-up blueprints, a parked slice) belongs to main-s-ci-goes-green-again."
+    },
+    {
+      "t": "2026-12-25T15:14:56.784Z",
+      "note": "Groups nest safely: the probe grouped, drew, exported and undid 40 deep in a still and a video, and 150 deep in a still, with no crash report. Before, it quit at 8 and 6. RoomyStack in PhotonzCore gives deep documents a thread with room at every way in. Window redraw speed unchanged. Full suite green; new tests fail on the old code. Audit: 2026-12-25-deep-groups-never-quit-the-app.json"
     }
-  ]
+  ],
+  "started": "2026-12-25T14:22:09.402Z",
+  "completed": "2026-12-25T15:14:56.785Z"
 }
