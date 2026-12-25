@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.192Z",
-  "updated": "2026-12-24T20:11:53.256Z",
+  "updated": "2026-12-25T12:18:25.830Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nConfirmed by reading: ComboTool has .offset and ComboStart has .roundedBox (Tests/PhotonzCoreTests/ModelerCombination.swift:19 and 25), so this very case is in the matrix. Combo.problems asks only whether the result is sound, closed, not empty, with every round drawn and picking and snapping consistent. An offset measured from the hidden sharp edge passes all of that.\n\nRun after offset-drawing-and-sizes-follow-the-face-you-see so its fix can be taken out to prove the checks. Update the combination rule in queue/bin/runner-prompt.md to match what is built.",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-24T20:11:53.255Z",
       "note": "seq 16 -> 70"
+    },
+    {
+      "t": "2026-12-25T12:18:25.829Z",
+      "note": "Typed sizes, from a-size-you-type-shows-on-the-model-as-you-type-i: every tool that takes a typed size is already checked in Tests/PhotonzCoreTests/ModelerTypedPreviewTests.swift (its Tool list starts each one with the pointer somewhere and gives a size to type): what is drawn before Return is what lands, on a box, a cylinder, a rounded box, a bevelled and pushed box, and a blend's path. What those checks do not ask is whether the size landed is the size typed (a 200 mm offset is 200 mm from the outline). Start from the same Tool list and measure the landed body against 'typed' for a dragged and a typed size."
     }
   ]
 }

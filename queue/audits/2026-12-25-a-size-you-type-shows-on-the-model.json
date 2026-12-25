@@ -163,12 +163,12 @@
    [
     "One key while typing an offset: the longest the view waits, in the app",
     "12 to 16 ms, label only",
-    "10 to 18 ms over two runs, label and shape"
+    "10 to 11 ms, label and shape"
    ],
    [
     "One key while typing a push: the same",
     "not measured in the app: a move of the pointer took 36 s",
-    "16 to 24 ms over two runs"
+    "13 to 14 ms"
    ],
    [
     "The pushed shape appears at the size typed",

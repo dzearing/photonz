@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:40.707Z",
-  "updated": "2026-12-25T00:41:16.175Z",
+  "updated": "2026-12-25T13:22:44.757Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -93,6 +93,14 @@
     {
       "t": "2026-12-25T00:41:16.174Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". Quality of what already ships: after the bugs, before every feature."
+    },
+    {
+      "t": "2026-12-25T12:46:50.236Z",
+      "note": "Found 2026-12-25 while measuring typed sizes: opening the modelling view on one body of 4,096 level boxes (24,576 faces) holds the main thread for minutes, and so does every step landed after. Reproduced with a sample of the probe: ModelerController.refreshPickFacts > ModelerPickFacts.sizable(nil) > steps(setting:) tries a push of EVERY face at the model's far side (4,096 tops at about 0.13 s each) to learn whether the height can be typed. Work it out only when Properties asks for it, off the main thread, or push them together as one step."
+    },
+    {
+      "t": "2026-12-25T13:22:44.756Z",
+      "note": "Found 2026-12-25 with a sample of the probe on one body of 24,576 faces: after every landed step the main thread is held 20 s (Return on a push) to 34 s (an offset), though the step itself takes 0.13 s. All of it is SceneKit letting go of the canvas's old picture of the layer: C3DTransactionFlush > _C3DGeometryCFFinalize > _C3DMaterialCFFinalize > SCNMTLResourceManager _materialWillDie, which walks every material for each one freed, and the canvas gives each face a material of its own. Share one material per look (the modelling view already does: ModelerViewport.Shape.grouped). Making the same body with 63 copies of 384 faces takes 21 s in the kernel."
     }
   ]
 }

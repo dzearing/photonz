@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-25T09:40:07.230Z",
+  "updated": "2026-12-25T12:59:01.810Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,17 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-25T09:40:07.229Z",
-      "note": "... 20 earlier entries elided",
-      "elided": 20
-    },
-    {
-      "t": "2026-12-15T17:57:14.543Z",
-      "note": "2026-12-15 run 49597856194 (commit 9dc9429b8): slice 2 red on ModelerViewportPerfTests.swift:550 'Four 4K blueprints add under 1 ms' (cost 1.254 ms, again); slice 3 red on DeviceScreenCloseUpTests.swift:108 'Under a real spot at a graze: the close framing still resolves the stripes' (close 0.0 >= 0.55, after 612 s) and LightTransportPerfTests.swift:47 materialBallsQuickLookStaysInsideThePreviewBudget(.varnishedWood); slice 1 hit the 30 minute timeout with tests still running (no failure), last line 17:34 then silent to 17:42."
-    },
-    {
-      "t": "2026-12-15T18:50:35.043Z",
-      "note": "Local flake again 2026-12-15 (follow-path-blends slice 2 full run): theDomesGrainIsAtLeastHalvedAtTheSameCost smooth.gpuMS 102.4 > 64.6 under load, passed alone in 0.86 s."
+      "t": "2026-12-25T12:59:01.809Z",
+      "note": "... 22 earlier entries elided",
+      "elided": 22
     },
     {
       "t": "2026-12-15T19:48:11.311Z",
@@ -507,6 +499,14 @@
     {
       "t": "2026-12-25T09:40:07.228Z",
       "note": "run 51700738383 (f8218b8a6): slice 1 solidWordsStandTheFloorAtTheirOwnFoot LitStageFloorStandTests:128 gap >= 0.003; slice 3 smoothingTheDomesGrainCostsAboutTheSame 81.5 ms against 70.7 and ModelerPlantsPerfTests:206 orbiting fifty trees over 16.7 ms. Perf suites on GitHub's virtual GPU."
+    },
+    {
+      "t": "2026-12-25T12:18:34.013Z",
+      "note": "run 51764175366 (seen from a-size-you-type-shows-on-the-model-as-you-type-i): new since the last note, ModelerMarkLayerTests 'A line that runs behind the eye keeps its near part in place' lines 170 and 173; again, solidWordsStandTheFloorAtTheirOwnFoot LitStageFloorStandTests:128 and ModelerPlantsPerfTests:206."
+    },
+    {
+      "t": "2026-12-25T12:59:01.808Z",
+      "note": "Again locally 2026-12-25, in a full run: RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, kind spot, off by 0.126 (limit 0.08). Alone it passes 3 of 3 in under 3 s. Third sighting of this same test and lamp."
     }
   ]
 }

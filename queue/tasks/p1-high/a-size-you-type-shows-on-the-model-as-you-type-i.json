@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 52,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:22:49.602Z",
-  "updated": "2026-12-24T20:23:19.651Z",
+  "updated": "2026-12-25T14:06:29.564Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day (main plus the set aside sun and sky fixes, which do not touch the modelling tools), at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-typed.json --no-build -> rc 0; compare 1-offset-dragged-sc.png (label 0.35 m in), 2-offset-typed-200-sc.png (label 200mm, same outline) and 3-offset-landed-sc.png (the outline jumps out). Kept: queue/manager/shots/2026-12-24-typed-200mm-outline-still-350.jpg. Push Pull does the same: mgr-workflow.json stage 3 (label -2.5, nothing pushed) and mgr-rounded2.json stage 4 (label 200mm, top unmoved).\n\nCause, from reading: ModelerSession.follow (Sources/PhotonzCore/ModelerSession.swift about 2009) returns when typed is not empty, and type(_:) (about 2419) only calls refreshAsk. ModelerDraft.sized(_:) (about 905) already builds the draft at typed sizes for most tools, and enter() uses it. So the preview can be derived from the untouched pointer draft plus sized(units.values(typed)); keep the pointer draft itself, or deleting the number has nothing to go back to and a sign taken from the drag direction flips. Protractor, helix, Move, Rotate, Scale and arrays have their own branches in enter().\n\nNo control is added, so nothing to place in the mock.",
@@ -34,6 +34,53 @@
     {
       "t": "2026-12-24T20:23:19.650Z",
       "note": "seq 45 -> 52"
+    },
+    {
+      "t": "2026-12-25T11:42:04.900Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T11:55:20.565Z",
+      "note": "Reproduced first, both ways. Walks mgr-typed and mgr-workflow on the probe of 03:34 (before any change): label 200mm on a 350 mm outline, label -2.5 with nothing pushed. New ModelerTypedPreviewTests on the old code: 326 issues, every one of the 19 tool cases still where the pointer left it."
+    },
+    {
+      "t": "2026-12-25T12:03:32.736Z",
+      "note": "Built (ModelerSession+Typed.swift) and green on the 14 new tests. Measured on one body of 24,576 faces, optimised: Push Pull costs 36 s for every move of the pointer and 18 s to land, before and after this change: ModelerBody.weldOverlaps compares every corner with every edge. Fixing that here, or a typed push would freeze the view."
+    },
+    {
+      "t": "2026-12-25T12:05:35.568Z",
+      "note": "weldOverlaps finds corners by where they are (ModelerCornerGrid): on 24,576 faces a push lands in 0.13 s (was 18 s) and follows the pointer at 0.36 s a move (was 36 s). Next: big models work a typed size out off the main thread."
+    },
+    {
+      "t": "2026-12-25T13:47:43.196Z",
+      "note": "Chose Return on a number that does not read yet (2. or a lone minus) lands nothing and gives the shape back to the pointer over landing the last one that read, because the label would say one size and the model another."
+    },
+    {
+      "t": "2026-12-25T13:47:43.284Z",
+      "note": "Chose a click with a size typed lands the typed size over the pointer's, because it is what is drawn."
+    },
+    {
+      "t": "2026-12-25T13:47:43.372Z",
+      "note": "Chose grey for what will not land (a refused outline, the part of a rectangle off its face) over hiding it, because Follow Path already uses grey for a path it would refuse. A solid that cannot be made is not drawn."
+    },
+    {
+      "t": "2026-12-25T13:47:43.459Z",
+      "note": "Chose working out sizes on models over 1,000 faces off the main thread over in the key press: up to 0.35 s a key on 24,576 faces otherwise."
+    },
+    {
+      "t": "2026-12-25T13:47:43.545Z",
+      "note": "Rough, below the bar: 350mm passes through 3 m and 35 m as it is typed, which is the rule asked for; a row over 60,000 faces and a row of parts carried whole are not drawn before Return; a typed minus on Offset always goes in while its options box says the other way (older). Older stalls on big models are on big-models-stay-workable-a-parts-list-to-browse."
+    },
+    {
+      "t": "2026-12-25T13:47:43.631Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-25T14:06:29.562Z",
+      "note": "Every modelling tool that takes a size redraws at it on each key, and what is drawn is what Return lands: 13 tools photographed typed and landed, and tested on rounded, bevelled, pushed and blended bodies. Full suite 20,740 tests green locally (GitHub's checks on main are red for older reasons, owned by main-s-ci-goes-green-again-a-glass-test-that-fai). On 24,576 faces a key holds the view 10 to 14 ms at worst, against 12 to 16 before. Commits 484227a32, 275141e72."
     }
-  ]
+  ],
+  "started": "2026-12-25T11:42:04.899Z",
+  "walks": [],
+  "completed": "2026-12-25T14:06:29.563Z"
 }
