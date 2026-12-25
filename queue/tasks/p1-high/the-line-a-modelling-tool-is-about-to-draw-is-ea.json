@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 40,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:36.977Z",
-  "updated": "2026-12-25T09:36:21.215Z",
+  "updated": "2026-12-25T09:37:12.837Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"second, it's a red line, so i can barely make it out.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nThe colour is ModelerSceneView.redline (Sources/Photonz/Modeler/ModelerSceneView.swift:955), FF3B30. That it is the colour used for this outline is from reading, not traced through; confirm it. The picked face is tinted blue, and red on that blue has little difference in lightness, so a new hue alone may not fix it: a light line with a dark edging holds on every surface. Mean contrast over the whole line can hide a bad stretch, so measure the worst stretch too.",
@@ -59,6 +59,10 @@
     {
       "t": "2026-12-25T09:36:21.214Z",
       "note": "left rough: the dashed axis hint is still one pixel, and so are a hovered sweep's accent path and points. Neither is the line about to be drawn, so neither earned a task."
+    },
+    {
+      "t": "2026-12-25T09:37:12.835Z",
+      "note": "Shipped in 015583d89: every modelling tool's preview is a white line on a dark edging, one width on screen (Sources/PhotonzCore/ModelerPreviewMarks.swift), its size clear of it. Worst stretch on the picked blue face 1.12 to 6.28 to 1, lowest of 22 photographed cases 4.49. 119.7 fps dragging before and after. Full suite and the modelling walks green."
     }
   ],
   "started": "2026-12-25T08:43:48.220Z",
@@ -66,5 +70,6 @@
     "modeler-offset-walk",
     "modeler-tape-measure-walk",
     "modeler-surfaces-by-hand-walk"
-  ]
+  ],
+  "completed": "2026-12-25T09:37:12.836Z"
 }
