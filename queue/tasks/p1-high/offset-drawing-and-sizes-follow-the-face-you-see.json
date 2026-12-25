@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:49:36.685Z",
-  "updated": "2026-12-24T20:22:50.164Z",
+  "updated": "2026-12-25T01:19:16.361Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"i have the rounded corner on top. i select the face as shown and use offset. first, it's not relative tot he face i've selected, it is relative to it as if we didn't round the corner.\" Picture: queue/audits/2026-12-24-offset-on-rounded-box-report.png (the user's screenshot, 2026-12-24 07:46).\n\nFrom reading the code, not run: roundings are kept beside the sharp body, ModelerBody.softenings (Sources/PhotonzCore/ModelerBody.swift:81), and applied by softened(detail:) (ModelerSoften.swift:777). Offset reads the sharp loops: offsetRing, offsetOutline, offsetDistance and offsetUnchecked in ModelerOffset.swift all use faces[faceID].loops. Session callers: ModelerSession.swift about 1789, 1845, 2077. That the Properties sizes have the same cause is a suspect; confirm it.\n\nTraps: a fix to the preview alone leaves the landed shape wrong. A face trimmed by a round on a neighbouring vertical edge can have curved sides, and offsetPath refuses any side that is not a line; that is offset-works-on-a-flat-face-with-curved-sides-a (seq 200), so share its path code or take it in here and say so in both logs. Do not bake the rounding into the body: every softened edge must stay editable (soften-any-edge-in-one-step-bevel-or-round-one-e).",
@@ -40,6 +40,33 @@
     {
       "t": "2026-12-24T20:22:50.163Z",
       "note": "manager pass 2026-12-24, walked on the probe (queue/manager/shots/2026-12-24-walks): REPRODUCED and narrowed. 1 m box, top front edge rounded 100 mm, Offset 200mm on the front: the inset lands 200 mm from the sides and bottom but 100 mm from the visible top edge (2026-12-24-offset-200-lands-100-from-the-round.jpg); 50mm on the side face puts its corner almost on the round's curve (mgr-typed 5). With a 300 mm round, 100mm is REFUSED, 'That would break the solid' (2026-12-24-offset-100-refused-on-a-300-round.jpg), added to the checklist. Properties reads 1 m by 1 m, 1 m2 for the front, which is 0.7 m tall. RIGHT already on the same box: Rectangle finds the visible corners and edge middle (Endpoint, Midpoint), and Push Pull on the top and the front moves the round along (mgr-rounded2). Not tried: a shape drawn across the face, the tape measure, a bevel."
+    },
+    {
+      "t": "2026-12-25T00:09:37.136Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T01:19:06.992Z",
+      "note": "Fixed. The gap from a 250 mm copy on a 3 x 2 m face with a 200 mm round or bevel: before 50 mm from each softened edge and 250 from the rest, after 250 from every edge seen within 0.1 mm (one, two and four edges). 100 mm in on a 1 m box with a 300 mm round lands and pushes in. Walked in the probe: offset, label, push in, tape, line, side face, half a cylinder, bevel. Took in offset-works-on-a-flat-face-with-curved-sides-a (the same path code)."
+    },
+    {
+      "t": "2026-12-25T01:19:07.070Z",
+      "note": "Decisions. Chose copies that keep true arcs and drop a side that runs out over refusing, because that is what a pencil at that distance draws. Chose to carry a stroke that ends on the visible edge to the sharp edge beneath only when it closes something over always, because a loose line should lie where it was drawn. Chose to leave the copy where it was put when the round changes, and hold a bigger round just short of it, over moving the copy, because a size typed should stay. Shell still measures from the sharp faces because it hollows the solid before the rounds go on."
+    },
+    {
+      "t": "2026-12-25T01:19:07.145Z",
+      "note": "Main's CI is red for tests outside this change (a floor shadow, two stopwatch tests); main-s-ci-goes-green-again-a-glass-test-that-fai owns all three. Locally Scripts/test.sh is green: 20,639 tests. The run before it hit the known fuzz miss (slice 6, face 8 by -0.3308), owned by a-shape-drawn-across-a-face-edge-always-lands-th."
+    },
+    {
+      "t": "2026-12-25T01:19:07.377Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-25T01:19:16.359Z",
+      "note": "Offset, drawing, snapping, tape and sizes go by the face as seen beside a round or bevel; a copy is the same distance from every visible edge. Audit: queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json"
     }
-  ]
+  ],
+  "started": "2026-12-25T00:09:37.135Z",
+  "walks": [],
+  "completed": "2026-12-25T01:19:16.360Z"
 }

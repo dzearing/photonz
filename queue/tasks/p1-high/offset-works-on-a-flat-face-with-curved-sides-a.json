@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 110,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "modeler",
   "created": "2026-12-17T23:02:47.898Z",
-  "updated": "2026-12-24T20:11:53.446Z",
+  "updated": "2026-12-25T01:19:16.274Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Refusal comes from ModelerError.notAFlatFace in the offset path (AgentModeler.swift words(for:) .notAFlatFace). Combination kit: Tests/PhotonzCoreTests/ModelerCombination.swift.",
@@ -56,6 +56,20 @@
     {
       "t": "2026-12-24T20:11:53.445Z",
       "note": "seq 22 -> 110"
+    },
+    {
+      "t": "2026-12-25T01:19:07.223Z",
+      "note": "Done inside offset-drawing-and-sizes-follow-the-face-you-see: the offset path moves straight sides and arcs alike (ModelerOffsetPath.swift). The four matrix cells (cylinder line and split, box and rounded box offset, each then offset) read works. In the probe: cylinder r 0.8, line across Top at z -0.3, offset the smaller piece by -0.1 lands and pushes in 0.3. A copy with no room says so and never calls a flat face round."
+    },
+    {
+      "t": "2026-12-25T01:19:07.454Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-25T01:19:16.272Z",
+      "note": "Done inside offset-drawing-and-sizes-follow-the-face-you-see. Half circles and rounded insets offset, the four matrix cells read works. Audit: queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json"
     }
-  ]
+  ],
+  "walks": [],
+  "completed": "2026-12-25T01:19:16.273Z"
 }
