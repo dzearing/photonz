@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-static-renderdiff-markchanges",
+  "title": "The app crashed in static RenderDiff.markChanges",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-25 06:24:39.00 -0800: EXC_BAD_ACCESS (SIGBUS) in static RenderDiff.markChanges(from:to:origin:into:) < static RenderDiff.dirtyRegion(from:to:) < DocumentRenderer.renderInteractiveFrame(_:store:contentScal…. It came back after find-out-whether-exporting-a-picture-with-groups was closed, so that fix did not hold or missed a route. Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4130,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-25T15:15:10.870Z",
+  "updated": "2026-12-25T15:15:10.873Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Came back after: find-out-whether-exporting-a-picture-with-groups\nReport: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-25-062439.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nstatic RenderDiff.markChanges(from:to:origin:into:) (RenderDiff.swift:103)\nstatic RenderDiff.dirtyRegion(from:to:) (RenderDiff.swift:148)\nDocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:) (DocumentRenderer.swift:1513)\nRenderScheduler.drain() (RenderScheduler.swift:155)\nclosure #1 in closure #1 in RenderScheduler.submit(_:store:stamp:contentScale:colorSpace:tag:inPassing:moving:) (RenderScheduler.swift:110)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-25T15:15:10.872Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}

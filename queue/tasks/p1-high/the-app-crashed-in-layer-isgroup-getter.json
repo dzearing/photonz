@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-layer-isgroup-getter",
+  "title": "The app crashed in Layer.isGroup.getter",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-25 06:24:57.00 -0800: EXC_BAD_ACCESS (SIGBUS) in Layer.isGroup.getter < Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:… < closure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHa…. It came back after find-out-whether-exporting-a-picture-with-groups was closed, so that fix did not hold or missed a route. Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4140,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-25T15:15:11.015Z",
+  "updated": "2026-12-25T15:15:11.018Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Came back after: find-out-whether-exporting-a-picture-with-groups\nReport: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-25-062457.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nLayer.isGroup.getter (<stdin>)\nLayer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) (ClipTransitions.swift:882)\nclosure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) (ClipTransitions.swift:884)\nLayer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) (ClipTransitions.swift:883)\nclosure #1 in Layer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) (ClipTransitions.swift:884)\nLayer.withTransitionDrawn(atTimeMS:framesInHand:projection:canvas:) (ClipTransitions.swift:883)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-25T15:15:11.017Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}

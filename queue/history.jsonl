@@ -27546,3 +27546,9 @@
 {"t":"2026-12-25T14:21:35.656Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
 {"t":"2026-12-25T14:21:44.561Z","ev":"triage","summary":"merged 1, closed 1 as answered, filed 0, reset 0; groups crash reproduced, rewritten and moved to the head of p1; 9 reported faults checked on the build, 8 still there; big model freezes folded into the cut panels task; findings added to 14 other tasks; renumbered in tens; open 179 to 177"}
 {"t":"2026-12-25T14:21:44.586Z","ev":"digest","file":"2026-12-25.md"}
+{"t":"2026-12-25T14:22:09.408Z","ev":"task_started","id":"find-out-whether-exporting-a-picture-with-groups","title":"Grouping layers inside groups never crashes the app, however deep the groups go","priority":"p1-high"}
+{"t":"2026-12-25T15:13:54.217Z","ev":"task_note","id":"find-out-whether-exporting-a-picture-with-groups"}
+{"t":"2026-12-25T15:13:54.291Z","ev":"task_note","id":"find-out-whether-exporting-a-picture-with-groups"}
+{"t":"2026-12-25T15:14:56.787Z","ev":"task_done","id":"find-out-whether-exporting-a-picture-with-groups","from":"in_progress","note":"Groups nest safely: the probe grouped, drew, exported and undid 40 deep in a still and a video, and 150 deep in a still, with no crash report. Before, it quit at 8 and 6. RoomyStack in PhotonzCore gives deep documents a thread with room at every way in. Window redraw speed unchanged. Full suite green; new tests fail on the old code. Audit: 2026-12-25-deep-groups-never-quit-the-app.json"}
+{"t":"2026-12-25T15:15:10.874Z","ev":"task_created","id":"the-app-crashed-in-static-renderdiff-markchanges","priority":"p1-high","title":"The app crashed in static RenderDiff.markChanges"}
+{"t":"2026-12-25T15:15:11.019Z","ev":"task_created","id":"the-app-crashed-in-layer-isgroup-getter","priority":"p1-high","title":"The app crashed in Layer.isGroup.getter"}
