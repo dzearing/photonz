@@ -1708,8 +1708,8 @@ the two answers is how far the mark was off the model on the glass, in points.
 The log says the worst, the middle and how many frames were a point or more
 off; `withinPoints` fails the step over that, saying DRIFT FROM THE MODEL.
 
-- `picks` is anything blue (picked, hovered), `measure` anything red (a line
-  being drawn, its size, the snap hint), `dots` anything white (corners, cage
+- `picks` is anything blue (picked, hovered), `measure` anything red (the
+  size being drawn, the snap hint, what the eraser would take), `dots` anything white (corners, cage
   points), `cube` the view cube. The model is told by its GREEN, so give it
   `"color": "#22A83C"`, in dark, with the axes and the grid put away.
 - Keep it under a second (the window server films a longer one thinly), `by`

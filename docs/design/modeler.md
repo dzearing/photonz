@@ -141,8 +141,9 @@ starts a new one, whose layer is made by the first step.
   through the session's camera, so a ray cast from a point lands on what is
   drawn there: the body's faces (`ModelerBody.mesh`), its edges
   (`edgeLines`, the seam of a round face left out), a faint metre grid on the
-  ground with red, blue and green axes, the shape being drawn in the redline
-  red, and a patch of the fine grid on the plane being drawn on. This is the
+  ground with red, blue and green axes, the shape being drawn in white on a
+  dark edging (`ModelerPreviewMarks.swift`; the line key is in UX-PATTERNS §7),
+  and a patch of the fine grid on the plane being drawn on. This is the
   working view; the canvas still renders the layer under real light.
 * **What is drawn over the model is in the scene** (2026-12-24): picks, hover,
   corners, cage points, Select's box, sizes, snap hints, the view cube and the
@@ -203,7 +204,7 @@ starts a new one, whose layer is made by the first step.
   the first corner (closing makes a face), to corners and edges lying in the
   plane (within 0.01 rad of the eye), or the grid; a run that divides a face
   lands as one step, otherwise it keeps drawing; a typed length sets the next
-  side. Eraser (E) lights the edge under the pointer in the redline red and
+  side. Eraser (E) lights the edge under the pointer in edged red and
   erases it on click. Agents: `model_solid` steps `line` and `erase`.
 * **Fuzz** (8 x 1,250): shapes across edges, lines past both sides (some bent
   once) and erases added. Volumes are compared coarsely and, on a miss,

@@ -41,29 +41,46 @@ extension ModelerStage {
         let drawn = controller.marks(pane: pane, size: size)
         let four = controller.view.layout == .four
         let pointed = !four || (controller.pointerPane ?? controller.activePane) == pane
-        var pictures = pointed ? words(scale: scale, ground: ground) : [:]
+        var pictures = pointed ? words(over: drawn.marks, pane: pane, size: size, scale: scale, ground: ground) : [:]
         pictures["cube"] = cube(over: viewport, scale: scale, ground: ground)
         pictures["traced"] = tracedPicture(pane: pane, size: size, ground: ground)
         let over = ModelerMarkLayer.Over(marks: drawn.marks, dots: drawn.dots, pictures: pictures, scale: scale, inks: .init())
         return { layer.show(over) }
     }
 
-    /// The size being drawn and the snap hint, where the pointer is.
-    private func words(scale: Double, ground: Double) -> [String: ModelerMarkLayer.Picture] {
+    /// The size being drawn and the snap hint, beside the point in hand and
+    /// clear of the line being drawn (`ModelerTagPlace`).
+    private func words(over marks: [ModelerMark], pane: Int, size: CGSize, scale: Double, ground: Double) -> [String: ModelerMarkLayer.Picture] {
         var out: [String: ModelerMarkLayer.Picture] = [:]
+        let camera = controller.camera(of: pane)
+        let runs = ModelerTagPlace.seen(ModelerMark.runs(marks), camera: camera, in: size)
+        let view = CGRect(origin: .zero, size: size).insetBy(dx: 4, dy: 4)
+        var taken: [CGRect] = []
+        var places: [String: CGSize] = [:]
+        func add(_ name: String, _ made: (image: CGImage, size: CGSize), at point: Vec3, asked: CGSize, needsItsPoint: Bool) {
+            var offset = asked
+            if let at = ModelerTagPlace.point(point, camera: camera, in: size) {
+                offset = ModelerTagPlace.offset(made.size, at: at, asked: asked, clearOf: runs, and: taken, in: view, was: tagPlaces[pane]?[name])
+                places[name] = offset
+                taken.append(CGRect(x: at.x + offset.width - made.size.width / 2 - 2, y: at.y + offset.height - made.size.height / 2 - 2,
+                                    width: made.size.width + 4, height: made.size.height + 4))
+            }
+            out[name] = .init(image: made.image, size: made.size, at: .model(point), offset: offset,
+                              inset: CGSize(width: made.size.width / 2, height: made.size.height / 2), needsItsPoint: needsItsPoint, ground: ground)
+        }
         if let (words, at) = controller.sizeShown, let made = labels.picture(ModelerSizeTag(words: words), key: "size \(words)", scale: scale) {
-            out["size"] = .init(image: made.image, size: made.size, at: .model(at), offset: CGSize(width: 14, height: -16),
-                                inset: CGSize(width: 40, height: 14), ground: ground)
+            add("size", made, at: at, asked: CGSize(width: 14, height: -16), needsItsPoint: false)
         }
-        guard let hint = controller.session.inference else { return out }
-        if let made = labels.picture(ModelerHintMark(kind: hint.kind).padding(4), key: "mark \(hint.kind)", scale: scale) {
-            out["mark"] = .init(image: made.image, size: made.size, at: .model(hint.point), needsItsPoint: true, ground: ground)
+        if let hint = controller.session.inference {
+            if let made = labels.picture(ModelerHintMark(kind: hint.kind).padding(4), key: "mark \(hint.kind)", scale: scale) {
+                out["mark"] = .init(image: made.image, size: made.size, at: .model(hint.point), needsItsPoint: true, ground: ground)
+            }
+            if let label = hint.label,
+               let made = labels.picture(ModelerHintTag(hint: hint), key: "tag \(label) \(hint.guide.map { "\($0)" } ?? "") \(hint.kind)", scale: scale) {
+                add("tag", made, at: hint.point, asked: CGSize(width: 16, height: 18), needsItsPoint: true)
+            }
         }
-        if let label = hint.label,
-           let made = labels.picture(ModelerHintTag(hint: hint), key: "tag \(label) \(hint.guide.map { "\($0)" } ?? "") \(hint.kind)", scale: scale) {
-            out["tag"] = .init(image: made.image, size: made.size, at: .model(hint.point), offset: CGSize(width: 16, height: 18),
-                               inset: CGSize(width: 40, height: 12), needsItsPoint: true, ground: ground)
-        }
+        tagPlaces[pane] = places
         return out
     }
 
@@ -183,6 +200,22 @@ extension ModelerController {
             corners: corners, box: pickBox.flatMap { $0.pane == pane ? ($0.from, $0.to) : nil }, hidden: hidden,
             pieces: { self.pieces(of: $0, pane: pane, hidden: hidden) }))
         let dots = pointMode ? cageDots(pane: pane) : []
-        return (marks, dots)
+        return (marks + session.previewMarks(camera: camera(of: pane)) + sizingMarks(pane: pane), dots)
+    }
+
+    /// Set Size's line over the blueprint it measures, a small cross at each
+    /// point clicked, where viewport `pane` shows it.
+    private func sizingMarks(pane: Int) -> [ModelerMark] {
+        guard let s = sizing, s.id == pickedBlueprint, let b = blueprint(s.id), let a = s.first,
+              shownBlueprints.contains(where: { $0.id == b.id }) else { return [] }
+        let shown = [.behind, .standing].contains { ModelerViewport.blueprintCategories(b, as: $0, cameras: paneCameras) & ModelerViewport.Category.blueprint(pane) != 0 }
+        guard shown else { return [] }
+        let arm = max(b.width, b.height) * 0.008, frame = b.frame
+        var runs: [[Vec3]] = []
+        for p in [a, s.second].compactMap(\.self).map({ b.point(atPixel: $0) }) {
+            runs += [[p - frame.right * arm, p + frame.right * arm], [p - frame.up * arm, p + frame.up * arm]]
+        }
+        if let end = s.end { runs.append([b.point(atPixel: a), b.point(atPixel: end)]) }
+        return ModelerMark.preview(runs)
     }
 }

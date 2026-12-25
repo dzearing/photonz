@@ -48,11 +48,11 @@ struct ModelerMarkLayerTests {
         private let camera = SCNNode()
         private let renderer: SCNRenderer
 
-        init?(pane: Int = 0, seenBy eyePane: Int = 0, ground: Double = 0.13) {
+        init?(pane: Int = 0, seenBy eyePane: Int = 0, ground: Double = 0.13, colour: NSColor? = nil) {
             guard let device = MTLCreateSystemDefaultDevice() else { return nil }
             layer = ModelerMarkLayer(pane: pane)
             renderer = SCNRenderer(device: device, options: nil)
-            scene.background.contents = NSColor(srgbRed: ground, green: ground, blue: ground, alpha: 1)
+            scene.background.contents = colour ?? NSColor(srgbRed: ground, green: ground, blue: ground, alpha: 1)
             scene.rootNode.addChildNode(layer.node)
             let lens = SCNCamera()
             lens.zNear = 0.01

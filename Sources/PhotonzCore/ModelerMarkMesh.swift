@@ -10,8 +10,10 @@ import Foundation
 public struct ModelerMarkMesh: Equatable, Sendable {
     /// What a corner belongs to, as numbers the shader reads.
     public enum Code {
-        public static let line = 0, disc = 1, area = 2
+        public static let line = 0, disc = 1, area = 2, tile = 3
         public static let start = 4, end = 8, afterStart = 16, beforeEnd = 32, round = 64
+        /// A tile standing on its corner.
+        public static let diamond = 64
         /// Its place is in pixels of the view, not in the model.
         public static let onView = 128
     }
@@ -23,7 +25,7 @@ public struct ModelerMarkMesh: Equatable, Sendable {
     public var colours: [SIMD4<Float>] = []
     /// A line's side (first number), or a disc's corner.
     public var corners: [SIMD2<Float>] = []
-    /// Half a line's width or a disc's radius in pixels, and the code.
+    /// Half a line's width or a tile's side, or a disc's radius, in pixels, and the code.
     public var facts: [SIMD2<Float>] = []
     public var indices: [UInt32] = []
 
@@ -39,6 +41,10 @@ public struct ModelerMarkMesh: Equatable, Sendable {
                     disc(Self.float(at), colour(rim.ink, rim.opacity), radius: (radius + rim.width / 2) * scale,
                          hole: (radius - rim.width / 2) * scale)
                 }
+            case .tile(let at, let half, let diamond, let fill, let rim):
+                let code = Code.tile | (diamond ? Code.diamond : 0)
+                disc(Self.float(at), colour(rim.ink, rim.opacity), radius: (half + rim.width) * scale, hole: -8, code: code)
+                disc(Self.float(at), colour(fill, 1), radius: half * scale, hole: -8, code: code)
             case .area(let outline, let ink, let opacity):
                 area(outline, colour(ink, opacity))
             case .box(let from, let to, let crossing):
@@ -87,10 +93,11 @@ public struct ModelerMarkMesh: Equatable, Sendable {
         }
     }
 
-    private mutating func disc(_ at: SIMD3<Float>, _ colour: SIMD4<Float>, radius: Double, hole: Double) {
+    private mutating func disc(_ at: SIMD3<Float>, _ colour: SIMD4<Float>, radius: Double, hole: Double,
+                               code: Int = Code.disc) {
         let first = UInt32(places.count)
         for corner in [SIMD2<Float>(-1, -1), SIMD2(1, -1), SIMD2(1, 1), SIMD2(-1, 1)] {
-            add(at, before: SIMD3(Float(hole), 0, 0), colour, corner: corner, size: radius, code: Code.disc)
+            add(at, before: SIMD3(Float(hole), 0, 0), colour, corner: corner, size: radius, code: code)
         }
         indices += [first, first + 1, first + 2, first, first + 2, first + 3]
     }

@@ -25331,3 +25331,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - The check: a `modelerGesture` step takes `glued` and `withinPoints` (docs/design/playtest-harness.md). `modeler-surfaces-by-hand-walk` ends with one, and the old build fails it at 25 pt.
 - Gotcha: the measuring misreads dots by up to 2.5 pt at a pose where one passes behind the model. If a gap has exactly the same size every run, hold the view still there before believing it.
 - Frame rate 117 to 120 before and after, about 1% lower on an idle Mac. Audit: `queue/audits/2026-12-24-what-is-selected-stays-glued-to-the-model.json`.
+
+## 2026-12-25: the line a modelling tool is about to draw is easy to see (go loop)
+
+- Every tool's preview is one look: white, 2 points, on a dark edging of 1.25 each side, drawn at a screen width by the mark layer (`ModelerPreviewMarks.swift`, `ModelerSession.previewMarks`). The eraser's edge is red with the same edging. The line key is in UX-PATTERNS §7: a new kind of line takes a row there first.
+- Worst stretch on the picked blue face went from 1.12 to 6.28 to 1; the lowest of 22 photographed cases is 4.49. `ModelerPreviewLineTests` holds 3 to 1 on 14 surfaces and the width at five cameras.
+- `ModelerTagPlace` stands the size and the snap hint clear of the line, and keeps their side while it stays clear.
+- 119.7 frames a second dragging, before and after. Moves reaching the model at half the screen's rate is older than this change.
+- Gotcha: `Scripts/playtest-all.sh --no-build modeler-` runs every modelling walk ever written, about ten minutes. Name the walk. And do not run walks beside `Scripts/test.sh`: two died that way with no crash report and passed alone.

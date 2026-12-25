@@ -2012,6 +2012,27 @@ while one is picked, each also in Model ▸ Surfaces (Shell in Shape) and the ri
 | Soften Edge, Thicken, Put Panels Back, Remove Trim, Remove Cut, Keep Only This Panel, Solid from Sections, Keep Section Height | none | In the Model menu and the right-click menu of what they work on. Cut Panel, Soften Edge and Thicken show their number, then Return |
 | Separate, Meet ▸ Touching, Tangent, Curvature | none | Meet is also the panel's Meets menu, where what the edge measures is shown |
 
+### The modelling view's line key
+
+A line says what it is by how it is drawn, on any surface, in light and dark
+(2026-12-25, after a red hairline preview could not be made out on a picked
+face). Widths are points on the screen and never change with zoom. A new kind of
+line takes a row here before it is drawn.
+
+| Line | How it is drawn |
+| --- | --- |
+| An edge of the model | Dark (light in Wireframe), one pixel; a drawn line that bounds no face yet, orange, 1.5 |
+| An axis, or a snap along one | The axis's red, green or blue, one pixel; a snap is dashed |
+| Picked, or what a click would pick | The accent, 3, white dots at its ends; fainter under the pointer |
+| **What the tool in hand is about to draw** (every tool that previews a line, and Set Size on a blueprint) | **White, 2, with a dark edging of 1.25 each side**; a guide about to be laid is the same, dashed; a protractor's ticks and a pen point's handles are the same, 1 and 1 |
+| What the eraser would take away | The redline red with the same edging |
+| A path Follow Path refuses | Grey with the same edging, a red cross where it fails |
+| A guide that is laid | Dark and light dashes, one pixel |
+
+Red on its own is for sizes and the snap mark, never for a line that has to be
+seen. The size stands beside the point in hand and never on the line being
+drawn, the snap hint clear of both (`ModelerTagPlace`).
+
 ---
 
 ## 8. Iconography: ONE library, one style (no exceptions)

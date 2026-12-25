@@ -308,5 +308,45 @@
     "task": "what-is-selected-stays-glued-to-the-model-while",
     "made": "2026-12-25T08:12:41.854Z",
     "added": "2026-12-25T08:27:32.215Z"
+  },
+  {
+    "file": "2026-12-25-offset-on-a-picked-blue-face-before.jpg",
+    "of": "Offset on a picked blue face",
+    "version": "Before",
+    "says": "The shape Offset will make is a red line one pixel wide, and its size sits on top of it.",
+    "kind": "before",
+    "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+    "made": "2026-12-25T09:08:32.577Z",
+    "added": "2026-12-25T09:08:32.749Z"
+  },
+  {
+    "file": "2026-12-25-a-rectangle-being-drawn-on-a-grey-face-before.jpg",
+    "of": "A rectangle being drawn on a grey face",
+    "version": "Before",
+    "says": "The red line all but disappears on mid grey.",
+    "kind": "before",
+    "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+    "made": "2026-12-25T09:08:32.647Z",
+    "added": "2026-12-25T09:08:32.821Z"
+  },
+  {
+    "file": "2026-12-25-offset-on-a-picked-blue-face-white-line-dark-edging.jpg",
+    "of": "Offset on a picked blue face",
+    "version": "White line, dark edging",
+    "says": "The shape is a white line edged in dark, the same width at any zoom, and its size stands clear of it.",
+    "kind": "now",
+    "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+    "made": "2026-12-25T09:35:48.956Z",
+    "added": "2026-12-25T09:35:49.114Z"
+  },
+  {
+    "file": "2026-12-25-a-rectangle-being-drawn-on-a-grey-face-white-line-dark-edging.jpg",
+    "of": "A rectangle being drawn on a grey face",
+    "version": "White line, dark edging",
+    "says": "The same line reads just as well on mid grey, the hardest surface for one colour.",
+    "kind": "now",
+    "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+    "made": "2026-12-25T09:35:49.022Z",
+    "added": "2026-12-25T09:35:49.175Z"
   }
 ]

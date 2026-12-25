@@ -1052,7 +1052,7 @@ public struct ModelerSession: Sendable {
     public internal(set) var typed = ""
     public internal(set) var hover: ModelerSurfaceHit?
     /// With the Eraser, the edge under the pointer.
-    public private(set) var hoverEdge: Int?
+    public internal(set) var hoverEdge: Int?
     /// With the Eraser or Follow Path, the drawn path under the pointer.
     public private(set) var hoverPath: Int?
     /// With Follow Path, when the path under the pointer would be refused

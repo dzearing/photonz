@@ -124,6 +124,9 @@ final class ModelerStage {
     /// a newer move made meanwhile.
     var isPlaced = false
     let labels = ModelerLabelPictures()
+    /// Where each viewport's size and hint stand off their points, so they
+    /// hold their side.
+    var tagPlaces: [Int: [String: CGSize]] = [:]
     var traced: [Int: ModelerTracedPicture] = [:]
     /// The viewports drawing the scene.
     private var views: [ObjectIdentifier: Weak] = [:]
@@ -357,9 +360,6 @@ final class ModelerStage {
         draftNode.childNodes.forEach { $0.removeFromParentNode() }
         if let draft = session.draft {
             let outline = draft.outline
-            if outline.count > 1, let node = Self.lines([outline], colour: Self.redline, onTop: true) {
-                draftNode.addChildNode(node)
-            }
             // The grid of the plane being drawn on, faintly, round the shape.
             if session.grid > 0, let (face, plane) = Self.plane(of: draft) {
                 let runs = ModelerSnap.gridLines(
@@ -377,31 +377,9 @@ final class ModelerStage {
         drawBlueprints()
         placeGroundShadow()
 
-        // The edge the eraser would take, in the redline red.
-        if session.tool == .eraser, let edge = session.hoverEdge,
-           let node = Self.lines(session.seenRuns(ofEdge: edge), colour: Self.redline, onTop: true) {
-            draftNode.addChildNode(node)
-        }
-
-        // The drawn path the eraser would take, or Follow Path would follow.
-        // One Follow Path would refuse (it runs along a shape it would
-        // blend) is drawn grey, with a red cross where it meets that shape.
-        if [.eraser, .followPath].contains(session.tool), let path = session.hoverPath,
-           let node = Self.lines([session.body.pathPoints(path)],
-                                 colour: session.followRefused == nil ? Self.redline : .systemGray, onTop: true) {
-            draftNode.addChildNode(node)
-        }
-        if session.tool == .followPath, let refused = session.followRefused {
-            let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
-            let m = camera.distance * 0.014
-            let a = (camera.right + camera.up) * m, b = (camera.right - camera.up) * m
-            let p = refused.at
-            if let node = Self.lines([[p - a, p + a], [p - b, p + b]], colour: Self.redline, onTop: true) {
-                draftNode.addChildNode(node)
-            }
-        }
-
-        drawPenAndSweepPoints(session)
+        // What the tool in hand is about to draw is a mark, one width on the
+        // screen (`ModelerSession.previewMarks`).
+        drawSweepPoints(session)
 
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
         if let hint = session.inference { drawGuide(hint, session: session) }
@@ -462,8 +440,8 @@ final class ModelerStage {
     /// everything in its own view, standing in its place in a perspective
     /// one that asks for it (`ModelerBlueprint.showing`). A node is made
     /// once per picture and only moved, sized and faded after that. The
-    /// picked one is outlined in the accent; Set Size draws its line in the
-    /// redline red.
+    /// picked one is outlined in the accent; Set Size's line is a mark
+    /// (`ModelerController.sizingMarks`).
     private func drawBlueprints() {
         let shown = controller.shownBlueprints
         let cameras = controller.paneCameras
@@ -510,22 +488,6 @@ final class ModelerStage {
         if let outline = Self.lines([corners + [corners[0]]], colour: .controlAccentColor, onTop: true) {
             ModelerViewport.setCategory(outline, mask)
             blueprintMarks.addChildNode(outline)
-        }
-        if let s = controller.sizing, s.id == picked.id, let a = s.first {
-            let p = picked.point(atPixel: a)
-            var runs: [[Vec3]] = []
-            if let c = s.end { runs.append([p, picked.point(atPixel: c)]) }
-            // A small cross at each point clicked.
-            let arm = max(picked.width, picked.height) * 0.008
-            let f = picked.frame
-            for q in [p] + (s.second.map { [picked.point(atPixel: $0)] } ?? []) {
-                runs.append([q - f.right * arm, q + f.right * arm])
-                runs.append([q - f.up * arm, q + f.up * arm])
-            }
-            if let line = Self.lines(runs, colour: Self.redline, onTop: true) {
-                ModelerViewport.setCategory(line, mask)
-                blueprintMarks.addChildNode(line)
-            }
         }
     }
 
@@ -576,37 +538,11 @@ final class ModelerStage {
         return points.map { p in [p - r - u, p + r - u, p + r + u, p - r + u, p - r - u] }
     }
 
-    /// The pen's points and handles while it draws (corners as squares, each
-    /// handle a line to a small diamond), the shape Follow Path has picked,
-    /// and, with Select, the path of the sweep under the pointer with its
-    /// points to drag (the one under the pointer larger).
-    private func drawPenAndSweepPoints(_ session: ModelerSession) {
-        let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
-        let mark = distance * 0.012
-        if case .pen(let d)? = session.draft {
-            let anchors = d.pen.markedAnchors
-            var handles: [[Vec3]] = []
-            var tips: [Vec3] = []
-            for a in anchors {
-                let p = d.world(a.point)
-                for h in [a.handleIn, a.handleOut].compactMap({ $0 }) {
-                    let tip = d.world(CGPoint(x: a.point.x + h.x, y: a.point.y + h.y))
-                    handles.append([p, tip])
-                    tips.append(tip)
-                }
-            }
-            if let node = Self.lines(handles, colour: Self.redline.withAlphaComponent(0.75), onTop: true) {
-                draftNode.addChildNode(node)
-            }
-            let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
-            let r = camera.right * (mark * 0.45), u = camera.up * (mark * 0.45)
-            let diamonds = tips.map { [$0 - r, $0 + u, $0 + r, $0 - u, $0 - r] }
-            if let node = Self.lines(diamonds, colour: Self.redline, onTop: true) { draftNode.addChildNode(node) }
-            if let node = Self.lines(squares(anchors.map { d.world($0.point) }, size: mark), colour: Self.redline,
-                                     onTop: true) {
-                draftNode.addChildNode(node)
-            }
-        }
+    /// The shape Follow Path has picked, and, with Select, the path of the
+    /// sweep under the pointer with its points to drag (the one under the
+    /// pointer is a mark, larger).
+    private func drawSweepPoints(_ session: ModelerSession) {
+        let mark = controller.camera(of: controller.pointerPane ?? controller.activePane).distance * 0.012
         if session.tool == .followPath, let shape = session.profileShape,
            let node = Self.lines([session.body.pathPoints(shape)], colour: .controlAccentColor, onTop: true) {
             draftNode.addChildNode(node)
@@ -620,16 +556,9 @@ final class ModelerStage {
                 draftNode.addChildNode(node)
             }
             let anchors = sweep.handles
-            var hot: Int?
-            if case .reshape(_, let k, _, _, _)? = session.draft { hot = k }
-            if hot == nil, session.hoverJoint?.sweep == id { hot = session.hoverJoint?.anchor }
+            let hot = session.hotSweepAnchor
             let cold = anchors.enumerated().filter { $0.offset != hot }.map(\.element)
             if let node = Self.lines(squares(cold, size: mark), colour: .controlAccentColor, onTop: true) {
-                draftNode.addChildNode(node)
-            }
-            if let hot, hot < anchors.count,
-               let node = Self.lines(squares([anchors[hot]], size: mark * 1.8) + squares([anchors[hot]], size: mark * 1.2),
-                                     colour: Self.redline, onTop: true) {
                 draftNode.addChildNode(node)
             }
         }
@@ -637,8 +566,7 @@ final class ModelerStage {
 
     /// The tape measure's guides, dashed dark and light by turns so a guide
     /// reads over a pale face and the dark ground alike (the picked one in
-    /// the accent), and the guide the tape is about to lay, dashed in the
-    /// redline red. A guide point is a small cross. Dashes are sized for the
+    /// the accent). A guide point is a small cross. Dashes are sized for the
     /// viewport the pointer is in, and a line runs well past the view.
     private func drawGuides(_ session: ModelerSession) {
         let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
@@ -675,29 +603,6 @@ final class ModelerStage {
             if let node = Self.lines(papered, colour: paper, onTop: true) { draftNode.addChildNode(node) }
             if let node = Self.lines(inked, colour: ink, onTop: true) { draftNode.addChildNode(node) }
             if let node = Self.lines(picked, colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
-        }
-        if let laying = session.layingGuide, let node = Self.lines(runs(laying), colour: Self.redline, onTop: true) {
-            draftNode.addChildNode(node)
-        }
-        // The protractor (and Rotate's): its dial of 15 degree ticks round
-        // the centre, and the wedge from the base to the guide, sized for
-        // the viewport.
-        if let (plane, centre, base, to) = session.draft?.dial {
-            let radius = distance * 0.09
-            let start = base ?? ((to - centre).length > 1e-9 ? (to - centre).normalized : plane.u)
-            let dial = ModelerProtractor.dial(centre: centre, plane: plane, base: start, radius: radius)
-            if let node = Self.lines(dial, colour: Self.redline.withAlphaComponent(0.7), onTop: true) {
-                draftNode.addChildNode(node)
-            }
-            if let base, let deg = session.draft?.protractorAngle,
-               let node = Self.lines([ModelerProtractor.wedge(centre: centre, plane: plane, base: base, degrees: deg,
-                                                               radius: radius * 0.6)],
-                                     colour: Self.redline, onTop: true) {
-                draftNode.addChildNode(node)
-            }
-            if let base, let node = Self.lines([[centre, centre + base * radius]], colour: Self.redline, onTop: true) {
-                draftNode.addChildNode(node)
-            }
         }
     }
 

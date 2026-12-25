@@ -1,0 +1,46 @@
+{
+  "feature": "The line a modelling tool is about to draw is easy to see",
+  "epic": "modeler-3d",
+  "task": "the-line-a-modelling-tool-is-about-to-draw-is-ea",
+  "summary": "What a tool is about to draw is now a white line with a dark edge, one width at any zoom, on any surface. Its size stands beside it instead of on it.",
+  "setup": "Photonz Dev, release Next, no switch changed. Measured on photographs of the real window, before and after, from the same view.",
+  "switched": {},
+  "try": [
+    { "do": "In the modelling view, round one edge of a box, pick the face beside it, press F and drag inward.", "shot": "2026-12-25-preview-line-1-offset-sc.png" },
+    { "do": "Press R and draw a rectangle on a face that is not picked. Watch where the size stands.", "shot": "2026-12-25-preview-line-2-rectangle-sc.png" },
+    { "do": "Draw the same rectangle on the empty ground, then pinch in and out before the second click.", "shot": "2026-12-25-preview-line-ground.jpg" },
+    { "do": "Press D, click a centre and a base on a face, and swing the angle.", "shot": "2026-12-25-preview-line-3-protractor-sc.png" },
+    { "do": "Give the model a white, a grey and a black colour and draw on each.", "shot": "2026-12-25-preview-line-surfaces.jpg" }
+  ],
+  "beside": [
+    "2026-12-25-preview-line-offset-before-after.png",
+    "2026-12-25-preview-line-tools-before.jpg",
+    "2026-12-25-preview-line-tools-after.jpg"
+  ],
+  "measured": {
+    "columns": ["The line against what is behind it, worst stretch", "Before", "After"],
+    "rows": [
+      ["Offset on the picked blue face (the report)", "1.12 to 1", "6.28 to 1"],
+      ["Offset on a picked face turned from the light", "1.05 to 1", "5.13 to 1"],
+      ["Rectangle on a white face", "1.48 to 1", "12.19 to 1"],
+      ["Rectangle on a mid grey face", "1.08 to 1", "5.02 to 1"],
+      ["Rectangle on a near black face", "2.83 to 1", "18.77 to 1"],
+      ["Rectangle on the empty ground, dark and light", "not measured", "15.80 and 11.99 to 1"],
+      ["Lowest of all 22 cases", "1.05 to 1", "4.49 to 1"],
+      ["Width on a Retina screen (a model edge is 1 to 2 pixels)", "1 to 2 pixels", "9 pixels (4.5 points), the same zoomed in 2.2 times"],
+      ["Frames a second while dragging, 24 one second drags each", "119.7", "119.7"]
+    ]
+  },
+  "evaluate": [
+    "Can you see the shape at a glance on the face you reported?",
+    "Is the line too heavy anywhere?",
+    "Does the size stand where you look for it, now that it moves off the shape?",
+    "Is red right for the edge the eraser would take?"
+  ],
+  "rough": [
+    "Push Pull draws no line: the model itself moves, and the moved face is the picked blue.",
+    "The dashed guide of a snap along an axis is still one pixel wide in the axis's colour. It is a hint beside the line, not the line.",
+    "With one colour for the eraser, its red on a very dark surface works out to about 2.4 to 1 by calculation. It was not measured on a photograph.",
+    "The hand's moves sometimes reach the model at half the screen's rate during a drag, in the old build (9 of 24 drags) as in this one (11 of 24)."
+  ]
+}

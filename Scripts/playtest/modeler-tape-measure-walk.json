@@ -100,7 +100,7 @@
     {
       "do": "describe",
       "stage": "1-tape-from-edge",
-      "note": "Tape Measure (T) clicked on the wall's left edge and moved right: a red dashed guide follows, parallel to the edge, with the distance in a red tag"
+      "note": "Tape Measure (T) clicked on the wall's left edge and moved right: a white dashed guide edged dark follows, parallel to the edge, with the distance in a red tag"
     },
     {
       "do": "snapshot",

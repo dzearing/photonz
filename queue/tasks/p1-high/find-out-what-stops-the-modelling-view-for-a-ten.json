@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T01:11:55.723Z",
-  "updated": "2026-12-25T00:41:13.398Z",
+  "updated": "2026-12-25T09:36:21.292Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From orbiting-a-model-is-a-true-120-fps-on-a-promotio (2026-12-17). Measure: copy queue/audits/2026-12-17-orbit-120-fps-cube-walk.json to /tmp, then Scripts/playtest.sh /tmp/cube-orbit.json --no-build; read the modelerGesture lines in /tmp/orbit-meter/cube/log.json (longest gap before move ~330, worst frame). Seen in every run on 2026-12-17: first gesture worst 50-130 ms at ~2.7 s after the first move; probe in front (setup front:true) the same; split 1 s + 5 s gestures moves it into the second gesture at the same time since the first move. Ruled out: MTLCompilerService (no CPU change across the run), the probe window being behind others, the view cube backing-store redraw (removing it per move or painting to a CGImage did not remove the stall), the modeler timers (navigation card dismissal at move 1, camera keep at 600 ms after a pause). During it the main thread sits idle in its run loop and the harness 20 ms fallback timer also does not fire, so suspect the whole process not being scheduled (QoS, a system pause) or a kernel block. Next idea: xctrace System Trace (thread states and scheduling) across the first gesture, and the same measure with a plain SCNView test app to see if it is system-wide.",
@@ -46,6 +46,10 @@
     {
       "t": "2026-12-25T00:41:13.397Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A wrong result or a stall in what already ships, so it runs before every feature."
+    },
+    {
+      "t": "2026-12-25T09:36:21.291Z",
+      "note": "also seen 2026-12-25 while timing drags of Offset, Rectangle, Circle and Protractor: frames hold 120 a second, but in about 4 drags of 10 the hand's moves reach the model at about half that rate for much of the drag (9 of 24 one second drags on the build before the preview line change, 11 of 24 after), each move's own main thread work only 0.2 to 0.5 ms. Measured with modelerGesture hover, measureFrames true, a draft under way."
     }
   ],
   "walks": []

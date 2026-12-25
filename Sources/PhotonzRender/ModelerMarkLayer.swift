@@ -195,6 +195,7 @@ public final class ModelerMarkLayer: @unchecked Sendable {
         case .pink: .systemPink
         case .redline: NSColor(srgbRed: 1, green: 0x3B / 255, blue: 0x30 / 255, alpha: 1)
         case .band: .systemBlue
+        case .grey: .systemGray
         }
     }
 
@@ -336,6 +337,12 @@ public final class ModelerMarkLayer: @unchecked Sendable {
             photonzPut += photonzCorner;
             out.photonzShape = float4(photonzCorner, photonzSize, photonzPrior.x);
             out.photonzInk.a += 4.0;
+        } else if (photonzKind == 3) {
+            bool photonzTurned = (photonzCode / 64) % 2 == 1;
+            float2 photonzCorner = _geometry.texcoords[0] * ((photonzTurned ? photonzSize * 1.4143 : photonzSize) + 1.0);
+            photonzPut += photonzCorner;
+            out.photonzShape = float4(photonzCorner, photonzSize, 0.0);
+            out.photonzInk.a += photonzTurned ? 8.0 : 6.0;
         }
         if (photonzKind != 2 && photonzAt.z < 0.011) { photonzPut = float2(1e6); }
         _geometry.position = scn_node.inverseModelViewTransform
@@ -348,7 +355,13 @@ public final class ModelerMarkLayer: @unchecked Sendable {
         #pragma body
         float photonzAlpha = in.photonzInk.a;
         float photonzCover = 1.0;
-        if (photonzAlpha > 3.5) {
+        if (photonzAlpha > 5.5) {
+            bool turned = photonzAlpha > 7.5;
+            photonzAlpha -= turned ? 8.0 : 6.0;
+            float2 off = abs(in.photonzShape.xy);
+            float r = turned ? (off.x + off.y) * 0.70711 : max(off.x, off.y);
+            photonzCover = clamp(in.photonzShape.z - r + 0.5, 0.0, 1.0);
+        } else if (photonzAlpha > 3.5) {
             photonzAlpha -= 4.0;
             float r = length(in.photonzShape.xy);
             photonzCover = clamp(in.photonzShape.z - r + 0.5, 0.0, 1.0) * clamp(r - in.photonzShape.w + 0.5, 0.0, 1.0);

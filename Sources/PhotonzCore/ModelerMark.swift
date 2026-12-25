@@ -9,7 +9,7 @@ import Foundation
 /// over the model can run ahead of it. They were a SwiftUI canvas over the
 /// view until 2026-12-24, and slid apart from the model as it turned.
 public enum ModelerMark: Equatable, Sendable {
-    public enum Ink: Hashable, Sendable, CaseIterable { case accent, white, black, pink, redline, band }
+    public enum Ink: Hashable, Sendable, CaseIterable { case accent, white, black, pink, redline, band, grey }
 
     /// What a dot is ringed with.
     public struct Rim: Equatable, Sendable {
@@ -27,6 +27,9 @@ public enum ModelerMark: Equatable, Sendable {
     case line([Vec3], Ink, opacity: Double, width: Double, round: Bool)
     /// A dot `radius` points wide, its rim centred on its edge.
     case dot(Vec3, radius: Double, fill: Ink?, opacity: Double, rim: Rim?)
+    /// A square `half` points from its middle to its sides, or one standing
+    /// on its corner: a path's point, a point's handle.
+    case tile(Vec3, half: Double, diamond: Bool, fill: Ink, rim: Rim)
     /// The inside of a closed outline.
     case area([Vec3], Ink, opacity: Double)
     /// Select's box, in points of the view from its top left.
@@ -37,6 +40,7 @@ public enum ModelerMark: Equatable, Sendable {
         switch self {
         case .line(_, _, let opacity, _, _), .area(_, _, let opacity): opacity >= 0.5
         case .dot(_, _, let fill, let opacity, let rim): (fill == nil ? rim?.opacity ?? 0 : opacity) >= 0.5
+        case .tile: true
         case .box: false
         }
     }
@@ -50,7 +54,7 @@ public enum ModelerMark: Equatable, Sendable {
             .dot(at, radius: radius, fill: fill, opacity: opacity * share,
                  rim: rim.map { Rim($0.ink, opacity: $0.opacity * share, width: $0.width) })
         case .area(let outline, let ink, let opacity): .area(outline, ink, opacity: opacity * share)
-        case .box: self
+        case .tile, .box: self
         }
     }
 }
@@ -209,7 +213,7 @@ extension ModelerSession {
                             rim: .init(skin.hotPicked ? .white : .accent, width: 2)))
         }
         // A loop cut's new ring.
-        out += cageLoopCutPreview.map { .line($0, .redline, opacity: 1, width: 2, round: true) }
+        out += ModelerMark.preview(cageLoopCutPreview)
         // Divide's points, over the picks (the edge being divided is usually
         // the picked one): the ones it left, and the ones it would leave.
         for p in body.liveDivisions {
