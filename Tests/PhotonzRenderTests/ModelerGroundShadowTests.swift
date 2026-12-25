@@ -32,7 +32,7 @@ struct ModelerGroundShadowTests {
     static let size = CGSize(width: 480, height: 360)
 
     static func picture(_ shape: ModelerViewport.Shape, eye: SIMD3<Float>, way: Way = .view,
-                        display: ModelerDisplay = .shaded, dark: Bool = false) throws -> CGImage {
+                        display: ModelerDisplay = .shaded, dark: Bool = false, over: ModelerMarkLayer? = nil) throws -> CGImage {
         let device = try #require(MTLCreateSystemDefaultDevice())
         let scene = SCNScene()
         scene.background.contents = NSColor(white: dark ? 0.13 : 0.93, alpha: 1)
@@ -65,6 +65,10 @@ struct ModelerGroundShadowTests {
         lens.zFar = 5_000
         lens.fieldOfView = 40
         lens.categoryBitMask = ModelerViewport.cameraCategories(slot: 0, pane: pane, eyeAboveGround: eye.y >= 0)
+        if let over {
+            scene.rootNode.addChildNode(over.node)
+            lens.categoryBitMask |= ModelerViewport.Category.overlay(0)
+        }
         camera.camera = lens
         camera.simdPosition = eye
         camera.simdLook(at: .zero, up: SIMD3(0, 1, 0), localFront: SIMD3(0, 0, -1))
@@ -80,6 +84,47 @@ struct ModelerGroundShadowTests {
     /// of the ground by a hair.
     static let above = SIMD3<Float>(4, 4, 6), behind = SIMD3<Float>(-4, 5, -7)
     static let justOver = SIMD3<Float>(4, 0.002, 6), justUnder = SIMD3<Float>(4, -0.002, 6)
+
+    @Test("The shadow is laid on the model and the ground, never on what is drawn over them")
+    func overlaysStayClear() throws {
+        let shape = try Self.shape(foot: 0), layer = ModelerMarkLayer(pane: 0)
+        func over(_ marks: [ModelerMark] = [], _ pictures: [String: ModelerMarkLayer.Picture] = [:]) {
+            layer.show(.init(marks: marks, dots: [], pictures: pictures, scale: 2, inks: .init()))
+        }
+        let bare = ModelerViewportFaceTests.pixels(try Self.picture(shape, eye: Self.behind)).bytes
+        // Enough shadow in the picture to tell by.
+        #expect(stride(from: 0, to: bare.count, by: 4).filter { bare[$0] < 170 }.count > 2_000)
+        // A traced picture over the whole view, solid as one is.
+        let context = try #require(CGContext(data: nil, width: 480, height: 360, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(srgbRed: 200 / 255, green: 200 / 255, blue: 200 / 255, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 480, height: 360))
+        over([], ["traced": .init(image: try #require(context.makeImage()), size: CGSize(width: 240, height: 180),
+                                  at: .view(CGPoint(x: 120, y: 90)), underMarks: true, ground: 0.93)])
+        let traced = ModelerViewportFaceTests.pixels(try Self.picture(shape, eye: Self.behind, over: layer)).bytes
+        let off = stride(from: 0, to: traced.count, by: 4).filter { abs(Int(traced[$0]) - 200) > 2 }.count
+        #expect(off == 0, "\(off) pixels shadowed")
+        // White dots all over the ground and the model.
+        let spots = stride(from: -3.0, through: 3, by: 0.5).flatMap { x in stride(from: -3.0, through: 3, by: 0.5).map { Vec3(x, 0, $0) } }
+        over(spots.map { .dot($0, radius: 3, fill: .white, opacity: 1, rim: nil) })
+        let dotted = ModelerViewportFaceTests.pixels(try Self.picture(shape, eye: Self.behind, over: layer)).bytes
+        let eye = Self.behind
+        let camera = ModelerCamera(target: .zero, yaw: atan2(Double(eye.x), Double(eye.z)),
+                                   pitch: asin(Double(eye.y / simd_length(eye))), distance: Double(simd_length(eye)))
+        var seen = 0
+        for spot in spots {
+            guard let p = camera.project(spot, in: Self.size), p.x > 4, p.y > 4, p.x < 476, p.y < 356 else { continue }
+            seen += 1
+            let v = dotted[(Int(p.y) * 480 + Int(p.x)) * 4]
+            #expect(v > 250, "\(spot): \(v)")
+        }
+        #expect(seen > 60)
+        // A faint wash leaves the shadow under it alone.
+        over([.area([Vec3(-4, 0, -4), Vec3(4, 0, -4), Vec3(4, 0, 4), Vec3(-4, 0, 4)], .accent, opacity: 0.12)])
+        let washed = ModelerViewportFaceTests.pixels(try Self.picture(shape, eye: Self.behind, over: layer)).bytes
+        #expect(stride(from: 0, to: washed.count, by: 4).filter { washed[$0] < 170 }.count > 2_000)
+    }
 
     /// The share of the pixels the model covers with no shadow floor at all
     /// that `image` draws otherwise, by more than a shadow's worth of tone.

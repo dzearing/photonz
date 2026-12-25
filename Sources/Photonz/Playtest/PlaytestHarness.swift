@@ -22055,7 +22055,7 @@ private final class Run {
             }
             await sleep(0.15)
         }
-        if g.measureFrames {
+        if g.measureFrames || !g.glued.isEmpty {
             return try await measuredModelerGesture(g, scene: scene, at: a, seconds: pace ?? 5, flags: flags)
         }
         let eased = paced ? max(n, Int(((pace ?? 1.0) * HandGlide.fps).rounded())) : n
@@ -22170,8 +22170,25 @@ private final class Run {
         }
         // A refresh or two first, so the link knows the display's interval.
         for _ in 0..<4 { await frames.next() }
-        let refresh = frames.refreshInterval
+        // At half the display's rate the hand moves on every other refresh,
+        // as it does on a 60 Hz screen.
+        let every = g.atHz.map { max(1, Int((1 / (frames.refreshInterval * $0)).rounded())) } ?? 1
+        let refresh = frames.refreshInterval * Double(every)
         let count = max(2, Int((seconds / refresh).rounded()))
+        var glue: ModelerGlueMeter?
+        let shownAlpha = scene.window?.alphaValue ?? 1
+        if !g.glued.isEmpty, !PlaytestScreenState.isLocked, let modeler = editor?.modeler, let host = scene.window {
+            // A walk's window sits unseen between pictures, and the window
+            // server composites nothing of it then (`filmThumb`).
+            if host.alphaValue == 0 {
+                Self.keepBehindThePerson(host)
+                host.alphaValue = 1
+                await sleep(0.25)
+            }
+            glue = try await ModelerGlueMeter.start(g.glued, scene: scene, modeler: modeler)
+            await sleep(0.2)
+        }
+        defer { scene.window?.alphaValue = shownAlpha }
         func appKit(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: scene.bounds.height - p.y) }
         // Back and forth, so five seconds of orbit stays on the model.
         func offset(_ i: Int) -> CGVector {
@@ -22199,8 +22216,10 @@ private final class Run {
         var costs: [Double] = []
         var last = CGVector.zero
         let start = ProcessInfo.processInfo.systemUptime
+        let filmedFrom = PlaytestWindowFilm.hostNow
+        glue?.moved(along: 0)
         for i in 1...count {
-            await frames.next()
+            for _ in 0..<every { await frames.next() }
             let now = offset(i)
             let step = CGVector(dx: now.dx - last.dx, dy: now.dy - last.dy)
             last = now
@@ -22234,7 +22253,9 @@ private final class Run {
             let ended = CACurrentMediaTime()
             events.append(ended)
             costs.append((ended - began) * 1000)
+            glue?.moved(along: sin(Double(i) / Double(count) * 2 * .pi))
         }
+        let filmedTo = PlaytestWindowFilm.hostNow
         // The last move's frame lands.
         for _ in 0..<3 { await frames.next() }
         scene.delegate = nil
@@ -22292,6 +22313,18 @@ private final class Run {
             q(0.5), q(0.95), sorted.last ?? 0, (costs.indices.max { costs[$0] < costs[$1] } ?? 0) + 1)
         if g.kind == .leftDrag { said += String(format: "; picking it up took %.1f ms and letting go %.1f ms", pickedUpMS, letGoMS) + sculpted }
         print("==> Orbit frames: " + said)
+        if let glue {
+            let read = await glue.read(from: filmedFrom, to: filmedTo)
+            let words = read.readings.map(\.summary).joined(separator: "; ")
+            said += "; filmed \(read.frames) frames, the model matched to \(String(format: "%.1f", read.misfit * 100))% at worst: " + words
+            print("==> Glued: " + words)
+            if let within = g.withinPoints, let loose = read.readings.first(where: { !$0.holds(within: within) }) {
+                throw Failure(description: said + ": \(loose.mark.rawValue.uppercased()) DRIFT FROM THE MODEL"
+                    + (loose.gaps.isEmpty ? " (not measured: the model is found by its green, the mark by its own colour)" : ""))
+            }
+        } else if !g.glued.isEmpty {
+            said += "; the marks were not filmed: the screen is locked"
+        }
         return said
     }
 

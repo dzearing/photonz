@@ -1,0 +1,28 @@
+{
+  "id": "a-solid-recoloured-by-an-agent-shows-its-new-col",
+  "title": "A solid recoloured by an agent shows its new colour in the open modelling view",
+  "goal": "Ask an agent to change a solid's colour while you have that solid open in the modelling view, and the layer list turns the new colour while the model in front of you stays the old one until you leave and come back.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 231.5,
+  "status": "pending",
+  "release": "next",
+  "area": "modeler",
+  "created": "2026-12-25T06:06:50.891Z",
+  "updated": "2026-12-25T06:06:50.894Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced twice 2026-12-24 while testing, on the build before and after the picks moved into the scene: open a red solid (Layer > Model a Solid), then model_solid with that layer, color #22A83C and one more step. The new box appears in the view, the layer tile is green, the model stays red: queue/audits/2026-12-24-open-model-keeps-old-colour-repro.png. The step reaches the session, the colour does not. Not looked into: the finish and the material by the same call.",
+  "acceptance": [
+    "Reproduce first with the steps in the notes",
+    "The open model takes the new colour at once, with nothing picked or being drawn lost",
+    "The same for the finish and for one undo of it",
+    "A test that fails on today's build"
+  ],
+  "log": [
+    {
+      "t": "2026-12-25T06:06:50.893Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -21,7 +21,7 @@
   {
    "do": "agentTool",
    "tool": "model_solid",
-   "arguments": "{\"steps\": [{\"drawPath\": [[0, 0.6, 0], {\"through\": [[0.4, 0.78, 0.02], [0.8, 0.8, 0.02], [1.2, 0.75, 0]]}], \"as\": \"shoulder\"}, {\"surface\": \"fill\", \"as\": \"bonnet\", \"curves\": [\"shoulder\", [[0, 0.6, 0], {\"curve\": [[0, 0.66, -0.15], [0, 0.72, -0.4], [0, 0.72, -0.6]]}], [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.82, -0.15], [1.2, 0.9, -0.4], [1.2, 0.9, -0.6]]}], [[0, 0.72, -0.6], {\"curve\": [[0.4, 0.9, -0.6], [0.8, 0.95, -0.6], [1.2, 0.9, -0.6]]}]]}, {\"drawPath\": [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.7, 0.2], [1.2, 0.5, 0.35], [1.2, 0.3, 0.35]]}], \"as\": \"door edge\"}, {\"drawPath\": [[0, 0.2, 0.3], {\"curve\": [[0.4, 0.25, 0.45], [0.8, 0.3, 0.45], [1.2, 0.3, 0.35]]}], \"as\": \"sill\"}, {\"drawPath\": [[0, 0.6, 0], {\"curve\": [[0, 0.55, 0.15], [0, 0.4, 0.3], [0, 0.2, 0.3]]}], \"as\": \"nose\"}], \"name\": \"Front corner\", \"color\": \"#B3261E\"}"
+   "arguments": "{\"steps\": [{\"drawPath\": [[0, 0.6, 0], {\"through\": [[0.4, 0.78, 0.02], [0.8, 0.8, 0.02], [1.2, 0.75, 0]]}], \"as\": \"shoulder\"}, {\"surface\": \"fill\", \"as\": \"bonnet\", \"curves\": [\"shoulder\", [[0, 0.6, 0], {\"curve\": [[0, 0.66, -0.15], [0, 0.72, -0.4], [0, 0.72, -0.6]]}], [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.82, -0.15], [1.2, 0.9, -0.4], [1.2, 0.9, -0.6]]}], [[0, 0.72, -0.6], {\"curve\": [[0.4, 0.9, -0.6], [0.8, 0.95, -0.6], [1.2, 0.9, -0.6]]}]]}, {\"drawPath\": [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.7, 0.2], [1.2, 0.5, 0.35], [1.2, 0.3, 0.35]]}], \"as\": \"door edge\"}, {\"drawPath\": [[0, 0.2, 0.3], {\"curve\": [[0.4, 0.25, 0.45], [0.8, 0.3, 0.45], [1.2, 0.3, 0.35]]}], \"as\": \"sill\"}, {\"drawPath\": [[0, 0.6, 0], {\"curve\": [[0, 0.55, 0.15], [0, 0.4, 0.3], [0, 0.2, 0.3]]}], \"as\": \"nose\"}], \"name\": \"Front corner\", \"color\": \"#22A83C\"}"
   },
   {
    "do": "wait",
@@ -522,6 +522,78 @@
   {
    "do": "snapshot",
    "name": "13-joined"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$layer(Front corner)\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.6, 0, 0], \"width\": 1, \"height\": 1}, {\"pushPull\": \"last\", \"distance\": 1}, {\"soften\": [[2.6, 1, 0.5]], \"size\": 0.15}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_show_axes\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_show_grid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "click",
+   "at": [
+    2.6,
+    0.956,
+    0.456
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 edge"
+  },
+  {
+   "do": "snapshot",
+   "name": "14-glued"
+  },
+  {
+   "do": "modelerGesture",
+   "gesture": "scroll",
+   "at": [
+    640,
+    430
+   ],
+   "by": [
+    110,
+    40
+   ],
+   "seconds": 0.8,
+   "glued": [
+    "picks",
+    "cube"
+   ],
+   "withinPoints": 1
   }
  ]
 }

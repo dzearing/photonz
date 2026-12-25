@@ -89,8 +89,7 @@ struct ModelingView: View {
         }
     }
 
-    /// One viewport: its 3D picture, the size being drawn and the snap hint
-    /// where the pointer is, and its own header.
+    /// One viewport: its 3D picture and its own header.
     private func viewport(_ pane: Int, four: Bool) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
@@ -101,12 +100,11 @@ struct ModelingView: View {
                 if controller.view.panes.indices.contains(pane), controller.view.panes[pane].display.isTraced {
                     ModelerRenderedView(controller: controller, pane: pane, size: geo.size)
                 }
-                ModelerPickMarks(controller: controller, pane: pane, size: geo.size)
+                // Everything drawn over the model at a point of it is drawn by
+                // the scene (`ModelerStageOver.swift`), never here.
+                ModelerSliceLine(sculpting: controller.sculpting, pane: pane, size: geo.size)
+                ModelerMarkNames(controller: controller, pane: pane, size: geo.size, four: four)
                 SculptBrushReadout(sculpting: controller.sculpting, pane: pane, view: geo.size)
-                if !four || (controller.pointerPane ?? controller.activePane) == pane {
-                    hint(in: geo.size, pane: pane)
-                    readout(in: geo.size, pane: pane)
-                }
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -152,69 +150,6 @@ struct ModelingView: View {
     /// The modelled layer's body as the document has it now.
     private var bodyRef: ModelRef? {
         controller.layerID.flatMap { editorState.document?.layer(id: $0)?.model?.modeled?.body }
-    }
-
-    @ViewBuilder
-    private func readout(in size: CGSize, pane: Int) -> some View {
-        let _ = controller.revision
-        let sizing = controller.sizingReadout
-        if let words = sizing?.words ?? controller.session.readout,
-           let anchor = sizing?.at ?? controller.session.readoutAnchor,
-           let p = controller.project(anchor, pane: pane, in: size) {
-            Text(words)
-                .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(Capsule().fill(Color(nsColor: ModelerSceneNSView.redline)))
-                .fixedSize()
-                .position(x: min(max(p.x + 14, 40), size.width - 40), y: min(max(p.y - 16, 14), size.height - 14))
-                .allowsHitTesting(false)
-                .accessibilityLabel("Size \(words)")
-                .playtestControl("Size", detail: words)
-        }
-    }
-
-    /// What the point being drawn snapped to: a small mark in the redline
-    /// red, its shape the kind of point (a dot for a corner, a diamond for a
-    /// middle, a ring for a center, a square on an edge, an open square on a
-    /// face), and a short tag saying it; along an axis the tag wears the
-    /// axis's colour.
-    @ViewBuilder
-    private func hint(in size: CGSize, pane: Int) -> some View {
-        let _ = controller.revision
-        if let hint = controller.session.inference, let p = controller.project(hint.point, pane: pane, in: size),
-           p.x >= 0, p.y >= 0, p.x <= size.width, p.y <= size.height {
-            ModelerHintMark(kind: hint.kind)
-                .position(p)
-                .allowsHitTesting(false)
-            if let label = hint.label {
-                Text(label)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Self.tagFill(hint)))
-                    .fixedSize()
-                    .position(x: min(max(p.x + 16, 40), size.width - 40), y: min(max(p.y + 18, 12), size.height - 12))
-                    .allowsHitTesting(false)
-                    .accessibilityLabel("Snapped: \(label)")
-                    .playtestControl("Snap hint", detail: label)
-            }
-        }
-    }
-
-    /// Dark for a point, the axis's own colour along an axis, both deep
-    /// enough for white words in light and dark.
-    private static func tagFill(_ hint: ModelerInference) -> Color {
-        switch hint.guide {
-        case .axis(let a)? where hint.kind == .grid || hint.kind == .onFace:
-            Color(nsColor: (ModelerSceneNSView.axisColours[a] ?? .black).blended(withFraction: 0.25, of: .black) ?? .black)
-        case .parallel?, .perpendicular?, .faceNormal?:
-            Color(nsColor: ModelerSceneNSView.edgeGuide.blended(withFraction: 0.25, of: .black) ?? .black)
-        default:
-            Color.black.opacity(0.78)
-        }
     }
 
     /// A tool's tip's second line, ending with how to move around until
@@ -451,59 +386,23 @@ struct SaveModelerViewDialog: View {
     }
 }
 
-/// `ModelerCageDotsCanvas` in an AppKit view of its own. Apart from the marks
-/// over them, so dragging a point of a big cage does not draw thousands of
-/// dots that have not moved again for every frame: that alone took half the
-/// main thread's time on a 5,000 face cage. As one more SwiftUI canvas it was
-/// not enough: SwiftUI put both canvases in one layer, and painted every dot
-/// again whenever a mark moved.
-struct ModelerCageDots: NSViewRepresentable, Equatable {
-    let canvas: ModelerCageDotsCanvas
-
-    final class Host: NSHostingView<ModelerCageDotsCanvas> {
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    }
-
-    func makeNSView(context: Context) -> Host {
-        let host = Host(rootView: canvas)
-        host.sizingOptions = []
-        host.setAccessibilityElement(false)
-        return host
-    }
-
-    func updateNSView(_ host: Host, context: Context) {
-        if host.rootView != canvas { host.rootView = canvas }
-    }
-}
-
-/// The dots on a cage's points in point mode, small and dark ringed in white.
-/// The picked points are left to the marks, which follow the drag.
-struct ModelerCageDotsCanvas: View, Equatable {
-    let points: [ModelerCagePoint]
-    let picked: ModelerCagePick?
-    let camera: ModelerCamera
+/// The line of a slice being drawn over a sculpt, where the pointer went: in
+/// the view's own points, and the view stands still while it is drawn.
+struct ModelerSliceLine: View {
+    let sculpting: ModelerSculpting
+    let pane: Int
     let size: CGSize
 
     var body: some View {
+        let slice = sculpting.cutting.flatMap { $0.pane == pane ? $0 : nil }
         Canvas { ctx, _ in
-            for point in points where picked?.cage != point.cage || picked?.points.contains(point.point) != true {
-                guard let c = camera.project(point.at, in: size) else { continue }
-                let r = CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)
-                var layer = ctx
-                if point.hidden { layer.opacity = 0.3 }
-                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
-                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
-            }
+            // What goes washed red, the line white on a dark edge.
+            if let slice { Self.draw(slice, in: size, ctx) }
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
-}
 
-/// What Select has picked, drawn over the model the way `modeler.html` draws
-/// a picked edge: in the accent, 3 points wide, a white dot ringed in the
-/// accent at each end. A picked point is the same dot, larger. In a pick mode
-/// what a click would pick is drawn fainter on the pointer's way, and in
-/// point mode every corner the camera sees is a small dot.
-struct ModelerPickMarks: View {
     private static func draw(_ slice: ModelerSculpting.Cutting, in size: CGSize, _ ctx: GraphicsContext) {
         func outline(_ points: [CGPoint], closed: Bool) -> Path {
             Path { p in
@@ -522,239 +421,47 @@ struct ModelerPickMarks: View {
         ctx.stroke(line, with: .color(.black.opacity(0.45)), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
         ctx.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
     }
+}
 
+/// What the scene draws over the model, named: for VoiceOver, which cannot
+/// read a picture, and for a walk. Placed once the camera rests, since the
+/// place matters to neither while it moves.
+struct ModelerMarkNames: View {
     let controller: ModelerController
     let pane: Int
     let size: CGSize
+    let four: Bool
 
     var body: some View {
         let _ = controller.revision
-        let _ = controller.cameraRevision
+        let _ = controller.cameraRests
         let session = controller.session
         let camera = controller.camera(of: pane)
-        let corners = session.pickMode == .vertex && session.tool == .select
-            ? controller.visibleCorners(pane: pane, size: size) : []
-        // While Move, Rotate or Scale is under way the picks ride along.
-        // On a softened body the lines a round is drawn with, never the
-        // sharp corner it replaced (`ModelerPickMarks`).
-        let marks = session.pickMarks()
-        let hover = session.hoverMarks()
-        let pickedText = controller.sculpting.pickedText ?? session.cagePick?.countText ?? session.skinPick?.countText ?? ModelerPickFacts.countText(session.picks)
-        // A smooth object's cage: its pick (riding along while it is
-        // dragged), the part a press would take, its creases, the points in
-        // point mode, and a loop cut's new ring.
-        let shown = session.preview ?? session.body
-        let cageMarks = session.cagePick.map { $0.marks(in: shown) }
-        let cageHover = session.hoverCage.flatMap { hit -> (edges: [[Vec3]], outlines: [[Vec3]], points: [Vec3])? in
-            guard session.tool == .select, session.cagePick?.contains(hit.part) != true || session.cagePick?.cage != hit.cage
-            else { return nil }
-            return ModelerCagePick.applying([hit.part], cage: hit.cage, to: nil, .replace)?.marks(in: session.body)
-        }
-        // Picked curves and surfaces, and what a press would take of them.
-        let skinMarks = session.skinMarks
-        let creases = shown.cageCreases()
-        let cagePicker = session.cagePicker
-        let skinPicker = session.skinPicker
-        let cagePoints = session.pickMode == .vertex && session.tool == .select ? controller.cagePoints(pane: pane) : []
-        let loopCut = session.cageLoopCutPreview
-        // Behind a face (unless the view sees through) a pick is drawn
-        // faint, so a hidden corner never reads as a point on the face in
-        // front of it.
-        let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
-        let eye = camera.eye
-        let picker = session.picker
-        let hidden: (Vec3) -> Bool = {
-            through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye) || skinPicker.isHidden($0, from: eye)
-        }
-        let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
-        let slice = controller.sculpting.cutting.flatMap { $0.pane == pane ? $0 : nil }
-        // Divide's points: the ones it left, and the ones it would leave.
-        let divisions = session.body.liveDivisions
-        let dividing = session.divisionPreview
-        Canvas { ctx, _ in
-            let accent = GraphicsContext.Shading.color(.accentColor)
-            // A slice being drawn: what goes washed red, the line white on a
-            // dark edge.
-            if let slice { Self.draw(slice, in: size, ctx) }
-            // Select's box, under everything it picks so the picks and the
-            // pointer's hint read on top: the canvas's rubber band (a blue
-            // line on a white one, washed faintly blue), unbroken left to
-            // right where it takes what is wholly inside, dashed right to
-            // left where it takes what it touches, as SketchUp draws it.
-            if let box {
-                let rect = CGRect(x: min(box.from.x, box.to.x), y: min(box.from.y, box.to.y),
-                                  width: abs(box.to.x - box.from.x), height: abs(box.to.y - box.from.y))
-                let band = Path(rect.insetBy(dx: 0.5, dy: 0.5))
-                let crossing = ModelerBoxPick(from: box.from, to: box.to) == .crossing
-                ctx.fill(band, with: .color(Color(nsColor: .systemBlue).opacity(0.14)))
-                ctx.stroke(band, with: .color(.white), lineWidth: 1)
-                ctx.stroke(band, with: .color(Color(nsColor: .systemBlue).opacity(0.9)),
-                           style: StrokeStyle(lineWidth: 1, dash: crossing ? [4, 4] : []))
-            }
-            func path(_ run: [Vec3]) -> Path? {
-                let pts = run.compactMap { camera.project($0, in: size) }
-                guard pts.count == run.count, pts.count > 1 else { return nil }
-                var p = Path()
-                p.addLines(pts)
-                return p
-            }
-            func dot(_ at: Vec3, radius: CGFloat) {
-                guard let c = camera.project(at, in: size) else { return }
-                let r = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
-                var layer = ctx
-                if hidden(at) { layer.opacity = 0.3 }
-                layer.fill(Path(ellipseIn: r), with: .color(.white))
-                layer.stroke(Path(ellipseIn: r), with: accent, lineWidth: 1.6)
-            }
-            // Every corner seen, in point mode: small, dark ringed in white
-            // so it reads on a pale face and the dark ground alike.
-            for corner in corners {
-                let r = CGRect(x: corner.at.x - 3, y: corner.at.y - 3, width: 6, height: 6)
-                ctx.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
-                ctx.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
-            }
-            if let hover {
-                for run in hover.outlines { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), lineWidth: 1.5) } }
-                for run in hover.edges { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) } }
-                for v in hover.points {
-                    guard let c = camera.project(v, in: size) else { continue }
-                    let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
-                    ctx.stroke(Path(ellipseIn: r), with: .color(.accentColor.opacity(0.8)), lineWidth: 1.5)
+        let picked = controller.sculpting.pickedText ?? session.cagePick?.countText ?? session.skinPick?.countText
+            ?? ModelerPickFacts.countText(session.picks)
+        ZStack(alignment: .topLeading) {
+            Color.clear
+                .accessibilityHidden(true)
+                .playtestControl("Picked", detail: picked)
+            if !four || (controller.pointerPane ?? controller.activePane) == pane {
+                if let (words, at) = controller.sizeShown, let p = camera.project(at, in: size) {
+                    name("Size", "Size \(words)", words, CGPoint(x: p.x + 14, y: p.y - 16))
                 }
-            }
-            // Each edge in short pieces: a piece behind a face is faint, so a
-            // loop round the back of a solid never reads as one over its top.
-            for run in marks.edges {
-                for (piece, behind) in controller.pieces(of: run, pane: pane, hidden: hidden) {
-                    guard let p = path(piece) else { continue }
-                    var layer = ctx
-                    if behind { layer.opacity = 0.3 }
-                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: behind ? .butt : .round))
+                if let hint = session.inference, let label = hint.label, let p = camera.project(hint.point, in: size),
+                   CGRect(origin: .zero, size: size).contains(p) {
+                    name("Snap hint", "Snapped: \(label)", label, CGPoint(x: p.x + 16, y: p.y + 18))
                 }
-            }
-            for run in marks.edges {
-                if let a = run.first { dot(a, radius: 3.5) }
-                if let b = run.last { dot(b, radius: 3.5) }
-            }
-            for v in marks.points { dot(v, radius: 4.5) }
-            // Creases on the cage: pink, wider the sharper, fainter behind.
-            let pink = Color(nsColor: .systemPink)
-            for crease in creases.edges {
-                guard let p = path(crease.run) else { continue }
-                var layer = ctx
-                if hidden((crease.run[0] + crease.run[1]) * 0.5) { layer.opacity = 0.3 }
-                layer.stroke(p, with: .color(pink), style: StrokeStyle(lineWidth: 1.5 + 2 * crease.weight, lineCap: .round))
-            }
-            for crease in creases.points {
-                guard let c = camera.project(crease.at, in: size) else { continue }
-                let r = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
-                ctx.stroke(Path(ellipseIn: r), with: .color(pink), lineWidth: 1.5 + 1.5 * crease.weight)
-            }
-            if let cageHover {
-                for run in cageHover.outlines {
-                    if let p = path(run) {
-                        ctx.fill(p, with: .color(.accentColor.opacity(0.12)))
-                        ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), lineWidth: 1.5)
-                    }
-                }
-                for run in cageHover.edges { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) } }
-                for v in cageHover.points {
-                    guard let c = camera.project(v, in: size) else { continue }
-                    let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
-                    ctx.stroke(Path(ellipseIn: r), with: .color(.accentColor.opacity(0.8)), lineWidth: 1.5)
-                }
-            }
-            if let cageMarks {
-                // A picked face is washed in the accent and outlined; its
-                // corners are not dotted, so a face reads as a face.
-                for run in cageMarks.outlines {
-                    guard let p = path(run) else { continue }
-                    var layer = ctx
-                    if hidden(run.reduce(Vec3.zero, +) * (1 / Double(max(run.count, 1)))) { layer.opacity = 0.35 }
-                    layer.fill(p, with: .color(.accentColor.opacity(0.28)))
-                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-                }
-                for run in cageMarks.edges {
-                    guard let p = path(run) else { continue }
-                    var layer = ctx
-                    if hidden((run[0] + run[1]) * 0.5) { layer.opacity = 0.3 }
-                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-                for run in cageMarks.edges {
-                    if let a = run.first { dot(a, radius: 3.5) }
-                    if let b = run.last { dot(b, radius: 3.5) }
-                }
-                for v in cageMarks.points { dot(v, radius: 4.5) }
-            }
-            for run in skinMarks.hover {
-                if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) }
-            }
-            for run in skinMarks.picked {
-                for (piece, behind) in controller.pieces(of: run, pane: pane, hidden: hidden) {
-                    guard let p = path(piece) else { continue }
-                    var layer = ctx
-                    if behind { layer.opacity = 0.3 }
-                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: behind ? .butt : .round, lineJoin: .round))
-                }
-            }
-            for v in skinMarks.points { dot(v, radius: 3.5) }
-            if let v = skinMarks.hot, let c = camera.project(v, in: size) {
-                let r = CGRect(x: c.x - 5.5, y: c.y - 5.5, width: 11, height: 11)
-                ctx.fill(Path(ellipseIn: r), with: skinMarks.hotPicked ? accent : .color(.white))
-                ctx.stroke(Path(ellipseIn: r), with: skinMarks.hotPicked ? .color(.white) : accent, lineWidth: 2)
-            }
-            for run in loopCut {
-                if let p = path(run) {
-                    ctx.stroke(p, with: .color(Color(nsColor: ModelerSceneNSView.redline)),
-                               style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                }
-            }
-            // Divide's points, over the picks (the edge being divided is
-            // usually the picked one): small and dark ringed in white where they
-            // were left, the redline red while a divide is under way.
-            for p in divisions {
-                guard let c = camera.project(p, in: size) else { continue }
-                let r = CGRect(x: c.x - 3.5, y: c.y - 3.5, width: 7, height: 7)
-                var layer = ctx
-                if hidden(p) { layer.opacity = 0.3 }
-                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
-                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
-            }
-            for p in dividing {
-                guard let c = camera.project(p, in: size) else { continue }
-                let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
-                ctx.fill(Path(ellipseIn: r), with: .color(Color(nsColor: ModelerSceneNSView.redline)))
-                ctx.stroke(Path(ellipseIn: r), with: .color(.white), lineWidth: 1.5)
-            }
-        }
-        .background {
-            if !cagePoints.isEmpty {
-                ModelerCageDots(canvas: ModelerCageDotsCanvas(points: cagePoints, picked: session.cagePick,
-                                                              camera: camera, size: size))
             }
         }
         .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .playtestControl("Picked", detail: pickedText)
     }
 
-    /// A run cut into pieces about a twelfth of each segment long, joined into
-    /// stretches that are all in front of the faces or all behind them.
-    static func pieces(_ run: [Vec3], hidden: (Vec3) -> Bool) -> [([Vec3], Bool)] {
-        var points: [Vec3] = []
-        for (a, b) in zip(run, run.dropFirst()) {
-            for i in 0..<12 { points.append(a + (b - a) * (Double(i) / 12)) }
-        }
-        if let last = run.last { points.append(last) }
-        var out: [([Vec3], Bool)] = []
-        for (a, b) in zip(points, points.dropFirst()) {
-            let behind = hidden((a + b) * 0.5)
-            if let last = out.last, last.1 == behind {
-                out[out.count - 1].0.append(b)
-            } else {
-                out.append(([a, b], behind))
-            }
-        }
-        return out
+    private func name(_ control: String, _ said: String, _ detail: String, _ at: CGPoint) -> some View {
+        Color.clear
+            .frame(width: 60, height: 18)
+            .accessibilityElement()
+            .accessibilityLabel(said)
+            .playtestControl(control, detail: detail)
+            .position(x: min(max(at.x, 40), size.width - 40), y: min(max(at.y, 14), size.height - 14))
     }
 }

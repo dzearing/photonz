@@ -115,6 +115,16 @@ final class ModelerStage {
     private var dottedLook: ModelerViewport.Look?
     /// The body drawn now, cut into triangles and edges.
     private var shape: (body: ModelerBody, sweepDetail: ModelerDetail?, shape: ModelerViewport.Shape)?
+    /// What each viewport draws over the model (`ModelerStageOver.swift`).
+    private var overLayers: [Int: ModelerMarkLayer] = [:]
+    /// Takes a camera's moves off the main thread.
+    let hand = ModelerSceneHand()
+    /// The main thread placed the cameras itself since the last move: what it
+    /// set reaches the scene when its run loop next rests, and would lie over
+    /// a newer move made meanwhile.
+    var isPlaced = false
+    let labels = ModelerLabelPictures()
+    var traced: [Int: ModelerTracedPicture] = [:]
     /// The viewports drawing the scene.
     private var views: [ObjectIdentifier: Weak] = [:]
 
@@ -169,7 +179,16 @@ final class ModelerStage {
         view.detach()
     }
 
-    private var liveViews: [ModelerSceneNSView] { views.values.compactMap(\.view) }
+    var liveViews: [ModelerSceneNSView] { views.values.compactMap(\.view) }
+
+    func overLayer(_ pane: Int) -> ModelerMarkLayer {
+        if let layer = overLayers[pane] { return layer }
+        let layer = ModelerMarkLayer(pane: pane)
+        overLayers[pane] = layer
+        world.addChildNode(layer.node)
+        isPlaced = true
+        return layer
+    }
 
     /// The ground's look follows the viewports' appearance.
     private var isDark: Bool {
@@ -384,8 +403,6 @@ final class ModelerStage {
 
         drawPenAndSweepPoints(session)
 
-        // Picked edges and points are drawn over the view (`ModelerPickMarks`).
-
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
         if let hint = session.inference { drawGuide(hint, session: session) }
 
@@ -409,20 +426,31 @@ final class ModelerStage {
             redraw()
             return
         }
-        let drawings = controller.view.drawings
-        placeViewports(drawings.slot)
+        let slots = controller.view.drawings.slot
+        // What is drawn of a sculpt goes with the camera, in one step.
+        guard sculptDrawings.isEmpty else { return placeViewports(slots) }
+        let moves = liveViews.flatMap { [$0.placing(slots[$0.pane] ?? 0), over($0)] }.compactMap(\.self)
+        if isPlaced {
+            isPlaced = false
+            SCNTransaction.flush()
+        }
+        hand.change { moves.forEach { $0() } }
     }
 
     /// Every viewport's camera where it stands, and each sculpt drawn for
     /// what they can see of it.
     private func placeViewports(_ slots: [Int: Int]) {
+        hand.settle()
+        isPlaced = true
         var eyes: [Int: [SculptEye]] = [:]
         for viewport in liveViews {
             let slot = slots[viewport.pane] ?? 0
-            viewport.place(slot)
+            viewport.placing(slot)?()
             eyes[slot, default: []].append(viewport.eye)
         }
         for drawing in sculptDrawings.values { for (slot, eyes) in eyes { drawing.reveal(to: eyes, slot: slot) } }
+        // In the same step as the cameras, so one frame shows both moved.
+        drawOver()
     }
 
     /// The size of viewport `pane` on screen, when it is.
@@ -521,7 +549,7 @@ final class ModelerStage {
         } else {
             // Dashes run on past the pointer, where the line being drawn
             // does not cover them.
-            let dash = max(distance * 0.012, 0.01)
+            let dash = ModelerGuide.dashLength(at: distance)
             let total = run.length + max(run.length * 0.35, distance * 0.12)
             let count = min(Int(total / dash), 600)
             var runs: [[Vec3]] = []
@@ -614,17 +642,12 @@ final class ModelerStage {
     /// viewport the pointer is in, and a line runs well past the view.
     private func drawGuides(_ session: ModelerSession) {
         let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
-        let dash = max(distance * 0.012, 0.01)
-        let reach = max(distance * 4, 20)
         let ink = NSColor(white: 0.16, alpha: 1)
         let paper = NSColor(white: 0.92, alpha: 1)
         func runs(_ guide: ModelerGuide) -> [[Vec3]] {
             switch guide.normalized {
-            case .line(let through, let along):
-                // Centred where the line passes nearest what the view looks at.
-                let target = controller.camera(of: controller.pointerPane ?? controller.activePane).target
-                let mid = through + along * (target - through).dot(along)
-                return ModelerDisplay.dashes([[mid - along * reach, mid + along * reach]], length: dash, limit: 4_000)
+            case .line:
+                return guide.dashes(about: controller.camera(of: controller.pointerPane ?? controller.activePane).target, distance: distance)
             case .point(let p):
                 let k = distance * 0.012
                 return [[p - Vec3(k, 0, 0), p + Vec3(k, 0, 0)], [p - Vec3(0, k, 0), p + Vec3(0, k, 0)],
@@ -1071,24 +1094,30 @@ final class ModelerSceneNSView: SCNView {
 
     /// Puts this viewport's camera where its camera stands, drawing the
     /// model's drawing `slot` and what its Show rows ask for.
-    func place(_ slot: Int) {
+    func placing(_ slot: Int) -> ModelerSceneHand.Change? {
         let camera = controller.camera(of: pane)
         let look = controller.view.panes.indices.contains(pane) ? controller.view.panes[pane] : ModelerPane.defaults[3]
-        guard let lens = cameraNode.camera else { return }
-        lens.fieldOfView = camera.fieldOfView
-        // Parallel shows as much as perspective does at the target's depth,
-        // so the switch does not jump (`ModelerCamera.halfHeightAtTarget`).
-        lens.usesOrthographicProjection = camera.parallel
-        lens.orthographicScale = camera.halfHeightAtTarget
-        lens.categoryBitMask = ModelerViewport.cameraCategories(slot: slot, pane: look, eyeAboveGround: camera.eye.y >= 0)
-            | ModelerViewport.Category.blueprint(pane)
-        cameraNode.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
-        // The camera's own up, so a view straight down (Top, Bottom) keeps
-        // the back at the top of the view.
-        let up = camera.up
-        cameraNode.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
-                            up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
         revealOnceDrawn()
+        guard cameraNode.camera != nil else { return nil }
+        let categories = ModelerViewport.cameraCategories(slot: slot, pane: look, eyeAboveGround: camera.eye.y >= 0)
+            | ModelerViewport.Category.blueprint(pane) | ModelerViewport.Category.overlay(pane)
+        // Moved by one thread at a time (`ModelerSceneHand`).
+        nonisolated(unsafe) let node = cameraNode
+        return {
+            guard let lens = node.camera else { return }
+            lens.fieldOfView = camera.fieldOfView
+            // Parallel shows as much as perspective does at the target's depth,
+            // so the switch does not jump (`ModelerCamera.halfHeightAtTarget`).
+            lens.usesOrthographicProjection = camera.parallel
+            lens.orthographicScale = camera.halfHeightAtTarget
+            lens.categoryBitMask = categories
+            node.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
+            // The camera's own up, so a view straight down (Top, Bottom) keeps
+            // the back at the top of the view.
+            let up = camera.up
+            node.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
+                          up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
+        }
     }
 
     static let axisColours: [ModelerAxis: NSColor] = [

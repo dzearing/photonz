@@ -166,7 +166,7 @@
     {
       "walk": "modeler-surfaces-by-hand-walk",
       "surface": "Modeler",
-      "why": "A body from its lines: curves picked, a surface through them, how it meets its neighbour, a point dragged and undone, a trim and a join."
+      "why": "A body from its lines: curves picked, a surface through them, how it meets its neighbour, a point dragged and undone, a trim and a join. Then a rounded edge picked and the model spun, filmed: the pick and the view cube within a point of the model in every frame."
     },
     {
       "walk": "modeler-panel-cut-by-hand-walk",

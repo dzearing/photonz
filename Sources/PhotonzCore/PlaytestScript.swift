@@ -800,10 +800,22 @@ public struct PlaytestModelerGesture: Hashable, Sendable {
     /// Moves once per display refresh for the step's `seconds` and reports
     /// the frames drawn meanwhile (`ModelerOrbitFrames`).
     public var measureFrames: Bool
+    /// Films the window through the gesture and reads how far these marks
+    /// drift from the model they are drawn over (`ModelerGlue`).
+    public var glued: [ModelerGlueMark]
+    /// Claims every one of `glued` stays nearer the model than this in every
+    /// frame; nil only reports.
+    public var withinPoints: Double?
+    /// Moves and draws this many times a second instead of the display's own.
+    public var atHz: Double?
 
     public init(kind: Kind, at: PlaytestPoint, by: CGVector, steps: Int, modifiers: [PlaytestModifier],
-                keepsModelInView: Bool, expect: Outcome?, measureFrames: Bool = false) {
+                keepsModelInView: Bool, expect: Outcome?, measureFrames: Bool = false,
+                glued: [ModelerGlueMark] = [], withinPoints: Double? = nil, atHz: Double? = nil) {
         self.measureFrames = measureFrames
+        self.glued = glued
+        self.withinPoints = withinPoints
+        self.atHz = atHz
         self.kind = kind
         self.at = at
         self.by = by
@@ -7529,6 +7541,14 @@ public enum PlaytestStep: Sendable, Equatable {
             if gesture == .leftDrag || gesture == .hover, try f.optionalFlag("measureFrames") != true {
                 throw f.invalid("gesture", "\(gesture.rawValue) only measures frames (\"measureFrames\": true); use drag for the rest")
             }
+            let glued = try f.optionalStrings("glued").map { name in
+                guard let mark = ModelerGlueMark(rawValue: name) else {
+                    throw f.invalid("glued", "names \(ModelerGlueMark.allCases.map(\.rawValue).joined(separator: ", ")), not \(name)")
+                }
+                return mark
+            }
+            let within = try f.optionalNumber("withinPoints")
+            guard within == nil || !glued.isEmpty else { throw f.invalid("withinPoints", "needs glued to say what is held") }
             self = .modelerGesture(PlaytestModelerGesture(
                 kind: gesture,
                 at: try f.point("at"),
@@ -7537,7 +7557,8 @@ public enum PlaytestStep: Sendable, Equatable {
                 modifiers: try f.modifiers(),
                 keepsModelInView: try f.optionalFlag("keepsModelInView") ?? false,
                 expect: outcome.flatMap(PlaytestModelerGesture.Outcome.init(rawValue:)),
-                measureFrames: try f.optionalFlag("measureFrames") ?? false))
+                measureFrames: try f.optionalFlag("measureFrames") ?? false,
+                glued: glued, withinPoints: within, atHz: try f.optionalNumber("atHz")))
         case "scrollPanel":
             self = .scrollPanel(row: fields["row"] as? String, by: try f.number("by"))
         case "reveal":

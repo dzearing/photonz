@@ -123,6 +123,8 @@ public enum ModelerViewport {
         public static let depth = 18
         public static let edges = 20
         public static let onTop = 100
+        /// Picks, dots, sizes and hints (`ModelerMarkLayer`), over everything.
+        public static let marks = 1_000
     }
 
     /// The model drawn: its faces (nil in Wireframe), its faces in depth
@@ -822,6 +824,8 @@ extension ModelerViewport {
         /// The blueprints viewport `pane` (0 to 3) shows (`ModelerBlueprint`):
         /// a blueprint's node carries the bit of every viewport showing it.
         public static func blueprint(_ pane: Int) -> Int { 1 << (12 + min(max(pane, 0), 3)) }
+        /// What viewport `pane` alone draws over the model (`ModelerMarkLayer`).
+        public static func overlay(_ pane: Int) -> Int { 1 << (16 + min(max(pane, 0), 3)) }
     }
 
     /// Puts `node` and everything under it in `category` alone.

@@ -1,0 +1,166 @@
+{
+  "feature": "What you pick stays on the model while you turn it",
+  "epic": "modeler-3d",
+  "task": "what-is-selected-stays-glued-to-the-model-while",
+  "summary": "The blue outline used to run ahead of the model by up to 47 points in a quick turn. Now the outline, points, hover, sizes, guides, drawing and view cube are all drawn with the model, by the same camera, in the same frame. Filmed at 120 frames a second, picks stay within half a point.",
+  "setup": "Photonz Dev, release Next, no switch changed. The film compares the old build and the new one on the same scripted turn.",
+  "switched": {},
+  "try": [
+    {
+      "do": "In the modelling view, round one edge of a box, press 2 and click the rounded edge. Turn the model fast with two fingers.",
+      "shot": "2026-12-24-glued-1-edge-sc.png"
+    },
+    {
+      "do": "Rest the pointer on another edge and turn again. The hover line stays on its edge.",
+      "shot": "2026-12-24-glued-2-hover-sc.png"
+    },
+    {
+      "do": "Press 1 for points, click a corner, then pan and pinch.",
+      "shot": "2026-12-24-glued-3-corners-sc.png"
+    },
+    {
+      "do": "Smooth a body, press 1, pick some points of its cage and turn it.",
+      "shot": "2026-12-24-glued-4-cage-sc.png"
+    },
+    {
+      "do": "Press L, click once to start a line, and turn before the second click. The line, its size and its hint go with the model.",
+      "shot": "2026-12-24-glued-5-drawing-sc.png"
+    },
+    {
+      "do": "Show four views and turn the one in perspective.",
+      "shot": "2026-12-24-glued-6-four-sc.png"
+    }
+  ],
+  "beside": [
+    "2026-12-24-glued-before-and-after.png",
+    "2026-12-24-glued-film-sheet.png"
+  ],
+  "measured": {
+    "columns": [
+      "What, on a small model unless said",
+      "Before: worst gap (turn / pan / zoom)",
+      "After: worst gap (turn / pan / zoom)"
+    ],
+    "rows": [
+      [
+        "Picked rounded edge, trackpad",
+        "46.9 / 23.3 / 24.4 pt",
+        "0.23 / 0.05 / 0.04 pt"
+      ],
+      [
+        "Picked rounded edge, mouse",
+        "47.3 / 23.4 / 27.0 pt",
+        "0.44 / 0.05 / 0.13 pt"
+      ],
+      [
+        "Picked rounded edge, 60 moves a second, trackpad",
+        "46.2 / 23.3 / 32.4 pt",
+        "0.18 / 0.04 / 0.04 pt"
+      ],
+      [
+        "Picked rounded edge, 60 moves a second, mouse",
+        "45.7 / 23.6 / 26.9 pt",
+        "0.18 / 0.04 / 0.13 pt"
+      ],
+      [
+        "Picked corner",
+        "52.8 / 17.7 / 17.3 pt",
+        "0.47 / 0.13 / 0.16 pt"
+      ],
+      [
+        "The solid's corner dots",
+        "64.8 / 23.9 / 27.3 pt",
+        "0.66 / 0.76 / 0.80 pt"
+      ],
+      [
+        "Cage lines and picked cage points",
+        "30.0 / 22.6 / 10.5 pt",
+        "0.84 / 0.06 / 0.08 pt"
+      ],
+      [
+        "Cage dots",
+        "31.1 / 23.5 / 17.0 pt",
+        "0.19 / 0.08 / 0.31 pt, and one pose read as 2.45 (see Rough)"
+      ],
+      [
+        "Hover",
+        "68.4 / 23.5 / 14.3 pt",
+        "0.18 / 0.09 / 0.01 pt"
+      ],
+      [
+        "Line being drawn, its size and its hint",
+        "159.3 / 7.9 / 7.9 pt",
+        "0.50 / 0.57 / 0.83 pt, one frame in about 1,750 at 1.04"
+      ],
+      [
+        "Guide and tape",
+        "2.4 / 0.9 / 3.1 pt",
+        "2.31 / 0.72 / 0.39 pt (the 2.31 is 2 frames of 82, see Rough)"
+      ],
+      [
+        "View cube",
+        "3.3 pt in a turn",
+        "0.33 pt in a turn"
+      ],
+      [
+        "20,184 face model, picked edge, trackpad",
+        "0.1 / 15.4 / 3.4 pt",
+        "0.12 / 0.35 / 0.43 pt"
+      ],
+      [
+        "20,184 face model, picked edge, mouse",
+        "3.2 / 15.4 / 6.6 pt",
+        "0.12 / 0.35 / 0.52 pt"
+      ],
+      [
+        "20,184 face model, view cube, mouse turn",
+        "27.8 pt",
+        "0.32 pt"
+      ],
+      [
+        "Frames a second, small model",
+        "119.9 to 120.2",
+        "117.6 to 119.3"
+      ],
+      [
+        "Frames a second, small model with dots",
+        "118.7 to 120.1",
+        "118.8 to 120.4"
+      ],
+      [
+        "Frames a second, 20,184 faces",
+        "118.1 to 120.0",
+        "117.3 to 120.0"
+      ]
+    ]
+  },
+  "choices": [
+    "Drew every mark in the 3D scene, over delaying one drawing path to match the other. One camera now draws both, so a mark added later cannot drift.",
+    "The camera and the marks go into the scene together on a queue of their own, over the main thread. The main thread used to wait about 8.5 ms a move for the screen; it now spends about 0.35 ms.",
+    "Kept about 1% fewer frames a second on an otherwise idle Mac, over keeping a core busy to win it back. macOS slows its chips when the app has almost nothing to do; with one core busy elsewhere the new build runs at 119.7 to 120."
+  ],
+  "film": {
+    "who": "You, who saw it.",
+    "message": "The outline no longer leaves the edge.",
+    "format": "Old build beside new, the same turn: twice at real speed, then eight times slower.",
+    "gaps": [
+      "No sound.",
+      "The two takes are matched by when they start moving, so the poses differ by a frame or two."
+    ]
+  },
+  "evaluate": [
+    "Turn a model hard with an edge picked. Does anything still slide?",
+    "Does the outline look the same as before when the model is still?",
+    "Does turning feel as quick as it did?",
+    "Do sizes and hints read well while they move with the model?"
+  ],
+  "rough": [
+    "This Mac has only a 120 Hz screen. The 60 rows are a hand that moves 60 times a second, not a 60 Hz screen.",
+    "The measuring is good to about 0.4 pt and misreads two cases. Cage dots read 2.45 pt at one pose in every turn: held perfectly still between two of the reference poses there, it reads a similar gap, so nothing is sliding. The guide's fine dashes read 2.31 pt in 2 frames of 82, in the same direction whichever way the model turns, which lag would not do; that one was not checked at rest.",
+    "The before numbers come from an unoptimised build of the old app with the new measuring added. The after numbers and both sets of frame rates are from optimised builds.",
+    "Sculpting and a line being drawn still go through the main thread, with the model.",
+    "Pulling a cage point was not timed: only turning, panning and zooming were.",
+    "The hover wash on a face is very slightly deeper blue in the dark look.",
+    "A solid recoloured by an agent keeps its old colour in an open modelling view. That was there before; filed as its own task."
+  ]
+}

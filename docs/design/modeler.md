@@ -144,6 +144,19 @@ starts a new one, whose layer is made by the first step.
   ground with red, blue and green axes, the shape being drawn in the redline
   red, and a patch of the fine grid on the plane being drawn on. This is the
   working view; the canvas still renders the layer under real light.
+* **What is drawn over the model is in the scene** (2026-12-24): picks, hover,
+  corners, cage points, Select's box, sizes, snap hints, the view cube and the
+  Rendered picture. Each viewport has a `ModelerMarkLayer`; its shaders find
+  every mark's place with the camera of the very frame that draws the model,
+  so the two cannot slide apart. As views over the 3D view they reached the
+  screen two frames early, 30 to 60 points off in a fast turn. A new overlay
+  goes in `ModelerStage.over`, never in a SwiftUI or AppKit view.
+* **A camera's move is made off the main thread** (`ModelerSceneHand`):
+  SceneKit keeps the scene locked while it waits for the display, and each
+  move held the main thread for up to a refresh. Only the newest waiting move
+  is made. A change to the model itself is still made on the main thread,
+  after the hand has settled, and so is a sculpt's, whose drawing depends on
+  the camera.
 * **Tools and keys** (live only while the view is up; it takes every plain key
   through `TimelineKeyRouter`, so no picture tool's letter fires under it):
   Select (Space; its drag orbits, Shift pans), Rectangle (R), Circle (C),

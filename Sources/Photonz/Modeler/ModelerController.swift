@@ -141,7 +141,6 @@ final class ModelerController {
         if picks != hasPick { hasPick = picks }
         if session.pickMode != pickMode { pickMode = session.pickMode }
         redraw?()
-        for cube in cubes.compactMap(\.view) { cube.needsDisplay = true }
     }
 
     /// When a brush, a camera or the pointer over a sculpt last did anything:
@@ -150,7 +149,8 @@ final class ModelerController {
 
     // MARK: Moving around (`ModelerNavigation.swift`)
 
-    /// The view cubes on screen, drawn again whenever a camera moves.
+    /// The view cubes on screen, painted into the scene as a camera moves
+    /// (`ModelerStage.drawOver`).
     @ObservationIgnored var cubes: [WeakCube] = []
 
     struct WeakCube {
@@ -255,6 +255,16 @@ final class ModelerController {
         return points
     }
 
+    /// The dots drawn on those points, kept as long: thousands on a big cage.
+    func cageDots(pane: Int) -> [ModelerMark] {
+        let points = cagePoints(pane: pane), picked = session.cagePick
+        if let kept = cageDotsMade[pane], kept.picked == picked, kept.points == points { return kept.dots }
+        let dots = ModelerMark.dots(points, picked: picked)
+        cageDotsMade[pane] = (points, picked, dots)
+        return dots
+    }
+
+    @ObservationIgnored private var cageDotsMade: [Int: (points: [ModelerCagePoint], picked: ModelerCagePick?, dots: [ModelerMark])] = [:]
     @ObservationIgnored private var cagePointsSeen: [Int: (cages: [Int: ModelerCage]?, eye: Vec3,
                                                            points: [ModelerCagePoint])] = [:]
 
@@ -275,7 +285,7 @@ final class ModelerController {
         let key = PiecesKey(body: session.body, picks: session.picks, camera: camera(of: pane), through: through)
         if piecesCut[pane]?.key != key { piecesCut[pane] = (key, [:]) }
         if let kept = piecesCut[pane]?.runs[run] { return kept }
-        let cut = ModelerPickMarks.pieces(run, hidden: hidden)
+        let cut = ModelerMark.pieces(run, hidden: hidden)
         piecesCut[pane]?.runs[run] = cut
         return cut
     }
@@ -396,7 +406,7 @@ final class ModelerController {
     /// snap hint are shown.
     private(set) var pointerPane: Int?
     /// The box Select is being dragged out as in one viewport, in its view
-    /// points, until the button comes up (`ModelerPickMarks` draws it).
+    /// points, until the button comes up (`ModelerMark.box`).
     private(set) var pickBox: (pane: Int, from: CGPoint, to: CGPoint)?
     /// The pick as the box began: the box changes it, live, from there.
     private var pickBoxBase: [ModelerPick] = []
@@ -419,6 +429,7 @@ final class ModelerController {
     func endPickBox() {
         pickBox = nil
         pickBoxBase = []
+        stage?.drawOver()
     }
 
     /// Where viewport `pane` looks from.
@@ -434,7 +445,9 @@ final class ModelerController {
     }
 
     func pointer(in pane: Int?) {
-        if pane != pointerPane { pointerPane = pane }
+        guard pane != pointerPane else { return }
+        pointerPane = pane
+        stage?.drawOver()
     }
 
     /// The document's active viewport changed: the session takes its camera,
@@ -647,10 +660,11 @@ final class ModelerController {
         return ModelerViewport.Dress(worn: model.worn ?? [], pictures: pictures, light: document.light)
     }
 
-    /// Bumped on every move of a camera, and read only by what is drawn
-    /// over the view at a point of the model (the size readout, the snap
-    /// hint, the pick marks, the view cube), so an orbit redraws those and
-    /// nothing else: the panel, Layers and the headers stay as they are.
+    /// Bumped on every move of a camera, and read only by Display ▸ Rendered,
+    /// which asks for a new picture then. **Nothing drawn over the model reads
+    /// it**: SwiftUI reaches the screen on its own clock, frames away from the
+    /// model's, so what is drawn over the model is part of the scene
+    /// (`ModelerStageOver.swift`; `ModelerOverlayGlueTests` holds this).
     private(set) var cameraRevision = 0
     /// Bumped when a moved camera comes to rest (`keepCamera`): what only
     /// needs the camera where it settles reads this, not `cameraRevision`.
@@ -671,21 +685,12 @@ final class ModelerController {
         cameraMoved()
     }
 
-    /// What follows a camera move: the overlays, the headers when what they
-    /// say changed, the 3D views and the view cubes.
+    /// What follows a camera move: the headers when what they say changed,
+    /// and the 3D views with everything drawn over them.
     private func cameraMoved() {
         cameraRevision &+= 1
         refreshTitles()
         if let stage { stage.cameraMoved() } else { redraw?() }
-        for cube in cubes.compactMap(\.view) { cube.needsDisplay = true }
-    }
-
-    /// Where viewport `pane` shows the model's `point`, for what is drawn
-    /// over the view there: read in a view, it is drawn again as the camera
-    /// moves.
-    func project(_ point: Vec3, pane: Int, in size: CGSize) -> CGPoint? {
-        _ = cameraRevision
-        return camera(of: pane).project(point, in: size)
     }
 
     /// Changes the session, and redraws.

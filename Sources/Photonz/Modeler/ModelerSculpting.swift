@@ -166,7 +166,7 @@ final class ModelerSculpting {
     }
     var sculpt: ModelerSculpt? { sculptID.flatMap { body.sculpts?[$0] } }
 
-    /// The cut being drawn (`ModelerPickMarks` draws it).
+    /// The cut being drawn (`ModelerSliceLine` draws it).
     fileprivate(set) var cutting: Cutting?
     @ObservationIgnored fileprivate var slicing: SliceWork?
     @ObservationIgnored fileprivate let slicer = DispatchQueue(label: "photonz.sculpt.slice", qos: .userInitiated)

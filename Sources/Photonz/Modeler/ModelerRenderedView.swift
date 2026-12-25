@@ -6,11 +6,12 @@ import SwiftUI
 // MARK: - Display > Rendered
 //
 // `modeler.html`, "Light: a place, a date and a time": the viewport as the
-// picture will be, by its sun, sky and lamps. It lies over the 3D view and
-// takes no clicks, so every tool works through it. While the view moves, or
-// something is being drawn or dragged, the 3D view itself shows (Textured,
-// at the display's own rate); the moment it rests the light is traced, rough
-// first and sharper after, and nothing is traced once nobody looks.
+// picture will be, by its sun, sky and lamps. The 3D view draws it over the
+// model and it takes no clicks, so every tool works through it. While the view
+// moves, or something is being drawn or dragged, the 3D view itself shows
+// (Textured, at the display's own rate); the moment it rests the light is
+// traced, rough first and sharper after, and nothing is traced once nobody
+// looks.
 
 struct ModelerRenderedView: View {
     @Environment(EditorState.self) private var editorState
@@ -39,27 +40,23 @@ struct ModelerRenderedView: View {
                    camera: controller.camera(of: pane), size: size)
     }
 
-    /// A drag, a draft or a stroke under way: the live model shows.
-    private var isWorking: Bool {
-        controller.session.draft != nil || controller.session.preview != nil || controller.carrying != nil
+    var body: some View {
+        let ask = ask, shows = picture != nil && taken == ask && !controller.isWorking
+        // The scene draws the picture, under the picks and gone in the very
+        // frame the view moves (`ModelerStage.showTraced`).
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .playtestControl("Rendered View", detail: shows ? "traced" : "live")
+            .task(id: ask) { await trace(ask) }
+            .onChange(of: shows) { _, shows in hand(over: shows) }
+            .onChange(of: picture.map(ObjectIdentifier.init)) { _, _ in hand(over: shows) }
+            .onDisappear { controller.stage?.showTraced(nil, pane: pane) }
     }
 
-    var body: some View {
-        let ask = ask, shows = picture != nil && taken == ask && !isWorking
-        ZStack {
-            if let picture {
-                Image(decorative: picture, scale: 1)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: size.width, height: size.height)
-                    .opacity(shows ? 1 : 0)
-            }
-        }
-        .animation(shows ? .easeOut(duration: 0.18) : nil, value: shows)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .playtestControl("Rendered View", detail: shows ? "traced" : "live")
-        .task(id: ask) { await trace(ask) }
+    private func hand(over shows: Bool) {
+        let traced = shows ? picture.flatMap { image in taken.map { ModelerTracedPicture(image: image, camera: $0.camera) } } : nil
+        controller.stage?.showTraced(traced, pane: pane)
     }
 
     private func trace(_ ask: Ask?) async {

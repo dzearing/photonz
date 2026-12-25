@@ -60,7 +60,7 @@ final class ModelerViewCubeNSView: NSView {
     override func mouseExited(with event: NSEvent) {
         if hovered != nil {
             hovered = nil
-            needsDisplay = true
+            repaint()
         }
     }
 
@@ -68,7 +68,7 @@ final class ModelerViewCubeNSView: NSView {
         let spot = camera.flatMap { ModelerViewCube.spot(at: cubePoint(p), camera: $0, scale: scale) }
         if spot != hovered {
             hovered = spot
-            needsDisplay = true
+            repaint()
         }
     }
 
@@ -106,8 +106,59 @@ final class ModelerViewCubeNSView: NSView {
 
     private var isDark: Bool { effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
 
-    override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext, let camera else { return }
+    /// What the last picture was painted from.
+    private struct Painted: Equatable {
+        var yaw: Double, pitch: Double
+        var hovered: ModelerViewCube.Spot?
+        var dark: Bool
+        var size: CGSize
+        var scale: Double
+        var accent: CGColor
+    }
+
+    private var kept: (of: Painted, image: CGImage)?
+    private var lines: [String: CTLine] = [:]
+
+    /// The cube as the camera sees it now, for the scene to draw where this
+    /// view lies: the view itself draws nothing, or the cube would turn frames
+    /// before the model (`ModelerStageOver.swift`).
+    func painted(scale pixels: Double) -> CGImage? {
+        guard let camera else { return nil }
+        let wanted = Painted(yaw: camera.yaw, pitch: camera.pitch, hovered: hovered, dark: isDark, size: bounds.size, scale: pixels,
+                             accent: NSColor.controlAccentColor.cgColor)
+        if let kept, kept.of == wanted { return kept.image }
+        let width = Int((bounds.width * pixels).rounded()), height = Int((bounds.height * pixels).rounded())
+        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return nil }
+        // y down, as the view has it.
+        context.translateBy(x: 0, y: Double(height))
+        context.scaleBy(x: pixels, y: -pixels)
+        effectiveAppearance.performAsCurrentDrawingAppearance { paint(in: context, camera) }
+        guard let image = context.makeImage() else { return nil }
+        kept = (wanted, image)
+        return image
+    }
+
+    private func repaint() { controller?.stage?.drawOver() }
+
+    override func layout() {
+        super.layout()
+        repaint()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        needsLayout = true
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        repaint()
+    }
+
+    private func paint(in context: CGContext, _ camera: ModelerCamera) {
         let scale = self.scale
         let dark = isDark
         context.saveGState()
@@ -151,12 +202,18 @@ final class ModelerViewCubeNSView: NSView {
         let size = min(10, max(7, scale * 0.5))
         let lit = hovered.map { !ModelerViewCube.tiles(of: $0, on: face.spot).isEmpty && $0 == face.spot } ?? false
         let colour: NSColor = lit ? .white : (dark ? NSColor(white: 0.94, alpha: 1) : NSColor(white: 0.16, alpha: 1))
-        let text = NSAttributedString(string: face.label.uppercased(), attributes: [
-            .font: NSFont.systemFont(ofSize: size, weight: .semibold),
-            .foregroundColor: colour,
-            .kern: 0.3,
-        ])
-        let line = CTLineCreateWithAttributedString(text)
+        // Kept: the cube is painted at every move of the camera.
+        let key = "\(face.label) \(size) \(lit) \(dark)"
+        let line = lines[key] ?? {
+            let text = NSAttributedString(string: face.label.uppercased(), attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: .semibold),
+                .foregroundColor: colour,
+                .kern: 0.3,
+            ])
+            let new = CTLineCreateWithAttributedString(text)
+            lines[key] = new
+            return new
+        }()
         let width = CTLineGetTypographicBounds(line, nil, nil, nil)
         context.saveGState()
         context.concatenate(face.transform)
@@ -244,7 +301,7 @@ struct ModelerViewCubeRepresentable: NSViewRepresentable {
 
     func updateNSView(_ view: ModelerViewCubeNSView, context: Context) {
         view.pane = pane
-        view.needsDisplay = true
+        view.needsLayout = true
     }
 }
 

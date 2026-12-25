@@ -288,5 +288,25 @@
     "task": "offset-drawing-and-sizes-follow-the-face-you-see",
     "made": "2026-12-25T01:09:20.253Z",
     "added": "2026-12-25T01:09:20.688Z"
+  },
+  {
+    "file": "2026-12-25-a-rounded-edge-picked-mid-turn-before.jpg",
+    "of": "A rounded edge picked, mid turn",
+    "version": "Before",
+    "says": "The blue outline is out of place on the rounded edge while the model turns.",
+    "kind": "before",
+    "task": "what-is-selected-stays-glued-to-the-model-while",
+    "made": "2026-12-25T08:12:41.779Z",
+    "added": "2026-12-25T08:27:32.158Z"
+  },
+  {
+    "file": "2026-12-25-a-rounded-edge-picked-mid-turn-after.jpg",
+    "of": "A rounded edge picked, mid turn",
+    "version": "After",
+    "says": "Same turn, same moment: the outline sits on the edge, because it is now drawn with the model.",
+    "kind": "now",
+    "task": "what-is-selected-stays-glued-to-the-model-while",
+    "made": "2026-12-25T08:12:41.854Z",
+    "added": "2026-12-25T08:27:32.215Z"
   }
 ]

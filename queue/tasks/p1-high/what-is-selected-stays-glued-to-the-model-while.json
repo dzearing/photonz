@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:37.907Z",
-  "updated": "2026-12-24T20:11:53.070Z",
+  "updated": "2026-12-25T08:31:30.308Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nSuspect from reading, not reproduced: picked edges are not part of the 3D scene. ModelerPickMarks (Sources/Photonz/Modeler/ModelingView.swift:506) draws them in a SwiftUI Canvas over the view, projected with controller.camera and redrawn on cameraRevision, while the model is drawn by SceneKit at its own next refresh (ModelerController.cameraMoved, about ModelerController.swift:676; the scene view's cameraMoved, ModelerSceneView.swift:405). Two drawing paths with nothing holding them to one frame. The user sees the round's own lines, which is what ModelerPickMarks draws for a softened edge.\n\nThe likely sound fix is drawing the picks inside the scene, as the draft lines already are, rather than delaying one path to match the other; that is the runner's call after measuring. Earlier orbit speed work (orbiting-a-model-is-a-true-120-fps-on-a-promotio) measured frame rate only, which is why this passed. An offscreen snapshot cannot show it: both layers are correct once still.",
@@ -33,6 +33,39 @@
     {
       "t": "2026-12-24T20:11:53.069Z",
       "note": "seq 11 -> 30"
+    },
+    {
+      "t": "2026-12-25T01:31:25.255Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T02:12:57.666Z",
+      "note": "Reproduced and measured on today's build: filmed at 120 a second through a fast two-finger orbit (0.8 s, 110 pt), the picked round's lines are typically 33 pt and at worst 63 pt ahead of the model (1 pt or more in 77 of 88 frames, about two frames early); the view cube leads by up to 4 pt. The picks are a SwiftUI canvas on the main thread, the model is SceneKit on its own render thread. Chose drawing every mark inside the 3D scene over delaying one path to match the other, because then one camera draws both and no later overlay can drift."
+    },
+    {
+      "t": "2026-12-25T06:06:43.386Z",
+      "note": "owns these walks: modeler-surfaces-by-hand-walk"
+    },
+    {
+      "t": "2026-12-25T06:06:51.030Z",
+      "note": "Found on the way and filed: an agent's recolour does not show in the open modelling view. Seen and not filed: a plain solid of eight 2,500-sided drums took over a minute to open in the modelling view (before and after this work); nobody draws one by hand."
+    },
+    {
+      "t": "2026-12-25T08:28:00.114Z",
+      "note": "Pictures: the matched pair shows the same cube at the same moment of a turn, the blue outline pulled off the rounded edge in the old build and on it in the new. The six window shots show a picked edge, a hovered edge, corner dots, a cage with 16 points picked, a line being drawn with its size and hint, and four views; everything sits where it should at rest. The film was judged frame by frame in its slow part."
+    },
+    {
+      "t": "2026-12-25T08:28:00.189Z",
+      "note": "Not filed, below the bar: the measuring misreads cage dots by 2.45 pt at one pose (proved by reading a similar gap with the view held still) and a guide's fine dashes by 2.31 pt in 2 frames; pulling a cage point was not timed; the hover wash is a touch deeper blue on dark."
+    },
+    {
+      "t": "2026-12-25T08:31:30.306Z",
+      "note": "Everything drawn over the model is now in the 3D scene and placed by the frame's own camera (ModelerMarkLayer, ModelerStageOver), put there with the camera in one change off the main thread (ModelerSceneHand). Filmed at 120 a second: the picked round went from 46.9 pt off in a fast turn to 0.23, by trackpad and mouse, small model and 20,184 faces. 60 was measured as 60 moves a second, not on a 60 Hz screen. 117 to 120 fps before and after. modeler-surfaces-by-hand-walk checks it and fails on the old build; full test run green."
     }
-  ]
+  ],
+  "started": "2026-12-25T01:31:25.254Z",
+  "walks": [
+    "modeler-surfaces-by-hand-walk"
+  ],
+  "completed": "2026-12-25T08:31:30.307Z"
 }

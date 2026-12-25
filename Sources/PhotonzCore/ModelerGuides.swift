@@ -29,6 +29,27 @@ public enum ModelerGuide: Hashable, Codable, Sendable {
     }
 }
 
+extension ModelerGuide {
+    /// How long a guide's dashes are from `distance` away: about 8 points on
+    /// screen, in doublings, so a zoom does not stretch them at every step and
+    /// send them crawling along the line.
+    public static func dashLength(at distance: Double) -> Double {
+        let near = max(distance * 0.012, 0.01)
+        return 0.01 * exp2((log2(near / 0.01)).rounded())
+    }
+
+    /// A line guide's dashes, well past what a view about `target` from
+    /// `distance` away shows; none for a point. They are laid out from the
+    /// guide's own point, so they stand still on it whatever the view does.
+    public func dashes(about target: Vec3, distance: Double) -> [[Vec3]] {
+        guard case .line(let through, let along) = normalized else { return [] }
+        let dash = Self.dashLength(at: distance), reach = max(distance * 4, 20)
+        let middle = (target - through).dot(along)
+        let start = ((middle - reach) / (dash * 2)).rounded(.down) * dash * 2
+        return ModelerDisplay.dashes([[through + along * start, through + along * (middle + reach)]], length: dash, limit: 4_000)
+    }
+}
+
 /// What the tape measure was clicked on first.
 public enum ModelerTapeStart: Hashable, Sendable {
     /// A straight edge or a guide line: guides laid from it run parallel to

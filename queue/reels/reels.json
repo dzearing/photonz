@@ -1,5 +1,13 @@
 [
   {
+    "file": "2026-12-25-selection-stays-on-the-model-while-it-turns-before-and-after.mp4",
+    "title": "Selection stays on the model while it turns, before and after",
+    "added": "2026-12-25T08:27:32.268Z",
+    "task": "what-is-selected-stays-glued-to-the-model-while",
+    "kind": "after",
+    "notes": "The same quick turn in the old build and the new one, twice at real speed and then eight times slower. Every frame the screen showed is in the slow part. Contact sheet: queue/audits/2026-12-24-glued-film-sheet.png"
+  },
+  {
     "file": "2026-12-24-texturing-one-brush-fifteen-surfaces.mp4",
     "title": "Texturing: one brush, fifteen surfaces",
     "added": "2026-12-24T08:30:01.389Z",

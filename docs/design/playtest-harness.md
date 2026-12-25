@@ -1694,6 +1694,38 @@ before chasing one. `Scripts/perf/pass-profile.sh <walk>` says what a long pass
 in a gesture did or waited for (its `--waits`). The speed of
 the brushes alone, with limits, is `Scripts/perf/sculpt-bench.sh`.
 
+### Whether what is over the model moves with it: `glued`
+
+```json
+{ "do": "modelerGesture", "gesture": "scroll", "at": [640, 430], "by": [110, 40],
+  "seconds": 0.8, "glued": ["picks", "cube"], "withinPoints": 1 }
+```
+
+films the window while the model is turned, then holds the camera at 61 places
+along the same way and films those at rest. Each moving frame is matched to the
+rest twice, once by the model and once by each mark, and the distance between
+the two answers is how far the mark was off the model on the glass, in points.
+The log says the worst, the middle and how many frames were a point or more
+off; `withinPoints` fails the step over that, saying DRIFT FROM THE MODEL.
+
+- `picks` is anything blue (picked, hovered), `measure` anything red (a line
+  being drawn, its size, the snap hint), `dots` anything white (corners, cage
+  points), `cube` the view cube. The model is told by its GREEN, so give it
+  `"color": "#22A83C"`, in dark, with the axes and the grid put away.
+- Keep it under a second (the window server films a longer one thinly), `by`
+  about 110 points, and what is watched on screen all the way round.
+- `atHz: 60` moves the hand on every other refresh. The display still runs at
+  its own rate.
+- It needs the probe's Screen Recording grant. On a locked screen nothing can
+  be filmed: the gesture runs and the log says the marks were not filmed.
+- It reads to about 0.4 points. Fine dashes read worse at a single place; what
+  is late is off one way going and the other way coming back, what is misread
+  is off the same way both times. `/tmp/photonz-glue.json` has every frame.
+
+What is drawn over the model belongs in the scene (`ModelerMarkLayer`,
+`ModelerStageOver.swift`), never in a view over it: `ModelerOverlayGlueTests`
+says so of the source, and `modeler-surfaces-by-hand-walk` films it.
+
 ## A hand's pace: `seconds` on pointer steps
 
 `drag`, `move`, `click`, `pinch` and `modelerGesture` take `seconds`: how long

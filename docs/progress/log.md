@@ -25322,3 +25322,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - The random combination runs now aim at the face as seen, which found lines near a corner and shapes drawn out from a rounded edge.
 - A round made bigger after an offset is held just short of the copy; the copy stays where it was put.
 - Audit: `queue/audits/2026-12-24-offset-drawing-and-sizes-follow-the-face-you-see.json`. Eval brief `even-panel-under-a-rounded-top` passes from the skill alone.
+
+## 2026-12-25: what is picked stays on the model while it turns
+
+- Measured by filming the window at 120 a second: the picked round's outline ran up to 47 pt ahead of the model in a quick turn, dots 65, a line being drawn 159, the view cube 3 (28 on a 20,000 face model). Now picks stay under 0.9 pt and the cube at 0.33, by trackpad and mouse.
+- Everything over the model is drawn in the 3D scene (`ModelerMark`, `ModelerMarkLayer`, `ModelerStageOver`), placed by shaders with the frame's own camera. Do not add a SwiftUI or AppKit overlay that follows the model; `ModelerOverlayGlueTests` refuses one.
+- `ModelerSceneHand` puts the camera and the marks into the scene in one change on its own queue: on the main thread every move waited about 8.5 ms for the screen. A change that also alters the model calls `settle()` first.
+- The check: a `modelerGesture` step takes `glued` and `withinPoints` (docs/design/playtest-harness.md). `modeler-surfaces-by-hand-walk` ends with one, and the old build fails it at 25 pt.
+- Gotcha: the measuring misreads dots by up to 2.5 pt at a pose where one passes behind the model. If a gap has exactly the same size every run, hold the view still there before believing it.
+- Frame rate 117 to 120 before and after, about 1% lower on an idle Mac. Audit: `queue/audits/2026-12-24-what-is-selected-stays-glued-to-the-model.json`.
