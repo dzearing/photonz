@@ -342,8 +342,30 @@ cpu_seconds() {
   echo "$total"
 }
 
+# GitHub's virtual Macs' video encoder locks up now and then: macOS's helper for
+# it (VTEncoderXPCService) stops answering, and every test that asks for an
+# encoder waits for good (runs 51824744222 and 51834998154, 2026-12-25). Killed,
+# it is started again by macOS and the request that was waiting is answered, so
+# there it is restarted. Never on a person's Mac, where the helper could be
+# another app's. Drill:
+#
+#     GITHUB_ACTIONS=true PHOTONZ_TEST_ENCODER_DRILL=1 Scripts/test.sh --filter StuckEncoderDrill
+on_github() { [[ "${GITHUB_ACTIONS:-}" == "true" ]]; }
+
+# Whether a test helper named has a thread waiting to be given an encoder.
+encoder_is_stuck() {
+  local helper shot stuck=1
+  shot="$(mktemp -t photonz-test-encoder-XXXXXX)"
+  for helper in "$@"; do
+    sample "$helper" 1 -file "$shot" >/dev/null 2>&1
+    grep -q 'VTCompressionSessionCreate' "$shot" && stuck=0
+  done
+  rm -f "$shot"
+  return "$stuck"
+}
+
 watch_for_a_parked_run() {
-  local size=-1 quiet=0 helpers="" cpu_now cpu_at=()
+  local size=-1 quiet=0 helpers="" cpu_now cpu_at=() restarts=0
   while sleep 10; do
     local now_size now_helpers
     now_size=$(cat "$log" "${serial_logs[@]}" "$core_log" "$heavy_log" "$timing_log" 2>/dev/null | wc -c)
@@ -361,6 +383,13 @@ watch_for_a_parked_run() {
     # shellcheck disable=SC2086
     cpu_now=$(cpu_seconds $helpers)
     cpu_at+=("$cpu_now")
+    if (( quiet % 60 == 0 && restarts < 5 )) && on_github \
+        && (( cpu_now - cpu_at[${#cpu_at[@]} - 7] < 2 )) && encoder_is_stuck $helpers; then
+      restarts=$((restarts + 1))
+      echo "==> The video encoder's helper has stopped answering and tests are waiting on it. Restarting it (${restarts} of at most 5)." | tee -a "$log"
+      pkill -9 -x VTEncoderXPCService
+      continue
+    fi
     (( quiet < quiet_limit )) && continue
     # Busy, just quiet: some of that time was work.
     (( cpu_now - cpu_at[${#cpu_at[@]} - 1 - quiet_limit / 10] >= 2 )) && continue
@@ -606,8 +635,6 @@ crash_summary() {
 # bundle again. So on GitHub the slice runs once more on the same build: green
 # with a warning naming the crash when it passes, red naming it when it dies
 # again. Drill: GITHUB_ACTIONS=true PHOTONZ_TEST_CRASH_DRILL=1 Scripts/test.sh --filter SomethingSmall
-on_github() { [[ "${GITHUB_ACTIONS:-}" == "true" ]]; }
-
 if (( status != 0 )) && crashed_on_memory && [[ "${PHOTONZ_TEST_REBUILT:-0}" != "1" ]] && on_github; then
   first_crash="$(crash_summary)"
   cat <<'WHY'
