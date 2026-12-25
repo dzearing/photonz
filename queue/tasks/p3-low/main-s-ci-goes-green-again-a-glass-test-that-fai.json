@@ -3,13 +3,13 @@
   "title": "Main's checks finish green on GitHub",
   "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next one would too. Once the test run is quick again, fix the few tests that still fail there and get three green runs in a row.",
   "epic": "unmanned-loop",
-  "priority": "p1-high",
+  "priority": "p3-low",
   "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-25T14:20:44.416Z",
+  "updated": "2026-12-25T20:48:58.465Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,53 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-25T14:20:44.415Z",
-      "note": "... 24 earlier entries elided",
-      "elided": 24
-    },
-    {
-      "t": "2026-12-15T22:58:35.874Z",
-      "note": "Seen 2026-12-15 from a-modelled-solid-never-vanishes-when-zooming-it: run 49597856194 (9dc9429b8) failed DeviceScreenCloseUpTests 'Under a real spot at a graze' (close 0.0 >= 0.55), ModelerViewportPerfTests 4K blueprints (1.25 ms < 1.0), LightTransportPerfTests materialBalls varnishedWood. All three pass locally on this Mac; my commit 1de3712b8 changes seenPart (the device close-up's path) only where a picture is past 4096 px, so the close-up test's frame is unaffected."
-    },
-    {
-      "t": "2026-12-15T23:13:41.060Z",
-      "note": "manager 2026-12-15: CI red since 2026-12-14 18:21 (5 red runs, last green 06d4de5a1). Of the three failures, ModelerViewportPerfTests.swift:550 is a flat bar (cost < 1.0 ms as the gap between two medians), and CLAUDE.md asks for budgets read against a ruler taken beside them (MachineSpeed.swift, PerfClock.swift). On the CI VM's paravirtual GPU it read 1.254 ms. Read it as a share of the without-blueprints frame, or against the ruler, and the slice-2 red goes. DeviceScreenCloseUpTests 'close 0.0' followed 'command buffer exited with error status' GPU errors, so that test got a failed render rather than a wrong one: retry or skip on a GPU error, never read a blank frame as the answer. Four runners logged the same red today and moved on: it is worth one sitting."
-    },
-    {
-      "t": "2026-12-16T03:11:01.130Z",
-      "note": "2026-12-15 (runner on someone-who-has-never-used-photonz-finds-3d-mode, no kernel change in that work): ModelerFuzzTests slice 5 failed one full Scripts/test.sh run with refusedWouldBreak 1 ('split would break: face 172 is inside out') and passed in the two runs before it. Same seed, so it is the run-to-run set order the test's comment names. Replay saved at queue/audits/2026-12-15-modeler-fuzz-slice5-would-break.txt."
-    },
-    {
-      "t": "2026-12-16T05:26:19.475Z",
-      "note": "Run 49709093865 (aba68b7b0), slice 1: 'The same lit frame with light shafts streaming through the pieces keeps 30 fps' passed after 306 s on the runner (median 462.6ms), then 'The same lit frame with shafts, bloom and halation keeps 30 fps' started at 04:05:58 and the step hit the 30 minute timeout at 04:10:14. The lit-frame perf tests are what eats slice 1's time on the runner."
-    },
-    {
-      "t": "2026-12-16T07:04:01.322Z",
-      "note": "Still red on aba68b7b0 (run 49709093865, slice 1 of 3, 2026-12-16 03:24 to 04:10): two Cancelled-step suite tests each 'passed after 827 seconds', so the slice ran into its timeout; seen by the parts pass 3 runner."
-    },
-    {
-      "t": "2026-12-16T08:33:33.754Z",
-      "note": "Local too (2026-12-16, parts pass 3): 'A guide dragged across a 12 megapixel screenshot is measured again without reading whole rows' (AlignmentRedragPerfTests.swift:95) failed once in the full Scripts/test.sh stopwatch phase and passed alone in 8.5 s right after (Scripts/test.sh --filter AlignmentRedragPerfTests)."
-    },
-    {
-      "t": "2026-12-16T09:04:34.533Z",
-      "note": "2026-12-16 full Scripts/test.sh on main + parts pass 3: one failure, LightEnvironmentRenderTests theDomesGrainIsAtLeastHalvedAtTheSameCost (smooth 144 ms vs rough*1.2+4 = 87.6 ms) in the 419-test slice; passes alone in 0.9 s. A wall-clock ratio outside a ...PerfTests suite, so it is read while the rest competes for cores: a candidate to move into a stopwatch suite with a ruler."
-    },
-    {
-      "t": "2026-12-16T09:34:44.395Z",
-      "note": "2026-12-16: LightEnvironmentRenderTests' grain-cost timing failed twice in a row under full load (43 vs 25 ms). Split it: the grain check stays there, the cost comparison moved to LightTransportPerfTests.smoothingTheDomesGrainCostsAboutTheSame (stopwatch phase, rough frame as ruler, quickest of five each). Full Scripts/test.sh green after."
-    },
-    {
-      "t": "2026-12-16T11:14:27.062Z",
-      "note": "Run 49767733643 (0bc31c766, 2026-12-16): slice 1 of 3 failed only on ModelerFuzzTests.swift:336 slice 5, facesThatFailed 1 == 0; every other suite passed. Same flaky fuzz slice as before, now failing on a face check rather than refusedWouldBreak."
-    },
-    {
-      "t": "2026-12-16T12:17:09.737Z",
-      "note": "2026-12-16 local, three more ModelerFuzzTests outcomes on one build: full run slice 3 erased 20 > 20 failed; alone slice 4 facesThatFailed 1 failed; alone twice more passed. Still the run-to-run set order flake."
-    },
-    {
-      "t": "2026-12-16T13:20:42.585Z",
-      "note": "seq 320 -> 380"
+      "t": "2026-12-25T20:48:58.464Z",
+      "note": "... 35 earlier entries elided",
+      "elided": 35
     },
     {
       "t": "2026-12-16T13:25:40.474Z",
@@ -507,6 +463,51 @@
     {
       "t": "2026-12-25T14:20:44.414Z",
       "note": "seq 55 -> 20"
+    },
+    {
+      "t": "2026-12-25T15:15:29.472Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-25T15:28:52.047Z",
+      "note": "Reproduced and fixed three causes. (1) solidWordsStandTheFloorAtTheirOwnFoot: fails here in 9 ms when a render test in the same process has lent the model its letter reader; the app always lists the real solid, so the test was order dependent, not the app. (2) ModelerMarkLayerTests behindTheEye: a real app bug, a line running behind the camera vanished whole by a rounding, 26 of 60 on this Mac; fixed in ModelerMarkLayer.swift with a 60 line test. (3) Time: GitHub's chip traces light about 27x slower (real light preview 1039 ms against 38), so slices ran out of 30 minutes and Daylight tests waiting on it were stopped as parked. Four slices dealt by Scripts/test-weights-github.tsv, two rounds for stopwatches nothing judges, quiet limit 600 s there. Full suite green here."
+    },
+    {
+      "t": "2026-12-25T15:58:32.278Z",
+      "note": "Eight full runs here after the push: seven green, one red on glassBesideTheLettersOnTheSheetStaysGlass itself (0.13 against 0.71), so the dark glass is not GitHub's alone. Reproduced on demand: five processes at once each running SolidFaceRenderTests, SolidGlowRenderTests and RealLightFadeTests, one in five fails in 90 s, and there the pane WITHOUT words was the dark one. No 'could not be traced' line: the renderer handed back a wrong picture and said nothing."
+    },
+    {
+      "t": "2026-12-25T16:02:39.362Z",
+      "note": "CAUSE FOUND of the dark glass, and it is an app bug: LightTransport.pictureCache keeps a picture's texture under the picture's memory address and does not hold the picture, so once that picture is freed the next one made at the same address is drawn with the old one's texture. The failing frame shows the wall of another document's dark set behind the pane; the same wrong picture to the last digit in two separate failures. softTrees (mesh shapes, only on chips with no ray tracing, which is GitHub's) has the same fault. Writing failing tests, then the fix."
+    },
+    {
+      "t": "2026-12-25T16:18:32.246Z",
+      "note": "Fixed: LightTransport's kept pictures. Test LightTransportKeptThingsTests drew 396 of 400 pictures as another before, 0 after. The mix that failed 2 of 9 loaded processes passed 14 of 14 after. softTrees closed the same way as a precaution: 400 meshes did not reproduce it. BusyVideoSizeTests: green in ten full runs here (runs 2 to 11 of this session). Full run 6 was red on the glass test (now fixed), full run 10 on 'Four 4K blueprints' (3.7 ms against 1): that stopwatch timed 30 frames without and then 30 with; now turn about, 0.06 to 0.33 ms alone, under 1 beside three light suites."
+    },
+    {
+      "t": "2026-12-25T17:07:14.899Z",
+      "note": "GitHub run 51813352430 (6d7790776): no test failed. Slices 2, 3, 4 and the bundle green in 18 to 21 minutes; the glass test and solidWordsStandTheFloorAtTheirOwnFoot passed there. Slice 1 hit the 30 minute limit: PlaceRenderTests smallBulbsAreAimedAt held the runner's graphics chip 579 s (5,120 samples a pixel) and WoodRenderTests, BusyVideoSizeTests waited behind it. That test now asks for 768 samples, edgesAreClean for 304 in place of 1,072, and the slices are dealt by that run's measured times (Scripts/test-weights-github.tsv)."
+    },
+    {
+      "t": "2026-12-25T17:51:17.903Z",
+      "note": "MAIN IS GREEN: GitHub run 51819305438 (d1adb32c4), all four slices and the bundle. Slices took 17, 17, 22 and 28.7 minutes: slice 4 sat six minutes with nothing finishing while SolidPlacementTests underARealLight and DepthTransitionRenderTests perf held both places. The first also sat through slice 1's stall in run 51813352430. Why it is so slow there is not known (0.6 to 0.9 s here, on the software path too). It traced 54 pictures it never looked at; that is gone, and the other times 2 blur frames in place of 20 where nothing is judged. Pushed; watching the next runs."
+    },
+    {
+      "t": "2026-12-25T19:15:42.566Z",
+      "note": "GitHub run 51824744222 (b6ad5f7a3): attempt 1 GREEN, slices 17, 21, 17 and 22 minutes. Attempt 2 of the same commit RED on slice 1: at 12 minutes both test places parked, inside DocumentMovieWriter.write (BusyVideoSizeTests aRecordingsWeighIsWhatLands and DocumentMovieWriterTests theMixRidesWithThePicture), and the wrapper named them only at 29.5 minutes. Not reproduced here, a one-thread Swift pool included. It also hid a real failure: PlantRenderTests aTreeThrowsADappledShadow drew bare ground. Matching app bug found: if the shaders that meet solids fail to be made once, that tracer leaves solids out of every later picture and says nothing. Fixed, with tests that drew bare ground before; that this is what the runner hit is likely, not proven. The wrapper now catches a park in one wait and prints each stuck thread's stack."
+    },
+    {
+      "t": "2026-12-25T20:00:19.611Z",
+      "note": "THE TEST SLICE 1 SITS IN, NAMED: BusyVideoSizeTests aRecordingsWeighIsWhatLands and DocumentMovieWriterTests theMixRidesWithThePicture, in both parked runs (51824744222 attempt 2, 51834998154). Stack: both inside VTCompressionSessionCreate, waiting for good on macOS's encoder helper VTEncoderXPCService, which had stopped answering on GitHub's virtual Mac. Same thing made here by freezing a helper of my own; killed, macOS starts another and the request is answered. Scripts/test.sh now restarts it on GitHub runners only, after an idle minute; drill StuckEncoderDrillTests. Everything else in 51834998154 passed, slices 2 to 4 in 22, 20 and 17 minutes. Not handled: an export in the app would wait for good on a locked up helper too; never seen on a real Mac."
+    },
+    {
+      "t": "2026-12-25T20:48:58.385Z",
+      "note": "priority p1-high -> p3-low"
+    },
+    {
+      "t": "2026-12-25T20:48:58.463Z",
+      "note": "Reached: main is green on GitHub (51842401036, commit 3cd2932d3, slices 20, 21, 19 and 16 minutes; also green 51819305438 and 51824744222 attempt 1). Items 1, 2, 3, 4, 6 and 7 are met. LEFT: (a) no slice at the 30 minute limit three runs in a row: one so far on the final code; the two runs before it were 51824744222 attempt 2 and 51834998154, stopped by GitHub's video encoder locking up, which Scripts/test.sh now restarts (proven by its drill, not yet needed on a runner). Read the next two CI runs of main; nothing to build unless one is red. (b) A release with its tests run: the user cuts releases, so check the next one with gh run list --workflow release.yml. Moved to p3 because both only need other work to happen first. Audit: queue/audits/2026-12-25-main-checks-green-on-github.json."
     }
-  ]
+  ],
+  "started": "2026-12-25T15:15:29.471Z"
 }

@@ -1,0 +1,80 @@
+{
+ "feature": "Real light never shows the wrong picture or loses a solid",
+ "epic": "unmanned-loop",
+ "task": "main-s-ci-goes-green-again-a-glass-test-that-fai",
+ "summary": "Checks that failed now and then on GitHub turned out to be real faults in the app. Under real light a picture could be drawn as another one that had just been let go. A 3D object could be left out of a picture with nothing said. In the modelling view, a line running behind you could vanish. All three are fixed. GitHub's checks also share their work evenly now, and no longer sit for good when its video encoder locks up.",
+ "setup": "Photonz Dev, release Next, no switch changed. The two pane pictures are the test's own renders, before and after, not photographs of the window.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Open a picture with words over it, click the empty canvas, and in the panel turn Light on and set Kind to Spot. The wall behind the words should be this document's own background.",
+   "shot": "2026-12-25-lit-pane-right-wall-after.png"
+  },
+  {
+   "do": "Open a second document with a dark background, light it the same way, close it, and go back to the first. Its wall should not have changed. Before, it could be the closed document's, like this.",
+   "shot": "2026-12-25-lit-pane-wrong-wall-before.png"
+  },
+  {
+   "do": "With the light still on, paste a photo with Cmd V, press Cmd Z, and paste a different one. Do it a few times. The photo you see should always be the last one you pasted."
+  },
+  {
+   "do": "Put a 3D object under a Spot light and scrub the playhead back and forth for a while. The object should be there in every picture, never only its empty floor."
+  },
+  {
+   "do": "In the modelling view, draw a long line along the ground, then pinch in until one end is behind you. The line should stay, running off the edge of the view."
+  },
+  {
+   "do": "Do the same while orbiting slowly with a two finger drag. The line should not blink."
+  }
+ ],
+ "evaluate": [
+  "Have you ever seen a lit picture come out with the wrong wall or the wrong photo, before today?",
+  "Do lines in the modelling view still vanish anywhere when you are close to them?",
+  "Are checks of about 25 minutes on GitHub short enough, or should they check less?"
+ ],
+ "measured": {
+  "columns": [
+   "What",
+   "Before",
+   "After"
+  ],
+  "rows": [
+   [
+    "Pictures drawn as another one, of 400 made and let go",
+    "396",
+    "0"
+   ],
+   [
+    "Loaded runs of the light suites with a wrong picture",
+    "2 of 9",
+    "0 of 14"
+   ],
+   [
+    "Lines behind the camera that vanished, of 60",
+    "26",
+    "0"
+   ],
+   [
+    "Pictures with their solid missing after its shaders failed once",
+    "every one from then on",
+    "none"
+   ]
+  ]
+ },
+ "slowest_on_github": [
+  "Four slices run side by side. In run 51824744222 they took 17, 21, 17 and 22 of their 30 minutes.",
+  "StageFloorsRenderTests aClearPaneDoesNotReadAndAFrostedOrGlowingOneDoes 190 s",
+  "TexturedStudioTests everyCarMaterialIsWithinFivePercentOfTheRender 170 s",
+  "DaylightRenderTests aLamplitWallIsNotCloudy 166 s, bigStillsShareTheirSamples 141 s, exposureAndWhiteAreWhatIsAskedFor 92 s",
+  "CameraLensRenderTests inFocusIsSharp 114 s",
+  "MaterialRepeatTests aPhotoOfTilesKeepsItsJointsInLine 83 s",
+  "PlaceRenderTests smallBulbsAreAimedAt was 579 s and is 75 s. These are upper bounds: two tests share the chip.",
+  "Sat for good, both waiting on a locked up video encoder: BusyVideoSizeTests aRecordingsWeighIsWhatLands and DocumentMovieWriterTests theMixRidesWithThePicture"
+ ],
+ "rough": [
+  "The wrong picture and the missing solid were made to happen in tests, never by hand in the window. The steps above are where they would show, not a recipe that was seen to fail.",
+  "A tree missing from one picture on GitHub is what led to the missing solid fix. That it was the same fault is likely, not proven.",
+  "If a Mac's own video encoder locked up the way GitHub's does, an export in the app would wait for good. It has never been seen on a real Mac and is not handled.",
+  "GitHub's graphics chip traces light some 27 times slower than this Mac's, so its checks take about 25 minutes whatever is done."
+ ]
+}

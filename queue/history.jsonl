@@ -27552,3 +27552,16 @@
 {"t":"2026-12-25T15:14:56.787Z","ev":"task_done","id":"find-out-whether-exporting-a-picture-with-groups","from":"in_progress","note":"Groups nest safely: the probe grouped, drew, exported and undid 40 deep in a still and a video, and 150 deep in a still, with no crash report. Before, it quit at 8 and 6. RoomyStack in PhotonzCore gives deep documents a thread with room at every way in. Window redraw speed unchanged. Full suite green; new tests fail on the old code. Audit: 2026-12-25-deep-groups-never-quit-the-app.json"}
 {"t":"2026-12-25T15:15:10.874Z","ev":"task_created","id":"the-app-crashed-in-static-renderdiff-markchanges","priority":"p1-high","title":"The app crashed in static RenderDiff.markChanges"}
 {"t":"2026-12-25T15:15:11.019Z","ev":"task_created","id":"the-app-crashed-in-layer-isgroup-getter","priority":"p1-high","title":"The app crashed in Layer.isGroup.getter"}
+{"t":"2026-12-25T15:15:29.477Z","ev":"task_started","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","title":"Main's checks finish green on GitHub","priority":"p1-high"}
+{"t":"2026-12-25T15:28:52.050Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T15:58:32.281Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T16:02:39.365Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T16:18:32.249Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T16:18:32.340Z","ev":"task_note","id":"find-out-whether-a-picture-lit-by-real-light-can"}
+{"t":"2026-12-25T17:07:14.902Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T17:51:17.906Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T19:15:42.569Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T20:00:19.614Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-25T20:48:58.313Z","ev":"task_note","id":"find-out-whether-a-picture-lit-by-real-light-can"}
+{"t":"2026-12-25T20:48:58.388Z","ev":"task_reprioritized","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":"p1-high","to":"p3-low"}
+{"t":"2026-12-25T20:48:58.466Z","ev":"task_pending","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":"in_progress","note":"Reached: main is green on GitHub (51842401036, commit 3cd2932d3, slices 20, 21, 19 and 16 minutes; also green 51819305438 and 51824744222 attempt 1). Items 1, 2, 3, 4, 6 and 7 are met. LEFT: (a) no slice at the 30 minute limit three runs in a row: one so far on the final code; the two runs before it were 51824744222 attempt 2 and 51834998154, stopped by GitHub's video encoder locking up, which Scripts/test.sh now restarts (proven by its drill, not yet needed on a runner). Read the next two CI runs of main; nothing to build unless one is red. (b) A release with its tests run: the user cuts releases, so check the next one with gh run list --workflow release.yml. Moved to p3 because both only need other work to happen first. Audit: queue/audits/2026-12-25-main-checks-green-on-github.json."}

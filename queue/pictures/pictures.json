@@ -438,5 +438,25 @@
     "task": "a-size-you-type-shows-on-the-model-as-you-type-i",
     "made": "2026-12-25T13:17:21.167Z",
     "added": "2026-12-25T13:27:31.570Z"
+  },
+  {
+    "file": "2026-12-25-glass-pane-under-real-light-on-a-busy-mac-before.jpg",
+    "of": "Glass pane under real light on a busy Mac",
+    "version": "Before",
+    "says": "The wall behind the pane is wrong: it is the dark wall of another document drawn a moment earlier.",
+    "kind": "before",
+    "task": "main-s-ci-goes-green-again-a-glass-test-that-fai",
+    "made": "2026-12-25T16:18:39.156Z",
+    "added": "2026-12-25T16:18:39.239Z"
+  },
+  {
+    "file": "2026-12-25-glass-pane-under-real-light-on-a-busy-mac-after.jpg",
+    "of": "Glass pane under real light on a busy Mac",
+    "version": "After",
+    "says": "The same document with its own pale wall, which is now what every render gives.",
+    "kind": "now",
+    "task": "main-s-ci-goes-green-again-a-glass-test-that-fai",
+    "made": "2026-12-25T16:19:17.945Z",
+    "added": "2026-12-25T16:19:17.997Z"
   }
 ]

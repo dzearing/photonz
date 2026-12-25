@@ -25367,3 +25367,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `DeepGroupsStackTests` runs on a thread that claims 512 KB with spare memory under it, so an overrun is a number and not a dead test run.
 - Left: past about 100 levels Save is refused (the JSON coder stops at 512 nested levels).
 - Gotcha: a walk's Command A and Command G did nothing and the walk still read `ok`. Use the `group` action and look at the picture.
+
+## 2026-12-25: main's checks finish green on GitHub again (go loop)
+- Green runs: 51819305438, 51824744222 (first attempt), 51842401036 (the final code). Red between them: 51824744222 attempt 2 and 51834998154, both on slice 1's locked up video encoder.
+- Three app faults behind the red: `LightTransport` kept pictures by memory address and drew a new one as one let go; a tracer whose solid shaders failed once left solids out of every later picture; a line with an end behind the camera could be culled (`ModelerMarkLayer`).
+- GitHub's slices are dealt by its own times (`Scripts/test-weights-github.tsv`). To measure again: download a run's `test-events-slice-*`, then `Scripts/test-slowest.mjs --weights`. Download BEFORE `gh run rerun`: a rerun deletes them.
+- macOS's encoder helper (`VTEncoderXPCService`) locks up on GitHub's virtual Macs and every request for an encoder waits for good. `Scripts/test.sh` restarts it there after an idle minute, never on a person's Mac. Drilled here by freezing one; not yet needed on a runner since.
+- A parked run's report now prints what each test's thread is stuck under. "Test started" lines do not say what is running there: only two tests run at once and the rest are waiting their turn.
+- Left: two more green runs in a row, and a release with its tests run. An export in the app would also wait for good on a locked up encoder; never seen on a real Mac.

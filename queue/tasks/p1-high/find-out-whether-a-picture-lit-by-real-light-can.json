@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-23T15:13:34.219Z",
-  "updated": "2026-12-25T14:20:47.832Z",
+  "updated": "2026-12-25T20:48:58.311Z",
   "deps": [],
   "blockedBy": [],
   "notes": "NOT REPRODUCED on purpose by anyone yet; an open question. Sightings, all from the log of main-s-ci-goes-green-again-a-glass-test-that-fai, all in full local runs, each passing alone after: SolidGlowRenderTests theGlowLightsTheHazeInFrontOfIt (2026-12-22, 0.0 light where over 0.005 is wanted); RealLightSetTests aSoftRimsShadowFadesOverThreeTimesTheWidth (2026-12-22, .11 against .91 alone); RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, spot (2026-12-22, off by 1.82); RealLightDocumentTests lightPassesThroughWhereAPieceIsClear (2026-12-22 23:50, load near 80, .155 where over .8 is wanted); SolidGlowRenderTests aPanesLightIsCountedOnceWhetherSampledOrMetByABounce (2026-12-23, 4.7 and 7.1 times off). A lead from the dragon run, 2026-12-23 13:07Z: two mesh tests failed only beside a new suite because both drew with one shared renderer still making its shaders. The test side of this (green runs) stays on the CI task; this one owns whether a person can be handed a wrong picture. Related: a-gif-or-heic-export-on-a-busy-mac-never-loses-a.",
@@ -48,6 +48,14 @@
     {
       "t": "2026-12-25T14:20:47.831Z",
       "note": "seq 600 -> 450"
+    },
+    {
+      "t": "2026-12-25T16:18:32.338Z",
+      "note": "ANSWERED IN PART from the CI task, 2026-12-25: yes, it can, and one cause is fixed. LightTransport.pictureCache kept a picture's texture under the picture's memory address without holding it, so a later picture at the same address was drawn as the old one (another document's dark wall behind a glass pane). A test drew 396 of 400 wrong before, 0 after. After the fix 14 of 14 loaded processes of SolidFace, SolidGlow, RealLightFade, Set, Document and Smooth suites were green. Left for this task: whether the soft rim, spot fade (off by 0.126) and glow sightings were the same fault. Start by repeating /tmp-style runs: five processes at once of those suites. Same pattern, not reproduced: DocumentRenderer.lastPictures and EditorState.flatPictureMemo compare a picture's address without holding it."
+    },
+    {
+      "t": "2026-12-25T20:48:58.310Z",
+      "note": "Another way a real light picture could come out wrong, fixed in 70e2cc40f: a tracer whose shaders for solids failed to be made once drew every later picture without its solids and said nothing. It now tries again and gives up out loud."
     }
   ]
 }
