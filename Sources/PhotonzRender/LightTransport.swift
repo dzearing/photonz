@@ -150,7 +150,6 @@ public final class LightTransport {
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                             lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
                             sparks: MTLComputePipelineState, learn: MTLComputePipelineState, light: MTLComputePipelineState)?
-    private var triedMeshPipes = false
     /// The trace's shaders and the sparks', one library.
     static let source = LightTransportShaders.source + SparksShaders.source
     private let placeSparksPipe: MTLComputePipelineState
@@ -553,17 +552,20 @@ public final class LightTransport {
         }
     }
 
-    /// The trace, dust and flare passes that meet meshes, or nil where the
-    /// graphics chip has no ray tracing.
+    /// Whether this tracer can meet meshes at all: false only where it was
+    /// told not to walk them in software and the chip has no ray tracing.
+    private var meetsMeshes: Bool { softMeshes || device.supportsRaytracing }
+
+    /// The trace, dust and flare passes that meet meshes, or nil when they
+    /// could not be made this time: asked for again, they are tried again.
     private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
                                      lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
                                      sparks: MTLComputePipelineState, learn: MTLComputePipelineState, light: MTLComputePipelineState)? {
-        if triedMeshPipes { return meshPipes }
-        triedMeshPipes = true
-        if !softMeshes && !device.supportsRaytracing { return nil }
+        if let meshPipes { return meshPipes }
         let options = MTLCompileOptions()
         options.mathMode = .fast
         let defines = softMeshes ? "#define HAS_MESH 1\n#define SOFT_MESH 1\n" : "#define HAS_MESH 1\n"
+        if failNextMeshShaders > 0 { failNextMeshShaders -= 1; return nil }
         guard let library = try? device.makeLibrary(source: defines + Self.source,
                                                     options: options) else { return nil }
         func pipe(_ name: String) -> MTLComputePipelineState? {
@@ -1276,6 +1278,9 @@ public final class LightTransport {
     /// Tests only: this many command buffers are treated as dropped by the
     /// graphics chip, the way a loaded machine's GPU times one out.
     var dropNextCommandBuffers = 0
+    /// The same for the shaders that meet meshes: this many of the next tries
+    /// at making them fail, as they can when the machine is out of breath.
+    var failNextMeshShaders = 0
 
     /// True when `cb` ended in error (or a test said to drop it), noting why.
     private func dropped(_ cb: MTLCommandBuffer) -> Bool {
@@ -1433,7 +1438,16 @@ public final class LightTransport {
             // A finished frame moves each material's relief into its shape.
             return (solid, quality.displaces ? displacedMesh(mesh) : mesh)
         }
-        let meshPipes = meshSolids.isEmpty ? nil : meshPipelines()
+        // A solid that cannot be met this time is not left out of the picture:
+        // one was, for good and with nothing said, whenever its shaders failed
+        // to be made once (a tree gone from its own shadow test on GitHub's
+        // loaded runner, 2026-12-25). `render` tries again, then says so.
+        let meetsThem = !meshSolids.isEmpty && meetsMeshes
+        let meshPipes = meetsThem ? meshPipelines() : nil
+        if meetsThem, meshPipes == nil {
+            droppedBuffer = "the shaders that meet solids could not be made"
+            return nil
+        }
         // Real materials' entries: the meshes' surfaces first, numbered as
         // their world numbers them, then each solid's own.
         let glowSlots = Self.glowLightSlots(scene)
@@ -1466,6 +1480,10 @@ public final class LightTransport {
             cb.commit()
             cb.waitUntilCompleted()
             if dropped(cb) { lastMeshWorld = nil; return nil }
+            guard world != nil else {
+                droppedBuffer = "the solids could not be stood in the room"
+                return nil
+            }
             timed("world", cb)
         }
         let trace = world == nil ? tracePipe : (meshPipes?.trace ?? tracePipe)

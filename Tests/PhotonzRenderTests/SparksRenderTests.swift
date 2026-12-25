@@ -151,7 +151,10 @@ struct SparksRenderTests {
             let lit = Light(image)
             let round = CGRect(x: 850, y: 150, width: 200, height: 200), off = CGRect(x: 540, y: 260, width: 200, height: 200)
             #expect(lit.mean(round) > bare.mean(round) + 0.004, "grouped \(grouped): \(bare.mean(round)) to \(lit.mean(round))")
-            #expect(abs(lit.mean(off) - bare.mean(off)) < 0.003, "grouped \(grouped): nothing in the middle of the canvas")
+            // Every new card throws its own sparks. Over 120 of them their light
+            // on the middle came to 0.0006 to 0.0031, and a burst where it
+            // stands to 0.057 or more (2026-12-25).
+            #expect(abs(lit.mean(off) - bare.mean(off)) < 0.01, "grouped \(grouped): nothing in the middle of the canvas")
         }
         // Long after, the group is the picture it was: the card still over the
         // one under it.

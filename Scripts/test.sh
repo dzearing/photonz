@@ -343,7 +343,7 @@ cpu_seconds() {
 }
 
 watch_for_a_parked_run() {
-  local size=-1 quiet=0 helpers="" cpu_then=0
+  local size=-1 quiet=0 helpers="" cpu_now cpu_at=()
   while sleep 10; do
     local now_size now_helpers
     now_size=$(cat "$log" "${serial_logs[@]}" "$core_log" "$heavy_log" "$timing_log" 2>/dev/null | wc -c)
@@ -351,16 +351,19 @@ watch_for_a_parked_run() {
     if [[ "$now_size" != "$size" || "$now_helpers" != "$helpers" || -z "${now_helpers// /}" ]]; then
       size=$now_size; helpers=$now_helpers; quiet=0
       # shellcheck disable=SC2086
-      [[ -n "${helpers// /}" ]] && cpu_then=$(cpu_seconds $helpers)
+      cpu_at=("$( [[ -n "${helpers// /}" ]] && cpu_seconds $helpers || echo 0 )")
       continue
     fi
     quiet=$((quiet + 10))
+    # Judged over the last wait's length, not from one mark to the next: a run
+    # that parked just after it was last busy was given a second whole wait,
+    # which on GitHub (ten minutes each) was past the step's limit (2026-12-25).
+    # shellcheck disable=SC2086
+    cpu_now=$(cpu_seconds $helpers)
+    cpu_at+=("$cpu_now")
     (( quiet < quiet_limit )) && continue
-    local cpu_now; cpu_now=$(cpu_seconds $helpers)
-    if (( cpu_now - cpu_then >= 2 )); then
-      # Busy, just quiet. Start the clock again from here.
-      quiet=0; cpu_then=$cpu_now; continue
-    fi
+    # Busy, just quiet: some of that time was work.
+    (( cpu_now - cpu_at[${#cpu_at[@]} - 1 - quiet_limit / 10] >= 2 )) && continue
     local stamp shots=() helper
     stamp=$(date +%Y%m%d-%H%M%S)
     for helper in $helpers; do
@@ -372,12 +375,24 @@ watch_for_a_parked_run() {
       echo "==> The test run has printed nothing for ${quiet}s and its helper used no CPU"
       echo "    in that time, so it is parked, not slow. Stopping it. Tests it was in:"
       cat "${shots[@]}" 2>/dev/null \
-        | grep -oE '[A-Za-z0-9_]+Tests\.[A-Za-z0-9_]+\(|[A-Za-z0-9_]+Tests\.swift:[0-9]+' \
+        | grep -oE '[A-Za-z0-9_]+Tests\.[A-Za-z0-9_]+\(|[A-Za-z0-9_]+Tests\.swift:[0-9]+|[A-Za-z0-9_]+Tests\.\$s[A-Za-z0-9]+' \
         | sed 's/($/()/' | sort | uniq -c | sort -rn | head -20 | sed 's/^/      /'
       echo "    Waiting in:"
       cat "${shots[@]}" 2>/dev/null \
         | grep -oE 'VNRecognizeTextRequest|CGImageDestinationFinalize|copyNextSampleBuffer|AVAssetReader[A-Za-z]*|FigSemaphoreWaitRelative|_dispatch_semaphore_wait_slow|_dispatch_group_wait_slow' \
         | sort | uniq -c | sort -rn | head -8 | sed 's/^/      /'
+      # (Compiled optimised, a test's name can come mangled: `$s...`.)
+      # What each thread that is in a test is stuck under: the test names alone
+      # said two writers were waiting on 2026-12-25 and not what for.
+      echo "    Each of those threads, from its test down:"
+      cat "${shots[@]}" 2>/dev/null | awk '
+        /^ *[0-9]+ Thread_/ || /^Total number/ { inside = 0 }
+        /Tests[.][A-Za-z0-9_]+[(]|Tests[.]swift:[0-9]+|Tests[.][$]s/ && !inside { inside = 24; print "      --" }
+        inside { inside--; line = $0; gsub(/^[ +!:|]+/, "", line); print "      " substr(line, 1, 150) }' | head -80
+      if [[ -n "${PHOTONZ_TEST_EVENTS:-}" ]]; then
+        cp "${shots[@]}" "$PHOTONZ_TEST_EVENTS"/ 2>/dev/null
+        echo "    The whole sample is kept with the run's test events."
+      fi
       echo "    The whole sample: ${shots[*]}"
       echo
     } | tee -a "$parked"
