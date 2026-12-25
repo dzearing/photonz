@@ -1975,6 +1975,12 @@ viewport** (2026-12-13, `pages/modeler.html`). Two things narrow that:
   so no view or display key is a bare digit, a period or a unit letter
   (Blender's number pad keys, its period and Maya's F would all be typed into a
   size). While a size is being typed every letter belongs to it, Space included.
+- **The shape follows the number, character by character** (2026-12-25). What
+  is drawn before Return is what lands. Delete takes it back a step, and with
+  the number gone the shape is the pointer's again. A number that does not read
+  yet (`2.`) keeps the last that did. A size that cannot be made is drawn grey,
+  or not at all where the result is a solid, and Return says why in words. One
+  held to the most that fits says so in the label (`5 · 0.5 m max`).
 - **Tool letters are live only while the modelling view is up**, the way L, R,
   C, P and E already are. Arc A, Move M, Rotate Q and Scale S take SketchUp's
   letters there; on the picture they stay Photoshop's (Path Selection, Marquee,

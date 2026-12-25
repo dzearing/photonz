@@ -129,8 +129,7 @@ extension ModelerSession {
     /// to what fits.
     mutating func updateBevelPreview() {
         guard case .bevel(var d)? = draft else { return }
-        let largest = d.edges.compactMap { body.largestSoftSize($0, shape: d.softening.shape, together: Set(d.edges)) }.min()
-        d.largest = largest.flatMap { d.softening.size > $0 ? $0 : nil }
+        d.largest = largestBevel(d)
         draft = .bevel(d)
         guard d.softening.size > ModelerBody.tolerance * 100 else {
             preview = nil
@@ -140,9 +139,19 @@ extension ModelerSession {
         preview = (try? trial.soften(d.edges, d.softening)) != nil ? trial : nil
     }
 
+    /// The largest size its edges take, when it asks for more.
+    func largestBevel(_ d: ModelerBevelDraft) -> Double? {
+        let largest = d.edges.compactMap { body.largestSoftSize($0, shape: d.softening.shape, together: Set(d.edges)) }.min()
+        return largest.flatMap { d.softening.size > $0 ? $0 : nil }
+    }
+
     /// Option while Bevel is in hand: Round or Bevel, the bevel under way
     /// following at once.
     mutating func toggleBevelShape() {
+        underTyped { $0.togglePointedShape() }
+    }
+
+    private mutating func togglePointedShape() {
         bevelShape = bevelShape == .round ? .bevel : .round
         guard case .bevel(var d)? = draft else { return }
         let depth = d.depth(of: d.softening.size)
@@ -155,8 +164,7 @@ extension ModelerSession {
 
     /// A typed "3s": a bevel's steps (a round's facets), kept for the next.
     mutating func typeBevelSteps() -> Bool {
-        guard case .bevel(var d)? = draft, typed.hasSuffix("s") || typed.hasSuffix("S"),
-              let n = Int(typed.dropLast().trimmingCharacters(in: .whitespaces)), n >= 1, n <= 64 else { return false }
+        guard case .bevel(var d)? = draft, let n = Self.bevelSteps(typed) else { return false }
         typed = ""
         bevelSegments = n
         d.softening.segments = n

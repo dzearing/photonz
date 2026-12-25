@@ -238,7 +238,9 @@ extension ModelerSession {
             if down { setCopying(true) }
             return
         }
-        copyFace = down || leavesOutline
+        let on = down || leavesOutline
+        guard on != copyFace else { return }
+        underTyped { $0.copyFace = on }
     }
 
     /// Option tapped with Move or Rotate in hand: copy, or move again.
@@ -261,14 +263,17 @@ extension ModelerSession {
     public mutating func toggleLeaveOutline() {
         if tool != .pushPull { setTool(.pushPull) }
         leavesOutline.toggle()
-        copyFace = leavesOutline
+        let on = leavesOutline
+        underTyped { $0.copyFace = on }
     }
 
     /// Copy or move, and the preview shows which.
     public mutating func setCopying(_ on: Bool) {
         guard on != copyFace else { return }
-        copyFace = on
-        if movesSomething { updateMovePreview() }
+        underTyped {
+            $0.copyFace = on
+            if $0.movesSomething { $0.updateMovePreview() }
+        }
     }
 
     /// The move under way lands: one step. A copy is remembered for x5.
@@ -299,48 +304,6 @@ extension ModelerSession {
         return [.transform(picked, motion, copies: shares)]
     }
 
-    /// Return with Move, Rotate or Scale under way: the distance, angle or
-    /// factor typed lands it exactly.
-    mutating func enterMove() -> [ModelerStep]? {
-        guard let current = draft else { return nil }
-        let text = typed
-        typed = ""
-        guard !text.isEmpty else { return commitMove() }
-        switch current {
-        case .move(let grab, let plane, let to):
-            guard let values = units.values(text), let first = values.first, abs(first) > ModelerBody.tolerance * 100 else {
-                return nil
-            }
-            var going = current
-            if let lock {
-                // Along the held axis, the way the pointer went along it.
-                let sign: Double = (to - grab).dot(lock.direction) < 0 ? -1 : 1
-                going = .move(grab: grab, plane: plane, to: grab + lock.direction * sign)
-            }
-            draft = going.sized([first])
-        case .rotate(let plane, let centre, let base, let to):
-            guard let base, var deg = ModelerAngle.degrees(text) else { return nil }
-            if (current.protractorAngle ?? 0) < 0 { deg = -deg }
-            let reach = max((to - centre).length, 1)
-            draft = .rotate(plane: plane, centre: centre, base: base,
-                            to: centre + ModelerProtractor.direction(base: base, plane: plane, degrees: deg) * reach)
-        case .scale(let anchor, let grab, _):
-            let parts = text.replacingOccurrences(of: ";", with: ",").split(separator: ",")
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-            let numbers = parts.compactMap(ModelerTyped.amount)
-            guard numbers.count == parts.count, numbers.allSatisfy({ $0 > 0 }) else { return nil }
-            switch numbers.count {
-            case 1: draft = .scale(anchor: anchor, grab: grab, factors: Vec3(numbers[0], numbers[0], numbers[0]))
-            // Red, green, blue: x, depth (z), up (y).
-            case 3: draft = .scale(anchor: anchor, grab: grab, factors: Vec3(numbers[0], numbers[2], numbers[1]))
-            default: return nil
-            }
-        default:
-            return nil
-        }
-        return commitMove()
-    }
-
     /// The count typed after a copy: "x5", "5x" or "*5" for five copies in
     /// all spaced alike, "/5" or "5/" for five dividing the run; nil when it
     /// reads as neither.
@@ -357,18 +320,12 @@ extension ModelerSession {
         return nil
     }
 
-    /// Return after a copy: the array typed, as one step adding the copies
-    /// the first one did not make.
-    mutating func enterArray() -> [ModelerStep]? {
-        guard let made = lastCopy, let (n, divide) = Self.array(typed) else {
-            typed = ""
-            return nil
-        }
-        typed = ""
-        lastCopy = nil
+    /// The step adding the copies of the array typed that the first one did
+    /// not make (none for one copy in all); nil when it does not read as one.
+    func arraySteps(_ text: String) -> [ModelerStep]? {
+        guard let made = lastCopy, let (n, divide) = Self.array(text) else { return nil }
         let shares: [Double] = divide ? (1..<n).map { Double($0) / Double(n) } : n >= 2 ? (2...n).map(Double.init) : []
-        guard !shares.isEmpty else { return nil }
-        return [.transform(made.picks, made.motion, copies: shares)]
+        return shares.isEmpty ? [] : [.transform(made.picks, made.motion, copies: shares)]
     }
 
     /// Remembers `made` as the copy x5 or /5 repeats, whatever body it was

@@ -25348,3 +25348,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - An Option tap flips the corners only when nothing else was pressed, clicked or scrolled meanwhile, here or in another app. Walks have an `option` key for it.
 - Left for the tool bar task: the copy choice of Move and Rotate, and Push Pull's kept outline.
 - Gotcha: a release probe build takes about ten minutes; for layout work a debug binary swapped into the probe bundle is under one. Put a release build back afterwards.
+
+## 2026-12-25: a size typed shows on the model as it is typed (go loop)
+- Every modelling tool that takes a size redraws at it on each character: rectangle, circle, line, path, Push Pull, Offset, Bevel, tape, protractor, helix, Move, Rotate, Scale, wall thickness, Divide, rows of copies and a measured length. `ModelerSession+Typed.swift` keeps the pointer's own shape to one side and works each size out from it, so nothing drifts and Delete goes back a step.
+- What is drawn is the steps Return lands, run on a copy of the body (`landDraft`, `show`), so the two cannot disagree. Steps the kernel refuses are kept and handed back at Return, for the reason in words.
+- Anything that changes the shape while a number is there (an arrow key, Option, a tool's option) goes through `underTyped`: change the pointer's shape, then draw the number on it again. A new tool option needs it too.
+- Big models (over 1,000 faces) are worked out off the main thread, one at a time and always the newest (`typedToWork`, `ModelerController+Typed.swift`). A character costs the main thread 1 to 7 ms on 24,576 faces.
+- Three things found slow on the way, all quadratic: `weldOverlaps` (a push on 24,576 faces took 18 s, now 0.13 s), the triangle cut (0.85 s, now 0.04 s: every triangle looked its surface up by name), and `tidy`, which also named edges in a different order from run to run and now does not.
+- Left, noted on `big-models-stay-workable-a-parts-list-to-browse`: Properties tries a push of every far face to learn whether a size can be typed, which holds a model of thousands of level tops for minutes.
+- Gotcha: a filtered `swift build | tail` hid a compile error for an hour here. Look for `error:` first.

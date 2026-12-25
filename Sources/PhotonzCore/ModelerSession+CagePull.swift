@@ -230,18 +230,10 @@ extension ModelerSession {
         preview = trial
     }
 
-    /// Return or a click: the pull lands at the amount typed or shown, what
+    /// Return or a click: the pull lands at the amount shown, what
     /// it made left picked.
     mutating func commitCagePull() -> [ModelerStep]? {
         guard cagePull != nil else { return nil }
-        if !typed.isEmpty {
-            guard let n = typedCagePull else {
-                typed = ""
-                return nil
-            }
-            typed = ""
-            updateCagePull(to: n)
-        }
         guard let pull = cagePull, let cage = body.cages?[pull.cage] else { return nil }
         let pick = cagePick
         cancel()
@@ -259,15 +251,14 @@ extension ModelerSession {
         return [.cage(pull.cage, pull.change)]
     }
 
-    /// The number typed, in the pull's own terms: a length in the model's
-    /// units, or a share (0.3, or 30 for 30 percent).
-    private var typedCagePull: Double? {
-        guard let pull = cagePull else { return nil }
+    /// The number `text` says, in the pull's own terms: a length in the
+    /// model's units, or a share (0.3, or 30 for 30 percent).
+    func typedAmount(_ text: String, of pull: ModelerCagePull) -> Double? {
         switch pull.kind {
-        case .extrude, .extrudeEdges: return units.values(typed)?.first
-        case .inset: return units.values(typed)?.first.map(abs)
+        case .extrude, .extrudeEdges: return units.values(text)?.first
+        case .inset: return units.values(text)?.first.map(abs)
         case .slide, .crease:
-            guard let n = ModelerTyped.amount(typed.trimmingCharacters(in: .whitespaces)) else { return nil }
+            guard let n = ModelerTyped.amount(text.trimmingCharacters(in: .whitespaces)) else { return nil }
             let share = abs(n) > 1 ? n / 100 : n
             return min(max(share, pull.lowest), 1)
         }

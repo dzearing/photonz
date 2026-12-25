@@ -185,8 +185,7 @@ extension ModelerSession {
     /// The points the divide under way would leave.
     public var divisionPreview: [Vec3] {
         guard case .divide(let edge, let n, _)? = draft else { return [] }
-        let typedCount = Int(typed.trimmingCharacters(in: .whitespaces))
-        return body.divisionPoints(of: edge, into: typedCount.map { max(2, $0) } ?? n)
+        return body.divisionPoints(of: edge, into: n)
     }
 
     /// The pointer moved with a divide under way: along the edge, the count
@@ -215,22 +214,14 @@ extension ModelerSession {
         return body.share(of: c + flat.normalized * r, onEdge: edge)
     }
 
-    /// Return or a click: the divide lands, at the count typed or shown.
+    /// Return or a click: the divide lands, at the count shown.
     mutating func commitDivide() -> [ModelerStep]? {
         guard case .divide(let edge, let n, _)? = draft else { return nil }
-        var count = n
-        if !typed.isEmpty {
-            guard let said = Int(typed.trimmingCharacters(in: .whitespaces)), said >= 2, said <= 1_000 else {
-                typed = ""
-                return nil
-            }
-            count = said
-        }
         guard let middle = body.edgeMiddle(edge) else {
             cancel()
             return nil
         }
         cancel()
-        return [.divide(near: middle, into: count)]
+        return [.divide(near: middle, into: n)]
     }
 }

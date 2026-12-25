@@ -938,8 +938,8 @@ public enum ModelerDraft: Hashable, Sendable {
         case .shell(let open, let plane, let t, let to):
             return .shell(open: open, plane: plane, thickness: signed(first, like: t), to: to)
         case .protractor, .rotate, .scale, .divide:
-            // An angle, a factor or a count, not a length:
-            // `ModelerSession.enter` reads it.
+            // An angle, a factor or a count, not a length: `ModelerSession`
+            // reads it (`ModelerSession+Typed.swift`).
             return self
         case .move(let grab, let plane, let to):
             let dir = (to - grab).length > 1e-9 ? (to - grab).normalized : plane.u
@@ -1038,7 +1038,10 @@ public struct ModelerSession: Sendable {
     /// The unit sizes are read and typed in (`ModelerUnits`); the grid
     /// follows it.
     public var units = ModelerUnits() {
-        didSet { if units.unit != oldValue.unit { grid = units.grid } }
+        didSet {
+            if units.unit != oldValue.unit { grid = units.grid }
+            retype()
+        }
     }
     /// Option held: a push-pull copies the face out and leaves its outline.
     public var copyFace = false
@@ -1049,7 +1052,25 @@ public struct ModelerSession: Sendable {
     /// `ModelerDisplay.picksThroughFaces`): an edge behind one can be picked.
     public var seesThrough = false
     public internal(set) var draft: ModelerDraft?
-    public internal(set) var typed = ""
+    public internal(set) var typed = "" {
+        didSet { if typed.isEmpty { (pointed, refusedSteps, typedMost, typedReads, owesTyped) = (nil, nil, nil, false, false) } }
+    }
+    /// What the pointer had drawn when a size began to be typed, whether what
+    /// is typed reads as one, the most of it that goes when that is less, and
+    /// the steps it makes when the kernel refuses them
+    /// (`ModelerSession+Typed.swift`).
+    var pointed: ModelerPointed?
+    var typedReads = false
+    /// The view works a typed size out off the main thread on a big model
+    /// (`typedToWork`); without it every size is worked out as it is typed.
+    public var worksTypedAhead = false
+    var facesWorkedAtOnce = Self.facesWorkedInTheKey
+    var owesTyped = false
+    var typedStamp = 0
+    var typedMost: Double?
+    var refusedSteps: [ModelerStep]?
+    /// Where the pointer was last followed to.
+    var followed: ModelerRay?
     public internal(set) var hover: ModelerSurfaceHit?
     /// With the Eraser, the edge under the pointer.
     public internal(set) var hoverEdge: Int?
@@ -1659,7 +1680,7 @@ public struct ModelerSession: Sendable {
             if takesResizeLength, let measured { return typed.isEmpty ? units.words(measured.length) : typed }
             return takesArrayCount && !typed.isEmpty ? typed : nil
         }
-        if !typed.isEmpty { return typed }
+        if !typed.isEmpty { return typedMost.map { "\(typed) · \(units.words($0)) max" } ?? typed }
         let words = draft.readout(units)
         return words.isEmpty ? nil : words
     }
@@ -1680,7 +1701,7 @@ public struct ModelerSession: Sendable {
         case .divide(_, _, let to)?: return to
         case .bevel(let d)?: return d.to
         case .shell(_, _, _, let to)?: return to
-        case nil: return cagePull?.anchor ?? ask?.at ?? measured?.to ?? lastCopy?.at
+        case nil: return cagePull?.anchor ?? ask?.at ?? measured.map { $0.to * (preview == nil ? 1 : resizeFactor(typed) ?? 1) } ?? lastCopy?.at
         }
     }
 
@@ -1731,6 +1752,13 @@ public struct ModelerSession: Sendable {
     @discardableResult
     public mutating func press(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         hover = surfaceHit(ray)
+        // A size typed is what a click lands, as it is drawn.
+        let sized = pressTyped()
+        if sized.landed {
+            pressedAt = point
+            dragged = false
+            return sized.steps
+        }
         if case .line? = draft {
             follow(ray)
             pressedAt = point
@@ -1980,6 +2008,8 @@ public struct ModelerSession: Sendable {
             return nil
         }
         guard draft != nil, dragged else { return nil }
+        let sized = pressTyped()
+        if sized.landed { return sized.steps }
         if case .protractor(_, _, nil, _)? = draft {
             // Dragged out from the centre: the release sets the base.
             setProtractorBase()
@@ -2022,7 +2052,11 @@ public struct ModelerSession: Sendable {
         return settled(.pull(face: face, anchor: hit.point, normal: hit.plane?.normal ?? .zero, distance: lastPull))
     }
 
-    private mutating func follow(_ ray: ModelerRay) {
+    mutating func follow(_ ray: ModelerRay) {
+        if !waits {
+            followed = ray
+            pointed?.moved = true
+        }
         if cagePull != nil {
             followCagePull(ray)
             return
@@ -2174,6 +2208,10 @@ public struct ModelerSession: Sendable {
     /// the plane being drawn on.
     @discardableResult
     public mutating func lockAxis(_ axis: ModelerAxis) -> Bool {
+        underTyped(follows: true) { $0.lockPointed(axis) }
+    }
+
+    private mutating func lockPointed(_ axis: ModelerAxis) -> Bool {
         if Self.standsAcross.contains(tool), draft == nil {
             penStandsAcross = penStandsAcross == axis ? nil : axis
             return true
@@ -2277,7 +2315,7 @@ public struct ModelerSession: Sendable {
 
     /// Lets go of a held direction (the down arrow).
     public mutating func unlock() {
-        lock = nil
+        underTyped(follows: true) { $0.lock = nil }
     }
 
     /// Shift down holds the way the line points now (its axis or edge
@@ -2309,7 +2347,7 @@ public struct ModelerSession: Sendable {
     /// A click with a line under way: the corner lands. Closing on the first
     /// corner makes a face; a run that divides a face lands as a line on it;
     /// anything else keeps drawing from the new corner.
-    private mutating func click() -> [ModelerStep]? {
+    mutating func click() -> [ModelerStep]? {
         guard case .line(let face, let plane, var points, let to)? = draft else { return nil }
         if let last = points.last, (last - to).length <= ModelerBody.tolerance * 100 { return nil }
         if points.count >= 3, let first = points.first, (first - to).length <= ModelerBody.tolerance * 100,
@@ -2400,14 +2438,14 @@ public struct ModelerSession: Sendable {
         return steps
     }
 
-    private mutating func commit() -> [ModelerStep]? {
+    mutating func commit() -> [ModelerStep]? {
         guard let draft else { return nil }
         if case .divide = draft { return commitDivide() }
         if movesSomething {
             if case .rotate(_, _, nil, _) = draft { return nil }
             return commitMove()
         }
-        if case .tape(.point(let from), let to) = draft, typed.isEmpty, let kind = inference?.kind,
+        if case .tape(.point(let from), let to) = draft, let kind = inference?.kind,
            Self.tapePoints.contains(kind), (to - from).length > ModelerBody.tolerance * 100 {
             // Point to point: a measurement, which a typed length can then
             // resize the model to; a guide point on a point adds nothing.
@@ -2431,89 +2469,23 @@ public struct ModelerSession: Sendable {
         return steps
     }
 
-    // MARK: Typing
+    // MARK: Return
 
-    /// Characters that go to a size while something is being drawn.
-    static let sizeCharacters = Set("0123456789.,-+x×*mcikftn'\" /:°")
-
-    /// A character typed. True when it went to the size being typed; false
-    /// when nothing is being drawn, so the key is the app's (a tool's letter).
-    public mutating func type(_ ch: Character) -> Bool {
-        guard draft != nil || cageCommandUnderWay || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
-              Self.sizeCharacters.contains(lower) || (lower == "s" && isBevelling) else { return false }
-        // The pen takes no sizes: its points are placed by hand.
-        if case .pen? = draft { return false }
-        if case .bevel? = draft, lower == "s", !typed.isEmpty {
-            typed.append(ch)
-            return true
-        }
-        if typed.isEmpty, ch == " " { return true }
-        typed.append(ch)
-        refreshAsk()
-        return true
-    }
-
-    public mutating func deleteTyped() {
-        if !typed.isEmpty { typed.removeLast() }
-        refreshAsk()
-    }
-
-    /// Return: the size typed (or the shape as drawn) lands.
+    /// Return: the size typed (`ModelerSession+Typed.swift`), or the shape as
+    /// drawn, lands.
     public mutating func enter() -> [ModelerStep]? {
         if cageLoopCut != nil { return commitCageLoopCut() }
-        if cagePull != nil { return commitCagePull() }
         if ask != nil { return commitAsk() }
-        if takesResizeLength { return enterResize() }
-        if takesArrayCount { return enterArray() }
-        if movesSomething { return enterMove() }
-        guard var draft else { return nil }
-        if case .pen = draft { return finishPen() }
-        if case .divide = draft { return commitDivide() }
-        if case .bevel = draft, typeBevelSteps() { return nil }
-        if case .protractor(let plane, let centre, let base, let to) = draft {
-            // An angle (45) or a slope (1:2), the way the pointer swung.
-            guard let base else {
-                typed = ""
-                return nil
-            }
-            if !typed.isEmpty {
-                guard var deg = ModelerAngle.degrees(typed) else {
-                    typed = ""
-                    return nil
-                }
-                let swung = draft.protractorAngle ?? 0
-                // Positive goes the way it swung; a minus sign, the other way.
-                if swung < 0 { deg = -deg }
-                let reach = max((to - centre).length, 1)
-                let dir = ModelerProtractor.direction(base: base, plane: plane, degrees: deg)
-                self.draft = .protractor(plane: plane, centre: centre, base: base, to: centre + dir * reach)
-            }
-            return commit()
+        if !typed.isEmpty { return enterTyped() }
+        if cagePull != nil { return commitCagePull() }
+        if takesResizeLength { measured = nil }
+        switch draft {
+        case nil, .protractor(_, _, nil, _)?: return nil
+        case .move?, .rotate?, .scale?: return commitMove()
+        case .pen?: return finishPen()
+        case .path?: return finishPath(closed: false)
+        default: return landDraft()
         }
-        let typedSomething = !typed.isEmpty
-        if case .helix = draft, typedSomething {
-            // A length (the radius, then the rise), then the turns: a count,
-            // not a length, so it is read as a plain number.
-            let parts = typed.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-            typed = ""
-            guard let size = parts.first.flatMap({ units.values($0)?.first }) else { return nil }
-            let turns = parts.count > 1 ? Double(parts[1]) : nil
-            self.draft = draft.sized(turns.map { [size, $0] } ?? [size])
-            return clickHelix()
-        }
-        if !typed.isEmpty {
-            guard let values = units.values(typed) else {
-                typed = ""
-                return nil
-            }
-            draft = draft.sized(values)
-        }
-        self.draft = draft
-        if case .line = draft { return click() }
-        if case .path = draft { return typedSomething ? clickPath() : finishPath(closed: false) }
-        if case .helix = draft { return clickHelix() }
-        if case .reshape = draft { return commitReshape() }
-        return commit()
     }
 
     // MARK: Words

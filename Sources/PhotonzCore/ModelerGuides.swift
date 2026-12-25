@@ -241,17 +241,11 @@ extension ModelerSession {
     /// A length typed now resizes the model to the last measurement.
     var takesResizeLength: Bool { draft == nil && measured != nil && tool == .tape }
 
-    /// Return after a length typed to a measurement: the model resized so
-    /// the measured distance becomes that length.
-    mutating func enterResize() -> [ModelerStep]? {
-        defer {
-            typed = ""
-            measured = nil
-        }
+    /// How much the model grows for the distance measured to become the length
+    /// `text` says; nil when it does not read as one.
+    func resizeFactor(_ text: String) -> Double? {
         guard let m = measured, m.length > ModelerBody.tolerance * 100,
-              let length = units.values(typed)?.first, length > 0 else { return nil }
-        let k = length / m.length
-        guard abs(k - 1) > 1e-9 else { return nil }
-        return [.resize(by: k)]
+              let length = units.values(text)?.first, length > 0 else { return nil }
+        return length / m.length
     }
 }

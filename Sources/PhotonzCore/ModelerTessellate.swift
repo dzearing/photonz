@@ -265,6 +265,8 @@ extension ModelerBody {
     public func mesh(detail: ModelerDetail = .standard, cageLevel: ModelerCageLevel = .render,
                      sweepDetail: ModelerDetail? = nil) -> PrimitiveMesh {
         var mesh = PrimitiveMesh()
+        // Where each surface is in the mesh, by name.
+        var places: [String: Int] = [:]
         if softenings?.isEmpty == false {
             for t in softened(detail: detail).triangles {
                 let name: String
@@ -277,7 +279,7 @@ extension ModelerBody {
                     let uv = SIMD2(Float(p.x + p.z), Float(p.y))
                     return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)), uv)
                 }
-                mesh.triangle(name, ids[0], ids[1], ids[2])
+                mesh.triangle(name, ids[0], ids[1], ids[2], places: &places)
             }
         }
         for fid in faces.keys.sorted() where softenings?.isEmpty != false {
@@ -299,7 +301,7 @@ extension ModelerBody {
                     ids.append(mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)),
                                            SIMD3(Float(n.x), Float(n.y), Float(n.z)), uv))
                 }
-                mesh.triangle(name, ids[0], ids[1], ids[2])
+                mesh.triangle(name, ids[0], ids[1], ids[2], places: &places)
             }
         }
         // What is cut into panels or given a thickness, each panel a named
@@ -314,7 +316,7 @@ extension ModelerBody {
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
                                    SIMD2(Float(uv.0), Float(uv.1)))
             }
-            for (t, o) in zip(m.triangles, piece.owner) { mesh.triangle(surfaceName(piece, o), ids[t.0], ids[t.1], ids[t.2]) }
+            for (t, o) in zip(m.triangles, piece.owner) { mesh.triangle(surfaceName(piece, o), ids[t.0], ids[t.1], ids[t.2], places: &places) }
         }
         // Sweeps, one named surface each ("Sweep<id>"), smooth where the
         // profile and path are smooth.
@@ -324,7 +326,7 @@ extension ModelerBody {
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
                                    SIMD2(Float(uv.0), Float(uv.1)))
             }
-            for t in m.triangles { mesh.triangle("Sweep\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+            for t in m.triangles { mesh.triangle("Sweep\(id)", ids[t.0], ids[t.1], ids[t.2], places: &places) }
         }
         // Smooth objects, one named surface each ("Cage<id>"), at the
         // level asked for: the view's while modelling, the render's for the
@@ -335,7 +337,7 @@ extension ModelerBody {
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
                                    SIMD2(Float(p.x + p.z), Float(p.y)))
             }
-            for t in m.triangles { mesh.triangle("Cage\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+            for t in m.triangles { mesh.triangle("Cage\(id)", ids[t.0], ids[t.1], ids[t.2], places: &places) }
         }
         // Sculpts, one named surface each ("Sculpt<id>"), shaded smooth.
         for id in (sculpts ?? [:]).keys.sorted() {
@@ -350,7 +352,7 @@ extension ModelerBody {
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
                                    SIMD2(Float(uv.0), Float(uv.1)))
             }
-            for t in m.triangles { mesh.triangle("Surface\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+            for t in m.triangles { mesh.triangle("Surface\(id)", ids[t.0], ids[t.1], ids[t.2], places: &places) }
         }
         // Shapes (closed flat paths drawn with the Pen), filled as a face is
         // ("Shape<id>").
@@ -364,7 +366,7 @@ extension ModelerBody {
                     return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
                                        SIMD2(Float(a), Float(b)))
                 }
-                mesh.triangle("Shape\(id)", ids[0], ids[1], ids[2])
+                mesh.triangle("Shape\(id)", ids[0], ids[1], ids[2], places: &places)
             }
         }
         let (lo, hi) = mesh.bounds

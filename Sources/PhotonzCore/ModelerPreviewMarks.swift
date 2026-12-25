@@ -70,6 +70,8 @@ extension ModelerSession {
             out += ModelerMark.preview([Vec3(k, 0, 0), Vec3(0, k, 0), Vec3(0, 0, k)].map { [p - $0, p + $0] })
         case nil: break
         }
+        // Grey for a size typed that the tool will refuse.
+        let ink: ModelerMark.Ink = typedIsRefused ? .grey : .white
         // The protractor (and Rotate's): its dial of 15 degree ticks round
         // the centre, and the wedge from the base to where it has swung.
         if let (plane, centre, base, to) = draft?.dial {
@@ -81,10 +83,14 @@ extension ModelerSession {
                 if let degrees = draft?.protractorAngle {
                     runs.append(ModelerProtractor.wedge(centre: centre, plane: plane, base: base, degrees: degrees, radius: radius * 0.6))
                 }
-                out += ModelerMark.preview(runs)
+                out += ModelerMark.preview(runs, ink: ink)
             }
         }
-        if let outline = draft?.outline { out += ModelerMark.preview([outline]) }
+        if let outline = draft?.outline {
+            // What runs off the face is not cut: grey under the rest.
+            let parts = typedIsRefused ? nil : outlinePartedByItsFace
+            out += ModelerMark.preview(parts?.off ?? [], ink: .grey) + ModelerMark.preview(parts?.on ?? [outline], ink: ink)
+        }
         // The pen's points as squares, each handle a thin line to a diamond.
         if case .pen(let d)? = draft {
             var handles: [[Vec3]] = []
@@ -104,6 +110,48 @@ extension ModelerSession {
             out.append(.tile(points[k], half: 4.5, diamond: false, fill: .white, rim: .init(.accent, width: 2)))
         }
         return out
+    }
+
+    /// The outline of a rectangle or a circle under way where it lies on the
+    /// flat face it is drawn on, which is what lands, and where it runs off
+    /// it. Nil when it is all on.
+    var outlinePartedByItsFace: (on: [[Vec3]], off: [[Vec3]])? {
+        let id: Int?
+        switch draft {
+        case .rectangle(let face, _, _, _)?, .circle(let face, _, _, _)?: id = face
+        default: return nil
+        }
+        guard let outline = draft?.outline, let face = id.flatMap({ body.faces[$0] }), case .plane(let plane) = face.surface else { return nil }
+        let loops = face.loops.map { body.polygon(of: $0, detail: .standard).map(plane.local) }
+        guard let outer = loops.first else { return nil }
+        var on: [[Vec3]] = [], off: [[Vec3]] = [], wasOn: Bool?
+        for (a, b) in zip(outline, outline.dropFirst()) where (b - a).length > 1e-12 {
+            let p = plane.local(a), q = plane.local(b), d = (q.0 - p.0, q.1 - p.1)
+            // Where this stretch crosses the face's outline and its holes.
+            var cuts = [0.0, 1.0]
+            for loop in loops {
+                for (i, c) in loop.enumerated() {
+                    let e = loop[(i + 1) % loop.count], f = (e.0 - c.0, e.1 - c.1)
+                    let turn = d.0 * f.1 - d.1 * f.0
+                    guard abs(turn) > 1e-15 else { continue }
+                    let t = ((c.0 - p.0) * f.1 - (c.1 - p.1) * f.0) / turn, u = ((c.0 - p.0) * d.1 - (c.1 - p.1) * d.0) / turn
+                    if t > 1e-9, t < 1 - 1e-9, u >= -1e-9, u <= 1 + 1e-9 { cuts.append(t) }
+                }
+            }
+            cuts.sort()
+            for (s, t) in zip(cuts, cuts.dropFirst()) where t - s > 1e-9 {
+                let middle = (p.0 + d.0 * (s + t) / 2, p.1 + d.1 * (s + t) / 2)
+                let isOn = ModelerTriangulate.contains(outer, middle, strictly: false)
+                    && !loops.dropFirst().contains { ModelerTriangulate.contains($0, middle, strictly: true) }
+                let from = a + (b - a) * s, to = a + (b - a) * t
+                if wasOn != isOn {
+                    if isOn { on.append([from]) } else { off.append([from]) }
+                    wasOn = isOn
+                }
+                if isOn { on[on.count - 1].append(to) } else { off[off.count - 1].append(to) }
+            }
+        }
+        return off.isEmpty ? nil : (on, off)
     }
 
     /// Which point of the sweep shown is being dragged, else is under the
@@ -191,6 +239,20 @@ public enum ModelerTagPlace {
     /// Where `camera` shows the point a tag belongs to. Only which side the
     /// tag stands on is read from it: the scene puts the tag at its point.
     public static func point(_ p: Vec3, camera: ModelerCamera, in size: CGSize) -> CGPoint? { camera.project(p, in: size) }
+
+    /// `p`, or where the way to it from the middle of the view goes behind
+    /// the eye: a size typed can carry its point there (2.5 m on a box a metre
+    /// from the eye), and its label is still to be read.
+    public static func inFront(_ p: Vec3, camera: ModelerCamera, in size: CGSize) -> Vec3 {
+        guard point(p, camera: camera, in: size) == nil else { return p }
+        var near = 0.0, far = 1.0
+        for _ in 0..<24 {
+            let k = (near + far) / 2
+            if point(camera.target + (p - camera.target) * k, camera: camera, in: size) == nil { far = k } else { near = k }
+        }
+        // Short of the eye's own plane, where a point is nowhere at all.
+        return camera.target + (p - camera.target) * near * 0.98
+    }
 
     /// `runs` where `camera` shows them in a view `size` big, cut where they
     /// pass behind the eye.

@@ -87,7 +87,8 @@ final class ModelerController {
         self.editor = editor
         self.layerID = layerID
         self.colorHex = colorHex
-        let opened = ModelerSession(body: body, guides: guides)
+        var opened = ModelerSession(body: body, guides: guides)
+        opened.worksTypedAhead = true
         session = opened
         keptGuides = opened.guides
         view = settings
@@ -141,7 +142,14 @@ final class ModelerController {
         if picks != hasPick { hasPick = picks }
         if session.pickMode != pickMode { pickMode = session.pickMode }
         redraw?()
+        workTypedAhead()
     }
+
+    /// A typed size is being worked out off the main thread
+    /// (`ModelerController+Typed.swift`), and what it made, cut and ready to
+    /// draw, for the redraw that shows it.
+    @ObservationIgnored var isWorkingTyped = false
+    @ObservationIgnored var cutAhead: (body: ModelerBody, shape: ModelerViewport.Shape)?
 
     /// When a brush, a camera or the pointer over a sculpt last did anything:
     /// slow work nobody sees waits for a rest (`EditorState.landStroke`).

@@ -80,14 +80,19 @@ extension ModelerSession {
 
     public mutating func setRoundCorners(_ on: Bool) {
         guard on != roundsCorners else { return }
-        roundsCorners = on
-        redrawOffset()
+        underTyped {
+            $0.roundsCorners = on
+            $0.redrawOffset()
+        }
     }
 
     /// The corners' own radius from now on; nil follows the distance again.
     public mutating func setCornerRadius(_ radius: Double?) {
-        cornerRadius = radius.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
-        redrawOffset()
+        let radius = radius.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        underTyped {
+            $0.cornerRadius = radius
+            $0.redrawOffset()
+        }
     }
 
     /// The copy this far, the way it was going (inside before it has gone
@@ -167,10 +172,12 @@ extension ModelerSession {
     }
 
     private mutating func changeBevel(_ change: (inout ModelerSoftening) -> Void) {
-        guard case .bevel(var d)? = draft else { return }
-        change(&d.softening)
-        draft = .bevel(d)
-        updateBevelPreview()
+        underTyped {
+            guard case .bevel(var d)? = $0.draft else { return }
+            change(&d.softening)
+            $0.draft = .bevel(d)
+            $0.updateBevelPreview()
+        }
     }
 
     // MARK: Helix and Follow Path
@@ -193,8 +200,10 @@ extension ModelerSession {
 
     private mutating func setSignedTurns(_ turns: Double) {
         helixTurns = turns
-        guard case .helix(let plane, let centre, let rim, let to, _)? = draft else { return }
-        draft = .helix(plane: plane, centre: centre, rim: rim, to: to, turns: turns)
+        underTyped {
+            guard case .helix(let plane, let centre, let rim, let to, _)? = $0.draft else { return }
+            $0.draft = .helix(plane: plane, centre: centre, rim: rim, to: to, turns: turns)
+        }
     }
 
     public mutating func setSweepHold(_ hold: ModelerSweepHold) { sweepHold = hold }

@@ -943,34 +943,40 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     mutating func weldOverlaps() {
         var used = Set<Int>()
         for f in faces.values { for l in f.loops { for c in l { used.insert(start(of: c)) } } }
-        let corners = used.sorted()
-        var split = true
-        var passes = 0
-        while split, passes < 256 {
-            split = false
-            passes += 1
-            search: for eid in edges.keys.sorted() {
-                guard let e = edges[eid], case .line = e.curve else { continue }
-                let a = position(e.start), b = position(e.end)
-                let ab = b - a
-                let len2 = ab.dot(ab)
-                guard len2 > 0 else { continue }
-                for v in corners where v != e.start && v != e.end {
-                    let p = position(v)
-                    let t = (p - a).dot(ab) / len2
-                    let reach = Self.tolerance / len2.squareRoot()
-                    guard t > reach, t < 1 - reach, (p - (a + ab * t)).length <= Self.tolerance else { continue }
-                    splitEdge(eid, atVertex: v)
-                    split = true
-                    break search
-                }
+        let corners = ModelerCornerGrid(used.map { ($0, position($0)) })
+        // Lowest edge first and, on it, lowest corner first. A split makes an
+        // edge numbered after all the rest and moves no corner, so the edges
+        // already passed need no second look.
+        var line = edges.keys.sorted()
+        var next = 0, splits = 0
+        while next < line.count, splits < 256 {
+            let eid = line[next]
+            guard let e = edges[eid], case .line = e.curve else {
+                next += 1
+                continue
             }
+            let a = position(e.start), ab = position(e.end) - a
+            let len2 = ab.dot(ab)
+            let reach = Self.tolerance / len2.squareRoot()
+            let on = len2 > 0 ? corners.lowest(near: a, a + ab, within: Self.tolerance * 2) { v, p in
+                guard v != e.start, v != e.end else { return false }
+                let t = (p - a).dot(ab) / len2
+                return t > reach && t < 1 - reach && (p - (a + ab * t)).length <= Self.tolerance
+            } : nil
+            guard let on else {
+                next += 1
+                continue
+            }
+            let had = Set(edges.keys)
+            splitEdge(eid, atVertex: on)
+            line += edges.keys.filter { !had.contains($0) }
+            splits += 1
         }
         // The same two corners joined twice along one line: one edge.
-        var byEnds: [[Int]: Int] = [:]
+        var byEnds: [SIMD2<Int>: Int] = [:]
         for eid in edges.keys.sorted() {
             guard let e = edges[eid], case .line = e.curve, e.start != e.end else { continue }
-            let key = [min(e.start, e.end), max(e.start, e.end)]
+            let key = SIMD2(min(e.start, e.end), max(e.start, e.end))
             guard let keep = byEnds[key], let k = edges[keep] else {
                 byEnds[key] = eid
                 continue
@@ -1057,19 +1063,18 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             }
         }
         removeUnused()
-        var merged = true
-        while merged {
-            merged = false
-            var incident: [Int: [Int]] = [:]
-            for (eid, e) in edges {
-                incident[e.start, default: []].append(eid)
-                if e.end != e.start { incident[e.end, default: []].append(eid) }
-            }
-            for (v, list) in incident where list.count == 2 {
-                if mergeStraight(at: v, list[0], list[1]) {
-                    merged = true
-                    break
-                }
+        var incident: [Int: [Int]] = [:]
+        for (eid, e) in edges {
+            incident[e.start, default: []].append(eid)
+            if e.end != e.start { incident[e.end, default: []].append(eid) }
+        }
+        // Lowest corner first, keeping the lower edge, so the same step on the
+        // same body names its edges the same every time it runs.
+        for v in incident.filter({ $0.value.count == 2 }).keys.sorted() {
+            guard let pair = incident[v]?.sorted(), pair.count == 2,
+                  mergeStraight(at: v, pair[0], pair[1]), let kept = edges[pair[0]] else { continue }
+            for end in [kept.start, kept.end] {
+                incident[end] = incident[end]?.map { $0 == pair[1] ? pair[0] : $0 }
             }
         }
     }

@@ -69,7 +69,7 @@ extension ModelerStage {
                               inset: CGSize(width: made.size.width / 2, height: made.size.height / 2), needsItsPoint: needsItsPoint, ground: ground)
         }
         if let (words, at) = controller.sizeShown, let made = labels.picture(ModelerSizeTag(words: words), key: "size \(words)", scale: scale) {
-            add("size", made, at: at, asked: CGSize(width: 14, height: -16), needsItsPoint: false)
+            add("size", made, at: ModelerTagPlace.inFront(at, camera: camera, in: size), asked: CGSize(width: 14, height: -16), needsItsPoint: false)
         }
         if let hint = controller.session.inference {
             if let made = labels.picture(ModelerHintMark(kind: hint.kind).padding(4), key: "mark \(hint.kind)", scale: scale) {

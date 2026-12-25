@@ -96,6 +96,20 @@ public struct PrimitiveMesh: Hashable, Sendable {
         }
     }
 
+    /// The same for a mesh of thousands of surfaces: `places` is where each is,
+    /// by name, kept by whoever builds the mesh from empty. Looked for one by
+    /// one, 24,576 faces took 0.8 s to cut.
+    mutating func triangle(_ surface: String, _ a: UInt32, _ b: UInt32, _ c: UInt32, places: inout [String: Int]) {
+        let pa = positions[Int(a)], pb = positions[Int(b)], pc = positions[Int(c)]
+        guard meshLength(meshCross(pb - pa, pc - pa)) > 1e-10 else { return }
+        if let i = places[surface] {
+            surfaces[i].indices += [a, b, c]
+        } else {
+            places[surface] = surfaces.count
+            surfaces.append(Surface(name: surface, indices: [a, b, c]))
+        }
+    }
+
     /// Two triangles over a quad wound a, b, c, d.
     mutating func quad(_ surface: String, _ a: UInt32, _ b: UInt32, _ c: UInt32, _ d: UInt32) {
         triangle(surface, a, b, c)

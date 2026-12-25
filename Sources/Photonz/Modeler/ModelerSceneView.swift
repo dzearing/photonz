@@ -298,7 +298,12 @@ final class ModelerStage {
             dottedLook = nil
         }
         if stale {
-            shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail, drawsCages: false))
+            // A size typed on a big model comes cut already.
+            if sweepDetail == nil, let ahead = controller.cutAhead, ahead.body == shown {
+                shape = (shown, nil, ahead.shape)
+            } else {
+                shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail, drawsCages: false))
+            }
         }
         // The ground a hair under the faces nudged behind their edges, so a
         // face drawn on the ground is never under it.
