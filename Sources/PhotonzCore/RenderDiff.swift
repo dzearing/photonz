@@ -128,6 +128,13 @@ public enum RenderDiff {
     /// Zoom callouts re-render whenever the dirty region touches what they
     /// magnify, propagated to a fixed point (callouts can magnify callouts).
     public static func dirtyRegion(from old: PhotonzDocument, to new: PhotonzDocument) -> RenderDirty {
+        RoomyStack.run(nesting: max(old.groupNesting, new.groupNesting)) {
+            dirtyRegionWithRoom(from: old, to: new)
+        }
+    }
+
+    /// `dirtyRegion`, once it has room for the document's groups (`RoomyStack`).
+    private static func dirtyRegionWithRoom(from old: PhotonzDocument, to new: PhotonzDocument) -> RenderDirty {
         if old == new { return .none }
         guard old.canvasSize == new.canvasSize else { return .full }
         // A layer seen in space can land anywhere the camera puts it, nearer

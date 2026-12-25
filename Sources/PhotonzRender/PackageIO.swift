@@ -39,6 +39,14 @@ public enum PackageIO {
     public static func write(_ document: PhotonzDocument, store: ImageStore,
                              media: [ProjectMediaFile] = [], preview: CGImage? = nil,
                              to url: URL) throws {
+        try RoomyStack.run(for: document) {
+            try writeWithRoom(document, store: store, media: media, preview: preview, to: url)
+        }
+    }
+
+    /// `write`, once it has room for the document's groups (`RoomyStack`).
+    private static func writeWithRoom(_ document: PhotonzDocument, store: ImageStore,
+                                      media: [ProjectMediaFile], preview: CGImage?, to url: URL) throws {
         let fm = FileManager.default
         let staging = fm.temporaryDirectory
             .appendingPathComponent("photonz-staging-\(UUID().uuidString)")
@@ -103,17 +111,27 @@ public enum PackageIO {
         }
     }
 
+    /// The document in a package's JSON. How deep its groups go is only known
+    /// once it is read, so it is read where any depth has room.
+    private static func withRoomForAnyDepth<T, E: Error>(_ work: () throws(E) -> T) throws(E) -> T {
+        try RoomyStack.run(nesting: RoomyStack.nestingNotKnownYet, work)
+    }
+
     /// The document alone, with none of its bitmaps read: for asking what a
     /// saved copy says (the window structure a capture kept) without paying
     /// to decode its pictures.
     public static func readDocument(from url: URL) throws -> PhotonzDocument {
         let data = try Data(contentsOf: url.appendingPathComponent(documentFile))
-        return try JSONDecoder().decode(PhotonzDocument.self, from: data)
+        return try withRoomForAnyDepth { try JSONDecoder().decode(PhotonzDocument.self, from: data) }
     }
 
     /// Loads the document and registers its bitmaps in `store` under their
     /// original ref ids, so the document's ImageRefs resolve unchanged.
     public static func read(from url: URL, into store: ImageStore) throws -> PhotonzDocument {
+        try withRoomForAnyDepth { try readWithRoom(from: url, into: store) }
+    }
+
+    private static func readWithRoom(from url: URL, into store: ImageStore) throws -> PhotonzDocument {
         let data = try Data(contentsOf: url.appendingPathComponent(documentFile))
         let document = try JSONDecoder().decode(PhotonzDocument.self, from: data)
         for ref in imageRefs(in: document) {

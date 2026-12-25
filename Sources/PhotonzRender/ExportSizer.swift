@@ -137,17 +137,26 @@ public actor ExportSizer {
         if let kept, kept.of == key { return kept.picture }
         // The same scoping Export itself uses, so what gets weighed and what
         // gets saved can never be two different pictures.
+        // Worked out where a document of deep groups has room (`RoomyStack`).
+        let store = store
+        let target = RoomyStack.run(for: document) {
+            Self.target(of: document, frameID: frameID, background: background, store: store)
+        }
+        rendersMade += 1
+        guard let image = renderer.render(target, store: store, scale: scale) else { return nil }
+        kept = (key, image)
+        return image
+    }
+
+    private static func target(of document: PhotonzDocument, frameID: UUID?,
+                               background: SVGExport.Background, store: ImageStore) -> PhotonzDocument {
         let scoped = document.exportTarget(frameID: frameID).keyedStill
         // Leaving the canvas out is the canvas layer hidden: the drawing lands
         // on nothing and every other layer is where it was. Reading which
         // bitmaps are flat walks their pixels, so it is only asked for when
         // something is being left out.
-        let target = background != .keep
+        return background != .keep
             ? scoped.drawn(with: background, flatImages: FlatBitmap.colors(in: scoped, store: store))
             : scoped
-        rendersMade += 1
-        guard let image = renderer.render(target, store: store, scale: scale) else { return nil }
-        kept = (key, image)
-        return image
     }
 }

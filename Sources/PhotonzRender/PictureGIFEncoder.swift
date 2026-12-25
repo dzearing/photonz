@@ -22,6 +22,16 @@ public enum PictureGIFEncoder {
                             background: SVGExport.Background,
                             renderer: DocumentRenderer, store: ImageStore,
                             onFrame: ((Int) -> Void)? = nil) -> Data? {
+        RoomyStack.run(for: document) {
+            dataWithRoom(of: document, frameID: frameID, scale: scale, background: background,
+                         renderer: renderer, store: store, onFrame: onFrame)
+        }
+    }
+
+    /// `data`, once it has room for the document's groups (`RoomyStack`).
+    private static func dataWithRoom(of document: PhotonzDocument, frameID: UUID?, scale: CGFloat,
+                                     background: SVGExport.Background, renderer: DocumentRenderer,
+                                     store: ImageStore, onFrame: ((Int) -> Void)?) -> Data? {
         // The same scoping a still export uses, so a frame on its own is that
         // frame's box and nothing else.
         let scoped = document.exportTarget(frameID: frameID)

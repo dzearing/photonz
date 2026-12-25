@@ -243,6 +243,16 @@ extension DocumentRenderer {
     public func renderedView(of id: UUID, in document: PhotonzDocument, store: ImageStore, camera: ModelerCamera,
                              size: CGSize, sharpness: ViewSharpness, fallback: Daylight = .standard, atMS ms: Int = 0,
                              givesUp: (@Sendable () -> Bool)? = nil) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderedViewWithRoom(of: id, in: document, store: store, camera: camera, size: size,
+                                 sharpness: sharpness, fallback: fallback, atMS: ms, givesUp: givesUp)
+        }
+    }
+
+    /// `renderedView`, once it has room for the document's groups (`RoomyStack`).
+    private func renderedViewWithRoom(of id: UUID, in document: PhotonzDocument, store: ImageStore,
+                                      camera: ModelerCamera, size: CGSize, sharpness: ViewSharpness,
+                                      fallback: Daylight, atMS ms: Int, givesUp: (@Sendable () -> Bool)?) -> CGImage? {
         guard var layer = document.layer(id: id), layer.model?.modeled != nil, size.width >= 8, size.height >= 8 else { return nil }
         layer.model?.placeCamera = camera
         var light = document.light ?? .standard

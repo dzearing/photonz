@@ -23,6 +23,16 @@ public enum SVGExporter {
                               animation: SVGExport.Animation = .still,
                               background: SVGExport.Background = .keep,
                               playback: SVGPlayback = .standard) -> SVGExport.Result {
+        RoomyStack.run(for: document) {
+            exportWithRoom(document, store: store, renderer: renderer, animation: animation,
+                           background: background, playback: playback)
+        }
+    }
+
+    /// `export`, once it has room for the document's groups (`RoomyStack`).
+    private static func exportWithRoom(_ document: PhotonzDocument, store: ImageStore,
+                                       renderer: DocumentRenderer, animation: SVGExport.Animation,
+                                       background: SVGExport.Background, playback: SVGPlayback) -> SVGExport.Result {
         var result = SVGExport.write(document, animation: animation,
                         picture: { layer, origin in
                             picture(of: layer, at: origin, in: document,
@@ -96,6 +106,17 @@ public enum SVGExporter {
                             animation: SVGExport.Animation = .still,
                             background: SVGExport.Background = .keep,
                             playback: SVGPlayback = .standard)
+        -> (data: Data, fallbacks: [SVGExport.Fallback], unmoved: [SVGExport.Fallback])? {
+        RoomyStack.run(for: document) {
+            dataWithRoom(document, store: store, renderer: renderer, animation: animation,
+                         background: background, playback: playback)
+        }
+    }
+
+    /// `data`, once it has room for the document's groups (`RoomyStack`).
+    private static func dataWithRoom(_ document: PhotonzDocument, store: ImageStore,
+                                     renderer: DocumentRenderer, animation: SVGExport.Animation,
+                                     background: SVGExport.Background, playback: SVGPlayback)
         -> (data: Data, fallbacks: [SVGExport.Fallback], unmoved: [SVGExport.Fallback])? {
         let result = export(document, store: store, renderer: renderer, animation: animation,
                             background: background, playback: playback)

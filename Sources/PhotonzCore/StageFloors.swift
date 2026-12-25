@@ -100,6 +100,13 @@ public enum StageFloors {
     /// floor line, part under it and part above, read at `timesMS`; one finding per piece,
     /// its longest stretch.
     public static func belowTheFloor(in document: PhotonzDocument, timesMS: [Int]) -> [BelowTheFloor] {
+        RoomyStack.run(for: document) {
+            belowTheFloorWithRoom(in: document, timesMS: timesMS)
+        }
+    }
+
+    /// `belowTheFloor`, once it has room for the document's groups (`RoomyStack`).
+    private static func belowTheFloorWithRoom(in document: PhotonzDocument, timesMS: [Int]) -> [BelowTheFloor] {
         guard document.light?.real != nil, document.light?.floor != nil else { return [] }
         var stretches: [UUID: [(ms: Int, share: Double)]] = [:]
         var names: [UUID: String] = [:]
@@ -158,6 +165,13 @@ public enum StageFloors {
     /// model and fault, over its longest stretch.
     public static func offTheFloor(in document: PhotonzDocument, timesMS: [Int],
                                    sizes: [UUID: Vec3]) -> [OffTheFloor] {
+        RoomyStack.run(for: document) {
+            offTheFloorWithRoom(in: document, timesMS: timesMS, sizes: sizes)
+        }
+    }
+
+    /// `offTheFloor`, once it has room for the document's groups (`RoomyStack`).
+    private static func offTheFloorWithRoom(in document: PhotonzDocument, timesMS: [Int], sizes: [UUID: Vec3]) -> [OffTheFloor] {
         guard document.light?.real != nil, document.light?.floor != nil, !sizes.isEmpty else { return [] }
         struct Stood { var name: String; var low: Double; var high: Double; var lean: Double; var held: Bool }
         func stood(_ ms: Int) -> (top: Double, models: [UUID: Stood])? {

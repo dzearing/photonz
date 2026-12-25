@@ -25358,3 +25358,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Left, noted on `big-models-stay-workable-a-parts-list-to-browse`: Properties tries a push of every far face to learn whether a size can be typed, which holds a model of thousands of level tops for minutes.
 - Also left there: after any landed step on such a model the canvas behind the view holds the app 20 to 35 s, SceneKit letting go of one material per face.
 - Gotcha: a filtered `swift build | tail` hid a compile error for an hour here. Look for `error:` first.
+
+## 2026-12-25: groups inside groups never quit the app (go loop)
+- A background thread has 512 KB of stack and a walk down the layers takes up to 62 KB a level, so nine groups deep quit a still picture and six a video. `RoomyStack` (PhotonzCore) now moves such a walk to a thread sized for the document, and only when the one it is on is too small.
+- The guard sits at the ways in (every public `DocumentRenderer` call, `drawn(atTimeMS:)`, `RenderDiff.dirtyRegion`, save, open, exports), not in the 177 walks. A new public call that walks a document off the main thread needs `RoomyStack.run(for:)` too.
+- Cost: nothing measurable in the window's redraw; about 0.05 ms where a document is deep enough to move.
+- A task-local value set by the caller is not seen on the bigger thread: ask for room outside `withValue`.
+- `DeepGroupsStackTests` runs on a thread that claims 512 KB with spare memory under it, so an overrun is a number and not a dead test run.
+- Left: past about 100 levels Save is refused (the JSON coder stops at 512 nested levels).
+- Gotcha: a walk's Command A and Command G did nothing and the walk still read `ok`. Use the `group` action and look at the picture.

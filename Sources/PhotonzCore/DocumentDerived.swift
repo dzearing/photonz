@@ -323,6 +323,13 @@ extension PhotonzDocument {
     /// main thread while the edit's own frame is drawn; asked for before it
     /// is ready, each is simply worked out where it is asked for.
     public func workOutWhatAnEditAsksNext() {
+        RoomyStack.run(for: self) {
+            workOutWithRoom()
+        }
+    }
+
+    /// `workOutWhatAnEditAsksNext`, once it has room for the document's groups (`RoomyStack`).
+    private func workOutWithRoom() {
         _ = audioMix()
         _ = motionStrip()
         _ = pictureOnlyHolds

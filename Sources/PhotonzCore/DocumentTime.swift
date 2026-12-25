@@ -225,6 +225,13 @@ extension PhotonzDocument {
     /// out, every clip points at exactly the frame at the moment, which is
     /// what an export wants: it waits for each frame it writes.
     public func drawn(atTimeMS ms: Int, framesInHand: MovieFramesInHand? = nil) -> PhotonzDocument {
+        RoomyStack.run(for: self) {
+            drawnWithRoom(atTimeMS: ms, framesInHand: framesInHand)
+        }
+    }
+
+    /// `drawn`, once it has room for the document's groups (`RoomyStack`).
+    private func drawnWithRoom(atTimeMS ms: Int, framesInHand: MovieFramesInHand?) -> PhotonzDocument {
         // ...and, last, the camera keeps every line being read in focus and
         // unsmeared (`WordsInFocus.swift`).
         drawnAsKeyed(atTimeMS: ms, framesInHand: framesInHand).keepingWordsSharp()

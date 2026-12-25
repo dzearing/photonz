@@ -1,0 +1,68 @@
+{
+  "feature": "Groups inside groups never quit the app",
+  "epic": "image-editing",
+  "summary": "You can put groups inside groups as deep as you like and Photonz keeps working. Before, a still picture quit the app at the ninth level and a video with something moving quit at the sixth, taking unsaved work with it.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose File > New > Image and draw two shapes."
+    },
+    {
+      "do": "Select both and press Command G."
+    },
+    {
+      "do": "Draw another shape, Shift click the group's row in Layers, and press Command G again. Repeat past nine levels.",
+      "shot": "2026-12-25-deep-groups-1-fourteen-sc.png"
+    },
+    {
+      "do": "Press Command Z, then Shift Command Z."
+    },
+    {
+      "do": "Choose File > Export and write a PNG.",
+      "shot": "2026-12-25-deep-groups-2-forty-export.png"
+    },
+    {
+      "do": "In a video, key a shape's position, group it six or more levels deep, and export an MP4.",
+      "shot": "2026-12-25-deep-groups-3-forty-video-frame.png"
+    }
+  ],
+  "evaluate": [
+    "Does grouping past nine levels keep working for you?",
+    "Does the canvas feel as quick as before when you drag something inside a group?",
+    "Does a deeply grouped picture save and open again as you left it?"
+  ],
+  "measured": {
+    "reproduced before": "crash-repro.mjs stopped at 8 groups deep on a still (Photonz quit before it answered); with 'video 6' it quit on the first frame",
+    "same commands after": "no crash at 12 groups deep; no crash at 6 groups deep",
+    "deeper, after": "deep-groups-check.mjs 40, 40 video and 150 each grouped, drew, exported, undid and redid; no crash report",
+    "stack at 40 groups deep, before (a background thread has 512 KB)": "compare two versions 2502 KB, one moment of a video 1229 KB, draw 943 KB, window redraw 958 KB",
+    "window redraw before and after, 4000 x 3000, medians of 300, two runs each": "10 layers flat 1.11 to 1.13 and 1.08 to 1.14 ms; 10 layers 4 groups deep 1.19 to 1.21 and 1.23 to 1.28 ms; 300 layers 6.06 to 6.14 and 6.11 to 6.16 ms",
+    "compare alone, before and after": "10 layers 2 deep 0.090 and 0.092 ms; 10 layers 4 deep 0.117 and 0.167 ms; 300 layers 1.89 and 1.95 ms"
+  },
+  "backgroundWalks": {
+    "how": "177 functions walk down the layers by calling themselves, so the ways in are guarded rather than each walk: each asks RoomyStack for room and moves to a bigger thread only when the document is too deep for the one it is on.",
+    "fixed": [
+      "Window redraw (RenderScheduler) and the comparison it makes (RenderDiff.dirtyRegion)",
+      "One moment of a video (drawn(atTimeMS:)), for the canvas, agents, contact sheets and MP4, GIF and HEIC export (DocumentFrames)",
+      "Every public drawing call of DocumentRenderer: whole, scaled, region, into a buffer, hiding one, only one, sprite, tile, thumbnail, icon preview, words drawn ahead, the modelling view's rendered look",
+      "Drag previews, the wand, layer and shelf thumbnails, icon previews and the sharp zoomed tile, all through those calls",
+      "Export and its size line (ExportSizer), SVG, moving GIF",
+      "Saving and opening a project (PackageIO)",
+      "What an edit asks next (sound plan, bars, edit points)",
+      "Agent checks: find_elements, floor checks, transition continuity",
+      "Library title tiles and their played reels, which had a thread of their own before"
+    ],
+    "safe": [
+      "Bucket fill, edge maps, text reading, separating and rebuilding a picture: they read pixels, not layers",
+      "Movie sweeps and decoding, sound, captures and their thumbnails, sculpting and modelling queues, paint: no document layers",
+      "Caption reels, material and brush swatches, sky strip: built from a look, no groups",
+      "watch_video, commands, the Layers panel and undo: on the main thread, which has 8 MB: a still picture was run to 150 deep and a video to 40; watch_video itself was not run"
+    ]
+  },
+  "rough": [
+    "Past about 100 levels a project cannot be saved: the system's JSON format stops at 512 nested levels. 100 saves and opens, 125 is refused with an error and nothing crashes. Nobody gets there by hand, so it is in the task log and not a task.",
+    "Command G was pressed through the app's own group action in the test, because a background app's menu bar is asleep; the key itself was not pressed by hand.",
+    "No mock covers this; nothing on screen changed."
+  ]
+}

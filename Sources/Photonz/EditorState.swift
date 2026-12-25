@@ -7346,13 +7346,16 @@ final class EditorState {
         // Posed the way `submit` poses a moment, off the main thread.
         let filtered = displayFiltered(document)
         scheduler.drawWordsAhead(contentScale: contentScale, colorSpace: canvasColorSpace) {
-            moments.map { ms in
-                var posed = filtered.drawn(atTimeMS: ms)
-                if contentScale < 1 {
-                    posed = posed.magnified(by: contentScale)
-                    posed.canvasSize = canvasSize
+            // Off the main thread, so deep groups ask for room (`RoomyStack`).
+            RoomyStack.run(for: filtered) {
+                moments.map { ms in
+                    var posed = filtered.drawn(atTimeMS: ms)
+                    if contentScale < 1 {
+                        posed = posed.magnified(by: contentScale)
+                        posed.canvasSize = canvasSize
+                    }
+                    return posed
                 }
-                return posed
             }
         }
     }

@@ -769,6 +769,15 @@ public enum AgentElementScan {
     public static func elements(in document: PhotonzDocument, edges: EdgeMap, luma: LumaField,
                                 region: CGRect? = nil, limit: Int = defaultLimit,
                                 across: Int = 16) -> [CGRect] {
+        RoomyStack.run(for: document) {
+            elementsWithRoom(in: document, edges: edges, luma: luma, region: region, limit: limit,
+                             across: across)
+        }
+    }
+
+    /// `elements`, once it has room for the document's groups (`RoomyStack`).
+    private static func elementsWithRoom(in document: PhotonzDocument, edges: EdgeMap, luma: LumaField,
+                                         region: CGRect?, limit: Int, across: Int) -> [CGRect] {
         let canvas = CGRect(origin: .zero, size: document.canvasSize)
         let area = (region ?? canvas).intersection(canvas)
         guard !area.isNull, area.width >= 1, area.height >= 1, limit > 0 else { return [] }

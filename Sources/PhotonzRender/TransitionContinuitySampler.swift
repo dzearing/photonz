@@ -47,6 +47,14 @@ public enum TransitionContinuitySampler {
     /// each.
     public static func pieces(ofFrames drawn: [PhotonzDocument], atMS moments: [Int], store: ImageStore,
                               scale: CGFloat = 0.25) -> [ContinuityPiece] {
+        RoomyStack.run(nesting: drawn.map(\.groupNesting).max() ?? 0) {
+            piecesWithRoom(ofFrames: drawn, atMS: moments, store: store, scale: scale)
+        }
+    }
+
+    /// `pieces`, once it has room for the document's groups (`RoomyStack`).
+    private static func piecesWithRoom(ofFrames drawn: [PhotonzDocument], atMS moments: [Int],
+                                       store: ImageStore, scale: CGFloat) -> [ContinuityPiece] {
         let renderer = DocumentRenderer()
         var names: [String] = []
         for shown in drawn {

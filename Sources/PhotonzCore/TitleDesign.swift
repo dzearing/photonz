@@ -476,6 +476,14 @@ extension PhotonzDocument {
     /// moves. Outside the title's own time it is the plain drawing.
     public func drawn(atTimeMS ms: Int, onlyMoving pieceID: UUID, inTitle titleID: UUID,
                       framesInHand: MovieFramesInHand? = nil) -> PhotonzDocument {
+        RoomyStack.run(for: self) {
+            drawnWithRoom(atTimeMS: ms, onlyMoving: pieceID, inTitle: titleID, framesInHand: framesInHand)
+        }
+    }
+
+    /// `drawn`, once it has room for the document's groups (`RoomyStack`).
+    private func drawnWithRoom(atTimeMS ms: Int, onlyMoving pieceID: UUID, inTitle titleID: UUID,
+                               framesInHand: MovieFramesInHand?) -> PhotonzDocument {
         var now = drawn(atTimeMS: ms, framesInHand: framesInHand)
         guard let time = layer(id: titleID)?.time, ms >= time.inMS, ms < time.outMS,
               let moving = now.layer(id: pieceID) else { return now }

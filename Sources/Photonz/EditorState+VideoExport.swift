@@ -790,7 +790,7 @@ final class DocumentFrames: @unchecked Sendable {
     /// The document at a moment, with every recording frame it needs fetched
     /// into the store first.
     private func fetched(atMS ms: Int) async -> PhotonzDocument {
-        let requests = document.movieFrames(atTimeMS: ms)
+        let requests = RoomyStack.run(for: document) { document.movieFrames(atTimeMS: ms) }
         // A clip off screen at this moment is done with until the write comes
         // back round to it, and its pass holds decoded frames: let it go.
         if !streams.isEmpty {

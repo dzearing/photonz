@@ -465,6 +465,13 @@ extension DocumentRenderer {
     /// what the document does not hold and needs to say where a model stands
     /// in a lit room (`StageFloors.litRoom`, `PhotonzDocument.flyCamera`).
     public static func modelSizes(in document: PhotonzDocument, store: ImageStore) -> [UUID: Vec3] {
+        RoomyStack.run(for: document) {
+            modelSizesWithRoom(in: document, store: store)
+        }
+    }
+
+    /// `modelSizes`, once it has room for the document's groups (`RoomyStack`).
+    private static func modelSizesWithRoom(in document: PhotonzDocument, store: ImageStore) -> [UUID: Vec3] {
         WordShapeReader.lend()
         var sizes: [UUID: Vec3] = [:]
         for layer in document.flattenedLayers {

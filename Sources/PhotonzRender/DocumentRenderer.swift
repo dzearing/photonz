@@ -1289,6 +1289,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     }
 
     public func render(_ document: PhotonzDocument, store: ImageStore) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore) -> CGImage? {
         guard let output = compositeImage(document, store: store) else { return nil }
         return context.createCGImage(output, from: output.extent)
     }
@@ -1298,6 +1305,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// itself is in extended sRGB, which holds them, and only the writing out
     /// would clip them. Anything but an RGB space writes sRGB.
     public func render(_ document: PhotonzDocument, store: ImageStore, colorSpace: CGColorSpace) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, colorSpace: colorSpace)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, colorSpace: CGColorSpace) -> CGImage? {
         guard let output = compositeImage(document, store: store) else { return nil }
         guard colorSpace.model == .rgb else { return context.createCGImage(output, from: output.extent) }
         return context.createCGImage(output, from: output.extent, format: .RGBA8, colorSpace: colorSpace)
@@ -1480,6 +1494,16 @@ public final class DocumentRenderer: @unchecked Sendable {
                                        colorSpace: CGColorSpace? = nil,
                                        inPassing: Bool = false,
                                        moving: Bool = false) -> InteractiveFrame? {
+        RoomyStack.run(for: document) {
+            renderInteractiveFrameWithRoom(document, store: store, contentScale: contentScale,
+                                           colorSpace: colorSpace, inPassing: inPassing, moving: moving)
+        }
+    }
+
+    /// `renderInteractiveFrame`, once it has room for the document's groups (`RoomyStack`).
+    private func renderInteractiveFrameWithRoom(_ document: PhotonzDocument, store: ImageStore,
+                                                contentScale: CGFloat, colorSpace: CGColorSpace?,
+                                                inPassing: Bool, moving: Bool) -> InteractiveFrame? {
         let width = Int(document.canvasSize.width.rounded())
         let height = Int(document.canvasSize.height.rounded())
         guard width >= 1, height >= 1 else { return nil }
@@ -1563,6 +1587,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// pictures' own.
     public func drawWordsAhead(_ document: PhotonzDocument, store: ImageStore, contentScale: CGFloat = 1,
                                colorSpace: CGColorSpace? = nil) {
+        RoomyStack.run(for: document) {
+            drawWordsAheadWithRoom(document, store: store, contentScale: contentScale, colorSpace: colorSpace)
+        }
+    }
+
+    /// `drawWordsAhead`, once it has room for the document's groups (`RoomyStack`).
+    private func drawWordsAheadWithRoom(_ document: PhotonzDocument, store: ImageStore, contentScale: CGFloat,
+                                        colorSpace: CGColorSpace?) {
         let contentScale = contentScale > 0 && contentScale.isFinite ? contentScale : 1
         let (standing, _) = Self.standInsForFramesNotRead(in: document, store: store)
         guard let output = compositeImage(document, store: standing, contentScale: contentScale) else { return }
@@ -1765,6 +1797,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// with hard edges. A photo has no more detail to give, so it is blown up,
     /// exactly the way the canvas blows it up.
     public func render(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, scale: scale)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat) -> CGImage? {
         guard scale > 0, scale.isFinite else { return nil }
         guard scale != 1 else { return render(document, store: store) }
         // Whole output pixels: a canvas that does not land on one at this
@@ -1788,6 +1827,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// the picture or of no size.
     public func render(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat,
                        region: CGRect) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, scale: scale, region: region)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat, region: CGRect) -> CGImage? {
         guard scale > 0, scale.isFinite else { return nil }
         let extent = CGRect(x: 0, y: 0,
                             width: (document.canvasSize.width * scale).rounded(),
@@ -1824,6 +1870,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     @discardableResult
     public func render(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat,
                        into buffer: CVPixelBuffer) -> Bool {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, scale: scale, into: buffer)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, scale: CGFloat,
+                                into buffer: CVPixelBuffer) -> Bool {
         guard scale > 0, scale.isFinite else { return false }
         let extent = CGRect(x: 0, y: 0,
                             width: (document.canvasSize.width * scale).rounded(),
@@ -1878,6 +1932,15 @@ public final class DocumentRenderer: @unchecked Sendable {
                            region: CGRect, scale: CGFloat,
                            magnifyNearest: Bool = false,
                            colorSpace: CGColorSpace? = nil) -> CrispTile? {
+        RoomyStack.run(for: document) {
+            renderTileWithRoom(document, store: store, region: region, scale: scale,
+                               magnifyNearest: magnifyNearest, colorSpace: colorSpace)
+        }
+    }
+
+    /// `renderTile`, once it has room for the document's groups (`RoomyStack`).
+    private func renderTileWithRoom(_ document: PhotonzDocument, store: ImageStore, region: CGRect,
+                                    scale: CGFloat, magnifyNearest: Bool, colorSpace: CGColorSpace?) -> CrispTile? {
         guard scale > 0, scale.isFinite else { return nil }
         let canvas = CGRect(origin: .zero, size: document.canvasSize)
         let wanted = region.standardized.intersection(canvas)
@@ -2382,6 +2445,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// The composite with one layer hidden — the backdrop a drag preview
     /// floats over.
     public func render(_ document: PhotonzDocument, store: ImageStore, hiding id: UUID) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, hiding: id)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, hiding id: UUID) -> CGImage? {
         var doc = document
         doc.updateLayer(id: id) { $0.isVisible = false }
         return render(doc, store: store)
@@ -2396,6 +2466,13 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// who just picked a layer meant (`CopyRoute`).
     public func render(_ document: PhotonzDocument, store: ImageStore, only id: UUID,
                        scale: CGFloat = 1) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderWithRoom(document, store: store, only: id, scale: scale)
+        }
+    }
+
+    /// `render`, once it has room for the document's groups (`RoomyStack`).
+    private func renderWithRoom(_ document: PhotonzDocument, store: ImageStore, only id: UUID, scale: CGFloat) -> CGImage? {
         // Canvas coordinates, so a layer inside a group or a screen keeps the
         // spot it looks like it is in.
         guard var layer = document.detachedLayer(id: id) else { return nil }
@@ -2424,6 +2501,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// canvas view as a Core Animation sublayer during drags.
     public func renderSprite(for id: UUID, in document: PhotonzDocument, store: ImageStore,
                              padding: CGFloat) -> CGImage? {
+        RoomyStack.run(for: document) {
+            renderSpriteWithRoom(for: id, in: document, store: store, padding: padding)
+        }
+    }
+
+    /// `renderSprite`, once it has room for the document's groups (`RoomyStack`).
+    private func renderSpriteWithRoom(for id: UUID, in document: PhotonzDocument, store: ImageStore,
+                                      padding: CGFloat) -> CGImage? {
         guard var layer = document.layer(id: id) else { return nil }
         layer.isVisible = true
         // Drawn alone, the layer has lost the component or the screen that was
@@ -2478,6 +2563,14 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// (`IconPreviewInk`).
     public func iconPreview(for id: UUID, in document: PhotonzDocument, store: ImageStore,
                             side: CGFloat, onDarkGround: Bool = false) -> CGImage? {
+        RoomyStack.run(for: document) {
+            iconPreviewWithRoom(for: id, in: document, store: store, side: side, onDarkGround: onDarkGround)
+        }
+    }
+
+    /// `iconPreview`, once it has room for the document's groups (`RoomyStack`).
+    private func iconPreviewWithRoom(for id: UUID, in document: PhotonzDocument, store: ImageStore,
+                                     side: CGFloat, onDarkGround: Bool) -> CGImage? {
         guard side >= 1, side.isFinite,
               let scoped = document.iconPreviewDocument(id: id, onDarkGround: onDarkGround)
         else { return nil }
@@ -2502,6 +2595,15 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// gets, and its tile looks the same as theirs.
     public func thumbnail(for id: UUID, in document: PhotonzDocument, store: ImageStore,
                           maxDimension: CGFloat, minimumAspect: CGFloat? = nil) -> CGImage? {
+        RoomyStack.run(for: document) {
+            thumbnailWithRoom(for: id, in: document, store: store, maxDimension: maxDimension,
+                              minimumAspect: minimumAspect)
+        }
+    }
+
+    /// `thumbnail`, once it has room for the document's groups (`RoomyStack`).
+    private func thumbnailWithRoom(for id: UUID, in document: PhotonzDocument, store: ImageStore,
+                                   maxDimension: CGFloat, minimumAspect: CGFloat?) -> CGImage? {
         // Room for a line that sits ON or PAST the layer's edge, and no more:
         // a tile drawn exactly the size of the box showed an outline-only shape
         // as an empty square the moment its line moved outside
