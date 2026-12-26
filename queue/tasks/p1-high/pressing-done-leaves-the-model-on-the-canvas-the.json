@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 90,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:22:49.758Z",
-  "updated": "2026-12-26T13:57:39.602Z",
+  "updated": "2026-12-26T13:58:08.471Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day, at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-workflow.json --no-build -> rc 0; 4-hole-sc.png against 8-done-sc.png. Kept: queue/manager/shots/2026-12-24-the-same-model-before-done.jpg and queue/manager/shots/2026-12-24-done-shows-a-flat-rectangle.jpg (a 474 x 296 cream rectangle, Surface: Face9).\n\nTaken out of a-modelled-solid-looks-the-same-in-the-modelling, where it was one line of seven at seq 210; matching the light and materials stays there. The Face9 name was logged as rough on part 1 on 2026-12-13 and has now been seen again. Traps: a layer's turn is the thing people key in videos, so never overwrite a set one; the modelling view is in perspective and the canvas may not be, so pick what keeps the outline closest and log it.",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-26T13:57:39.601Z",
       "note": "owns these walks: modeler-first-solid-walk, modeler-house-walk, modeler-room-through-a-day-walk"
+    },
+    {
+      "t": "2026-12-26T13:58:08.469Z",
+      "note": "Done leaves the model on the canvas from the side it was looked at, right way up and whole, with faces named Top, Front and so on. In Next, on by default. Outline match on window pictures 99.1%, 98.8% from behind, 98.9% four up (83.8% and 87.4% before); Parallel three-quarter views reach 91 to 93%. Full test suite and eleven modelling walks pass; one other walk fails as it did before, and has its own task. Audit: queue/audits/2026-12-26-done-keeps-the-view.json"
     }
   ],
   "started": "2026-12-26T12:31:52.321Z",
@@ -74,5 +78,6 @@
     "modeler-first-solid-walk",
     "modeler-house-walk",
     "modeler-room-through-a-day-walk"
-  ]
+  ],
+  "completed": "2026-12-26T13:58:08.470Z"
 }
