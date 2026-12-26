@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:54:03.571Z",
-  "updated": "2026-12-26T02:36:42.700Z",
+  "updated": "2026-12-26T05:13:36.292Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i would also like to round/chamfer any edge easily. this is super common - i have an edge and i just don't want it to be hard, i want it to be soft. Maybe later i make a connecting edge soft too. I need the flexibility to do that - one edge or multiple edges at a time.\" then \"bevel i mean\", \"bevel or round\". Name it Bevel in the UI with Round and Bevel as its two shapes (Blender's word; SketchUp needs a plug-in for this). Part 2 (a-3d-modeler-part-2-shape-tools-that-stay-editab, seq 230) already lists 'Round over or chamfer chosen edges with a typed radius and segment count'; this task takes that item. Sources/PhotonzCore/ModelerField.swift:11 has a fillet for field (signed distance) solids, which is a different kind of solid from the edited mesh; do not assume it applies to picked edges. Not confirmed by a walk that no per-edge softening exists today. Traps: offsetting each edge on its own leaves gaps or overlaps at corners (solve corners as one patch); softening later must rebuild from the stored edge list, not bevel already beveled geometry, or sizes drift and edits cannot be undone cleanly. User, 2026-12-15, adding: \"let's say that i have 2 planes connecting at an edge with an angle, like a rooftop. at the line which connects them, I would like to round (soften) this edge easily. Maybe just a little, maybe a lot. This is easily configurable like how our other transform tools work.\" Trap: open sheets have no solid inside, so a solid-only bevel that relies on the inside to orient the round will fail on them; orient the round by the faces' facing, and a two sided sheet rounds on the side the angle closes on.",
@@ -158,6 +158,10 @@
     {
       "t": "2026-12-26T02:36:42.699Z",
       "note": "Found by hand 2026-12-25: a cylinder's rim is the first thing a person tries to round and it cannot be. Bevel now says Curved edges can't be rounded (it said nothing before). When rims can be softened, change refusedPressWords in ModelerSession+Refusal.swift with it."
+    },
+    {
+      "t": "2026-12-26T05:13:36.291Z",
+      "note": "Found in today's app on 2026-12-25 by a second pair of eyes, each seen twice. (1) Pushing a notch into a rounded edge takes the round off the rest of the box, with only 'Dropped 2 rounds: too short' though the edges are metres long (queue/audits/2026-12-25-second-look-today-notch-wipes-rounds.jpg). (2) Rounding the third edge at a corner makes the box measure bigger, 1.5 m to 1.503 m, and the corner bulges past the flat faces (queue/audits/2026-12-25-second-look-today-third-round-grows-the-box.jpg). (3) After rounding one edge of a pocket's rim the pocket's side lines stop short of the corners. (4) The Eraser on the line beside a round says 'That edge is gone' and changes nothing. (5) A cylinder's rim still refuses to round."
     }
   ],
   "started": "2026-12-16T18:10:07.066Z",

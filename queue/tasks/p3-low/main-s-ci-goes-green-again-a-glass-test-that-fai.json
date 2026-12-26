@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-25T20:48:58.465Z",
+  "updated": "2026-12-26T04:11:22.097Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,17 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-25T20:48:58.464Z",
-      "note": "... 35 earlier entries elided",
-      "elided": 35
-    },
-    {
-      "t": "2026-12-16T13:25:40.474Z",
-      "note": "triage 2026-12-16: ran Scripts/test.sh --filter ModelerFuzzTests three times on HEAD ac474f1cf: 3 of 3 passed (22.4 s, 21.9 s, 25.9 s), but slice counts differ between runs on the same build (slice 1 splits 78, 80, 66; slice 3 erased 38, 22, 36), so the fuzz is not repeatable and a red run cannot be replayed on demand. Because it is the modeler's own soundness check (the focus's 'stays watertight' success item), the useful fix is to make each slice's walk depend only on its seed, then turn the printed replay in queue/audits/2026-12-15-modeler-fuzz-slice5-would-break.txt ('split would break: face 172 is inside out') into a fixed unit test. A face that fails to form after a split is something a person could hit, not only a CI flake."
-    },
-    {
-      "t": "2026-12-16T15:13:10.002Z",
-      "note": "Run 49807557667 (c3c8751e3, 2026-12-16, slice 3 of 3) failed on 8 issues, none modeler: ShownSizeCompositeTests (title on a big recording draws 0 ink at scales 0.75/0.5/0.375; the render scheduler composites at the scale it is told, whitePixels 0 > 5000), VideoAssetCommitTests.savingACropMakesTheStoredFileTheCroppedSize (.exportFailed), LightTransportPerfTests.aPreviewFrameAt1080pStaysInsideItsBudget. All three at 13:58 within the same 2 seconds, which reads like the runner's GPU/AVFoundation going away mid-slice rather than three bugs. See: gh run view 49807557667 --log-failed | grep -E 'recorded an issue'"
+      "t": "2026-12-26T04:11:22.096Z",
+      "note": "... 37 earlier entries elided",
+      "elided": 37
     },
     {
       "t": "2026-12-16T17:50:57.999Z",
@@ -507,6 +499,14 @@
     {
       "t": "2026-12-25T20:48:58.463Z",
       "note": "Reached: main is green on GitHub (51842401036, commit 3cd2932d3, slices 20, 21, 19 and 16 minutes; also green 51819305438 and 51824744222 attempt 1). Items 1, 2, 3, 4, 6 and 7 are met. LEFT: (a) no slice at the 30 minute limit three runs in a row: one so far on the final code; the two runs before it were 51824744222 attempt 2 and 51834998154, stopped by GitHub's video encoder locking up, which Scripts/test.sh now restarts (proven by its drill, not yet needed on a runner). Read the next two CI runs of main; nothing to build unless one is red. (b) A release with its tests run: the user cuts releases, so check the next one with gh run list --workflow release.yml. Moved to p3 because both only need other work to happen first. Audit: queue/audits/2026-12-25-main-checks-green-on-github.json."
+    },
+    {
+      "t": "2026-12-26T03:28:01.465Z",
+      "note": "RED again: run 51875440762 (e1f585579), slice 1 of 4. One test of 5,241 failed: BusyVideoSizeTests 'A document of scrolling text lands near its budget where it can be held' (speed 300, standard), writerFailed AVFoundation -11800 / OSStatus -19092 after 11.8 s: GitHub's video encoder gave an error this time rather than locking up, so the restart in Scripts/test.sh does not cover it. Not the commit's doing (a modeller change). Seen while running a-second-pair-of-eyes."
+    },
+    {
+      "t": "2026-12-26T04:11:22.095Z",
+      "note": "CI run 51888948865 (215939dbf) is red on slice 3: blackMatteThingsAreBlack, 'A picture's mask cuts the rounded corners' (PerCornerRenderTests) and 'The rounded corner is a real quarter circle' (TurnIntoPathRenderTests) read empty pixels (alpha 0) after 172 s each. Not reproduced here; they pass on this Mac's suite. Looks like pictures the GitHub chip never drew under load, not a wrong picture."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

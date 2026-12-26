@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.736Z",
-  "updated": "2026-12-25T14:20:44.806Z",
+  "updated": "2026-12-26T05:13:56.266Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nqueue/bin/runner-prompt.md already tells the builder to use the feature as a person would before calling it ready; that is self marking and did not catch these. The user ended the long walk runs on 2026-12-16 as the largest waste of time and tokens, so this has to be short, aimed at the one feature, and bounded; it is not a sweep.",
@@ -39,6 +39,37 @@
     {
       "t": "2026-12-25T14:20:44.805Z",
       "note": "seq 90 -> 70"
+    },
+    {
+      "t": "2026-12-26T03:15:11.329Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T03:26:42.434Z",
+      "note": "Built: queue/bin/second-look.mjs (loop side), second-look-hand.mjs (the tester's only tools), a live mode in the playtest harness, dashboard line, drill. Chose running it from the loop after a builder says done over inside 'status done' because the builder can then neither skip nor answer it. Chose a tool server over a shell because a shell can read the builder's notes. Proof build of 421686a9d (before the fixes) is under way in /tmp/photonz-before."
+    },
+    {
+      "t": "2026-12-26T05:13:50.455Z",
+      "note": "Proof on the app from before the four reports (421686a9d), told only the goal: with the final instructions one look caught the misplaced offset, the hidden corner choice and the lines sliding off while turning; a second caught the first two. The faint preview line was missed by all seven looks. The first two looks, on earlier instructions, missed all four. Table in queue/audits/2026-12-25-a-second-pair-of-eyes.json."
+    },
+    {
+      "t": "2026-12-26T05:13:50.530Z",
+      "note": "Chose a form the tester must fill in (every part of the goal, beside a change, menu read, Option tapped) over more minutes: both early testers stopped at half time. Chose a ceiling of 10 minutes and 4 dollars a look; seen so far 4.5 to 7 minutes and 1.40 to 2.62 dollars. Chose to leave a feature done, and say so on the dashboard, when the tester itself breaks."
+    },
+    {
+      "t": "2026-12-26T05:13:50.604Z",
+      "note": "Rough, not filed: it calls most things wrong and few rough, so first looks may often send back; watch the dashboard line. While somebody is at the Mac, buttons are pressed by name. Filed from looks at today's app: a-rounded-corner-can-be-picked-like-the-rest-of, offset-never-shows-an-outline-it-will-not-make-o, the-tape-measure-lays-a-guide-line-from-the-midd; rounding faults folded into soften-any-edge."
+    },
+    {
+      "t": "2026-12-26T05:13:50.687Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T05:13:56.264Z",
+      "note": "Every finished task that changed the app is now used by hand by a fresh agent before it counts (queue/bin/second-look.mjs, run by the go loop). It gets the title, goal and app only, can send the task back with pictures, and after two rounds what is left is filed as p1 tasks. Proved on the app from before the four reports of 2026-12-24: one look found the misplaced offset, the missing options and the lines sliding off; the faint preview line was missed. 4.5 to 7 minutes and 1.40 to 2.62 dollars a look, ceiling 10 minutes and 4 dollars, no walks. Dashboard line on Summary. Drill covers pass, sent back, crash and time out. Full tests pass, plus one real run end to end. Audit: queue/audits/2026-12-25-a-second-pair-of-eyes.json"
     }
-  ]
+  ],
+  "started": "2026-12-26T03:15:11.328Z",
+  "walks": [],
+  "completed": "2026-12-26T05:13:56.265Z"
 }

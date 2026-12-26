@@ -1,0 +1,27 @@
+{
+  "id": "offset-never-shows-an-outline-it-will-not-make-o",
+  "title": "Offset never shows an outline it will not make: outward on a solid lands, or says why while it is dragged",
+  "goal": "With Offset, move outside a solid's top face. A full outline is drawn and labelled 0.4 m out, then a click or Return throws it away and says No room to offset that far, with empty space all round. The outline should land where it was shown, or the tool should say it cannot go outward here before the click.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 77.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T04:49:04.470Z",
+  "updated": "2026-12-26T04:49:04.479Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, and by four looks at the app from 2026-12-24. Picture: queue/audits/2026-12-25-second-look-today-outward-refused.jpg.",
+  "acceptance": [
+    "On a box top, an outward offset either lands as shown or is never shown as possible, dragged and typed",
+    "The words say the real reason, not that there is no room",
+    "The same on a face beside a round and on a face drawn on a wall, where outward does work today"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T04:49:04.478Z",
+      "note": "created (runner)"
+    }
+  ]
+}

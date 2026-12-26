@@ -1,0 +1,28 @@
+{
+  "id": "a-rounded-corner-can-be-picked-like-the-rest-of",
+  "title": "A rounded corner can be picked like the rest of a model: its curve, its points and the loop round it",
+  "goal": "Round one upright edge of a box. Double click the top edge and the loop stops at the curve, so rounding or measuring the loop leaves it out. With faces on, clicking the rounded surface picks the flat face beside it. With points on, the two ends of the curve have no dot and cannot be picked. Everything drawn on the model should be pickable where it is drawn.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T04:49:04.120Z",
+  "updated": "2026-12-26T04:49:04.123Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, each seen twice. Pictures: queue/audits/2026-12-25-second-look-today-loop-skips-curve.jpg, -round-face-picks-neighbour.jpg, -no-dots-on-curve.jpg. Box 2.5 x 1 x 1.25 m, one upright edge rounded by 0.386 m.",
+  "acceptance": [
+    "Double click any edge round a face with a rounded corner: the loop closes along the curve, and the count and length in the panel include it",
+    "With faces on, a click on a rounded surface picks that surface, or says in words why it picks another",
+    "With points on, each end of a rounded edge has a dot and can be picked",
+    "The same checked on a box with two rounds of different sizes and on a bevelled edge"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T04:49:04.122Z",
+      "note": "created (runner)"
+    }
+  ]
+}
