@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 77.5,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.470Z",
-  "updated": "2026-12-26T08:32:19.164Z",
+  "updated": "2026-12-26T09:18:48.108Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, and by four looks at the app from 2026-12-24. Picture: queue/audits/2026-12-25-second-look-today-outward-refused.jpg.",
@@ -30,7 +30,28 @@
     {
       "t": "2026-12-26T08:32:19.163Z",
       "note": "Reproduced in the session: outward 0.4 on the top of a box, a cylinder and every rounded or bevelled box draws a full outline (grey since 215939dbf) and reads '0.4 m out', then is refused as 'No room to offset that far'. On a shape drawn on a wall: the same words when it runs off the face, and 'That would break the solid' when it runs onto a round. Chose refusing outward on a solid's face over landing a loose ring there because the ring could not share the solid's edges, so moving or rounding the solid would leave it behind."
+    },
+    {
+      "t": "2026-12-26T09:18:47.810Z",
+      "note": "owns these walks: modeler-offset-walk, modeler-house-walk"
+    },
+    {
+      "t": "2026-12-26T09:18:47.892Z",
+      "note": "Looked at the audit pictures at window size: top out, typed 0.4, top beside a round, a frame that fits, the frame landed, and one onto the round. No outline in any refused one, the reason in each; Return leaves the same reason up."
+    },
+    {
+      "t": "2026-12-26T09:18:47.973Z",
+      "note": "Chose 'It must stay inside the face' over 'It would run off the face' because a frame that only touches the edge is refused too. Chose not to run a model-eval brief: agents got no new capability, only a clearer refusal and a few words in the recipe. Left rough: the Distance box still follows the pointer where nothing can be drawn; a frame exactly out to the face's edge is refused."
+    },
+    {
+      "t": "2026-12-26T09:18:48.106Z",
+      "note": "Offset outward from a solid's own face draws nothing and says No face there to draw on, dragged and typed. A shape drawn on a face still gets its frame as shown; past the face or onto a round it says It must stay inside the face, into another shape It would cross another shape. Full suite green; seen in the probe on a plain box, a box with a round and a shape on a wall. Audit 2026-12-26-offset-only-shows-what-it-will-make."
     }
   ],
-  "started": "2026-12-26T08:27:55.148Z"
+  "started": "2026-12-26T08:27:55.148Z",
+  "walks": [
+    "modeler-offset-walk",
+    "modeler-house-walk"
+  ],
+  "completed": "2026-12-26T09:18:48.107Z"
 }
