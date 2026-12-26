@@ -1,0 +1,31 @@
+{
+  "feature": "A rounded corner is picked where it is drawn",
+  "epic": "modeler-3d",
+  "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+  "summary": "Rounds and bevels are now picked like everything else on a model. Double click an edge and the loop runs along the curve and closes, with the curve in the count and the length. With faces on, the rounded surface is picked and fills blue. With points on, each end of the curve has a dot. While checking this, one more fault turned up and is fixed: where a rounded edge runs into a step, the line on the step stopped short of the round, so it was missing from the picture and left a gap in the loop.",
+  "setup": "Nothing to switch on. In a new picture, draw a box in the modelling view and round one upright edge with Bevel (B).",
+  "switched": {},
+  "try": [
+    { "do": "Double click a top edge. The loop closes along the curve: 5 edges, 6.834 m.", "shot": "2026-12-25-rounded-corner-picks-1-loop-sc.png" },
+    { "do": "Press 3 for faces and click the rounded surface. It fills blue, and Properties says Face, Round, with its size to change.", "shot": "2026-12-25-rounded-corner-picks-2-surface-sc.png" },
+    { "do": "Press 1 for points and click an end of the curve. It reads End of round, with where it is.", "shot": "2026-12-25-rounded-corner-picks-3-end-sc.png" },
+    { "do": "On a box with two rounds of different sizes and a bevel, double click a top edge. All seven edges are in the loop.", "shot": "2026-12-25-rounded-corner-picks-4-two-rounds-and-a-bevel-sc.png" },
+    { "do": "With faces on, click the bevel, then Shift click a round. Two faces.", "shot": "2026-12-25-rounded-corner-picks-5-bevel-and-round-faces-sc.png" },
+    { "do": "Round an edge that runs into a step, then double click the top. The step's line reaches the round and the loop closes.", "shot": "2026-12-25-rounded-corner-picks-6-step-wall-sc.png" }
+  ],
+  "evaluate": [
+    "Does the loop take what you expected it to take?",
+    "Is it clear that the blue rounded surface is one thing, and that you can still change its size?",
+    "Does End of round tell you enough about the point you picked?",
+    "With only edges on, clicking the rounded surface picks the whole round as one edge. Is that what you want there?"
+  ],
+  "choices": [
+    "Rounding, moving or offsetting a loop leaves the round it passes along at its own size. Pick the round's surface to change it.",
+    "An end of a round can be picked and read, not typed or moved, because the round's size decides where it is.",
+    "With nothing picked, the model's face count includes its rounds, so it matches what can be picked."
+  ],
+  "rough": [
+    "Round a loop that passes a bigger round and the new rim does not follow the curve: the top keeps a square corner that juts over it (2026-12-25-rounded-corner-picks-7-rough-rim-sc.png). Picking is right; the shape is not. It belongs to the open edge rounding task (Soften any edge in one step), and the pictures are on it.",
+    "Pick a round and a bevel together and Properties shows the bevel's shape and size for both, not that they differ."
+  ]
+}

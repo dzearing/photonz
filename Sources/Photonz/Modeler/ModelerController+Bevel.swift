@@ -10,7 +10,7 @@ import PhotonzCore
 extension ModelerController {
 
     /// The picked edges Bevel can soften (a picked face's edges too).
-    var pickedSoftenable: [Int] { session.bevelEdges(from: session.picks) }
+    var pickedSoftenable: [Int] { session.bevelEdges(from: session.worked) }
 
     /// How the first softened picked edge is softened; nil when none is.
     var pickedSoftening: ModelerSoftening? {
@@ -50,7 +50,7 @@ extension ModelerController {
     /// one of them) taken up by the Bevel tool, ready to drag or type.
     func startBevel(edge: Int) {
         change { session in
-            if !session.bevelEdges(from: session.picks).contains(edge) { session.pickExactly([.edge(edge)]) }
+            if !session.bevelEdges(from: session.worked).contains(edge) { session.pickExactly([.edge(edge)]) }
             session.setTool(.bevel)
         }
     }

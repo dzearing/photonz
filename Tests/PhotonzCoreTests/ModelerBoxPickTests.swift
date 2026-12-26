@@ -144,7 +144,7 @@ struct ModelerBoxPickTests {
     @Test("Shift and Command together toggle: what was picked goes, what was not comes in")
     func toggle() {
         let before: [ModelerPick] = [.face(1), .edge(2)]
-        #expect(ModelerPicking.apply([.edge(2), .edge(3)], to: before, .toggle) == [.face(1), .edge(3)])
+        #expect(ModelerPicking.apply([ModelerSeen(.edge(2)), ModelerSeen(.edge(3))], to: before, parts: [:], .toggle).picks == [.face(1), .edge(3)])
     }
 
     @Test("The session's box pick changes the pick it started from, by Shift, Command or both, and only with Select")

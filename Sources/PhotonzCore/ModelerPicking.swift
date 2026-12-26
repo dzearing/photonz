@@ -41,7 +41,7 @@ public enum ModelerPickKind: String, CaseIterable, Hashable, Codable, Sendable {
 extension ModelerPick {
     public var kind: ModelerPickKind {
         switch self {
-        case .vertex: .vertex
+        case .vertex, .roundPoint: .vertex
         case .edge: .edge
         case .face: .face
         }
@@ -81,7 +81,7 @@ public struct ModelerPickCount: Hashable, Sendable {
     public init(_ picks: [ModelerPick]) {
         for p in picks {
             switch p {
-            case .vertex: vertices += 1
+            case .vertex, .roundPoint: vertices += 1
             case .edge: edges += 1
             case .face: faces += 1
             }
@@ -134,29 +134,8 @@ public enum ModelerPicking {
     /// corner has three edges), the loop round the face `near` it, or the
     /// first face it bounds: a face's outline, or the outline of a hole.
     public static func loop(from edge: Int, near face: Int?, in body: ModelerBody) -> [Int] {
-        guard let start = body.edges[edge] else { return [] }
-        var walked = [edge]
-        var closed = false
-        for first in [start.end, start.start] where !closed {
-            var from = edge
-            var at = first
-            while true {
-                let meeting = edges(at: at, in: body)
-                guard meeting.count == 4 else { break }
-                let sides = faces(of: from, in: body)
-                let across = meeting.filter { $0 != from && faces(of: $0, in: body).isDisjoint(with: sides) }
-                guard across.count == 1, let next = across.first else { break }
-                if next == edge {
-                    closed = true
-                    break
-                }
-                guard !walked.contains(next), let e = body.edges[next] else { break }
-                if first == start.end { walked.append(next) } else { walked.insert(next, at: 0) }
-                from = next
-                at = e.start == at ? e.end : e.start
-            }
-        }
-        if closed || walked.count > 1 { return walked }
+        guard body.edges[edge] != nil else { return [] }
+        if let walk = straightOn(from: edge, in: body) { return walk.edges }
         // Round a face: the one asked for when it has this edge, else the
         // first that does.
         let bounding = faces(of: edge, in: body)
@@ -166,12 +145,47 @@ public enum ModelerPicking {
         return ring.map(\.edge)
     }
 
+    /// The edges straight on from `edge` across corners where exactly four
+    /// meet, in order, with the corner between each and the next (and, closed,
+    /// between the last and the first); nil when it goes nowhere.
+    static func straightOn(from edge: Int, in body: ModelerBody) -> (edges: [Int], corners: [Int], closed: Bool)? {
+        guard let start = body.edges[edge] else { return nil }
+        var walked = [edge], corners: [Int] = []
+        for (way, first) in [start.end, start.start].enumerated() {
+            var from = edge
+            var at = first
+            while true {
+                let meeting = edges(at: at, in: body)
+                guard meeting.count == 4 else { break }
+                let sides = faces(of: from, in: body)
+                let across = meeting.filter { $0 != from && faces(of: $0, in: body).isDisjoint(with: sides) }
+                guard across.count == 1, let next = across.first else { break }
+                if next == edge {
+                    corners.append(at)
+                    return (walked, corners, true)
+                }
+                guard !walked.contains(next), let e = body.edges[next] else { break }
+                if way == 0 {
+                    walked.append(next)
+                    corners.append(at)
+                } else {
+                    walked.insert(next, at: 0)
+                    corners.insert(at, at: 0)
+                }
+                from = next
+                at = e.start == at ? e.end : e.start
+            }
+        }
+        return walked.count > 1 ? (walked, corners, false) : nil
+    }
+
     /// Everything joined to the pick through its edges: every corner, edge
     /// and face of the piece it is part of.
     public static func connected(to pick: ModelerPick, in body: ModelerBody) -> (vertices: [Int], edges: [Int], faces: [Int]) {
         var seeds: [Int]
         switch pick {
         case .vertex(let v): seeds = [v]
+        case .roundPoint(let p): seeds = [p.corner]
         case .edge(let e): seeds = ends(of: e, in: body)
         case .face(let f): seeds = vertices(of: f, in: body)
         }
@@ -220,7 +234,7 @@ public enum ModelerPicking {
         case .vertex:
             for p in picks {
                 switch p {
-                case .vertex: add(p)
+                case .vertex, .roundPoint: add(p)
                 case .edge(let e): ends(of: e, in: body).forEach { add(.vertex($0)) }
                 case .face(let f): vertices(of: f, in: body).forEach { add(.vertex($0)) }
                 }
@@ -229,7 +243,7 @@ public enum ModelerPicking {
             let corners = Set(picks.compactMap { if case .vertex(let v) = $0 { v } else { nil } })
             for p in picks {
                 switch p {
-                case .vertex: break
+                case .vertex, .roundPoint: break
                 case .edge: add(p)
                 case .face(let f): ModelerPickFacts.edges(of: f, in: body).sorted().forEach { add(.edge($0)) }
                 }
@@ -250,26 +264,6 @@ public enum ModelerPicking {
             }
         }
         return out
-    }
-
-    /// `found` changing `picks` the way `change` says.
-    public static func apply(_ found: [ModelerPick], to picks: [ModelerPick], _ change: ModelerPickChange) -> [ModelerPick] {
-        switch change {
-        case .replace:
-            var out: [ModelerPick] = []
-            for p in found where !out.contains(p) { out.append(p) }
-            return out
-        case .add:
-            var out = picks
-            for p in found where !out.contains(p) { out.append(p) }
-            return out
-        case .remove:
-            return picks.filter { !found.contains($0) }
-        case .toggle:
-            var out = picks.filter { !found.contains($0) }
-            for p in found where !picks.contains(p) && !out.contains(p) { out.append(p) }
-            return out
-        }
     }
 
     // MARK: A box
@@ -445,53 +439,8 @@ public enum ModelerPicking {
             case .face(let id): body.outline(of: id, detail: .standard) ?? []
             case .edge(let id): body.points(ofEdge: id)
             case .vertex(let id): body.vertices[id].map { [$0.position] } ?? []
+            case .roundPoint(let point): body.vertices[point.corner].map { [$0.position] } ?? []
             }
         }
-    }
-}
-
-extension ModelerPicker {
-
-    /// The corner the ray passes nearest, within `angle` as seen from its
-    /// origin, unless a face stands in front of it (with `throughFaces`
-    /// nothing does).
-    public func vertex(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle * 1.5,
-                       throughFaces: Bool = false) -> Int? {
-        var best: (id: Int, score: Double)?
-        for id in body.vertices.keys.sorted() where !hiddenVertices.contains(id) {
-            guard let p = body.vertices[id]?.position else { continue }
-            let t = (p - ray.origin).dot(ray.direction)
-            guard t > 1e-6 else { continue }
-            let score = (ray.point(at: t) - p).length / t
-            guard score <= angle, score < (best?.score ?? .infinity) else { continue }
-            if !throughFaces, isHidden(p, from: ray.origin) { continue }
-            best = (id, score)
-        }
-        return best?.id
-    }
-
-    /// A face stands between `eye` and `p`.
-    public func isHidden(_ p: Vec3, from eye: Vec3) -> Bool {
-        let run = p - eye
-        let t = run.length
-        guard t > 1e-9, let wall = face(along: ModelerRay(origin: eye, direction: run)) else { return false }
-        return wall.t < t - max(1e-4, t * 1e-3)
-    }
-
-    /// The corners the camera sees in a view of `size`, where they fall on
-    /// it: what point mode draws as dots. With `throughFaces` (X-ray,
-    /// Wireframe) every corner in the view.
-    public func visibleVertices(camera: ModelerCamera, in size: CGSize, throughFaces: Bool) -> [(id: Int, at: CGPoint)] {
-        var out: [(id: Int, at: CGPoint)] = []
-        for id in body.vertices.keys.sorted() where !hiddenVertices.contains(id) {
-            guard let p = body.vertices[id]?.position, let at = camera.project(p, in: size),
-                  at.x >= -4, at.y >= -4, at.x <= size.width + 4, at.y <= size.height + 4 else { continue }
-            if !throughFaces {
-                let ray = camera.ray(at: at, in: size)
-                if isHidden(p, from: ray.origin) { continue }
-            }
-            out.append((id, at))
-        }
-        return out
     }
 }

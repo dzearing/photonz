@@ -104,8 +104,8 @@ extension ModelerController {
 
     /// A place typed for the picked point.
     func setPoint(_ value: ModelerBoxValue, to metres: Double) {
-        guard case .vertex(let id)? = session.picked,
-              let steps = ModelerPickFacts.pointSteps(value, to: metres, of: id, in: session.body) else {
+        guard let pick = session.picked, pick.kind == .vertex,
+              let steps = ModelerPickFacts.pointSteps(value, to: metres, of: pick, in: session.body) else {
             say("Can't move that here")
             return
         }

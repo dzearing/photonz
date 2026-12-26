@@ -237,18 +237,18 @@ final class ModelerController {
     }
 
     /// The corners each viewport sees, kept until the body, its camera, its
-    /// size or how it is drawn changes (`ModelerPicker.visibleVertices`).
+    /// size or how it is drawn changes (`ModelerPicker.visiblePoints`).
     @ObservationIgnored private var cornersSeen: [Int: (body: ModelerBody, camera: ModelerCamera, size: CGSize, through: Bool,
-                                                         corners: [(id: Int, at: CGPoint)])] = [:]
+                                                         corners: [(pick: ModelerPick, at: CGPoint)])] = [:]
 
-    func visibleCorners(pane: Int, size: CGSize) -> [(id: Int, at: CGPoint)] {
+    func visibleCorners(pane: Int, size: CGSize) -> [(pick: ModelerPick, at: CGPoint)] {
         let camera = camera(of: pane)
         let through = view.panes.indices.contains(pane) && view.panes[pane].display.picksThroughFaces
         if let kept = cornersSeen[pane], kept.camera == camera, kept.size == size, kept.through == through,
            kept.body == session.body {
             return kept.corners
         }
-        let corners = session.picker.visibleVertices(camera: camera, in: size, throughFaces: through)
+        let corners = session.picker.visiblePoints(camera: camera, in: size, throughFaces: through)
         cornersSeen[pane] = (session.body, camera, size, through, corners)
         return corners
     }
@@ -318,7 +318,7 @@ final class ModelerController {
     /// (`ModelerPickInspector`). Changed only when the body or the pick
     /// changes, so an orbit does not draw the panel again.
     private(set) var pickFacts: ModelerPickFacts.Facts = .model(.init(faces: 0, width: 0, depth: 0, height: 0))
-    @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart])?
+    @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>], mode: ModelerPickKind?)?
 
     /// The same for picked curves and surfaces; nil with none picked.
     private(set) var skinFacts: ModelerSkinFacts?
@@ -376,8 +376,8 @@ final class ModelerController {
             let facts = session.skinFacts
             if facts != skinFacts { skinFacts = facts }
         }
-        if let factsOf, factsOf.picks == session.picks, factsOf.parts == session.pickedParts, factsOf.body == session.body { return }
-        factsOf = (session.body, session.picks, session.pickedParts)
+        if let factsOf, factsOf.picks == session.picks, factsOf.parts == session.pickedParts, factsOf.mode == session.pickMode, factsOf.body == session.body { return }
+        factsOf = (session.body, session.picks, session.pickedParts, session.pickMode)
         let facts = session.pickFacts
         if facts != pickFacts { pickFacts = facts }
         // A line of a round is read, never sized as the edge it replaced.
@@ -385,9 +385,9 @@ final class ModelerController {
         let sizes = one ? ModelerPickFacts.sizable(session.picked, in: session.body) : []
         if sizes != sizable { sizable = sizes }
         var places: Set<ModelerBoxValue> = []
-        if one, case .vertex(let id)? = session.picked, let p = session.body.vertices[id]?.position {
+        if one, let pick = session.picked, let p = session.picker.place(of: pick) {
             places = Set(ModelerBoxValue.places.filter {
-                ModelerPickFacts.pointSteps($0, to: $0.read((p, p)) + 0.05, of: id, in: session.body) != nil
+                ModelerPickFacts.pointSteps($0, to: $0.read((p, p)) + 0.05, of: pick, in: session.body) != nil
             })
         }
         if places != pointSettable { pointSettable = places }
@@ -418,26 +418,26 @@ final class ModelerController {
     /// points, until the button comes up (`ModelerMark.box`).
     private(set) var pickBox: (pane: Int, from: CGPoint, to: CGPoint)?
     /// The pick as the box began: the box changes it, live, from there.
-    private var pickBoxBase: [ModelerPick] = []
+    private var pickBoxBase: (picks: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>]) = ([], [:])
 
     /// Select's drag from empty space in viewport `pane` (a view `size`
     /// big) has reached `to`: the pick follows the box as it grows and
     /// shrinks (`ModelerSession.pickBox`).
     func dragPickBox(pane: Int, from: CGPoint, to: CGPoint, size: CGSize, _ change: ModelerPickChange) {
         if pickBox == nil {
-            pickBoxBase = session.picks
+            pickBoxBase = (session.picks, session.pickedParts)
             pickedBlueprint = nil
         }
         pickBox = (pane, from, to)
         let camera = camera(of: pane)
         let base = pickBoxBase
-        self.change { $0.pickBox(from: from, to: to, camera: camera, size: size, change, over: base) }
+        self.change { $0.pickBox(from: from, to: to, camera: camera, size: size, change, over: base.picks, parts: base.parts) }
     }
 
     /// The button came up: the pick the box made stays, the box goes.
     func endPickBox() {
         pickBox = nil
-        pickBoxBase = []
+        pickBoxBase = ([], [:])
         stage?.drawOver()
     }
 

@@ -42,6 +42,9 @@ public enum ModelerPick: Hashable, Sendable {
     case edge(Int)
     /// A corner, picked in point mode (`ModelerPickKind.vertex`).
     case vertex(Int)
+    /// An end of a round's or a bevel's lines, which is no corner of the
+    /// body's own (`ModelerSeenPicking.swift`).
+    case roundPoint(ModelerRoundPoint)
 }
 
 /// The modelling view's camera: it looks at `target` from `distance` away,
@@ -224,8 +227,13 @@ public struct ModelerPicker: Sendable {
     private let edgeRuns: [(edge: Int, points: [Vec3])]
     /// Corners the view does not draw: those a round has replaced.
     public let hiddenVertices: Set<Int>
-    /// The corners the view does draw: every corner of the body but those a
-    /// round replaced, and the corners the rounds made.
+    /// The points the view does draw: every corner of the body but those a
+    /// round replaced, and the ends of the rounds' own lines.
+    let seenPoints: [(pick: ModelerPick, at: Vec3)]
+    /// Where in `seenLines` each line is, and each round's own lines.
+    let lineIndex: [ModelerSoftPart: Int]
+    let roundLines: [Int: [ModelerSoftPart]]
+    /// Their places alone, for snapping on the pointer's way.
     let seenCorners: [Vec3]
 
     public init(_ body: ModelerBody, detail: ModelerDetail = .standard) {
@@ -239,25 +247,25 @@ public struct ModelerPicker: Sendable {
         self.planes = planes
         self.body = body
         if let soft, !soft.pieces.isEmpty {
-            seenLines = soft.pieces + body.wires.sorted().map { ModelerSoftLine(.edge($0), body.samples(of: $0, detail: detail)) }
+            let lines = soft.pieces + body.wires.sorted().map { ModelerSoftLine(.edge($0), body.samples(of: $0, detail: detail)) }
+            seenLines = lines
             var hidden = Set<Int>()
             for line in soft.pieces where line.part.isRoundLine {
                 if let id = line.part.edge, let e = body.edges[id] { hidden.formUnion([e.start, e.end]) }
             }
             hiddenVertices = hidden
-            var corners: [Vec3] = body.vertices.keys.sorted().compactMap { hidden.contains($0) ? nil : body.vertices[$0]?.position }
-            var seen = Set(corners.map { ModelerSoftMesh.key($0) })
-            for line in soft.pieces {
-                for p in [line.points.first, line.points.last].compactMap({ $0 }) where seen.insert(ModelerSoftMesh.key(p)).inserted {
-                    corners.append(p)
-                }
-            }
-            seenCorners = corners
+            lineIndex = Dictionary(lines.indices.map { (lines[$0].part, $0) }, uniquingKeysWith: { first, _ in first })
+            var round: [Int: [ModelerSoftPart]] = [:]
+            for line in soft.pieces where line.part.isRoundLine { if let id = line.part.edge { round[id, default: []].append(line.part) } }
+            roundLines = round
         } else {
             seenLines = body.edges.keys.sorted().map { ModelerSoftLine(.edge($0), body.samples(of: $0, detail: detail)) }
             hiddenVertices = []
-            seenCorners = body.vertices.keys.sorted().compactMap { body.vertices[$0]?.position }
+            lineIndex = [:]
+            roundLines = [:]
         }
+        seenPoints = Self.seenPoints(body, lines: soft?.pieces ?? [], hidden: hiddenVertices)
+        seenCorners = seenPoints.map(\.at)
         edgeRuns = seenLines.compactMap { line in line.part.edge.map { ($0, line.points) } }
     }
 
@@ -1206,11 +1214,11 @@ public struct ModelerSession: Sendable {
             if !pickedParts.isEmpty { pickedParts = pickedParts.filter { picks.contains($0.key) } }
         }
     }
-    /// On a softened body, which piece of it each picked edge was picked
-    /// by: a line of its round, its strip, or a corner patch. The pick is
+    /// On a softened body, which pieces of it each picked edge was picked
+    /// by: lines of its round, its strip, or a corner patch. The pick is
     /// the edge (so the round stays editable as one thing); this is what is
     /// lit and what the panel reads. An edge picked any other way has none.
-    public internal(set) var pickedParts: [ModelerPick: ModelerSoftPart] = [:]
+    public internal(set) var pickedParts: [ModelerPick: Set<ModelerSoftPart>] = [:]
     /// The last thing picked: what the panel tells of when it is alone.
     public var picked: ModelerPick? { picks.last }
     /// Select picks only this kind (keys 1, 2, 3); nil picks an edge, else
@@ -1271,12 +1279,9 @@ public struct ModelerSession: Sendable {
         for pick in picks {
             if let now = ModelerPickFacts.following(pick, from: self.body, to: body), !kept.contains(now) { kept.append(now) }
         }
+        let parts = pickedParts
         picks = kept
-        // A round made sharp has no lines of its own left to be picked by.
-        pickedParts = pickedParts.filter { pick, _ in
-            if case .edge(let id) = pick { return body.softening(of: id) != nil }
-            return true
-        }
+        pickedParts = parts.filter { kept.contains($0.key) }
         if var made = lastCopy {
             made.picks = made.picks.compactMap { ModelerPickFacts.following($0, from: self.body, to: body) }
             lastCopy = made.picks.isEmpty ? nil : made
@@ -1286,6 +1291,7 @@ public struct ModelerSession: Sendable {
         lineCarriesOn = nil
         self.body = body
         picker = ModelerPicker(body)
+        settlePicks()
         cagePicker = ModelerCagePicker(body)
         skinPicker = ModelerSkinPicker(body)
         skinPick = skinPick.flatMap { fitting($0, body) }
@@ -1313,6 +1319,7 @@ public struct ModelerSession: Sendable {
             case .face(let id): body.faces[id] == nil
             case .edge(let id): body.edges[id] == nil
             case .vertex(let id): body.vertices[id] == nil
+            case .roundPoint(let point): body.vertices[point.corner] == nil
             }
         }
         if let c = carriesOn, tool == .line {
@@ -1340,40 +1347,22 @@ public struct ModelerSession: Sendable {
             return
         }
         pickedGuide = nil
-        let found = seen(under: ray)
-        var parts = pickedParts
-        picks = ModelerPicking.apply(found.map(\.pick), to: picks, change)
-        parts = parts.filter { picks.contains($0.key) }
-        for (pick, part) in found {
-            if picks.contains(pick), let part { parts[pick] = part } else { parts[pick] = nil }
-        }
-        pickedParts = parts
+        take(seen(under: ray), change)
     }
 
     /// What a click picks under the ray, with the piece of a softened body
     /// it was picked by: a round's line picks that line's round, its strip
     /// the round, and a corner patch every round meeting there.
-    public func seen(under ray: ModelerRay) -> [(pick: ModelerPick, part: ModelerSoftPart?)] {
-        guard picker.soft != nil else { return under(ray).map { [($0, nil)] } ?? [] }
-        switch pickMode {
-        case .vertex?, .face?:
-            return under(ray).map { [($0, nil)] } ?? []
-        case .edge?, nil:
-            if let found = picker.line(along: ray, throughFaces: seesThrough), let edge = found.line.part.edge {
-                return [(.edge(edge), found.line.part.isRoundLine ? found.line.part : nil)]
-            }
-            if let tri = picker.softPiece(along: ray) {
-                if let edge = tri.edge { return [(.edge(edge), .round(edge: edge))] }
-                if let v = tri.corner {
-                    let rounds = picker.seenLines.compactMap { line -> Int? in
-                        if case .end(let e, v) = line.part { return e }
-                        return nil
-                    }
-                    return Array(Set(rounds)).sorted().map { (.edge($0), .corner(vertex: v)) }
-                }
-            }
-            return pickMode == .edge ? [] : picker.face(along: ray).map { [(.face($0.face), nil)] } ?? []
+    public func seen(under ray: ModelerRay) -> [ModelerSeen] {
+        guard picker.soft != nil else { return under(ray).map { [ModelerSeen($0)] } ?? [] }
+        if pickMode == .vertex { return under(ray).map { [ModelerSeen($0)] } ?? [] }
+        if pickMode != .face, let found = picker.line(along: ray, throughFaces: seesThrough), let one = ModelerSeen(line: found.line.part) {
+            return [one]
         }
+        if let tri = picker.softPiece(along: ray), let part: ModelerSoftPart = tri.edge.map({ .round(edge: $0) }) ?? tri.corner.map({ .corner(vertex: $0) }) {
+            return picker.surface(part)
+        }
+        return pickMode == .edge ? [] : picker.face(along: ray).map { [ModelerSeen(.face($0.face))] } ?? []
     }
 
     /// The picks as they are drawn: on a softened body the lines the round
@@ -1398,24 +1387,25 @@ public struct ModelerSession: Sendable {
     public func hoverMarks() -> ModelerPickMarks? {
         if !wouldTake.isEmpty, draft == nil { return ModelerPickMarks(wouldTake, in: picker.body, soft: picker.soft) }
         return hoverPick.map { pick in
-            ModelerPickMarks([pick], parts: hoverPart.map { [pick: $0] } ?? [:], in: picker.body, soft: picker.soft)
+            ModelerPickMarks([pick], parts: hoverPart.map { [pick: [$0]] } ?? [:], in: picker.body, soft: picker.soft)
         }
     }
 
     /// What the panel says about the picks.
     public var pickFacts: ModelerPickFacts.Facts {
-        ModelerPickFacts.facts(of: picks, parts: pickedParts, in: picker)
+        ModelerPickFacts.facts(of: picks, parts: pickedParts, in: picker, mode: pickMode)
     }
 
     /// What a click picks under the ray, by the pick mode.
     public func under(_ ray: ModelerRay) -> ModelerPick? {
         switch pickMode {
         case .vertex?:
-            return picker.vertex(along: ray, throughFaces: seesThrough).map { .vertex($0) }
+            return picker.point(along: ray, throughFaces: seesThrough)
         case .edge?:
             if let edge = picker.edge(along: ray, throughFaces: seesThrough) { return .edge(edge.edge) }
             return picker.softEdge(along: ray).map { .edge($0.edge) }
         case .face?:
+            if let round = picker.softEdge(along: ray) { return .edge(round.edge) }
             return picker.face(along: ray).map { .face($0.face) }
         case nil:
             if let edge = picker.edge(along: ray, throughFaces: seesThrough) { return .edge(edge.edge) }
@@ -1431,13 +1421,17 @@ public struct ModelerSession: Sendable {
         guard tool == .select else { return }
         if pickCageLoop(ray, change) { return }
         pickedGuide = nil
+        take(picker.soft == nil ? loop(under: ray).map { ModelerSeen($0) } : seenLoop(under: ray), change)
+    }
+
+    private func loop(under ray: ModelerRay) -> [ModelerPick] {
         let hit = picker.face(along: ray)
+        let point = pickMode == .vertex ? picker.point(along: ray, throughFaces: seesThrough) : nil
         var found: [ModelerPick]
-        if pickMode != .face, pickMode != .vertex || picker.vertex(along: ray, throughFaces: seesThrough) == nil,
-           let edge = picker.edge(along: ray, throughFaces: seesThrough) {
+        if pickMode != .face, point == nil, let edge = picker.edge(along: ray, throughFaces: seesThrough) {
             let near = hit?.face ?? facing(edge.edge, ray)
             found = ModelerPicking.loop(from: edge.edge, near: near, in: body).map { .edge($0) }
-        } else if pickMode == .vertex, let v = picker.vertex(along: ray, throughFaces: seesThrough) {
+        } else if case .vertex(let v)? = point {
             // A corner: the loop round the face under it, else the corner.
             let face = hit.flatMap { ModelerPicking.vertices(of: $0.face, in: body).contains(v) ? $0.face : nil }
             found = face.map { [.face($0)] } ?? [.vertex(v)]
@@ -1447,7 +1441,32 @@ public struct ModelerSession: Sendable {
             found = []
         }
         if let mode = pickMode { found = ModelerPicking.convert(found, to: mode, in: body) }
-        picks = ModelerPicking.apply(found, to: picks, change)
+        return found
+    }
+
+    /// The same on a softened body, along the lines it is drawn with.
+    private func seenLoop(under ray: ModelerRay) -> [ModelerSeen] {
+        let strip = picker.softPiece(along: ray), face = strip == nil ? picker.face(along: ray)?.face : nil
+        let point = pickMode == .vertex ? picker.point(along: ray, throughFaces: seesThrough) : nil
+        func outlined(_ face: Int) -> [ModelerSeen] {
+            [ModelerSeen(.face(face))] + picker.seenOutline(of: face).flatMap { $0 }.compactMap(ModelerSeen.init(line:))
+        }
+        var found: [ModelerSeen]
+        if pickMode != .face, point == nil, let line = picker.line(along: ray, throughFaces: seesThrough)?.line.part {
+            let near = face ?? line.edge.flatMap { facing($0, ray) }
+            found = picker.seenLoop(from: line, near: near).compactMap(ModelerSeen.init(line:))
+        } else if let point {
+            let round = face.map(outlined) ?? []
+            found = picker.convert(round, to: .vertex).contains(ModelerSeen(point)) ? round : [ModelerSeen(point)]
+        } else if let edge = strip?.edge {
+            found = [ModelerSeen(.edge(edge), .round(edge: edge))] + (picker.roundLines[edge] ?? []).compactMap(ModelerSeen.init(line:))
+        } else if let corner = strip?.corner {
+            found = picker.surface(.corner(vertex: corner))
+        } else {
+            found = face.map(outlined) ?? []
+        }
+        if let mode = pickMode { found = picker.convert(found, to: mode) }
+        return found
     }
 
     /// Select's triple click: everything joined to what is under the ray.
@@ -1474,6 +1493,10 @@ public struct ModelerSession: Sendable {
 
     private mutating func pickJoined(to seed: ModelerPick, _ change: ModelerPickChange) {
         let all = ModelerPicking.connected(to: seed, in: body)
+        guard picker.soft == nil else {
+            take(picker.everything(vertices: all.vertices, edges: all.edges, faces: all.faces, as: pickMode), change)
+            return
+        }
         var found: [ModelerPick]
         switch pickMode {
         case .vertex?: found = all.vertices.map { .vertex($0) }
@@ -1481,7 +1504,7 @@ public struct ModelerSession: Sendable {
         case .face?: found = all.faces.map { .face($0) }
         case nil: found = all.faces.map { .face($0) } + body.withoutSeams(all.edges).map { .edge($0) }
         }
-        picks = ModelerPicking.apply(found, to: picks, change)
+        take(found.map { ModelerSeen($0) }, change)
     }
 
     /// Select's drag from empty space: the box from `from` to `to` (view
@@ -1490,13 +1513,17 @@ public struct ModelerSession: Sendable {
     /// pick as the drag began, so a box grown and shrunk under the hand is
     /// always measured from where it started.
     public mutating func pickBox(from: CGPoint, to: CGPoint, camera: ModelerCamera, size: CGSize,
-                                 _ change: ModelerPickChange, over base: [ModelerPick]) {
+                                 _ change: ModelerPickChange, over base: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>] = [:]) {
         guard tool == .select else { return }
         pickedGuide = nil
         let rect = CGRect(x: min(from.x, to.x), y: min(from.y, to.y), width: abs(to.x - from.x), height: abs(to.y - from.y))
-        let found = ModelerPicking.box(rect, ModelerBoxPick(from: from, to: to), mode: pickMode, camera: camera,
-                                       size: size, in: body)
-        picks = ModelerPicking.apply(found, to: base, change)
+        let how = ModelerBoxPick(from: from, to: to)
+        let found = picker.soft == nil
+            ? ModelerPicking.box(rect, how, mode: pickMode, camera: camera, size: size, in: body).map { ModelerSeen($0) }
+            : picker.box(rect, how, mode: pickMode, camera: camera, size: size)
+        let now = ModelerPicking.apply(found, to: base, parts: parts, change)
+        picks = now.picks
+        pickedParts = now.parts
         pickCageBox(rect, ModelerBoxPick(from: from, to: to), camera: camera, size: size, change, solidFound: !found.isEmpty)
     }
 
@@ -1516,7 +1543,11 @@ public struct ModelerSession: Sendable {
     public mutating func setPickMode(_ mode: ModelerPickKind?) {
         pickMode = mode
         hoverPick = nil
-        if let mode { picks = ModelerPicking.convert(picks, to: mode, in: body) }
+        if let mode, picker.soft != nil {
+            take(picker.convert(picker.seen(picks, parts: pickedParts), to: mode), .replace)
+        } else if let mode {
+            picks = ModelerPicking.convert(picks, to: mode, in: body)
+        }
         if let mode, let pick = cagePick, let cage = body.cages?[pick.cage] { cagePick = pick.converted(to: mode, in: cage) }
     }
 
@@ -1545,7 +1576,7 @@ public struct ModelerSession: Sendable {
     public var canDeletePick: Bool {
         guard draft == nil, !cageCommandUnderWay, typed.isEmpty else { return false }
         if skinPick != nil { return skinDeletion != nil }
-        return cagePick != nil ? cageDeletion != nil : body.canDelete(picks)
+        return cagePick != nil ? cageDeletion != nil : body.canDelete(worked)
     }
 
     /// Delete: the step that takes everything picked (`ModelerDelete.swift`);
@@ -1556,7 +1587,7 @@ public struct ModelerSession: Sendable {
         // A cage's parts are numbered afresh once some go, so what is left of
         // the pick would light others in their place.
         deletingCagePick = cagePick != nil
-        return cagePick != nil ? cageDeletion : [.delete(picks)]
+        return cagePick != nil ? cageDeletion : [.delete(worked)]
     }
 
     /// Why Delete takes nothing of the pick, in a toast's few words.
@@ -1626,9 +1657,15 @@ public struct ModelerSession: Sendable {
     /// The guides that are drawn to: none while they are hidden.
     private var snapGuides: [ModelerGuide] { showsGuides ? guides : [] }
 
+    /// Every point the picks are drawn with on a softened body.
+    private var pickedPlaces: [Vec3] {
+        let marks = ModelerPickMarks(picks, parts: pickedParts, in: body, soft: picker.soft)
+        return marks.edges.flatMap { $0 } + marks.outlines.flatMap { $0 } + marks.points
+    }
+
     /// The box round what is picked; nil with nothing picked.
     public func pickedBounds() -> (Vec3, Vec3)? {
-        let points = cagePick.map(cagePoints) ?? skinPick.map(skinBox) ?? ModelerPicking.points(of: picks, in: body)
+        let points = cagePick.map(cagePoints) ?? skinPick.map(skinBox) ?? (picker.soft == nil ? ModelerPicking.points(of: picks, in: body) : pickedPlaces)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points.dropFirst() {
@@ -1865,7 +1902,7 @@ public struct ModelerSession: Sendable {
         pressedAt = point
         dragged = false
         measured = nil
-        if tool == .offset, let source = body.offsetSource(for: picks), case .plane(let plane)? = body.faces[source.face]?.surface {
+        if tool == .offset, let source = body.offsetSource(for: worked), case .plane(let plane)? = body.faces[source.face]?.surface {
             // Picked first (a face, or a loop of edges round a face or a
             // hole): Offset works on that, wherever the click lands.
             offsetHole = source.hole

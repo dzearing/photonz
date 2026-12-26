@@ -114,6 +114,8 @@ extension ModelerBody {
             case .face(let id): out.formUnion(ModelerPicking.vertices(of: id, in: self))
             case .edge(let id): out.formUnion(ModelerPicking.ends(of: id, in: self))
             case .vertex(let id): if vertices[id] != nil { out.insert(id) }
+            // A round goes where the corner it was made at goes.
+            case .roundPoint(let point): if vertices[point.corner] != nil { out.insert(point.corner) }
             }
         }
         return out

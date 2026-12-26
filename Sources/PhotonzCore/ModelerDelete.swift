@@ -55,6 +55,7 @@ extension ModelerBody {
             case .face(let id): return faces[id] != nil
             case .edge(let id): return edges[id] != nil
             case .vertex(let id): return wires.contains { edges[$0].map { $0.start == id || $0.end == id } ?? false }
+            case .roundPoint: return false
             }
         }
     }
@@ -72,6 +73,7 @@ extension ModelerBody {
                 pickedEdges.insert(id)
             case .vertex(let id):
                 for w in wires { if let e = edges[w], e.start == id || e.end == id { pickedEdges.insert(w) } }
+            case .roundPoint: break
             }
         }
         guard !pickedEdges.isEmpty || !going.isEmpty else { throw ModelerError.nothingPicked }

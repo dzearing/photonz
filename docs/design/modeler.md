@@ -735,6 +735,17 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
   pulled up slid back along itself and sheared the box.
 * **A solid picked whole is lit whole**, rounds and corners too
   (`surfaces(ofFaces:)`), and a cylinder's seam is not picked with it.
+* **Everything drawn is picked where it is drawn** (`ModelerSeenPicking.swift`,
+  2026-12-25). A round's lines and surface are picked as the edge they stand for,
+  with which pieces were picked beside it (`pickedParts`, a set, so two loops can
+  share one round); the ends of its lines are points of their own
+  (`ModelerPick.roundPoint`). Double click runs the loop along the curve a round
+  leaves in a face (`seenLoop`, `seenOutline`), and with faces on a round is a
+  face. Box, triple click, 1, 2 and 3 work on the same drawn things.
+* **A loop runs along a round without asking it to change** (`worked`): a round
+  picked only by its end curve, with other things, is lit, counted and measured,
+  but Round, Offset, Move and Delete act on the rest. Picked alone it is that
+  round. New code that acts on the pick reads `worked`, not `picks`.
 * **A tool lights what it would take** (`wouldTake`): with nothing picked, Bevel,
   Move, Rotate and Scale light the edges or face under the pointer before the
   press, on models up to 1,000 faces.

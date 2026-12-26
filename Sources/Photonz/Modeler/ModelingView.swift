@@ -448,7 +448,7 @@ struct ModelerMarkNames: View {
         let session = controller.session
         let camera = controller.camera(of: pane)
         let picked = controller.sculpting.pickedText ?? session.cagePick?.countText ?? session.skinPick?.countText
-            ?? ModelerPickFacts.countText(session.picks)
+            ?? ModelerPickFacts.countText(session.picks, parts: session.pickedParts, in: session.picker, mode: session.pickMode)
         ZStack(alignment: .topLeading) {
             Color.clear
                 .accessibilityHidden(true)

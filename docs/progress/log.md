@@ -2,6 +2,15 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-25: a rounded corner is picked where it is drawn (go loop)
+
+- Double click round a face with a round or bevel on it and the loop runs along the curve and closes, with the curve in the count and length. With faces on, the rounded surface picks and fills. With points on, each end of the curve is a dot that picks (End of round). Checked on one round, two rounds of different sizes with a bevel, and every solid in the combination matrix.
+- `ModelerSeenPicking.swift` holds it: picking works on what is drawn, not on the sharp body underneath. New code that acts on the pick reads `session.worked`, not `picks`.
+- Found on the way and fixed: where a round runs into a step's wall, the step's edge was drawn short of the round (`ModelerSoften.trimmed` could only shorten an edge). `Combo.unpicked` now checks every softened solid in the matrix for loops with a gap and line ends with no point.
+- Gotcha: with only edges on, a click on a round's surface is the edge it stands for ("1 edge"); in the other modes it is a face. `modeler-surfaces-by-hand-walk` caught that.
+- Perf: the 2D composite path is not touched.
+- Open: rounding a loop that passes a bigger round leaves a square corner jutting over it; on `soften-any-edge-in-one-step-bevel-or-round-one-e` with pictures. Audit: `queue/audits/2026-12-25-a-rounded-corner-can-be-picked-like-the-rest-of.json`.
+
 ## 2026-12-24: one Texturing brush lays fifteen textures (go loop)
 
 - Scales, Pebbles, Wrinkles and Grain are no longer brushes: Texturing (E) lays them and Pores, Feathers, Fur, Bark, Coral, Rock, Cracked Mud, Brick, Hammered, Woven Cloth and Knit, picked from a gallery of real marks. The person's own layers and files are in the same gallery; the Texture row left the other brushes. Depth, Texture Size and Variety are on all of them. Old names still work for agents.

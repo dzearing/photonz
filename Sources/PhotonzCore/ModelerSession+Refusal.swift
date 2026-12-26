@@ -23,7 +23,7 @@ extension ModelerSession {
     public var litFace: Int? {
         guard [.pushPull, .offset].contains(tool), draft == nil else { return nil }
         // Offset works on what is picked, wherever the press lands.
-        if tool == .offset, let source = body.offsetSource(for: picks) { return source.face }
+        if tool == .offset, let source = body.offsetSource(for: worked) { return source.face }
         return hover?.plane == nil ? nil : hover?.face
     }
 

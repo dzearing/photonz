@@ -332,6 +332,37 @@ enum Combo {
         return problems(b, before: before, step: step, picking: picking, drawn: &seen)
     }
 
+    /// What a softened model draws and cannot pick: a line's end that is no
+    /// point, or a face whose loop has a gap in it.
+    static func unpicked(_ picker: ModelerPicker) -> [String] {
+        var out: [String] = []
+        for line in picker.seenLines where line.part.isRoundLine {
+            guard let ends = line.ends else { continue }
+            for p in [ends.0, ends.1] where !picker.seenPoints.contains(where: { ($0.at - p).length < ModelerPicker.samePoint }) {
+                out.append("no point to pick at the end of \(line.part)")
+            }
+        }
+        for face in picker.body.faces.keys.sorted() {
+            for loop in picker.seenOutline(of: face) where loop.count > 1 {
+                let runs = loop.compactMap { picker.lineIndex[$0] }.map { picker.seenLines[$0].points }
+                // Each line meets the next, one's end on the other; a ring is
+                // closed on its own.
+                func meet(_ p: [Vec3], _ q: [Vec3]) -> Bool {
+                    [p[0], p[p.count - 1]].contains { end in
+                        zip(q, q.dropFirst()).contains { ModelerBody.distance(from: end, toSegment: $0, $1) < ModelerPicker.samePoint }
+                    }
+                }
+                let open = runs.filter { ($0[0] - $0[$0.count - 1]).length > ModelerPicker.samePoint }
+                let gap = open.count > 1 && open.indices.contains { i in
+                    let a = open[i], b = open[(i + 1) % open.count]
+                    return !meet(a, b) && !meet(b, a)
+                }
+                if gap { out.append("the loop round face \(face) has a gap") }
+            }
+        }
+        return out
+    }
+
     /// `problems`, handing back the model as it was drawn to find them.
     static func problems(_ b: ModelerBody, before: ModelerBody, step: ModelerStep, picking: Bool, drawn: inout ComboSeen?) -> [String] {
         var out = b.check().map { "check: " + $0 }
@@ -407,6 +438,7 @@ enum Combo {
             pieces = solid.map { pieceOf[$0.face] ?? -1 }
             normals = solid.map { ($0.b - $0.a).cross($0.c - $0.a) }
         }
+        if let picker = session?.picker, picker.soft != nil { out += unpicked(picker) }
         var openEdges = 0, tangledEdges = 0
         if Set(pieces).count > 1 {
             var groups: [Int: [(Vec3, Vec3, Vec3)]] = [:]

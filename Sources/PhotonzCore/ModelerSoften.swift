@@ -80,6 +80,9 @@ public struct ModelerSoftening: Hashable, Codable, Sendable {
 
     public static let defaultProfile = 0.5
 
+    /// "round" or "bevel", as a sentence says it.
+    var word: String { shape == .round ? "round" : "bevel" }
+
     /// The round on one part of its edge, from `lo` to `hi` along it, when
     /// the edge is cut in two: its radii there, read off the whole.
     func part(_ lo: Double, _ hi: Double) -> ModelerSoftening {
@@ -1196,8 +1199,11 @@ extension ModelerBody {
                     // different amounts. Up to the nearer cut it is still an
                     // edge: one face on this side, the corner's patch on that.
                     let cuts = fan.corners.filter { $0.edgeIn == id || $0.edgeOut == id }
-                        .map { (at: $0.point, along: ($0.point - pv).dot(dir)) }.filter { $0.along > 0 }
-                    return cuts.min { $0.along < $1.along }?.at ?? pv
+                        .map { (at: $0.point, along: ($0.point - pv).dot(dir)) }.filter { abs($0.along) > tol }
+                    if let nearest = cuts.filter({ $0.along > 0 }).min(by: { $0.along < $1.along }) { return nearest.at }
+                    // Where a round runs into a step's wall, the wall reaches
+                    // down past the corner to the round, its edge with it.
+                    return cuts.max { $0.along < $1.along }?.at ?? pv
                 }
                 s = [trimmed(e.start), trimmed(e.end)]
                 if (s[1] - s[0]).dot(position(e.end) - position(e.start)) <= tol { continue }
@@ -1393,7 +1399,7 @@ public struct ModelerPickMarks: Sendable {
     public var outlines: [[Vec3]] = []
     public var points: [Vec3] = []
 
-    public init(_ picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart] = [:], in body: ModelerBody,
+    public init(_ picks: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>] = [:], in body: ModelerBody,
                 soft: ModelerSoftened?) {
         let pieces = soft?.pieces ?? []
         var drawn: Set<ModelerSoftPart> = []
@@ -1416,17 +1422,18 @@ public struct ModelerPickMarks: Sendable {
         for pick in picks {
             switch pick {
             case .edge(let id):
-                let found: Bool
-                switch parts[pick] {
-                case let part? where part.isRoundLine: found = draw { $0 == part }
-                case .side?, .end?: found = false
-                case .round(let e)?: found = roundOutline(e)
-                case .corner(let v)?:
-                    found = draw { part in
-                        if case .end(_, v) = part { return true }
-                        return false
+                var found = false
+                for piece in parts[pick] ?? [] {
+                    switch piece {
+                    case .side, .end: found = draw { $0 == piece } || found
+                    case .round(let e): found = roundOutline(e) || found
+                    case .corner(let v):
+                        found = draw { part in
+                            if case .end(_, v) = part { return true }
+                            return false
+                        } || found
+                    case .edge: break
                     }
-                case .edge?, nil: found = false
                 }
                 // Picked some other way, or the piece it was picked by is
                 // gone (the round made sharp): the edge as it is drawn now.
@@ -1439,6 +1446,7 @@ public struct ModelerPickMarks: Sendable {
                     outlines.append(o)
                 }
             case .vertex(let id): if let v = body.vertices[id] { points.append(v.position) }
+            case .roundPoint(let point): if let p = soft?.place(of: point, in: body) { points.append(p) }
             }
         }
     }

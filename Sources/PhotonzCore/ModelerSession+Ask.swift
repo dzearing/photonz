@@ -264,7 +264,7 @@ extension ModelerSession {
 
     /// The picked edges softened as `softening`, or made sharp again.
     public func softenSteps(_ softening: ModelerSoftening?) -> [ModelerStep]? {
-        let edges = bevelEdges(from: picks)
+        let edges = bevelEdges(from: worked)
         return edges.isEmpty ? nil : [.soften(.ids(edges), softening)]
     }
 

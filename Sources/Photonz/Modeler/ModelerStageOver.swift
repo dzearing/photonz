@@ -195,7 +195,7 @@ extension ModelerController {
         let hidden: (Vec3) -> Bool = {
             through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye) || skinPicker.isHidden($0, from: eye)
         }
-        let corners = pointMode ? visibleCorners(pane: pane, size: size).compactMap { session.body.vertices[$0.id]?.position } : []
+        let corners = pointMode ? visibleCorners(pane: pane, size: size).compactMap { session.picker.place(of: $0.pick) } : []
         let marks = session.marks(in: ModelerMarkView(
             corners: corners, box: pickBox.flatMap { $0.pane == pane ? ($0.from, $0.to) : nil }, hidden: hidden,
             pieces: { self.pieces(of: $0, pane: pane, hidden: hidden) }))

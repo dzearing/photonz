@@ -65,6 +65,8 @@ public enum ModelerPickFacts {
         public var start: Vec3
         public var end: Vec3
         public var isStraight: Bool
+        /// A round's surface, picked as a face is.
+        public var isSurface = false
     }
 
     public struct ModelFacts: Hashable, Sendable {
@@ -94,6 +96,8 @@ public enum ModelerPickFacts {
     public struct VertexFacts: Hashable, Sendable {
         public var id: Int
         public var position: Vec3
+        /// "End of round" for the end of a round's lines.
+        public var name: String?
     }
 
     /// More than one thing picked: how many of each, and the edges' length
@@ -103,6 +107,9 @@ public enum ModelerPickFacts {
         public var edges: Int
         public var faces: Int
         public var length: Double
+        /// How many of the faces are rounds, bevels and the patches where
+        /// they meet.
+        public var rounds = 0
     }
 
     public enum Facts: Hashable, Sendable {
@@ -192,6 +199,10 @@ public enum ModelerPickFacts {
             if let facts = edgeFacts(id, in: body, soft: soft) { return .edge(facts) }
         case .vertex(let id)?:
             if let v = body.vertices[id] { return .vertex(VertexFacts(id: id, position: v.position)) }
+        case .roundPoint(let point)?:
+            if let softening = body.softening(of: point.edge), let p = body.seenSoft(soft)?.place(of: point, in: body) {
+                return .vertex(VertexFacts(id: point.corner, position: p, name: "End of \(softening.word)"))
+            }
         case nil:
             break
         }
@@ -218,11 +229,34 @@ public enum ModelerPickFacts {
             .compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// "4 edges" for a picks list; "nothing" for none.
-    public static func countText(_ picks: [ModelerPick]) -> String {
-        let c = ModelerPickCount(picks)
-        let text = countText(SeveralFacts(vertices: c.vertices, edges: c.edges, faces: c.faces, length: 0))
+    /// "4 edges" for what is picked on the body drawn; "nothing" for none.
+    public static func countText(_ picks: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>], in picker: ModelerPicker,
+                                 mode: ModelerPickKind? = nil) -> String {
+        let text = countText(several(picker.seen(picks, parts: parts), in: picker, mode: mode))
         return text.isEmpty ? "nothing" : text
+    }
+
+    /// Several things picked, counted as they are drawn: a round's surface is
+    /// a face, each of its lines an edge, a patch where rounds meet one face.
+    /// With only edges to pick, a round clicked on its surface is the edge it
+    /// stands for.
+    static func several(_ seen: [ModelerSeen], in picker: ModelerPicker, mode: ModelerPickKind? = nil) -> SeveralFacts {
+        var out = SeveralFacts(vertices: 0, edges: 0, faces: 0, length: 0), patches: Set<Int> = []
+        for one in seen {
+            switch (one.pick, one.part) {
+            case (.face, _): out.faces += 1
+            case (.edge, .round?) where mode != .edge: out.rounds += 1
+            case (.edge, .corner(let v)?) where mode != .edge: patches.insert(v)
+            case (.edge(let id), let part):
+                out.edges += 1
+                out.length += part.flatMap { picker.lineIndex[$0] }.map { picker.seenLines[$0].length }
+                    ?? edgeFacts(id, in: picker.body, soft: picker.soft)?.length ?? 0
+            case (.vertex, _), (.roundPoint, _): out.vertices += 1
+            }
+        }
+        out.rounds += patches.count
+        out.faces += out.rounds
+        return out
     }
 
     /// A point as the panel reads it, in the axes' order: "0, 4, 2.6 m".
@@ -279,6 +313,10 @@ public enum ModelerPickFacts {
             if new.vertices[id] != nil { return pick }
             guard let p = old.vertices[id]?.position else { return nil }
             return new.vertices.keys.sorted().first { (new.vertices[$0]?.position ?? .zero) == p }.map { .vertex($0) }
+        case .roundPoint(let point):
+            // Its place on the new body is looked for once that is drawn
+            // (`ModelerSession.settlePicks`).
+            return new.vertices[point.corner] != nil ? pick : nil
         case .face(let id):
             if new.faces[id] != nil { return pick }
             guard case .plane(let p)? = old.faces[id]?.surface else { return nil }
@@ -424,12 +462,21 @@ extension ModelerPickFacts {
     /// by a line of its round reads as that line (its own ends and length),
     /// by the round's strip as the round, never as the sharp corner the
     /// round replaced. Anything else reads as `facts(of:in:)` says.
-    public static func facts(of picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart],
-                             in picker: ModelerPicker) -> Facts {
+    public static func facts(of picks: [ModelerPick], parts: [ModelerPick: Set<ModelerSoftPart>],
+                             in picker: ModelerPicker, mode: ModelerPickKind? = nil) -> Facts {
         let body = picker.body
-        guard picks.count == 1, let pick = picks.first, case .edge(let id) = pick, let part = parts[pick],
+        guard let soft = picker.soft else { return facts(of: picks, in: body) }
+        guard !picks.isEmpty else {
+            // The model's faces as they are picked, its rounds among them.
+            guard case .model(var model) = facts(of: nil, in: body) else { return facts(of: nil, in: body) }
+            model.faces += soft.surfacesSeen.count
+            return .model(model)
+        }
+        let seen = picker.seen(picks, parts: parts)
+        guard seen.count == 1, let one = seen.first else { return .several(several(seen, in: picker, mode: mode)) }
+        guard case .edge(let id) = one.pick, let part = one.part,
               let softening = body.softening(of: id) else { return facts(of: picks, in: body, soft: picker.soft) }
-        let word = softening.shape == .round ? "round" : "bevel"
+        let word = softening.word
         let lines = picker.seenLines
         switch part {
         case .side(_, let face):
@@ -445,7 +492,7 @@ extension ModelerPickFacts {
             let middles = lines.filter { if case .end(id, _) = $0.part { return true } else { return false } }.map(\.middle)
             guard middles.count == 2 else { break }
             return .edge(EdgeFacts(id: id, name: softening.shape.title, length: (middles[1] - middles[0]).length,
-                                   start: middles[0], end: middles[1], isStraight: false))
+                                   start: middles[0], end: middles[1], isStraight: false, isSurface: mode != .edge))
         case .edge:
             break
         }

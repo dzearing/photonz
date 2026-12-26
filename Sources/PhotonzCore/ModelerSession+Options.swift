@@ -239,13 +239,13 @@ extension ModelerSession {
     private mutating func startOnPick() {
         switch tool {
         case .offset:
-            guard let source = body.offsetSource(for: picks), case .plane(let plane)? = body.faces[source.face]?.surface,
+            guard let source = body.offsetSource(for: worked), case .plane(let plane)? = body.faces[source.face]?.surface,
                   let run = body.outline(of: source.face), let first = run.first else { return }
             offsetHole = source.hole
             let middle = run.dropFirst().reduce(first, +) * (1 / Double(run.count))
             draft = .offset(face: source.face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: plane.project(middle))
         case .bevel:
-            let edges = bevelEdges(from: picks)
+            let edges = bevelEdges(from: worked)
             guard let lead = edges.first, let edge = body.edges[lead] else { return }
             startBevel(edges, lead: lead, at: (body.position(edge.start) + body.position(edge.end)) * 0.5)
         default: return
@@ -279,7 +279,7 @@ extension ModelerSession {
             switch pick {
             case .face(let f): faces.append(f)
             case .edge(let e): edges.append(e)
-            case .vertex(let v): if let p = body.vertices[v]?.position { grips.append(p) }
+            case .vertex, .roundPoint: if let p = picker.place(of: pick) { grips.append(p) }
             }
         }
         switch draft {

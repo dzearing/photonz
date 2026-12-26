@@ -238,7 +238,7 @@ extension ModelerController {
             say("Leave the part to group it")
             return false
         }
-        guard !session.picks.isEmpty, let made = editor.makePart(layerID, from: session.picks) else {
+        guard !session.picks.isEmpty, let made = editor.makePart(layerID, from: session.worked) else {
             say("Pick something to group")
             return false
         }

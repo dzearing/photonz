@@ -65,7 +65,7 @@ extension ModelerSession {
             switch pick {
             case .edge(let e): if body.softenProblem(e) == nil, !out.contains(e) { out.append(e) }
             case .face(let f): for e in body.softenableEdges(ofFace: f) where !out.contains(e) { out.append(e) }
-            case .vertex: break
+            case .vertex, .roundPoint: break
             }
         }
         return out
@@ -90,7 +90,7 @@ extension ModelerSession {
     /// Bevel's press: grabs the picked edges, or what is under the pointer,
     /// and starts a bevel there.
     mutating func pressBevel(_ ray: ModelerRay) {
-        var edges = bevelEdges(from: picks)
+        var edges = bevelEdges(from: worked)
         var near: Vec3?
         if edges.isEmpty {
             guard let under = bevelEdges(under: ray) else { return }
@@ -186,7 +186,7 @@ extension ModelerSession {
     /// pointer (or picked).
     func repeatBevel(_ ray: ModelerRay) -> [ModelerStep]? {
         guard let lastBevel else { return nil }
-        var edges = bevelEdges(from: picks)
+        var edges = bevelEdges(from: worked)
         if edges.isEmpty { edges = bevelEdges(under: ray)?.edges ?? [] }
         guard !edges.isEmpty else { return nil }
         return [.soften(.ids(edges), lastBevel)]

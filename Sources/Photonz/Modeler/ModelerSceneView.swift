@@ -271,8 +271,7 @@ final class ModelerStage {
         case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
         default: nil
         }
-        let picked = Set(session.picks.compactMap { pick -> Int? in if case .face(let face) = pick { face } else { nil } })
-        let lit = (pulling ?? hover).map { [$0] } ?? picked
+        let lit = (pulling ?? hover).map { shown.surfaces(ofFaces: [$0]) } ?? session.litSurfaces
         let dark = isDark
         let scale = liveViews.first?.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         let drawings = view.drawings
@@ -331,7 +330,7 @@ final class ModelerStage {
             }
             let paneLook = drawings.looks[slot]
             let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
-                                            colourHex: controller.colorHex, lit: shown.surfaces(ofFaces: lit),
+                                            colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
             let round = controller.drawnSurroundings

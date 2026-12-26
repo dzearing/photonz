@@ -77,7 +77,7 @@ struct ModelerSoftPickingTests {
         var s = Self.session(body)
         s.pick(Self.ray(Vec3(0.5, 3, 2.5), to: Vec3(0.5, 1, 0.2)))
         #expect(s.picks == [.edge(edge)])
-        #expect(s.pickedParts[.edge(edge)] == .side(edge: edge, face: top))
+        #expect(s.pickedParts[.edge(edge)] == [.side(edge: edge, face: top)])
         let marks = s.pickMarks()
         #expect(marks.edges.count == 1)
         #expect(Self.same(marks.edges.first ?? [], Vec3(0, 1, 0.2), Vec3(1, 1, 0.2)))
@@ -100,7 +100,7 @@ struct ModelerSoftPickingTests {
         var s = Self.session(body)
         s.pick(Self.ray(Vec3(0.5, 0.5, -3), to: Vec3(0.5, 0.8, 0)))
         #expect(s.picks == [.edge(edge)])
-        #expect(s.pickedParts[.edge(edge)] == .side(edge: edge, face: front))
+        #expect(s.pickedParts[.edge(edge)] == [.side(edge: edge, face: front)])
         #expect(Self.same(s.pickMarks().edges.first ?? [], Vec3(0, 0.8, 0), Vec3(1, 0.8, 0)))
     }
 
@@ -114,7 +114,7 @@ struct ModelerSoftPickingTests {
         let side: Double = v.x < 0.5 ? -3 : 4
         s.pick(Self.ray(Vec3(side, mid.y + 0.2, mid.z - 0.2), to: mid))
         #expect(s.picks == [.edge(edge)])
-        #expect(s.pickedParts[.edge(edge)] == .end(edge: edge, vertex: start))
+        #expect(s.pickedParts[.edge(edge)] == [.end(edge: edge, vertex: start)])
         let run = try #require(s.pickMarks().edges.first)
         #expect(run.count > 2, "the end is a curve")
         #expect(run.allSatisfy { abs($0.x - v.x) < 1e-9 })
@@ -127,7 +127,7 @@ struct ModelerSoftPickingTests {
         let middle = Vec3(0.5, 0.8 + 0.2 / 2.0.squareRoot(), 0.2 - 0.2 / 2.0.squareRoot())
         s.pick(Self.ray(Vec3(0.5, 3, -2), to: middle))
         #expect(s.picks == [.edge(edge)])
-        #expect(s.pickedParts[.edge(edge)] == .round(edge: edge))
+        #expect(s.pickedParts[.edge(edge)] == [.round(edge: edge)])
         let marks = s.pickMarks()
         #expect(marks.edges.count == 4, "two sides and two ends")
         for run in marks.edges { #expect(!run.allSatisfy(Self.onGhost)) }
@@ -135,14 +135,14 @@ struct ModelerSoftPickingTests {
             Issue.record("not an edge's facts")
             return
         }
-        #expect(facts.name == "Round")
+        #expect(facts.name == "Round" && facts.isSurface)
 
         // Straight through the old corner: it is air, the round behind it is
         // what is there.
         var t = Self.session(body)
         t.pick(Self.ray(Vec3(0.5, 3, -3), to: Vec3(0.5, 1, 0)))
         #expect(t.picks == [.edge(edge)])
-        #expect(t.pickedParts[.edge(edge)] == .round(edge: edge))
+        #expect(t.pickedParts[.edge(edge)] == [.round(edge: edge)])
     }
 
     @Test("A sharp edge beside the round is lit only as far as it is drawn")
@@ -179,7 +179,7 @@ struct ModelerSoftPickingTests {
         try bigger.soften([edge], ModelerSoftening(.round, size: 0.3))
         s.replaceBody(bigger)
         #expect(s.picks == [.edge(edge)])
-        #expect(s.pickedParts[.edge(edge)] == .side(edge: edge, face: top))
+        #expect(s.pickedParts[.edge(edge)] == [.side(edge: edge, face: top)])
         #expect(Self.same(s.pickMarks().edges.first ?? [], Vec3(0, 1, 0.3), Vec3(1, 1, 0.3)))
         var sharp = bigger
         sharp.unsoften([edge])
@@ -197,9 +197,9 @@ struct ModelerSoftPickingTests {
         s.setPickMode(.vertex)
         s.pick(Self.ray(Vec3(-2, 3, -2), to: Vec3(0, 1, 0)))
         #expect(!s.picks.contains(.vertex(e.start)) && !s.picks.contains(.vertex(e.end)))
-        let shown = s.picker.visibleVertices(camera: .framing(Vec3(0, 0, 0), Vec3(1, 1, 1)), in: CGSize(width: 800, height: 600),
-                                             throughFaces: true).map(\.id)
-        #expect(!shown.contains(e.start) && !shown.contains(e.end))
+        let shown = s.picker.visiblePoints(camera: .framing(Vec3(0, 0, 0), Vec3(1, 1, 1)), in: CGSize(width: 800, height: 600),
+                                           throughFaces: true).map(\.pick)
+        #expect(!shown.contains(.vertex(e.start)) && !shown.contains(.vertex(e.end)))
     }
 
     // MARK: Snapping
@@ -278,7 +278,7 @@ struct ModelerSoftPickingTests {
         let top = try Self.face(body, normal: Vec3(0, 1, 0))
         var s = Self.session(body)
         s.pick(Self.ray(Vec3(0.5, 3, 2.5), to: Vec3(0.5, 1, 0.2)))
-        #expect(s.pickedParts[.edge(edge)] == .side(edge: edge, face: top))
+        #expect(s.pickedParts[.edge(edge)] == [.side(edge: edge, face: top)])
         let mid = s.picker.infer(Vec3(0.51, 1, 0.21), on: Self.top, reach: 0.03, grid: 0)
         #expect(mid.kind == .midpoint && (mid.point - Vec3(0.5, 1, 0.2)).length < 1e-9)
         guard case .edge(let facts) = s.pickFacts else { Issue.record("no facts"); return }
@@ -297,7 +297,7 @@ struct ModelerSoftPickingTests {
         let ball = Vec3(0.8, 0.8, 0.2) + Vec3(1, 1, -1).normalized * 0.2
         s.pick(Self.ray(ball + Vec3(1, 1, -1).normalized * 3, to: ball))
         #expect(Set(s.picks) == [.edge(a), .edge(b), .edge(c)])
-        #expect(s.pickedParts.values.allSatisfy { $0 == .corner(vertex: corner) })
+        #expect(s.pickedParts.values.allSatisfy { $0 == [.corner(vertex: corner)] })
         let marks = s.pickMarks()
         #expect(marks.edges.count == 3, "the three curves round the patch")
         for run in marks.edges { #expect(run.allSatisfy { ($0 - Vec3(1, 1, 0)).length > 0.05 }) }

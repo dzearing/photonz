@@ -84,7 +84,7 @@ extension ModelerSession {
     mutating func pressToMove(_ ray: ModelerRay, hit: ModelerSurfaceHit) -> Bool {
         guard [.move, .rotate, .scale].contains(tool) else { return false }
         lastCopy = nil
-        moving = picks.isEmpty ? under(ray).map { [$0] } ?? [] : picks
+        moving = picks.isEmpty ? under(ray).map { [$0] } ?? [] : worked
         guard !moving.isEmpty else { return true }
         let plane = hit.plane ?? ModelerPlane(origin: hit.point, normal: Vec3(0, 1, 0), u: Vec3(1, 0, 0))
         let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)

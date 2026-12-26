@@ -157,7 +157,7 @@ extension ModelerPickFacts {
         let asked: [Dimension] = switch pick {
         case .face?: [.width, .height]
         case .edge?: [.length]
-        case .vertex?: []
+        case .vertex?, .roundPoint?: []
         case nil: [.width, .depth, .height]
         }
         return Set(asked.filter { size in
@@ -268,6 +268,20 @@ extension ModelerPickFacts {
         let steps = [ModelerStep.transform([.vertex(id)], motion)]
         var trial = body
         return (try? trial.run(steps)) != nil ? steps : nil
+    }
+
+    /// The same for any picked point. The end of a round goes with the corner
+    /// the round was made at, and only a step that leaves it reading the
+    /// number typed is handed back.
+    public static func pointSteps(_ value: ModelerBoxValue, to metres: Double, of pick: ModelerPick, in body: ModelerBody) -> [ModelerStep]? {
+        if case .vertex(let id) = pick { return pointSteps(value, to: metres, of: id, in: body) }
+        guard let p = ModelerPicker(body).place(of: pick),
+              let motion = value.isSize ? nil : value.motion(to: metres, box: (p, p), bodies: []) else { return nil }
+        let steps = [ModelerStep.transform([pick], motion)]
+        var trial = body
+        guard (try? trial.run(steps)) != nil, let now = ModelerPicker(trial).place(of: pick),
+              abs(value.read((now, now)) - metres) < 1e-6 else { return nil }
+        return steps
     }
 }
 

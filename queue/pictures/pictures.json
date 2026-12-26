@@ -478,5 +478,35 @@
     "task": "every-modelling-tool-is-used-by-hand-start-to-fi",
     "made": "2026-12-26T02:53:34.146Z",
     "added": "2026-12-26T02:53:34.620Z"
+  },
+  {
+    "file": "2026-12-26-picking-round-a-step-with-a-rounded-edge-before.jpg",
+    "of": "Picking round a step with a rounded edge",
+    "version": "Before",
+    "says": "The line along the step stops short of the round, so the loop round the top has a gap",
+    "kind": "before",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T06:46:46.818Z",
+    "added": "2026-12-26T06:46:47.076Z"
+  },
+  {
+    "file": "2026-12-26-picking-round-a-step-with-a-rounded-edge-now.jpg",
+    "of": "Picking round a step with a rounded edge",
+    "version": "Now",
+    "says": "The line is drawn right up to the round, and the loop closes",
+    "kind": "now",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T06:46:46.914Z",
+    "added": "2026-12-26T06:46:47.150Z"
+  },
+  {
+    "file": "2026-12-26-double-click-round-a-rounded-corner-now.jpg",
+    "of": "Double click round a rounded corner",
+    "version": "Now",
+    "says": "The loop runs along the curve: 5 edges, 6.834 m",
+    "kind": "now",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T06:46:46.142Z",
+    "added": "2026-12-26T06:46:47.228Z"
   }
 ]

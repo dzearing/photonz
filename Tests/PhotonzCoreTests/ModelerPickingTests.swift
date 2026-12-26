@@ -266,8 +266,8 @@ struct ModelerPickingTests {
         let camera = ModelerCamera.framing(lo, hi)
         let picker = ModelerPicker(body)
         let size = CGSize(width: 800, height: 600)
-        #expect(picker.visibleVertices(camera: camera, in: size, throughFaces: false).count == 7)
-        #expect(picker.visibleVertices(camera: camera, in: size, throughFaces: true).count == 8)
+        #expect(picker.visiblePoints(camera: camera, in: size, throughFaces: false).count == 7)
+        #expect(picker.visiblePoints(camera: camera, in: size, throughFaces: true).count == 8)
     }
 
     // MARK: Panel

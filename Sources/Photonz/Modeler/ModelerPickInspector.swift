@@ -83,7 +83,7 @@ struct ModelerPickInspector: View {
         case .smooth: "Smooth body"
         case .skin(let skin): skin.title
         case .pick(.face): "Face"
-        case .pick(.edge): "Edge"
+        case .pick(.edge(let e)): e.isSurface ? "Face" : "Edge"
         case .pick(.vertex): "Point"
         case .pick(.several): "Picked"
         case .pick(.model): modeler.openPart == nil ? "Model" : "Part"
@@ -107,7 +107,7 @@ struct ModelerPickInspector: View {
         case .skin(let skin): return skin.note
         case .pick(.face(let f)): return f.name
         case .pick(.edge(let e)): return e.name
-        case .pick(.vertex): return nil
+        case .pick(.vertex(let v)): return v.name
         case .pick(.several(let s)): return ModelerPickFacts.countText(s)
         case .pick(.model(let m)):
             if let whole = modeler.wholeFacts { return whole.parts == 1 ? "1 part" : "\(whole.parts) parts" }
@@ -253,10 +253,10 @@ struct ModelerPickInspector: View {
                 if s.edges > 0 {
                     readOnly("Edges", "\(s.edges)")
                     readOnly("Length", units.words(s.length))
-                    softRows(modeler)
                 }
+                if s.edges > 0 || s.rounds > 0 { softRows(modeler) }
                 if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
-                if s.faces == 0, !modeler.pickedSoftenable.isEmpty {
+                if s.faces == s.rounds, !modeler.pickedSoftenable.isEmpty {
                     actions([modeler.pickedSoftening == nil ? .round : .makeSharp], modeler)
                 }
             case .pick(.model(let m)):
