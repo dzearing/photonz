@@ -458,5 +458,25 @@
     "task": "main-s-ci-goes-green-again-a-glass-test-that-fai",
     "made": "2026-12-25T16:19:17.945Z",
     "added": "2026-12-25T16:19:17.997Z"
+  },
+  {
+    "file": "2026-12-26-modelling-tools-saying-why-before.jpg",
+    "of": "Modelling tools saying why",
+    "version": "Before",
+    "says": "A tool that could not do what was asked counted on, or drew it as if it would land, and gave no reason",
+    "kind": "before",
+    "task": "every-modelling-tool-is-used-by-hand-start-to-fi",
+    "made": "2026-12-26T02:02:57.453Z",
+    "added": "2026-12-26T02:02:57.545Z"
+  },
+  {
+    "file": "2026-12-26-modelling-tools-saying-why-now.jpg",
+    "of": "Modelling tools saying why",
+    "version": "Now",
+    "says": "The same four moments: the reason shows while you drag, and nothing is drawn as if it would land when it won't",
+    "kind": "now",
+    "task": "every-modelling-tool-is-used-by-hand-start-to-fi",
+    "made": "2026-12-26T02:53:34.146Z",
+    "added": "2026-12-26T02:53:34.620Z"
   }
 ]

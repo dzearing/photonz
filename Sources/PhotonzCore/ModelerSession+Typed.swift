@@ -20,6 +20,7 @@ struct ModelerPointed: Sendable {
     var preview: ModelerBody?
     var inference: ModelerInference?
     var offsetCorner: ModelerOffsetCorner?
+    var refusal: String?
     /// The pointer has moved since.
     var moved = false
 
@@ -29,6 +30,7 @@ struct ModelerPointed: Sendable {
         preview = s.preview
         inference = s.inference
         offsetCorner = s.offsetCorner
+        refusal = s.refusal
     }
 }
 
@@ -67,6 +69,7 @@ extension ModelerSession {
         preview = done.preview
         inference = done.inference
         refusedSteps = done.refusedSteps
+        refusal = done.refusal
         typedMost = done.typedMost
         typedReads = done.typedReads
         owesTyped = false
@@ -101,6 +104,7 @@ extension ModelerSession {
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
+        if typesForRefusedPress(ch) { return true }
         guard draft != nil || cageCommandUnderWay || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
               Self.sizeCharacters.contains(lower) || (lower == "s" && isBevelling) else { return false }
         // The pen takes no sizes: its points are placed by hand.
@@ -140,6 +144,7 @@ extension ModelerSession {
         inference = was.inference
         offsetCorner = was.offsetCorner
         refusedSteps = nil
+        refusal = was.refusal
         typedMost = nil
     }
 
@@ -203,6 +208,7 @@ extension ModelerSession {
             drawOffset(face: face, plane: plane, by: d, round: round, to: to)
         case .bevel(var d):
             d.largest = largestBevel(d)
+            d.reachItsSize()
             draft = .bevel(d)
         default: break
         }
@@ -234,6 +240,7 @@ extension ModelerSession {
         if owesTyped { return }
         preview = nil
         refusedSteps = nil
+        refusal = nil
         typedMost = nil
         guard let steps else { return }
         var trial = body
@@ -242,6 +249,7 @@ extension ModelerSession {
             return
         }
         refusedSteps = steps
+        refusal = refusalWords(steps)
         // No copy to show where none can be made.
         if case .offset(let face, let plane, let d, let round, _, let to)? = draft {
             draft = .offset(face: face, plane: plane, distance: d, round: round, outline: [], to: to)

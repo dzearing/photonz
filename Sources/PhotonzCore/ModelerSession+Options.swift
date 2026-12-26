@@ -123,6 +123,7 @@ extension ModelerSession {
                                    soft: picker.soft)
         offsetCorner = copy?.corner
         draft = .offset(face: face, plane: plane, distance: d, round: round, outline: copy?.outline ?? [], to: to)
+        noteOffsetRefusal(face, by: d, round: round)
     }
 
     // MARK: Bevel

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.472Z",
-  "updated": "2026-12-25T14:20:44.727Z",
+  "updated": "2026-12-26T03:13:41.567Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
@@ -51,6 +51,40 @@
     {
       "t": "2026-12-25T14:20:44.726Z",
       "note": "seq 80 -> 60"
+    },
+    {
+      "t": "2026-12-26T01:09:37.867Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T02:36:42.968Z",
+      "note": "Left, below the bar for a task: a face lit under Push Pull stays lit after the view turns under a still pointer, until the pointer moves (a press takes the right face); after an Offset lands the outer ring stays picked rather than the new inner face."
+    },
+    {
+      "t": "2026-12-26T02:59:27.366Z",
+      "note": "The check-set walk modeler-follow-path-blend-walk caught a fault of this task's own: letting go of the mouse cleared the message its press had put up (Blended 2 shapes). Fixed with act(letsGo:). modeler-surfaces-by-hand-walk still stops at its glue film (step 99, picks never seen), which is the open task the-check-that-a-picked-edge-stays-on-the-model."
+    },
+    {
+      "t": "2026-12-26T03:13:41.234Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T03:13:41.318Z",
+      "note": "Chose showing the reason while the pointer is still moving over only after Return, because a tool that counts on over a still model reads as broken."
+    },
+    {
+      "t": "2026-12-26T03:13:41.400Z",
+      "note": "Chose Move along an axis whenever the pointer runs along it over an arrow key first, because pulling a top up is what people try; it slides on the face otherwise."
+    },
+    {
+      "t": "2026-12-26T03:13:41.484Z",
+      "note": "Chose lighting nothing under the Eraser on a solid's own edge over lighting it and refusing, because red means it will go."
+    },
+    {
+      "t": "2026-12-26T03:13:41.566Z",
+      "note": "Left, below the bar for a task: a black tick a few pixels long beside the edge line where two different rounds meet; hidden back edges draw bright where they pass outside the old shape while scaling. Digest's note of 2026-12-24 on the 18 unnamed pictures belongs to the-modelling-tool-bar-holds-every-tool-in-a-few."
     }
-  ]
+  ],
+  "started": "2026-12-26T01:09:37.866Z",
+  "walks": []
 }

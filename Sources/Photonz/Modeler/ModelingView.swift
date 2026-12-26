@@ -63,7 +63,7 @@ struct ModelingView: View {
         .overlay(alignment: .topLeading) { ModelerToolOptions(controller: controller) }
         .overlay(alignment: .bottom) {
             VStack(spacing: 10) {
-                if let notice = controller.notice {
+                if let notice = controller.words {
                     Text(notice)
                         .font(.system(size: 12, weight: .medium))
                         .padding(.horizontal, 12)
@@ -77,7 +77,7 @@ struct ModelingView: View {
                 toolBar
             }
             .padding(.bottom, Self.barFoot)
-            .animation(.easeOut(duration: 0.18), value: controller.notice)
+            .animation(.easeOut(duration: 0.18), value: controller.words)
         }
         // An undo or redo from the menu changes the document under the view.
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }

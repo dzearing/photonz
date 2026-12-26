@@ -70,8 +70,8 @@ extension ModelerSession {
             out += ModelerMark.preview([Vec3(k, 0, 0), Vec3(0, k, 0), Vec3(0, 0, k)].map { [p - $0, p + $0] })
         case nil: break
         }
-        // Grey for a size typed that the tool will refuse.
-        let ink: ModelerMark.Ink = typedIsRefused ? .grey : .white
+        // Grey for what the tool will refuse.
+        let ink: ModelerMark.Ink = typedIsRefused || (draft != nil && refusal != nil) ? .grey : .white
         // The protractor (and Rotate's): its dial of 15 degree ticks round
         // the centre, and the wedge from the base to where it has swung.
         if let (plane, centre, base, to) = draft?.dial {

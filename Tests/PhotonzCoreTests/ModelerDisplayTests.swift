@@ -102,11 +102,13 @@ struct ModelerDisplayTests {
 
     @Test("In X-ray the eraser finds an edge behind a face; shaded, the face hides it")
     func xrayPicksHiddenEdge() throws {
-        let body = try Self.block()
-        // From in front of the block, through its front face, straight at
-        // the back right upright edge (x 1, z -1).
+        var body = try Self.block()
+        // A line drawn up the back, looked at from in front of the block
+        // through its front face.
+        let back = try #require(ModelerTransformTests.face(body, facing: Vec3(0, 0, -1), through: Vec3(0, 0.5, -1)))
+        try body.run([.line(.id(back), points: [Vec3(0.8, 0, -1), Vec3(0.8, 1, -1)])])
         let eye = Vec3(0.5, 0.5, 5)
-        let ray = ModelerRay(origin: eye, direction: Vec3(1, 0.5, -1) - eye)
+        let ray = ModelerRay(origin: eye, direction: Vec3(0.8, 0.5, -1) - eye)
         var session = ModelerSession(body: body)
         session.setTool(.eraser)
         session.move(ray, at: CGPoint(x: 10, y: 10))
@@ -116,7 +118,7 @@ struct ModelerDisplayTests {
         session.move(ray, at: CGPoint(x: 10, y: 10))
         let edge = try #require(session.hoverEdge)
         let points = session.body.points(ofEdge: edge)
-        #expect(points.allSatisfy { abs($0.x - 1) < 1e-9 && abs($0.z + 1) < 1e-9 })
+        #expect(points.allSatisfy { abs($0.x - 0.8) < 1e-9 && abs($0.z + 1) < 1e-9 })
         // ...and the press erases that one.
         let made = session.press(ray, at: CGPoint(x: 10, y: 10))
         #expect(made?.count == 1)

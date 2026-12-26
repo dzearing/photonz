@@ -1192,12 +1192,12 @@ extension ModelerBody {
                     let pv = position(v)
                     guard let fan = fans[v] else { return pv }
                     let dir = away(id, from: v)
-                    var best = pv, far = 0.0
-                    for c in fan.corners where c.edgeIn == id || c.edgeOut == id {
-                        let along = (c.point - pv).dot(dir)
-                        if along > far { far = along; best = c.point }
-                    }
-                    return best
+                    // Two rounds of different size cut its two faces back by
+                    // different amounts. Up to the nearer cut it is still an
+                    // edge: one face on this side, the corner's patch on that.
+                    let cuts = fan.corners.filter { $0.edgeIn == id || $0.edgeOut == id }
+                        .map { (at: $0.point, along: ($0.point - pv).dot(dir)) }.filter { $0.along > 0 }
+                    return cuts.min { $0.along < $1.along }?.at ?? pv
                 }
                 s = [trimmed(e.start), trimmed(e.end)]
                 if (s[1] - s[0]).dot(position(e.end) - position(e.start)) <= tol { continue }

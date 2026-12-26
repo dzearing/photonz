@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-25T14:20:49.661Z",
+  "updated": "2026-12-26T02:36:42.879Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -100,6 +100,10 @@
     {
       "t": "2026-12-25T14:20:49.660Z",
       "note": "seq 830 -> 680"
+    },
+    {
+      "t": "2026-12-26T02:36:42.878Z",
+      "note": "Looked at by hand 2026-12-25 for the digest: the tools are pictures with a name and key only in the tooltip, which is what this task settles. The Brushes and Textures choosers cover the lower half of the model while open; they close on a pick, so left as they are unless the grouped bar gives them a better place."
     }
   ]
 }

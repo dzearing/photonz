@@ -1069,6 +1069,15 @@ public struct ModelerSession: Sendable {
     var typedStamp = 0
     var typedMost: Double?
     var refusedSteps: [ModelerStep]?
+    /// Why what is in hand would not land where it is now, or why the last
+    /// press started nothing; nil when there is nothing to say
+    /// (`ModelerSession+Refusal.swift`).
+    public internal(set) var refusal: String?
+    /// A push or a pull dragged past where it can go, drawn where it stops.
+    var pullIsHeld = false
+    /// The press that started nothing: the face it was on, and whether a
+    /// size is being typed for it all the same.
+    var refusedPress: ModelerRefusedPress?
     /// Where the pointer was last followed to.
     var followed: ModelerRay?
     public internal(set) var hover: ModelerSurfaceHit?
@@ -1211,6 +1220,11 @@ public struct ModelerSession: Sendable {
     public private(set) var hoverPick: ModelerPick?
     /// The piece of a softened body `hoverPick` is under the pointer by.
     public private(set) var hoverPart: ModelerSoftPart?
+    /// With nothing picked, what a press of Bevel, Move, Rotate or Scale
+    /// would take, lit on the pointer's way (`ModelerSession+Refusal.swift`).
+    public internal(set) var wouldTake: [ModelerPick] = []
+    /// The face `wouldTake` was worked out for, not to do it again on it.
+    var wouldTakeFace: Int?
     /// The guides laid with the tape measure, kept with the model
     /// (`ModeledSolid.guides`).
     public private(set) var guides: [ModelerGuide] = []
@@ -1293,6 +1307,7 @@ public struct ModelerSession: Sendable {
         if let face = hover?.face, body.faces[face] == nil { hover = nil }
         hoverEdge = nil
         hoverPick = nil
+        (wouldTake, wouldTakeFace) = ([], nil)
         picks.removeAll { pick in
             switch pick {
             case .face(let id): body.faces[id] == nil
@@ -1381,7 +1396,8 @@ public struct ModelerSession: Sendable {
 
     /// The pick under the pointer in a pick mode, as it is drawn.
     public func hoverMarks() -> ModelerPickMarks? {
-        hoverPick.map { pick in
+        if !wouldTake.isEmpty, draft == nil { return ModelerPickMarks(wouldTake, in: picker.body, soft: picker.soft) }
+        return hoverPick.map { pick in
             ModelerPickMarks([pick], parts: hoverPart.map { [pick: $0] } ?? [:], in: picker.body, soft: picker.soft)
         }
     }
@@ -1426,7 +1442,7 @@ public struct ModelerSession: Sendable {
             let face = hit.flatMap { ModelerPicking.vertices(of: $0.face, in: body).contains(v) ? $0.face : nil }
             found = face.map { [.face($0)] } ?? [.vertex(v)]
         } else if let face = hit?.face {
-            found = [.face(face)] + ModelerPickFacts.edges(of: face, in: body).sorted().map { .edge($0) }
+            found = [.face(face)] + body.withoutSeams(ModelerPickFacts.edges(of: face, in: body).sorted()).map { .edge($0) }
         } else {
             found = []
         }
@@ -1461,9 +1477,9 @@ public struct ModelerSession: Sendable {
         var found: [ModelerPick]
         switch pickMode {
         case .vertex?: found = all.vertices.map { .vertex($0) }
-        case .edge?: found = all.edges.map { .edge($0) }
+        case .edge?: found = body.withoutSeams(all.edges).map { .edge($0) }
         case .face?: found = all.faces.map { .face($0) }
-        case nil: found = all.faces.map { .face($0) } + all.edges.map { .edge($0) }
+        case nil: found = all.faces.map { .face($0) } + body.withoutSeams(all.edges).map { .edge($0) }
         }
         picks = ModelerPicking.apply(found, to: picks, change)
     }
@@ -1629,6 +1645,7 @@ public struct ModelerSession: Sendable {
         self.tool = tool
         if leavesOutline { (leavesOutline, copyFace) = (false, false) }
         hoverPick = nil
+        (wouldTake, wouldTakeFace) = ([], nil)
         profileShape = nil
         hoverSweep = nil
         hoverJoint = nil
@@ -1641,6 +1658,9 @@ public struct ModelerSession: Sendable {
     public mutating func cancel() {
         measured = nil
         draft = nil
+        refusal = nil
+        refusedPress = nil
+        pullIsHeld = false
         holdsSize = false
         waits = false
         offsetCorner = nil
@@ -1682,6 +1702,7 @@ public struct ModelerSession: Sendable {
         }
         if !typed.isEmpty { return typedMost.map { "\(typed) · \(units.words($0)) max" } ?? typed }
         let words = draft.readout(units)
+        if case .pull = draft, pullIsHeld { return words + " max" }
         return words.isEmpty ? nil : words
     }
 
@@ -1710,7 +1731,9 @@ public struct ModelerSession: Sendable {
     /// The pointer moved with no button down.
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = surfaceHit(ray)
-        hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
+        if let refusedPress, refusedPress.face != hover?.face { forgetRefusedPress() }
+        // Only a line it can take away: any other opens the solid.
+        hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough).flatMap { body.canErase($0.edge) ? $0.edge : nil } : nil
         hoverPath = [.eraser, .followPath].contains(tool) ? picker.path(along: ray) : nil
         followRefused = nil
         if tool == .followPath, let path = hoverPath, let profile = followProfile, path != profile,
@@ -1721,6 +1744,7 @@ public struct ModelerSession: Sendable {
         hoverPick = hovered?.pick
         hoverPart = hovered?.part
         hoverPoint = nil
+        noteWouldTake(ray)
         if cagePull != nil || ask != nil {
             hoverCage = nil
         } else if tool == .select, draft == nil {
@@ -1751,6 +1775,13 @@ public struct ModelerSession: Sendable {
     /// A press. Returns steps when it finishes a shape begun with a click.
     @discardableResult
     public mutating func press(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
+        forgetRefusedPress()
+        let steps = pressed(ray, at: point)
+        if steps == nil { noteRefusedPress(ray) }
+        return steps
+    }
+
+    private mutating func pressed(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         hover = surfaceHit(ray)
         // A size typed is what a click lands, as it is drawn.
         let sized = pressTyped()
@@ -1855,7 +1886,7 @@ public struct ModelerSession: Sendable {
             startLine(ray)
             return nil
         }
-        guard let hit = hover else { return nil }
+        guard let hit = skylineGrab(ray) ?? hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         airPlane = hoverOnSurroundings ? hit.plane : nil
         switch tool {
@@ -1864,7 +1895,7 @@ public struct ModelerSession: Sendable {
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }
             guard let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
-            hoverEdge = found.edge
+            hoverEdge = body.canErase(found.edge) ? found.edge : nil
             return [.erase(near: found.point)]
         case .rectangle:
             guard let plane = hit.plane else { return nil }
@@ -2082,7 +2113,7 @@ public struct ModelerSession: Sendable {
         case .rectangle(let face, let plane, let a, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let found = infer(ray, on: plane, near: plane.project(ray.point(at: t)), onFace: face != nil)
-            inference = found
+            inference = onlyIfOn(face, found)
             self.draft = .rectangle(face: face, plane: plane, from: a, to: found.point)
         case .circle(let face, let plane, let c, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
@@ -2387,15 +2418,27 @@ public struct ModelerSession: Sendable {
     }
 
     private mutating func updatePreview() {
-        guard case .pull(let face, _, _, let d)? = draft, abs(d) > 1e-9 else {
+        pullIsHeld = false
+        guard case .pull(let face, let anchor, let normal, let d)? = draft, abs(d) > 1e-9 else {
             preview = nil
+            refusal = nil
             return
         }
+        let settled = settledDistance(face, d)
         var trial = body
-        if (try? trial.pushPull(face, by: settledDistance(face, d), newFace: copyFace)) != nil {
+        if (try? trial.pushPull(face, by: settled, newFace: copyFace)) != nil {
             preview = trial
+            refusal = nil
+            if abs(settled - d) > ModelerBody.tolerance {
+                // Stopped by something: the number says where it stopped, not
+                // where the pointer went on to.
+                draft = .pull(face: face, anchor: anchor, normal: normal, distance: settled)
+                pullIsHeld = true
+            }
         } else {
             preview = nil
+            // Nowhere to go at all: why the push itself was turned down.
+            refusal = refusalWords([.pushPull(.id(face), by: d, newFace: copyFace)])
         }
     }
 
@@ -2494,7 +2537,7 @@ public struct ModelerSession: Sendable {
     public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
         if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
         if case .finish? = step, case .wouldBreak(let words) = error { return finishLabel(words) }
-        if step?.isOffset == true, case .tooFewCorners = error { return "No room to offset that far" }
+        if step?.isOffset == true, [.tooFewCorners, .outsideFace].contains(error) { return "No room to offset that far" }
         return label(for: error)
     }
 

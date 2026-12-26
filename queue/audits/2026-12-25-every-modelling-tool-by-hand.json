@@ -1,0 +1,384 @@
+{
+ "feature": "The modelling tools say why, and show what they will do",
+ "epic": "modeler-3d",
+ "task": "every-modelling-tool-is-used-by-hand-start-to-fi",
+ "summary": "All 18 modelling tools were used by hand on five shapes. When a tool can't do what you ask, it now says so while you are still dragging, not after you press Return. Pull a top straight up with Move and it goes up instead of dragging the whole box sideways. Bevel, Move, Rotate and Scale light what they will change before you press.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view and make a box about 2 m on each side.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Press M, click the middle of the top and move straight up. The whole top rises and the tag says On blue axis.",
+   "shot": "2026-12-25-by-hand-1-move-lifts-sc.png"
+  },
+  {
+   "do": "Press Q, click the middle of the top, click to one side, then swing round. The reason it can't turn shows while you swing.",
+   "shot": "2026-12-25-by-hand-3-turn-says-why-sc.png"
+  },
+  {
+   "do": "Press F, click the top and move out past its edge. The outline goes grey and the reason shows.",
+   "shot": "2026-12-25-by-hand-4-offset-past-the-edge-sc.png"
+  },
+  {
+   "do": "Press B and rest on the top without clicking. The four edges it would round light up.",
+   "shot": "2026-12-25-by-hand-6-bevel-lights-edges-sc.png"
+  },
+  {
+   "do": "Press B, click an edge and type 5. The round stops at the biggest that fits, and the line stays inside it.",
+   "shot": "2026-12-25-by-hand-5-round-too-big-sc.png"
+  },
+  {
+   "do": "Make a cylinder, press P and click its side. It says Click a flat face.",
+   "shot": "2026-12-25-by-hand-2-says-why-sc.png"
+  },
+  {
+   "do": "Round one edge of a box, press Space and click the box three times. The round lights up with the rest.",
+   "shot": "2026-12-25-by-hand-7-picked-whole-sc.png"
+  },
+  {
+   "do": "Press E and rest on an edge of the box. It no longer turns red, because it can't be erased.",
+   "shot": "2026-12-25-by-hand-9-eraser-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Does pulling a top up with Move feel right, or do you still fight it?",
+  "Are the reasons clear, and do you see them where they are, over the tool bar?",
+  "Is lighting the edges before you press Bevel a help or a distraction?",
+  "Is there any click that still does nothing and says nothing?"
+ ],
+ "options": {
+  "about": "Every tool on a box, a box with one rounded edge, a cylinder, a pushed shape and a box with a hole. A no is about the version from this morning; no, now yes means it is fixed here.",
+  "columns": [
+   "Tool",
+   "Shown where it lands",
+   "Easy to see",
+   "Stays on while turning",
+   "Options in sight",
+   "Typed size",
+   "One undo",
+   "Says why it can't",
+   "Where it was a no",
+   "Picture of the no"
+  ],
+  "rows": [
+   [
+    "Select",
+    "yes",
+    "no, now yes",
+    "yes",
+    "none to show",
+    "takes none",
+    "yes",
+    "yes",
+    "a rounded solid picked whole left its round unlit; a cylinder showed a hidden line",
+    "2026-12-25-by-hand-was-picked-whole-sc.png"
+   ],
+   [
+    "Line",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Rectangle",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side; said On face when off it",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Circle",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Pen",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "takes none",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Path",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Helix",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Push Pull",
+    "no, now yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "the number ran past where it stopped, on every shape; a cylinder's side",
+    "2026-12-25-by-hand-was-push-number-sc.png"
+   ],
+   [
+    "Move",
+    "no, now yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a top pulled up sheared a box, and was refused in silence on the cylinder, pushed shape and hole",
+    "2026-12-25-by-hand-was-move-sheared-sc.png"
+   ],
+   [
+    "Rotate",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a face turned on the four shapes with flat sides",
+    "2026-12-25-by-hand-was-turn-silent-sc.png"
+   ],
+   [
+    "Scale",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "all five shapes, on one edge; at the middle of an edge it did nothing",
+    "2026-12-25-by-hand-was-turn-silent-sc.png"
+   ],
+   [
+    "Offset",
+    "no, now yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "no, now yes",
+    "past the edge of the face, on every shape; a cylinder's side",
+    "2026-12-25-by-hand-was-offset-in-the-air-sc.png"
+   ],
+   [
+    "Bevel",
+    "no, now yes",
+    "no, now yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a long line when too big; nothing lit before the press; a cylinder's rim",
+    "2026-12-25-by-hand-was-long-line-sc.png"
+   ],
+   [
+    "Follow Path",
+    "no",
+    "no",
+    "yes",
+    "yes",
+    "takes none",
+    "yes",
+    "only after the click",
+    "nothing is shown before the click, on every shape; filed",
+    "2026-12-25-by-hand-follow-path-surprise-sc.png"
+   ],
+   [
+    "Sculpt",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "takes none",
+    "yes",
+    "yes",
+    "says Make Sculpt first, and the button is in Properties",
+    "none"
+   ],
+   [
+    "Eraser",
+    "no, now yes",
+    "yes",
+    "yes",
+    "none to show",
+    "takes none",
+    "yes",
+    "yes",
+    "a solid's edge lit red, then refused, on every shape",
+    "2026-12-25-by-hand-was-eraser-sc.png"
+   ],
+   [
+    "Tape Measure",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "yes",
+    "nowhere",
+    "none"
+   ],
+   [
+    "Protractor",
+    "yes",
+    "yes",
+    "yes",
+    "none to show",
+    "yes",
+    "yes",
+    "no, now yes",
+    "a cylinder's side",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ]
+  ]
+ },
+ "measured": {
+  "about": "What was found, grouped by cause, and the faults asked about. Movement was judged from films stepped frame by frame.",
+  "columns": [
+   "What",
+   "Before",
+   "Now",
+   "Picture"
+  ],
+  "rows": [
+   [
+    "A tool that can't do it said nothing until Return",
+    "counted on over a still model",
+    "says why as it happens, and stops when it can",
+    "2026-12-25-by-hand-was-turn-silent-sc.png"
+   ],
+   [
+    "A click that starts nothing",
+    "silence, and a size typed next switched tools",
+    "says what to click; the size goes nowhere",
+    "2026-12-25-by-hand-was-silent-sc.png"
+   ],
+   [
+    "Drawn as if it would land when it won't",
+    "offset in the air, long line, red edge, -2.5 m on a 2 m box",
+    "grey, or stops where it stops",
+    "2026-12-25-by-hand-was-offset-in-the-air-sc.png"
+   ],
+   [
+    "Move pulled off its face",
+    "slid back and sheared the box",
+    "goes along the axis",
+    "2026-12-25-by-hand-was-move-sheared-sc.png"
+   ],
+   [
+    "Where two rounds of different size meet",
+    "part of the edge line missing",
+    "whole",
+    "2026-12-25-by-hand-was-corner-line-sc.png"
+   ],
+   [
+    "Your report: Offset measured from a hidden edge",
+    "found by eyes that were not told, on the version before your report",
+    "fixed on 2026-12-25",
+    "2026-12-25-by-hand-the-build-before-sc.png"
+   ],
+   [
+    "Your report: the preview line is too faint",
+    "found the same way",
+    "fixed on 2026-12-25",
+    "2026-12-25-by-hand-the-build-before-sc.png"
+   ],
+   [
+    "Your report: options are not in sight",
+    "found the same way",
+    "fixed on 2026-12-25",
+    "2026-12-25-by-hand-the-build-before-sc.png"
+   ],
+   [
+    "Your report: the blue lines slip while turning",
+    "found the same way: one frame about 10 pixels off",
+    "none seen slipping in this version's film",
+    "2026-12-25-by-hand-the-build-before-sc.png"
+   ],
+   [
+    "Seen in a picture: an offset too big said Draw it on the face",
+    "true",
+    "No room to offset that far",
+    "2026-12-25-by-hand-4-offset-past-the-edge-sc.png"
+   ],
+   [
+    "Seen in a picture: one face blue, another in Properties",
+    "true for Offset, which works on the picked face",
+    "Offset lights the picked face",
+    "2026-12-25-by-hand-4-offset-past-the-edge-sc.png"
+   ],
+   [
+    "Seen in a picture: a long white line while rounding",
+    "true, past the biggest size",
+    "stays inside the round",
+    "2026-12-25-by-hand-5-round-too-big-sc.png"
+   ],
+   [
+    "Seen in a picture: old words still up in the next tool",
+    "true",
+    "they go with the tool",
+    "2026-12-25-by-hand-5-round-too-big-sc.png"
+   ]
+  ]
+ },
+ "choices": [
+  "Move goes along an axis when the pointer runs along it, and slides on the face otherwise, over always asking for an arrow key: pulling up is what people try first.",
+  "The eraser no longer lights a solid's edge, over lighting it and refusing: red means it will go.",
+  "A size typed after a click that did nothing is dropped, over letting its letters pick other tools."
+ ],
+ "rough": [
+  "Follow Path still shows nothing before the click. Filed as its own task, ahead of new modelling features.",
+  "A cylinder's rim still can't be rounded. It says so now; the rounding itself is in the Soften task.",
+  "A face pushed right through its box stops 2 mm short and leaves a thin wall. Added to the task about pushing through.",
+  "A face lit for Push Pull stays lit after you turn the view with the pointer still. The click still takes the right face.",
+  "Where two rounds of different size meet, a black tick a few pixels long still shows beside the edge line.",
+  "While you scale, hidden back edges draw bright where they pass outside the old shape.",
+  "Whoever tried the tools had read your four reports. The films of the older version were judged by someone who had not, and that is what the table says was found."
+ ]
+}

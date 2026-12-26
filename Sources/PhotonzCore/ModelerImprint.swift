@@ -124,6 +124,20 @@ extension ModelerBody {
         }
     }
 
+    /// Whether `erase` could take this edge away and leave every solid shut:
+    /// a line on its own, on an open face, or across one flat face.
+    public func canErase(_ edgeID: Int) -> Bool {
+        guard edges[edgeID] != nil else { return false }
+        let uses = edgeUses()[edgeID] ?? []
+        guard uses.count == 2 else { return uses.count < 2 }
+        guard let a = faces[uses[0].face], let b = faces[uses[1].face] else { return false }
+        if uses[0].face == uses[1].face {
+            if case .plane = a.surface { return true }
+            return false
+        }
+        return a.surface.coincidence(with: b.surface, tolerance: Self.tolerance * 100) == 1
+    }
+
     /// The edge passing nearest `p`, if any passes within `within`.
     public func edge(nearest p: Vec3, within: Double) -> Int? {
         var best: (Int, Double)?

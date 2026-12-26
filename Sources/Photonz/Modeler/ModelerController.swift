@@ -38,6 +38,7 @@ final class ModelerController {
     /// The 3D views' redraw, run after every change (`ModelerStage`).
     @ObservationIgnored var redraw: (() -> Void)?
     @ObservationIgnored private var noticeClock: Task<Void, Never>?
+    @ObservationIgnored private var noticeHeld = false
     /// Position Pattern is on: a drag on a face moves its pattern
     /// (`ModelerController+PatternPlace.swift`).
     var positioningPattern = false
@@ -713,7 +714,10 @@ final class ModelerController {
     }
 
     /// Changes the session and runs whatever steps it hands back.
-    func act(_ work: (inout ModelerSession) -> [ModelerStep]?) {
+    /// Letting go of the pointer ends the press that began it, so `letsGo`
+    /// leaves up what that press said ("Blended 2 shapes").
+    func act(letsGo: Bool = false, _ work: (inout ModelerSession) -> [ModelerStep]?) {
+        if !letsGo { dropWords() }
         let asked = session.ask
         let steps = work(&session)
         // Landed: what to type is done with.
@@ -741,6 +745,7 @@ final class ModelerController {
         if positioningPattern, tool != .select { setPositioningPattern(false) }
         let was = session.tool
         if was == .sculpt, tool != .sculpt { sculpting.ended() }
+        dropWords()
         change { $0.setTool(tool) }
         if was != .sculpt, tool == .sculpt { sculpting.began() }
     }
@@ -995,7 +1000,7 @@ final class ModelerController {
                 ?? ModelerSession.roundsNotice(steps, before: before) { say(words) }
         } catch {
             var trial = session.body
-            var label = "Can't do that here"
+            var label = ModelerSession.cannot
             do {
                 try trial.run(steps)
                 // A new model with only lines and paths so far (a Line
@@ -1096,6 +1101,7 @@ final class ModelerController {
 
     func say(_ words: String) {
         notice = words
+        noticeHeld = false
         noticeClock?.cancel()
         noticeClock = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(2.4))
@@ -1107,8 +1113,19 @@ final class ModelerController {
     /// A hint that stays up until something takes it down (a mode's).
     func hold(_ words: String) {
         noticeClock?.cancel()
+        noticeHeld = true
         notice = words
     }
+
+    /// What was said of the last thing done goes as the next one starts, so
+    /// one tool's refusal is never read as another's. A mode's hint stays.
+    private func dropWords() {
+        if notice != nil, !noticeHeld { clearNotice() }
+    }
+
+    /// What the view says over the tool bar: what has just been said, else
+    /// why the tool in hand cannot do what is asked of it (`refusal`).
+    var words: String? { notice ?? session.refusal }
 
     /// Takes a hint down before its time, when what it asked for is over.
     func clearNotice() {
@@ -1237,6 +1254,7 @@ final class ModelerController {
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, leave the part, or leave the view
             if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil
+            || session.refusal != nil
             || session.cageCommandUnderWay {
                 change { $0.cancel() }
             } else if openPart != nil {

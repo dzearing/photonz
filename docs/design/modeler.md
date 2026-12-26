@@ -210,7 +210,7 @@ starts a new one, whose layer is made by the first step.
   the first corner (closing makes a face), to corners and edges lying in the
   plane (within 0.01 rad of the eye), or the grid; a run that divides a face
   lands as one step, otherwise it keeps drawing; a typed length sets the next
-  side. Eraser (E) lights the edge under the pointer in edged red and
+  side. Eraser (E) lights a line it can take away in edged red and
   erases it on click. Agents: `model_solid` steps `line` and `erase`.
 * **Fuzz** (8 x 1,250): shapes across edges, lines past both sides (some bent
   once) and erases added. Volumes are compared coarsely and, on a miss,
@@ -706,6 +706,44 @@ renderer and the modelling view take it with no code of their own.
   it drew blue slivers of the inside's tint until turned round.
 - **Next slices**: regions, stamps, insert; then the showcase creature and
   its films.
+
+## Saying why, as it happens (built 2026-12-25)
+
+Every tool was used by hand on a box, a rounded box, a cylinder, a stepped box
+and a box with a hole (audit `2026-12-25-every-modelling-tool-by-hand.json`).
+Most of what felt wrong was one thing: a tool that could not do what was asked
+said nothing. `ModelerSession+Refusal.swift` holds the answer.
+
+* **`session.refusal`** is why what is in hand would not land where it is now,
+  in the words Return would use. It is set wherever a preview is worked out and
+  turned down (push, move, rotate, scale, bevel, offset, a typed size) and goes
+  the moment it is no longer true. The view shows `controller.words`: what was
+  just said, else the refusal. A new tool sets it beside its `preview`.
+* **A press that starts nothing** says what the tool wants ("Click a flat
+  face"), until the pointer leaves that face, the next press or another tool. A
+  size typed after it goes nowhere, so "100mm" never takes up Move.
+* **Words belong to the act they answer**: `act` and `setTool` drop the last
+  brief notice first (`dropWords`). A mode's held hint stays. Letting go of the
+  pointer is the end of its press, not a new act (`act(letsGo:)`), so what the
+  press landed stays said.
+* **Nothing is drawn as if it would land when it will not**: an offset off its
+  face is grey, a push or a round past its most stands where it stops with
+  "max", the eraser lights only a line it can take (`canErase`), Push Pull and
+  Offset light only a face they work on (`litFace`; Offset's is the picked one).
+* **Move lifts.** Pulled along an axis standing off the face it was grabbed on,
+  a pick goes along that axis ("On blue axis", `liftedOff`); before, a top
+  pulled up slid back along itself and sheared the box.
+* **A solid picked whole is lit whole**, rounds and corners too
+  (`surfaces(ofFaces:)`), and a cylinder's seam is not picked with it.
+* **A tool lights what it would take** (`wouldTake`): with nothing picked, Bevel,
+  Move, Rotate and Scale light the edges or face under the pointer before the
+  press, on models up to 1,000 faces.
+* **An edge against the sky can be grabbed** (`skylineGrab`): Move, Rotate and
+  Scale take the edge the pointer is on even when the ray through it passes the
+  solid by, instead of the ground behind it.
+* **At a corner of two different rounds** the sharp edge is trimmed to the nearer
+  cut (`ModelerSoften`), so no part of its line goes missing. A few pixels of the
+  bigger round's end curve still show beside it.
 
 ## Not yet (in order)
 

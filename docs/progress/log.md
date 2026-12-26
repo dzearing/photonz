@@ -25392,3 +25392,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Chose rounds scale only when a solid is sized evenly, because a true round has one radius.
 - Next: a-very-small-line-drawn-close-to-a-rounded-edge, and the glue film in `modeler-surfaces-by-hand-walk` that finds no model.
 - Full run 222 s warm (216 to 224 before).
+
+## 2026-12-25: every modelling tool used by hand, and what felt wrong fixed (go loop)
+- All 18 tools on five shapes, by pointer and keys. The table, with a picture for every no, is in `queue/audits/2026-12-25-every-modelling-tool-by-hand.json`.
+- Most of what felt wrong was one cause: a tool that could not do what was asked said nothing. `ModelerSession.refusal` now says why while it is still being dragged (`ModelerSession+Refusal.swift`). A new tool sets it beside its `preview`.
+- Move lifts a top straight up along the axis (`liftedOff`); it used to shear the box. Bevel, Move, Rotate and Scale light what a press would take (`wouldTake`), and an edge against the sky can be grabbed (`skylineGrab`).
+- `ModelerViewport.Look.lit` holds surface names now, not face numbers, so a solid picked whole lights its rounds too.
+- Chose Move going along an axis when the pointer runs along it, over always asking for an arrow key, because pulling up is what people try first.
+- Eyes that had not been told judged films of the version before the user's four reports, and found all four. Stills alone would have missed the slipping lines: they were one frame out.
+- Gotcha: letting go of the mouse goes through `ModelerController.act` too. Anything `act` does "before the next thing" needs `letsGo`. `modeler-follow-path-blend-walk` caught it.
+- Left: Follow Path shows nothing before the click (`follow-path-shows-the-shape-it-will-make-before`), a cylinder's rim, and a push through a box that leaves 2 mm.

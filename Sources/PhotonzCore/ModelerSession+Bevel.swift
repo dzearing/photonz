@@ -36,6 +36,12 @@ public struct ModelerBevelDraft: Hashable, Sendable {
         }
     }
 
+    /// Asked for more than fits, it stands at the largest: the line in from
+    /// the edge ends where the round does, not where the pointer is.
+    mutating func reachItsSize() {
+        if let largest { to = anchor + inward * depth(of: largest) }
+    }
+
     /// The size whose round's middle sits `depth` in from the edge.
     public func size(at depth: Double) -> Double {
         switch softening.shape {
@@ -130,13 +136,16 @@ extension ModelerSession {
     mutating func updateBevelPreview() {
         guard case .bevel(var d)? = draft else { return }
         d.largest = largestBevel(d)
+        d.reachItsSize()
         draft = .bevel(d)
         guard d.softening.size > ModelerBody.tolerance * 100 else {
             preview = nil
+            refusal = nil
             return
         }
         var trial = body
         preview = (try? trial.soften(d.edges, d.softening)) != nil ? trial : nil
+        refusal = preview == nil ? refusalWords([.soften(.ids(d.edges), d.softening)]) : nil
     }
 
     /// The largest size its edges take, when it asks for more.

@@ -64,6 +64,21 @@ extension ModelerSession {
         body.corners(of: moving).compactMap { body.vertices[$0]?.position }
     }
 
+    /// An edge pressed on where only the ground or the sky is behind it: it is
+    /// grabbed on itself, on whichever of its flat faces looks at the eye the
+    /// most, and not on the ground metres behind it. Nil anywhere else.
+    func skylineGrab(_ ray: ModelerRay) -> ModelerSurfaceHit? {
+        guard [.move, .rotate, .scale].contains(tool), hover?.face == nil, !hoverOnSurroundings,
+              let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
+        let planes = (body.edgeUses()[found.edge] ?? []).compactMap { use -> ModelerPlane? in
+            if case .plane(let plane)? = body.faces[use.face]?.surface { return plane }
+            return nil
+        }
+        let on = planes.max { abs($0.normal.dot(ray.direction)) < abs($1.normal.dot(ray.direction)) }
+        return ModelerSurfaceHit(face: nil, point: found.point,
+                                 plane: on ?? ModelerPlane(origin: found.point, normal: Vec3(0, 1, 0), u: Vec3(1, 0, 0)))
+    }
+
     /// Move, Rotate or Scale's first press: what moves, and from where.
     /// False for any other tool.
     mutating func pressToMove(_ ray: ModelerRay, hit: ModelerSurfaceHit) -> Bool {
@@ -148,6 +163,10 @@ extension ModelerSession {
                 let found = infer(ray, on: plane, near: plane.project(ray.point(at: t)), from: grab, onFace: true)
                 to = found.point
                 inference = found.kind == .onFace && found.guide == nil ? nil : found
+                if found.guide == nil, let lifted = liftedOff(plane, from: grab, along: ray) {
+                    to = lifted.point
+                    inference = lifted
+                }
             }
             draft = .move(grab: grab, plane: plane, to: to)
         case .rotate(let plane, let centre, let base, _)?:
@@ -186,6 +205,31 @@ extension ModelerSession {
         updateMovePreview()
     }
 
+    /// The pointer running along an axis that stands off `plane`: a top
+    /// pulled straight up goes up, rather than sliding back along itself.
+    private func liftedOff(_ plane: ModelerPlane, from grab: Vec3, along ray: ModelerRay) -> ModelerInference? {
+        // A cage or a curve picked is dragged where the pointer is.
+        guard movingCage == nil, movingSkin == nil else { return nil }
+        // Clear of where it was grabbed, or every axis is as near.
+        guard Self.angle(ray, off: grab) > Self.snapAngle * 1.5 else { return nil }
+        var best: (axis: ModelerAxis, d: Double, gap: Double)?
+        for axis in ModelerAxis.allCases where abs(axis.direction.dot(plane.normal)) > 1e-6 {
+            guard let d = ModelerSnap.pullDistance(ray, from: grab, along: axis.direction) else { continue }
+            let gap = Self.angle(ray, off: grab + axis.direction * d)
+            if gap <= Self.snapAngle, gap < (best?.gap ?? .infinity) { best = (axis, d, gap) }
+        }
+        return best.map {
+            let to = grab + $0.axis.direction * ModelerSnap.grid($0.d, spacing: grid)
+            return ModelerInference(point: to, kind: .grid, guide: .axis($0.axis), from: grab)
+        }
+    }
+
+    /// How far off `p` the ray passes, as an angle seen from the eye.
+    private static func angle(_ ray: ModelerRay, off p: Vec3) -> Double {
+        let run = p - ray.origin, along = run.dot(ray.direction)
+        return (run - ray.direction * along).length / max(run.length, 1e-9)
+    }
+
     /// The motion the draft under way would make; nil while it moves nothing.
     var draftMotion: ModelerMotion? {
         let motion: ModelerMotion
@@ -217,15 +261,18 @@ extension ModelerSession {
             preview = draftMotion.flatMap { movedSkin(pick, $0) }
             return
         }
+        refusal = nil
         guard let motion = draftMotion, !moving.isEmpty else {
             preview = nil
             return
         }
+        let steps: [ModelerStep] = [.transform(moving, motion, copies: copies)]
         var trial = body
-        if (try? trial.run([.transform(moving, motion, copies: copies)])) != nil {
+        if (try? trial.run(steps)) != nil {
             preview = trial
         } else {
             preview = nil
+            refusal = refusalWords(steps)
         }
     }
 

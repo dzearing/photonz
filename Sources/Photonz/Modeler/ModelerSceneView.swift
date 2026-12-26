@@ -266,7 +266,7 @@ final class ModelerStage {
         // cage never cuts the rest of the model again.
         let whole = session.preview ?? session.body
         let shown = whole.withoutCages.withoutSculpts
-        let hover = [.pushPull, .offset].contains(session.tool) && session.draft == nil ? session.hover?.face : nil
+        let hover = session.litFace
         let pulling: Int? = switch session.draft {
         case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
         default: nil
@@ -331,7 +331,7 @@ final class ModelerStage {
             }
             let paneLook = drawings.looks[slot]
             let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
-                                            colourHex: controller.colorHex, lit: lit,
+                                            colourHex: controller.colorHex, lit: shown.surfaces(ofFaces: lit),
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
             let round = controller.drawnSurroundings
@@ -803,7 +803,7 @@ final class ModelerStage {
         if roundShape?.body != round { roundShape = (round, ModelerViewport.Shape(round)) }
         guard let cut = roundShape?.shape else { return }
         var roundLook = look
-        roundLook.lit = wanted.roundLit
+        roundLook.lit = wanted.round?.surfaces(ofFaces: wanted.roundLit) ?? []
         let made = ModelerViewport.model(cut, look: roundLook)
         ModelerViewport.categorize(made, slot: slot)
         let node = SCNNode()
@@ -1321,7 +1321,7 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         let r = ray(p)
-        controller.act {
+        controller.act(letsGo: true) {
             $0.holdOption(event.modifierFlags.contains(.option))
             return $0.release(r, at: p)
         }

@@ -46,9 +46,10 @@ public enum ModelerViewport {
         public var display: ModelerDisplay
         public var showsEdges: Bool
         public var colourHex: String
-        /// The faces tinted with the accent: the one under the push-pull, or
-        /// every face Select has picked.
-        public var lit: Set<Int>
+        /// The surfaces tinted with the accent, by name: the face under the
+        /// push-pull, or every one Select has picked, with the rounds between
+        /// them (`ModelerBody.surfaces(ofFaces:)`).
+        public var lit: Set<String>
         public var dress: Dress
         /// The view's dark ground (light edges) or light one (dark edges).
         public var dark: Bool
@@ -56,7 +57,7 @@ public enum ModelerViewport {
         /// points on a Retina screen as on any other.
         public var scale: CGFloat
 
-        public init(display: ModelerDisplay, showsEdges: Bool = true, colourHex: String, lit: Set<Int> = [],
+        public init(display: ModelerDisplay, showsEdges: Bool = true, colourHex: String, lit: Set<String> = [],
                     dress: Dress = Dress(), dark: Bool, scale: CGFloat = 2) {
             self.display = display
             self.showsEdges = showsEdges
@@ -610,13 +611,9 @@ public enum ModelerViewport {
         return node
     }
 
-    static func isLit(_ name: String, _ lit: Set<Int>) -> Bool {
-        name.hasPrefix("Face") && Int(name.dropFirst(4)).map(lit.contains) == true
-    }
-
     /// Plain lit solid: the faces in the model's colour, the face `lit`
     /// tinted with the accent.
-    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Set<Int>) -> SCNNode {
+    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Set<String>) -> SCNNode {
         let base = SCNMaterial()
         base.lightingModel = .lambert
         base.diffuse.contents = colour(colourHex)
@@ -627,7 +624,7 @@ public enum ModelerViewport {
         picked.diffuse.contents = colour(colourHex).blended(withFraction: 0.45, of: .controlAccentColor)
         picked.isDoubleSided = true
         seenFromEitherSide(picked, backTint: true, nudge: shape.nudge)
-        let parts = shape.grouped { isLit($0, lit) }
+        let parts = shape.grouped { lit.contains($0) }
         let geometry = SCNGeometry(sources: shape.sources(), elements: parts.map(\.1))
         geometry.materials = parts.map { $0.0 ? picked : base }
         return SCNNode(geometry: geometry)
@@ -637,7 +634,7 @@ public enum ModelerViewport {
     /// (`LitMesh.wearing`) and in the same light (`TexturedShader`,
     /// `ModelerRoom`): the model's colour, a real material's colour, polish,
     /// metal, flake and coat, glass seen through, or a picture shining on it.
-    static func texturedFaces(_ shape: Shape, colourHex: String, lit: Set<Int>, dress: Dress) -> SCNNode {
+    static func texturedFaces(_ shape: Shape, colourHex: String, lit: Set<String>, dress: Dress) -> SCNNode {
         // Faces that wear the same thing are one draw: by their picture's
         // face (each picture is its own), else by their material, and the
         // lit face apart.
@@ -674,7 +671,7 @@ public enum ModelerViewport {
             if placement?.start != nil { placement = placement?.started(at: shape.corners(of: name)) }
             return Wearing(picture: dress.pictures[name] == nil ? nil : name, material: worn?.material,
                            pattern: worn?.pattern, placement: placement, finish: worn?.finish,
-                           lit: isLit(name, lit))
+                           lit: lit.contains(name))
         }
         let room = ModelerRoom.made(for: ModelerRoom.light(of: dress.light))
         let sheer = Set(dress.worn.filter { $0.material == .tintedGlass || $0.material == .clearGlass }.map(\.surface))
@@ -758,7 +755,7 @@ public enum ModelerViewport {
 
     /// X-ray: every face, front and back, a faint veil of the model's colour
     /// that hides nothing; the face `lit` a stronger veil of the accent.
-    static func seeThroughFaces(_ shape: Shape, colourHex: String, lit: Set<Int>, dark: Bool) -> SCNNode {
+    static func seeThroughFaces(_ shape: Shape, colourHex: String, lit: Set<String>, dark: Bool) -> SCNNode {
         func veil(_ colour: NSColor, _ alpha: CGFloat) -> SCNMaterial {
             let m = SCNMaterial()
             m.lightingModel = .constant
@@ -773,7 +770,7 @@ public enum ModelerViewport {
         // veil: the mock's 16 per cent comes out over a front and a back.
         let base = veil(colour(colourHex), dark ? 0.08 : 0.11)
         let picked = veil(.controlAccentColor, 0.28)
-        let parts = shape.grouped { isLit($0, lit) }
+        let parts = shape.grouped { lit.contains($0) }
         let geometry = SCNGeometry(sources: shape.sources(), elements: parts.map(\.1))
         geometry.materials = parts.map { $0.0 ? picked : base }
         let node = SCNNode(geometry: geometry)

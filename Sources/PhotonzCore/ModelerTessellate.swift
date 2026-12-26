@@ -374,3 +374,39 @@ extension ModelerBody {
         return mesh
     }
 }
+
+// MARK: - What is lit with a pick
+
+extension ModelerBody {
+    /// The surfaces a mesh names that `faces` stand for when they are picked:
+    /// each face, and every round and rounded corner lying wholly between
+    /// them, so a rounded solid picked whole is lit whole.
+    public func surfaces(ofFaces faces: Set<Int>) -> Set<String> {
+        var out = Set(faces.map { "Face\($0)" })
+        guard faces.count > 1, let softenings, !softenings.isEmpty else { return out }
+        let uses = edgeUses()
+        var bare: Set<Int> = [], held: Set<Int> = []
+        for id in softenings.keys {
+            guard let edge = edges[id] else { continue }
+            if (uses[id] ?? []).allSatisfy({ faces.contains($0.face) }) {
+                out.insert("Round\(id)")
+                held.formUnion([edge.start, edge.end])
+            } else {
+                bare.formUnion([edge.start, edge.end])
+            }
+        }
+        for v in held.subtracting(bare) { out.insert("Corner\(v)") }
+        return out
+    }
+
+    /// `edges` without the lines round faces are closed along: each is walked
+    /// both ways by one curved face, never drawn, and nothing a person picks.
+    public func withoutSeams(_ edges: some Sequence<Int>) -> [Int] {
+        let uses = edgeUses()
+        return edges.filter { id in
+            guard let on = uses[id], on.count == 2, on[0].face == on[1].face else { return true }
+            if case .plane? = faces[on[0].face]?.surface { return true }
+            return false
+        }
+    }
+}
