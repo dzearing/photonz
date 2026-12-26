@@ -555,6 +555,11 @@ renderer and the modelling view take it with no code of their own.
   cuts the mesh along the middle and puts one side across, sharing the points
   on it. The line round the model is drawn by the sculpt's own shader
   (`ModelerSculptDrawing.middle`), so it follows a brush at no cost of its own.
+  A pull (Grab, Grab Connected, Pull) toward the middle stops there
+  (`SculptMeeting`): each side is carried its own way, so without that the two
+  passed through each other and left the surface inside out. What lies between
+  the brush and the middle is squeezed evenly into the room left, and the
+  middle stays where it is. Horns are pieces of their own and may cross.
 - **Meshing** (`SculptSkinMesher.swift`): the field sampled on a grid one
   detail apart, only near each capsule; surface nets with one point per
   sheet of skin in a cell (a checkerboard face settled by its mean, the same

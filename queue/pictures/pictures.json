@@ -838,5 +838,25 @@
     "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
     "made": "2026-12-26T20:39:41.163Z",
     "added": "2026-12-26T20:39:41.425Z"
+  },
+  {
+    "file": "2026-12-26-grab-dragged-across-the-symmetry-line-before.jpg",
+    "of": "Grab dragged across the symmetry line",
+    "version": "Before",
+    "says": "The two sides passed through each other and left a blue patch of the surface turned inside out.",
+    "kind": "before",
+    "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+    "made": "2026-12-26T21:41:57.167Z",
+    "added": "2026-12-26T21:41:57.273Z"
+  },
+  {
+    "file": "2026-12-26-grab-dragged-across-the-symmetry-line-stops-at-the-line.jpg",
+    "of": "Grab dragged across the symmetry line",
+    "version": "Stops at the line",
+    "says": "The same drag: the two sides meet at the line in a thin ridge and stop there.",
+    "kind": "now",
+    "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+    "made": "2026-12-26T21:41:57.203Z",
+    "added": "2026-12-26T21:41:57.329Z"
   }
 ]

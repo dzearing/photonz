@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 31,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.137Z",
-  "updated": "2026-12-26T20:55:34.331Z",
+  "updated": "2026-12-26T21:51:21.432Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nCause found in code: SculptDesk.init sets mirror = true (Sources/PhotonzCore/SculptDesk.swift ~408) and ModelerBody+Sculpt.swift:151 uses mirror ?? true for a new skeleton. The desk is one per view, not per sculpt; a skeleton keeps its own mirror. Agents: SculptAgent.swift:54 documents x as the unsaid symmetry; either keep it and say why, or change the default and the skill recipe together. Trap: a mirrored skeleton stores one side only, so turning symmetry off must turn the copies into real balls, not drop them. See build-half-get-both-live-mirroring-and-soft-move for the same idea on hard shapes; use one word and one button for both.",
@@ -59,9 +59,21 @@
     {
       "t": "2026-12-26T20:55:34.330Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): Symmetry starts off, has a clear button, shows its line and is remembered by each sculpt, but pulling the Grab brush across that line with symmetry on tears the model inside out and leaves a ragged blue patch. 1. With Symmetry on, pulling the Grab brush across the middle line turns the surface inside out: the two sides pass through each other and leave a ragged pale blue patch with torn edges on the model. Expected: The two sides meet at the line and stop or merge there, leaving a clean surface. To see it: Sculpt, make a ball shape, Make Skin, Symmetry on, Front view, Grab brush. Drag from just left of the line to just right of it (560,450 to 630,450). Undo and drag 605,500 to 565,500: a 40 point pull does it too. Picture: queue/audits/2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-1-1.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-26T20:55:46.288Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T21:51:21.290Z",
+      "note": "Sent-back fault seen first, in the probe and in a test: Grab dragged across the line left a blue inside-out patch, and Pull shredded the middle the same way (up to 10% of rays through the sculpt met it inside out on the old code). Cause: each side was carried by its own mirrored pull with nothing to stop them passing through each other. Now a pull toward the middle stops there, what lies between is squeezed evenly, and the middle stays put. Also fixed: Grab or Grab Connected put down exactly on the line moved one side only."
+    },
+    {
+      "t": "2026-12-26T21:51:21.431Z",
+      "note": "Looked at, full size: 2026-12-26-symmetry-8-grab-across-sc.png (a thin clean ridge on the line, no blue), 2026-12-26-symmetry-grab-across-film.png (ten frames of the drag: the bump narrows onto the line and stays while the pointer goes on), and Pull, Grab outward and Grab upward from the line. Chose stopping at the line over merging the two sides because it is what the review asked for first and drags back cleanly. Left rough, below the bar: horns drawn from both sides can still cross at the line; each is a piece of its own, so nothing tears."
     }
   ],
-  "started": "2026-12-26T19:31:01.624Z",
+  "started": "2026-12-26T20:55:46.287Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ],

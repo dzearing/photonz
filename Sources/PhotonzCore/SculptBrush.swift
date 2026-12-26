@@ -538,10 +538,16 @@ struct SculptBrushRun {
     var frames: [Frame] = []
     /// What grab picked up: each point, whose frame it follows, its share.
     var carried: [(Int, Int, Float)] = []
+    /// The middles a pull's sides meet at, and how much less each point in
+    /// `carried` goes across each (`SculptMeeting`); empty without any.
+    private var meetings: [SculptMeeting] = []
+    private var lags: [SIMD3<Float>] = []
     /// How far it has been carried, and the points whose share does not
     /// follow from how far they lay from the brush's middle (Grab Connected,
     /// where the way there by the surface is a long one).
     var carriedBy = SIMD3<Float>.zero
+    /// How far the hand has gone, the middle or not.
+    private var pulledBy = SIMD3<Float>.zero
     /// How far a grab has gone since its triangles were last remade.
     private var unmade: Float = 0
     var byTheSurface: Set<Int> = []
@@ -589,6 +595,24 @@ struct SculptBrushRun {
             let at = side.point(start)
             guard let s = edit.nearest(to: at), sculptLength(edit.positions[s] - at) <= reach else { return nil }
             return Frame(across: side, seed: s, center: edit.positions[s])
+        }
+        if stroke.brush.drags, !stroke.brush.grows { pairFrames() }
+    }
+
+    /// The two sides of a pull are carried alike: the far brushes are put
+    /// down exactly across from the hand's own where the surface is there,
+    /// and one put down on the very middle is taken to be just on one side
+    /// of it.
+    private mutating func pairFrames() {
+        guard frames.count > 1 else { return }
+        var own = frames[0].center
+        for m in SculptMiddle.all(stroke.symmetry, middle: stroke.middle) {
+            let one = SculptMeeting(m, center: own, least: 0)
+            if one.far < radius * 0.01 { own += one.way * (radius * 0.01 - one.far) }
+        }
+        for f in frames.indices {
+            let at = frames[f].across.point(own)
+            if sculptLength(at - frames[f].center) < max(target * 2, radius * 0.1) { frames[f].center = at }
         }
     }
 
@@ -905,6 +929,12 @@ struct SculptBrushRun {
         // width as it goes instead of thinning to a needle (a ball's points
         // round the tip lag a little each step until it is a spike). Points more
         // than a radius behind the tip are left.
+        // Its two sides stop where they touch at the middle.
+        var move = move
+        let meetings = frames.count > 1 ? SculptMiddle.all(stroke.symmetry, middle: stroke.middle).map {
+            SculptMeeting($0, center: frames[0].center, least: radius * 0.6 * narrowed)
+        } : []
+        for one in meetings { move = one.held(move) }
         let length = sculptLength(move)
         guard length > 0 else { return }
         var best: [Int: (Int, Float)] = [:]
@@ -919,6 +949,8 @@ struct SculptBrushRun {
                 across(q) < radius && sculptDot(q - c, along) > -radius
             }) {
                 let back = max(0, -sculptDot(edit.positions[p] - c, along))
+                // The far side's points are the far side's to pull.
+                if meetings.contains(where: { $0.parts(edit.positions[p], c) }) { continue }
                 // Full strength out to half the radius, the falloff beyond:
                 // a tube thinner than a few triangles would fold into a line.
                 let out = max(0, across(edit.positions[p]) / radius - 0.5) * 2
@@ -946,7 +978,10 @@ struct SculptBrushRun {
             let out = min(1, sculptLength(side) / (0.75 * radius * narrowed))
             let over = deep + 0.57 * radius * narrowed * (1 - (1 - out * out).squareRoot())
             let hold = min(1, max(0, over / (0.15 * radius)))
-            edit.move(p, to: edit.positions[p] + frames[f].across.way(move) * (fall * (1 - 0.6 * hold)) - side * ((1 - narrow) * fall))
+            let share = fall * (1 - 0.6 * hold), way = frames[f].across.way(move)
+            var step = way * share - side * ((1 - narrow) * fall)
+            for one in meetings { step -= one.way * (sculptDot(way, one.way) * one.lag(one.distance(edit.positions[p]), share)) }
+            edit.move(p, to: edit.positions[p] + step)
         }
         tip = owned.map(\.0)
         for f in frames.indices { frames[f].center += frames[f].across.way(move) }
@@ -1024,7 +1059,10 @@ struct SculptBrushRun {
     /// What each point under the brushes will carry: its share of the pull
     /// and whose frame it follows.
     mutating func pickUp(_ edit: SculptEditMesh) {
-        (carriedBy, byTheSurface) = (.zero, [])
+        (carriedBy, pulledBy, byTheSurface) = (.zero, .zero, [])
+        meetings = frames.count > 1 ? SculptMiddle.all(stroke.symmetry, middle: stroke.middle).map {
+            SculptMeeting($0, center: frames[0].center, least: target)
+        } : []
         if stroke.brush == .grab {
             carried = everythingInside(edit)
         } else {
@@ -1038,11 +1076,44 @@ struct SculptBrushRun {
             if give < 1 { byTheSurface.insert(p) }
             return give > 0 ? (p, f, w * give) : nil
         }
+        guard !meetings.isEmpty else {
+            lags = []
+            return
+        }
+        // Put down on the middle, both sides begin at one point and the first
+        // would have everything: each point goes with its own side's.
+        for (i, (p, f, w)) in carried.enumerated() {
+            let at = edit.positions[p], c = frames[f].center
+            guard meetings.contains(where: { $0.parts(at, c) }) else { continue }
+            let nearest = frames.indices.min { sculptLength(frames[$0].center - at) < sculptLength(frames[$1].center - at) }
+            carried[i] = (p, nearest ?? f, w)
+        }
+        lags = carried.map { p, _, w in lag(edit.positions[p], w) }
+    }
+
+    private func lag(_ rest: SIMD3<Float>, _ w: Float) -> SIMD3<Float> {
+        var out = SIMD3<Float>.zero
+        for (m, one) in meetings.enumerated() { out[m] = one.lag(one.distance(rest), w) }
+        return out
     }
 
     /// The points picked up, moved on by `move`.
     mutating func carry(_ edit: inout SculptEditMesh, by move: SIMD3<Float>) {
-        for (p, f, w) in carried { edit.place(p, at: edit.positions[p] + frames[f].across.way(move) * w) }
+        pulledBy += move
+        let to = meetings.reduce(pulledBy) { $1.held($0) }, move = meetings.isEmpty ? move : to - carriedBy
+        guard move != .zero else { return }
+        let ways = frames.map { $0.across.way(move) }
+        if meetings.isEmpty {
+            for (p, f, w) in carried { edit.place(p, at: edit.positions[p] + ways[f] * w) }
+        } else {
+            for (i, (p, f, w)) in carried.enumerated() {
+                var step = ways[f] * w
+                if lags[i] != .zero {
+                    for (m, one) in meetings.enumerated() { step -= one.way * (sculptDot(ways[f], one.way) * lags[i][m]) }
+                }
+                edit.place(p, at: edit.positions[p] + step)
+            }
+        }
         carriedBy += move
         unmade += sculptLength(move)
         // A little way stretches no triangle enough to matter, and remaking
@@ -1073,6 +1144,17 @@ struct SculptBrushRun {
         carried = share.map { p, v in
             (p, v.0, byTheSurface.contains(p) ? v.1 : settled(v.1, at: edit.positions[p], frames[v.0]))
         }.filter { $0.2 > 0 }.sorted { $0.0 < $1.0 }
+        lags = meetings.isEmpty ? [] : carried.map { p, f, w in lag(rest(edit.positions[p], w, frames[f].across.way(carriedBy)), w) }
+    }
+
+    /// Where a point now at `at` was before its frame's `pull`, its share `w`.
+    private func rest(_ at: SIMD3<Float>, _ w: Float, _ pull: SIMD3<Float>) -> SIMD3<Float> {
+        var out = at - pull * w
+        for one in meetings {
+            let d = one.distance(at), was = one.before(d, w, pull: carriedBy), free = d - sculptDot(carriedBy, one.way) * w
+            out += one.away(at) * (was - free)
+        }
+        return out
     }
 
     /// The share a point now at `at` must have had to be there. Remaking the
@@ -1082,7 +1164,7 @@ struct SculptBrushRun {
     /// from; it is kept where the answer is not clear.
     private func settled(_ was: Float, at: SIMD3<Float>, _ frame: Frame) -> Float {
         let pull = frame.across.way(carriedBy)
-        func off(_ w: Float) -> Float { w - stroke.falloff.weight(sculptLength(at - pull * w - frame.center) / radius) }
+        func off(_ w: Float) -> Float { w - stroke.falloff.weight(sculptLength(rest(at, w, pull) - frame.center) / radius) }
         var w = was
         for _ in 0..<3 {
             let here = off(w)

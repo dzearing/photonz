@@ -85,10 +85,66 @@ struct SculptSide: Sendable {
     /// Every side a stroke is laid on, its own first.
     static func all(_ s: SculptSymmetry, middle: SculptMiddle?) -> [SculptSide] {
         var out = [own]
-        for (flag, m) in [(SculptSymmetry.x, middle ?? .x), (.y, SculptMiddle(normal: Vec3(0, 1, 0), offset: 0)),
-                          (.z, SculptMiddle(normal: Vec3(0, 0, 1), offset: 0))] where s.contains(flag) {
-            out += out.map { $0.across(m) }
-        }
+        for m in SculptMiddle.all(s, middle: middle) { out += out.map { $0.across(m) } }
         return out
+    }
+}
+
+extension SculptMiddle {
+    /// The planes a stroke is repeated across.
+    static func all(_ s: SculptSymmetry, middle: SculptMiddle?) -> [SculptMiddle] {
+        [(SculptSymmetry.x, middle ?? .x), (.y, SculptMiddle(normal: Vec3(0, 1, 0), offset: 0)), (.z, SculptMiddle(normal: Vec3(0, 0, 1), offset: 0))]
+            .filter { s.contains($0.0) }.map(\.1)
+    }
+}
+
+/// A middle the two sides of a pull meet at and never pass.
+///
+/// Each side of a stroke carries the surface its own way, so a pull toward
+/// the middle would take each side through the other and leave the surface
+/// inside out. What lies between the brush and the middle is squeezed evenly
+/// into what room is left instead, the middle itself staying where it is, and
+/// the pull stops there. Pulled away from the middle it is stretched the same.
+struct SculptMeeting: Sendable {
+    /// Across the middle, toward the side the stroke is drawn on.
+    let way: SIMD3<Float>
+    private let offset: Float
+    /// How far the brush was from it when it was put down, and how near it
+    /// may be brought.
+    let far: Float
+    let least: Float
+
+    /// `center`: where the brush is put down.
+    init(_ m: SculptMiddle, center: SIMD3<Float>, least: Float) {
+        let n = SIMD3(Float(m.normal.x), Float(m.normal.y), Float(m.normal.z)), d = sculptDot(center, n) - Float(m.offset)
+        way = d < 0 ? -n : n
+        offset = d < 0 ? -Float(m.offset) : Float(m.offset)
+        far = abs(d)
+        self.least = min(far, least)
+    }
+
+    /// How far `p` is from it, on whichever side.
+    func distance(_ p: SIMD3<Float>) -> Float { abs(sculptDot(p, way) - offset) }
+
+    /// Whether it runs between the two.
+    func parts(_ p: SIMD3<Float>, _ q: SIMD3<Float>) -> Bool { (sculptDot(p, way) < offset) != (sculptDot(q, way) < offset) }
+
+    /// Which way is away from it at `p`.
+    func away(_ p: SIMD3<Float>) -> SIMD3<Float> { sculptDot(p, way) < offset ? -way : way }
+
+    /// A pull as drawn, no further toward the middle than it may go.
+    func held(_ pull: SIMD3<Float>) -> SIMD3<Float> {
+        let past = sculptDot(pull, way) + far - least
+        return past < 0 ? pull - way * past : pull
+    }
+
+    /// How much less of a pull's way across the middle a point takes that
+    /// lay `d` from it and has `share` of the rest.
+    func lag(_ d: Float, _ share: Float) -> Float { far > 0 ? max(0, share - d / far) : share }
+
+    /// How far from the middle a point lay that `pull` has brought to `d`.
+    func before(_ d: Float, _ share: Float, pull: SIMD3<Float>) -> Float {
+        let gone = sculptDot(pull, way), free = d - gone * share
+        return free >= share * far || far <= 0 ? free : max(0, d / max(1 + gone / far, 1e-3))
     }
 }

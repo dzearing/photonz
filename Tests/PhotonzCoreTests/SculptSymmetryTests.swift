@@ -320,6 +320,106 @@ import Testing
         // Alike on its own two sides, it need not be.
         #expect((run(sides[1], Vec3(0, 0.3, 0.1), false) - at.over(run(one, Vec3(0, 0.3, 0.1), false))).length < 1e-9)
     }
+
+    // MARK: Pulled to the middle
+
+    /// How many of many rays through the sculpt meet it out of turn: from
+    /// outside, a surface that is right side out is gone into, then out of,
+    /// then into. One whose sides have passed through each other is not.
+    static func insideOut(_ m: SculptMesh) -> Double {
+        guard let (lo, hi) = m.bounds else { return 1 }
+        let c = (lo + hi) * 0.5, far = (hi - lo).length, n = 48
+        var wrong = 0, met = 0
+        let found = sculptMap(3 * n * n, least: 16) { k -> Int in
+            // From the front, from above and from a corner; never along an edge.
+            let way = [Vec3(0.013, 0.021, -1), Vec3(0.017, -1, 0.011), Vec3(-0.6, -0.5, -0.7)][k / (n * n)].normalized
+            let u = way.cross(Vec3(0.3, 0.9, 0.2)).normalized, v = way.cross(u)
+            let x = (Double(k % n) + 0.37) / Double(n) - 0.5, y = (Double(k / n % n) + 0.41) / Double(n) - 0.5
+            let o = c + u * (x * far) + v * (y * far) - way * far
+            let from = SIMD3(Float(o.x), Float(o.y), Float(o.z)), d = SIMD3(Float(way.x), Float(way.y), Float(way.z))
+            var hits: [(Float, Bool)] = []
+            for t in m.triangles {
+                let a = m.positions[Int(t.x)], e1 = m.positions[Int(t.y)] - a, e2 = m.positions[Int(t.z)] - a
+                let p = sculptCross(d, e2), det = sculptDot(e1, p)
+                guard abs(det) > 1e-14 else { continue }
+                let s = from - a, b = sculptDot(s, p) / det
+                guard b >= 0, b <= 1 else { continue }
+                let q = sculptCross(s, e1), g = sculptDot(d, q) / det
+                guard g >= 0, b + g <= 1 else { continue }
+                hits.append((sculptDot(e2, q) / det, det > 0))
+            }
+            guard !hits.isEmpty else { return 0 }
+            hits.sort { $0.0 < $1.0 }
+            return hits.enumerated().allSatisfy { $0.element.1 == ($0.offset % 2 == 0) } ? 1 : 2
+        }
+        for f in found where f > 0 { (met, wrong) = (met + 1, wrong + (f == 2 ? 1 : 0)) }
+        return Double(wrong) / Double(max(met, 1))
+    }
+
+    /// The furthest any point is from having one across. Rays past the lip of
+    /// an overhang would jump; this does not.
+    static func unpaired(_ m: SculptMesh) -> Double {
+        let points = m.positions
+        return Double(sculptMap(points.count) { i -> Float in
+            let q = points[i] * SIMD3(-1, 1, 1)
+            return points.reduce(Float.infinity) { min($0, sculptDot($1 - q, $1 - q)) }.squareRoot()
+        }.max() ?? 0)
+    }
+
+    static let ground = try? SculptSkeleton(balls: [SculptBall(center: .zero, radius: 0.5, parent: nil)]).skin(detail: 0.03)
+
+    /// Pulls that go to the middle, past it, along it and away from it.
+    static let pulls: [(String, Vec3, Vec3)] = [
+        ("past it", Vec3(-0.15, 0, 0.476), Vec3(0.3, 0, 0)), ("a little past it", Vec3(0.12, -0.1, 0.475), Vec3(-0.2, 0, 0)),
+        ("far past it", Vec3(0.25, 0.1, 0.42), Vec3(-0.6, 0, 0)), ("past it and out", Vec3(-0.15, 0, 0.476), Vec3(0.3, 0.1, 0.2)),
+        ("away from it", Vec3(0.05, 0, 0.497), Vec3(0.3, 0, 0)), ("up from the line", Vec3(0, 0.5, 0), Vec3(0, 0.25, 0)),
+        ("aside from the line", Vec3(0, 0.1, 0.489), Vec3(0.25, 0, 0)),
+    ]
+
+    @Test("A pull across the middle stops there, the surface right side out and both sides alike", arguments: [SculptBrush.grab, .grabConnected, .snakeHook], 0..<7)
+    func pullsMeet(_ brush: SculptBrush, _ which: Int) throws {
+        let ground = try #require(Self.ground), (name, from, by) = Self.pulls[which]
+        for on in [false, true] {
+            let live = SculptLive(ground, detail: 0.03)
+            var stroke = SculptStroke(brush: brush, path: [], radius: 0.22, strength: 1, symmetry: on ? .x : [])
+            stroke.detail = 0.022
+            try live.begin(stroke, at: from)
+            for k in 1...20 { live.move(to: from + by * (Double(k) / 20)) }
+            _ = try live.end()
+            let m = live.mesh, wrong = Self.insideOut(m)
+            print("[meet] \(brush.rawValue) \(name) symmetry \(on): inside out \(wrong), unpaired \(on ? Self.unpaired(m) : 0), smallest angle \(m.quality.smallestAngle)")
+            guard on else { continue }
+            #expect(wrong < 0.002)
+            #expect(m.quality.openEdges == 0 && m.quality.tangledEdges == 0)
+            // Two triangulations of one shape are half an edge apart.
+            #expect(Self.unpaired(m) < 0.022)
+        }
+    }
+
+    @Test("Any pull no longer than the brush is wide leaves a turned sculpt, or one alike two ways, right side out", arguments: 0..<24)
+    func anyPull(_ seed: Int) throws {
+        let ground = try #require(Self.ground)
+        var state = UInt64(seed) &* 0x9E37_79B9_7F4A_7C15 &+ 7
+        func next() -> Double {
+            state ^= state << 13; state ^= state >> 7; state ^= state << 17
+            return Double(state % 1_000) / 500 - 1
+        }
+        var stroke = SculptStroke(brush: [.grab, .grabConnected, .snakeHook][seed % 3], path: [], radius: 0.22, strength: 1, symmetry: seed % 2 == 0 ? .x : [.x, .y])
+        stroke.detail = 0.022
+        if seed % 4 == 0 { stroke.middle = SculptMiddle(normal: Vec3(1, 0.4, -0.3).normalized, offset: 0.02) }
+        let live = SculptLive(ground, detail: 0.03)
+        // Near the middle, on the front.
+        let from = Vec3(next() * 0.2, next() * 0.2, 1).normalized * 0.5, by = Vec3(next(), next(), next() * 0.5).normalized * (0.22 + 0.11 * next())
+        try live.begin(stroke, at: from)
+        for k in 1...12 { live.move(to: from + by * (Double(k) / 12)) }
+        // And half the way back.
+        for k in 1...6 { live.move(to: from + by * (1 - Double(k) / 12)) }
+        _ = try live.end()
+        let m = live.mesh, wrong = Self.insideOut(m)
+        #expect(wrong < 0.002, "\(stroke.brush.rawValue) from \(from) by \(by): \(wrong)")
+        #expect(m.quality.openEdges == 0 && m.quality.tangledEdges == 0 && m.quality.pieces == 1)
+    }
+
 }
 
 private extension Double {

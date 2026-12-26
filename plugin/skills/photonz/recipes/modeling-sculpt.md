@@ -84,12 +84,12 @@ Then stroke brushes along the skin, one step each:
   (hair, bark).
 - **Even**: `smooth`, `flatten` level, `polish` hard flat planes, `trim`
   shave only what sticks up, `pinch` sharpen a ridge.
-- **Both sides** at once while the sculpt has symmetry; `"symmetry"` (`none`,
-  `x`, `y`, `z`, a list) is for one stroke. A step `{"symmetry": "x"}`
-  or `"none"` switches it, moving nothing. `{"copySide": "right"}` puts the
-  side above x 0 on the other too.
+- **Both sides** at once with symmetry on; `"symmetry"` (`none`, `x`, `y`,
+  `z`, a list) is for one stroke. A grab or snakeHook stops at the
+  middle; `none` crosses. Step `{"symmetry": "x"}` or `"none"`
+  switches it; `{"copySide": "right"}` copies x > 0 over.
 - The surface adds triangles under the brush as it stretches (`detail`, by
-  the radius unsaid): pull freely.
+  the radius unsaid).
 - `falloff` `smooth`, `sharp` or `flat`;
   `pressure` one 0 to 1 a path point.
 - A stroke fixes the balls: right first.

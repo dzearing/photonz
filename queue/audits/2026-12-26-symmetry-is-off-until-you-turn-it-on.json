@@ -2,7 +2,7 @@
  "feature": "Symmetry is off until you turn it on",
  "epic": "modeler-3d",
  "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
- "summary": "A new sculpt starts with Symmetry off, so a stroke changes one side. A Symmetry button on the sculpting bar, or Y, turns it on. While it is on, a line runs round the model where the two sides meet, and a second ring shows where the other side is worked. Each sculpt keeps its own setting. Two new commands copy one side onto the other.",
+ "summary": "A new sculpt starts with Symmetry off, so a stroke changes one side. A Symmetry button on the sculpting bar, or Y, turns it on. While it is on, a line runs round the model where the two sides meet, and a second ring shows where the other side is worked. Each sculpt keeps its own setting. Two new commands copy one side onto the other. A Grab or Pull toward that line stops there and leaves the surface clean.",
  "setup": "Photonz Dev, release Next, no switch changed. Start a 3D model, press K, click once to place a ball and press Return.",
  "switched": {},
  "try": [
@@ -23,11 +23,12 @@
    "shot": "2026-12-26-symmetry-4-lopsided-sc.png"
   },
   {
-   "do": "Choose Model > Sculpt > Copy Right to Left. The right side is now on both.",
+   "do": "Choose Model > Sculpt > Copy Right to Left. The right side is now on both. Press Command Z once to take it back.",
    "shot": "2026-12-26-symmetry-5-copied-sc.png"
   },
   {
-   "do": "Press Command Z once. The copy is gone and your strokes are still there."
+   "do": "With Symmetry on, take Grab (G) and drag from one side of the line to the other. The two sides meet at the line and stop there.",
+   "shot": "2026-12-26-symmetry-8-grab-across-sc.png"
   },
   {
    "do": "Make a second sculpt in another part and turn Symmetry on for that one alone. Save, close and open the file. It is still on for that sculpt.",
@@ -39,18 +40,21 @@
   }
  ],
  "beside": [
-  "2026-12-26-symmetry-mock-and-app.png"
+  "2026-12-26-symmetry-mock-and-app.png",
+  "2026-12-26-symmetry-grab-across-film.png"
  ],
  "evaluate": [
   "Can you tell at a glance whether Symmetry is on?",
   "Is the line strong enough to help and faint enough to ignore while you sculpt?",
   "Is Y an easy key to remember for it?",
-  "When you turn Symmetry on for a lopsided sculpt, is it what you expected that nothing moves until you copy a side?"
+  "When you turn Symmetry on for a lopsided sculpt, is it what you expected that nothing moves until you copy a side?",
+  "When you drag across the line, does stopping there feel right?"
  ],
  "rough": [
   "The mock has no Symmetry button, and its panel says Mirror, set to Left and Right. The app follows your words of 2026-12-26: \"I want a way to enable symmetry on an object, it seems to be the default which is odd\".",
   "Symmetry is left and right only, by hand. An agent can also mirror one stroke up and down or front to back.",
   "The line is the Mac's accent colour, so it is hard to see on a model of that same colour.",
-  "In Wireframe the line is faint and dotted, because it is drawn only on the triangles' own edges."
+  "In Wireframe the line is faint and dotted, because it is drawn only on the triangles' own edges.",
+  "Horns drawn from both sides can still cross each other at the line. Each is a piece of its own, so nothing tears."
  ]
 }
