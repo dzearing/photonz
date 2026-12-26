@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 78.75,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.173Z",
-  "updated": "2026-12-26T08:27:50.176Z",
+  "updated": "2026-12-26T10:10:46.950Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-1.jpg",
@@ -22,7 +22,34 @@
     {
       "t": "2026-12-26T08:27:50.175Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-26T09:33:10.004Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T10:09:12.180Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T10:09:12.271Z",
+      "note": "Reproduced first: 1.75 x 3.5 x 1.5 box, upright 0.386, loop 0.1: the lower curve picked one edge, 0.606 m, at two places. The short curves across the band did the same. The new tests failed on that code."
+    },
+    {
+      "t": "2026-12-26T10:09:12.359Z",
+      "note": "Chose the band's far edge over the corner piece's outline because the curve above it also runs on round the box."
+    },
+    {
+      "t": "2026-12-26T10:09:12.448Z",
+      "note": "left rough: Close Loop on a cut edge of a rounded box leaves an edge of no length (about 2e-16 m) in the body, so a loop there counts one edge too many. Seen in the tool matrix, roundedBox line then closeLoop. Not visible on the model, so no task."
+    },
+    {
+      "t": "2026-12-26T10:10:46.948Z",
+      "note": "Double clicking the lower curve of a rounded corner picks the loop round the band's lower edge: 5 edges, 10.334 m, from both places on the curve; typing 0.2 then resizes the band and leaves the upright alone. The short curves across the band had the same fault and pick a loop too. In ModelerSeenPicking.swift, commit 709e27866. Verified: the new tests failed before and pass after, Scripts/test.sh green, every curve on every solid in the tool matrix is in a closed loop, clicked by pointer in the probe at Next defaults (audit 2026-12-26-curve-loop)."
     }
   ],
-  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
+  "started": "2026-12-26T09:33:10.003Z",
+  "walks": [],
+  "completed": "2026-12-26T10:10:46.949Z"
 }
