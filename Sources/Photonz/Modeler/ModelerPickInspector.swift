@@ -113,6 +113,7 @@ struct ModelerPickInspector: View {
             if let whole = modeler.wholeFacts { return whole.parts == 1 ? "1 part" : "\(whole.parts) parts" }
             if m.faces == 0, m.surfaces == 0, m.smooth > 0 { return "Smooth" }
             if m.faces == 0, m.surfaces > 0 { return m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces" }
+            if m.faces == 0, m.pieces > 0 { return m.pieces == 1 ? "1 shape" : "\(m.pieces) shapes" }
             return m.faces == 1 ? "1 face" : "\(m.faces) faces"
         }
     }

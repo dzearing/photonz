@@ -203,6 +203,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case resetAllTransforms = "reset_all_transforms"
     // Layer
     case newLayer = "new_layer"
+    case new3DLayer = "new_3d_layer"
     case newProp = "new_prop"
     case new3DLayerFromFile = "new_3d_layer_from_file"
     case new3DShape = "new_3d_shape"
@@ -326,6 +327,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerPositionPattern = "modeler_position_pattern"
     case modelerUseView = "modeler_use_view"
     case modelerAddLamp = "modeler_add_lamp"
+    case modelerAddShape = "modeler_add_shape"
     case holdExposure = "hold_exposure"
     case modelerExtrude = "modeler_extrude"
     case modelerInset = "modeler_inset"
@@ -916,11 +918,13 @@ public enum AppCommandTable {
         let layer = "Layer"
         return [
             make(.newLayer, "New Layer", layer, .layers, needs: "a document"),
+            make(.new3DLayer, "New 3D Layer", layer, .layers, needs: "a document",
+                 also: ["Model a Solid", "3D Model", "Modeler", "Sculpt", "Clay", "3D Shape"]),
             make(.newProp, "New Prop", "Layer > New Prop", .layers, needs: "a document",
                  options: [.init("kind", .choice(PropKind.allCases.map(\.rawValue)),
                                  "The solid: pill, tube, ring, sphere or block, lit by the scene light.",
                                  required: true)]),
-            make(.new3DLayerFromFile, "New 3D Layer from File…", layer, .layers, needs: "a document",
+            make(.new3DLayerFromFile, "New 3D Layer from File…", "Layer > 3D Tools", .layers, needs: "a document",
                  options: [.init("path", .text,
                                  "The model file's full path (USDZ, USD, OBJ, PLY, STL). Left out, an Open panel asks.")]),
             make(.new3DShape, "New 3D Shape", "Layer > New 3D Shape", .layers, needs: "a document",
@@ -928,28 +932,28 @@ public enum AppCommandTable {
                                  "The solid, made from numbers and lit by a real light: sphere, box (rounded), cylinder, cone, torus, pedestal, arch, cloth (draped over a plinth) or curtain.",
                                  required: true)],
                  also: ["New Mesh Preset", "Sphere", "Pedestal", "Cloth", "Primitive"]),
-            make(.modelASolid, "Model a Solid", layer, .layers, needs: "a document",
-                 also: ["Modeler", "3D Modeler", "Push Pull", "Edit Solid", "Draw in 3D"]),
-            make(.new3DExtrusion, "New 3D Extrusion from Selected Layer", layer, .layers,
+            make(.modelASolid, "Edit 3D Layer", "Layer > 3D Tools", .layers, needs: "a document",
+                 also: ["3D Modeler", "Push Pull", "Edit Solid", "Draw in 3D"]),
+            make(.new3DExtrusion, "New 3D Extrusion from Selected Layer", "Layer > 3D Tools", .layers,
                  needs: "words, a shape or a still picture picked", picks: .layers),
-            make(.showInDevice, "Show in Device", "Layer > Show in Device", .layers,
+            make(.showInDevice, "Show in Device", "Layer > 3D Tools > Show in Device", .layers,
                  needs: "a picture or a clip picked", picks: .layers,
                  options: [.init("device", .choice(DeviceKind.allCases.map(\.rawValue)),
                                  "The device: macbook-pro, display, iphone or ipad, its screen showing the picture.",
                                  required: true)]),
-            make(.removeFromDevice, "Remove from Device", layer, .layers,
+            make(.removeFromDevice, "Remove from Device", "Layer > 3D Tools", .layers,
                  needs: "a picture or clip in a device picked", picks: .layers),
-            make(.putOnFace, "Put on Face", "Layer > Put on Face", .layers,
+            make(.putOnFace, "Put on Face", "Layer > 3D Tools > Put on Face", .layers,
                  needs: "a solid box and words, a picture or a clip picked", picks: .layers,
                  options: [.init("face", .choice(SolidFace.allCases.map(\.rawValue) + ["none"]),
                                  "The face of the picked box the other picked layer goes on, where it lies over the box: front, back, left, right, top or bottom; none takes it off the box's faces.",
                                  required: true)],
                  also: ["No Face", "Put Text on Glass", "Decal", "Label on Solid"]),
-            make(.sitOnFloor, PlacementAction.sitOnFloor.title, layer, .layers, needs: "a 3D model picked",
+            make(.sitOnFloor, PlacementAction.sitOnFloor.title, "Layer > 3D Tools", .layers, needs: "a 3D model picked",
                  picks: .layers, also: ["Stand on Floor", "Ground"]),
-            make(.frameToFit, PlacementAction.frameToFit.title, layer, .layers, needs: "a 3D model picked",
+            make(.frameToFit, PlacementAction.frameToFit.title, "Layer > 3D Tools", .layers, needs: "a 3D model picked",
                  picks: .layers, also: ["Fit in Frame", "Center Model"]),
-            make(.remove3DExtrusion, "Remove 3D Extrusion", layer, .layers,
+            make(.remove3DExtrusion, "Remove 3D Extrusion", "Layer > 3D Tools", .layers,
                  needs: "an extruded layer picked", picks: .layers),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",
                  picks: .layers),
@@ -1166,7 +1170,7 @@ public enum AppCommandTable {
     }()
 
     /// What the modelling view's rows need.
-    static let modelingView = "the modelling view open (Layer > Model a Solid)"
+    static let modelingView = "the modelling view open (Layer > New 3D Layer)"
 
     /// What View > Timecode needs to be offered: a document with time.
     static let aVideoForTimecode = "a video"
@@ -1279,6 +1283,12 @@ public enum AppCommandTable {
                  options: [.init("kind", .choice(LampKind.allCases.map(\.rawValue)),
                                  "Which lamp: it is put on the middle of the picked face, or in the middle of the model.", required: true)],
                  also: ["Pendant", "Downlight", "Recessed Light", "Wall Sconce", "Light Strip", "Table Lamp", "Floor Lamp", "Light Fixture"]),
+            // A ready shape beside what is there: what Shape puts in an empty
+            // 3D view, for a model that has begun (`ModelerStart.swift`).
+            make(.modelerAddShape, "Add Shape", "Model > Parts", .edit, needs: modelingView,
+                 options: [.init("kind", .choice(ModelerStartShape.allCases.map(\.rawValue)),
+                                 "The shape, made of steps like any other: it stands on the ground beside the model.", required: true)],
+                 also: ["Primitive", "Box", "Sphere", "Cylinder", "Cone", "Torus", "Mesh Preset", "Cloth"]),
             // Smooth objects shaped by hand (`ModelerSession+Cage.swift`): a
             // solid made smooth, then its cage's picked points, edges and
             // faces worked on, each one step. Also on the cage's right-click

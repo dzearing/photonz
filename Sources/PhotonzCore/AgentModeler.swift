@@ -880,6 +880,14 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         return r == 0 ? 0 : r
     }
 
+    /// A volume in cubic metres: to a cubic millimetre when it is small, so
+    /// a thing the size of a chess piece never reads as holding nothing.
+    static func cubic(_ v: Double) -> Double {
+        guard abs(v) < 0.1 else { return rounded(v) }
+        let r = (v * 1e9).rounded() / 1e9
+        return r == 0 ? 0 : r
+    }
+
     static func triple(_ v: Vec3) -> [Double] { [rounded(v.x), rounded(v.y), rounded(v.z)] }
 
     public init(_ body: ModelerBody) {
@@ -938,7 +946,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             let holds = m.closed || (sweep?.capped ?? true)
             let vol = holds ? m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 } : 0
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
-                         length: Self.rounded(length), volume: Self.rounded(vol),
+                         length: Self.rounded(length), volume: Self.cubic(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple),
                          blendsInto: sweep?.blend?.sections.count, ease: sweep?.blend?.easeWord,
                          flatFaces: m.flatFaces())
@@ -960,7 +968,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
                                                                           facing: Self.triple(c.normal(of: $0))) } : nil,
                         creases: c.creases.isEmpty ? nil : c.creases.map { [Double($0.edge.a), Double($0.edge.b), Self.rounded($0.weight)] },
                         pointCreases: c.cornerCreases.isEmpty ? nil : c.cornerCreases.map { [Double($0.point), Self.rounded($0.weight)] },
-                        volume: Self.rounded(vol), bounds: Bounds(min: Self.triple(lo), max: Self.triple(hi)))
+                        volume: Self.cubic(vol), bounds: Bounds(min: Self.triple(lo), max: Self.triple(hi)))
         }
         sculpts = Self.sculpts(body)
         let drawn = (body.paths ?? [:]).keys.sorted()
@@ -977,7 +985,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         }
         (surfaces, seams, joins) = Self.surfaces(body)
         (panels, gaps, softSeams, problems) = Self.finishes(body)
-        volume = Self.rounded(body.volume())
+        volume = Self.cubic(body.volume())
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
         bounds = Bounds(min: Self.triple(lo), max: Self.triple(hi))
     }

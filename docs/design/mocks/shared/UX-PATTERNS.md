@@ -2018,6 +2018,17 @@ while one is picked, each also in Model ▸ Surfaces (Shell in Shape) and the ri
 | Soften Edge, Thicken, Put Panels Back, Remove Trim, Remove Cut, Keep Only This Panel, Solid from Sections, Keep Section Height | none | In the Model menu and the right-click menu of what they work on. Cut Panel, Soften Edge and Thicken show their number, then Return |
 | Separate, Meet ▸ Touching, Tangent, Curvature | none | Meet is also the panel's Meets menu, where what the edge measures is shown |
 
+### An empty 3D layer asks what to start with
+
+(2026-12-26, `modeler.html` "What to start with"; the user: "there are way too
+many layer options".) **One menu row begins anything in 3D**: Layer ▸ New 3D
+Layer. Which kind of start is asked inside, by picture and name, over the tool
+bar: Clay, Skeleton, Draw, Shape. A new way to begin is a picture there, never
+another New row in the Layer menu; what acts on 3D already there goes under
+Layer ▸ 3D Tools. The pictures go once anything is made or a tool is taken up, come
+back when the layer is empty again, and are made by the app from the steps
+they stand for (`ModelerStart`).
+
 ### The modelling view's line key
 
 A line says what it is by how it is drawn, on any surface, in light and dark

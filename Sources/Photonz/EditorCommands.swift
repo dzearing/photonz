@@ -2161,6 +2161,83 @@ struct EditorCommands: Commands {
         }
     }
 
+    // MARK: Layer, the 3D rows
+
+    /// Photoshop's 3D > New 3D Layer from File: a real model, lit by the
+    /// scene light and seen through the one camera.
+    @ViewBuilder private var newFromFileRow: some View {
+        Button("New 3D Layer from File…") { editor?.run(.new3DLayerFromFile) }
+            .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
+    }
+
+    /// Rounded solids for a lit set, each a shape wearing a Material, and
+    /// solids made from numbers (`SolidPrimitive`): only where there is no 3D
+    /// view, whose Shape has every one of them (`ModelerStartShape`).
+    @ViewBuilder private var shapeRows: some View {
+        Menu("New Prop") {
+            ForEach(PropKind.allCases, id: \.self) { kind in
+                Button(kind.title) { editor?.run(.newProp, ["kind": .string(kind.rawValue)]) }
+                    .disabled(!(editor?.canRun(.newProp) ?? false))
+            }
+        }
+        newFromFileRow
+        Menu("New 3D Shape") {
+            ForEach(SolidKind.menuKinds, id: \.self) { kind in
+                Button(kind.title) { editor?.run(.new3DShape, ["kind": .string(kind.rawValue)]) }
+                    .disabled(!(editor?.canRun(.new3DShape) ?? false))
+            }
+        }
+    }
+
+    /// Photoshop's 3D > New 3D Extrusion from Selected Layer: words, a shape
+    /// or a logo pushed back into a lit, bevelled block. Both rows, always,
+    /// the one that cannot act dimmed: a row that swapped its words for its
+    /// opposite moved under the pointer (`pages/scene-controls.html`).
+    @ViewBuilder private var extrusionRows: some View {
+        Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
+            .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
+        Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }
+            .disabled(!(editor?.canRun(.remove3DExtrusion) ?? false))
+    }
+
+    /// A picture or a recording shown inside a MacBook, a display, an iPhone
+    /// or an iPad, turned in 3D (`DeviceFrame.swift`).
+    @ViewBuilder private var deviceRows: some View {
+        Menu("Show in Device") {
+            ForEach(DeviceKind.allCases, id: \.self) { kind in
+                Button(kind.title) { editor?.run(.showInDevice, ["device": .string(kind.rawValue)]) }
+                    .disabled(!(editor?.canRun(.showInDevice) ?? false))
+            }
+        }
+        Button("Remove from Device") { editor?.run(.removeFromDevice) }
+            .disabled(!(editor?.canRun(.removeFromDevice) ?? false))
+    }
+
+    /// The picked words, picture or clip put on a face of the picked solid
+    /// box, part of it from then on (`SolidFace.swift`).
+    @ViewBuilder private var faceRows: some View {
+        Menu("Put on Face") {
+            ForEach(SolidFace.allCases, id: \.self) { face in
+                Button(face.title) { editor?.run(.putOnFace, ["face": .string(face.rawValue)]) }
+                    .disabled(!(editor?.canRun(.putOnFace) ?? false))
+            }
+            Divider()
+            Button("No Face") { editor?.run(.putOnFace, ["face": .string("none")]) }
+                .disabled(!(editor?.canRun(.putOnFace) ?? false))
+        }
+    }
+
+    /// A picked 3D model placed in one press, the two buttons on its
+    /// selection chip (`EditorState+SolidPlacement`).
+    @ViewBuilder private var placementRows: some View {
+        if Experiments.shared.transformModesEnabled {
+            Button(PlacementAction.sitOnFloor.title) { editor?.run(.sitOnFloor) }
+                .disabled(!(editor?.canRun(.sitOnFloor) ?? false))
+            Button(PlacementAction.frameToFit.title) { editor?.run(.frameToFit) }
+                .disabled(!(editor?.canRun(.frameToFit) ?? false))
+        }
+    }
+
     // MARK: Layer
 
     @CommandsBuilder private var layerMenu: some Commands {
@@ -2173,70 +2250,31 @@ struct EditorCommands: Commands {
             Button("New Layer") { editor?.run(.newLayer) }
                 .keyboardShortcut(EditorCommands.newLayerKey)
                 .disabled(!(editor?.canRun(.newLayer) ?? false))
-            // Rounded solids for a lit set, each a shape wearing a Material.
-            Menu("New Prop") {
-                ForEach(PropKind.allCases, id: \.self) { kind in
-                    Button(kind.title) { editor?.run(.newProp, ["kind": .string(kind.rawValue)]) }
-                        .disabled(!(editor?.canRun(.newProp) ?? false))
-                }
-            }
-            // Photoshop's 3D > New 3D Layer from File: a real model, lit by
-            // the scene light and seen through the one camera.
-            Button("New 3D Layer from File…") { editor?.run(.new3DLayerFromFile) }
-                .disabled(!(editor?.canRun(.new3DLayerFromFile) ?? false))
-            // Photoshop's 3D > New Mesh from Layer > Mesh Preset: a real
-            // solid made from numbers (`SolidPrimitive`), standing on what is
-            // under it in a real light's set, dressed in a real material.
-            Menu("New 3D Shape") {
-                ForEach(SolidKind.menuKinds, id: \.self) { kind in
-                    Button(kind.title) { editor?.run(.new3DShape, ["kind": .string(kind.rawValue)]) }
-                        .disabled(!(editor?.canRun(.new3DShape) ?? false))
-                }
-            }
-            // Photoshop's 3D > New 3D Extrusion from Selected Layer: words, a
-            // shape or a logo pushed back into a lit, bevelled block.
-            // Both rows, always, the one that cannot act dimmed: a row that
-            // swapped its words for its opposite moved under the pointer
-            // (`pages/scene-controls.html`).
-            // A 3D view in place of the canvas, for drawing on the ground or a
-            // face and push-pulling it into a solid (`ModelingView`). With a
-            // modelled solid picked it opens that one.
+            // One row begins anything in 3D (the user, 2026-12-26: "there are
+            // way too many layer options"): it opens an empty 3D view, which
+            // asks what to start with. What acts on something already there
+            // is under 3D. Without the 3D view the rows are as they were.
             if Experiments.shared.modelerEnabled {
-                Button("Model a Solid") { editor?.run(.modelASolid) }
-                    .disabled(!(editor?.canRun(.modelASolid) ?? false))
-            }
-            Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
-                .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
-            Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }
-                .disabled(!(editor?.canRun(.remove3DExtrusion) ?? false))
-            // A picture or a recording shown inside a MacBook, a display, an
-            // iPhone or an iPad, turned in 3D (`DeviceFrame.swift`).
-            Menu("Show in Device") {
-                ForEach(DeviceKind.allCases, id: \.self) { kind in
-                    Button(kind.title) { editor?.run(.showInDevice, ["device": .string(kind.rawValue)]) }
-                        .disabled(!(editor?.canRun(.showInDevice) ?? false))
+                Button("New 3D Layer") { editor?.run(.new3DLayer) }
+                    .disabled(!(editor?.canRun(.new3DLayer) ?? false))
+                Menu("3D Tools") {
+                    Button("Edit 3D Layer") { editor?.run(.modelASolid) }
+                        .disabled(!(editor?.canEditPickedModel ?? false))
+                    newFromFileRow
+                    Divider()
+                    extrusionRows
+                    Divider()
+                    deviceRows
+                    faceRows
+                    Divider()
+                    placementRows
                 }
-            }
-            Button("Remove from Device") { editor?.run(.removeFromDevice) }
-                .disabled(!(editor?.canRun(.removeFromDevice) ?? false))
-            // The picked words, picture or clip put on a face of the picked
-            // solid box, part of it from then on (`SolidFace.swift`).
-            Menu("Put on Face") {
-                ForEach(SolidFace.allCases, id: \.self) { face in
-                    Button(face.title) { editor?.run(.putOnFace, ["face": .string(face.rawValue)]) }
-                        .disabled(!(editor?.canRun(.putOnFace) ?? false))
-                }
-                Divider()
-                Button("No Face") { editor?.run(.putOnFace, ["face": .string("none")]) }
-                    .disabled(!(editor?.canRun(.putOnFace) ?? false))
-            }
-            // A picked 3D model placed in one press, the two buttons on its
-            // selection chip (`EditorState+SolidPlacement`).
-            if Experiments.shared.transformModesEnabled {
-                Button(PlacementAction.sitOnFloor.title) { editor?.run(.sitOnFloor) }
-                    .disabled(!(editor?.canRun(.sitOnFloor) ?? false))
-                Button(PlacementAction.frameToFit.title) { editor?.run(.frameToFit) }
-                    .disabled(!(editor?.canRun(.frameToFit) ?? false))
+            } else {
+                shapeRows
+                extrusionRows
+                deviceRows
+                faceRows
+                placementRows
             }
             // The scene's camera and light, right under the rows that put
             // things in it, near the top of a menu long enough to scroll.

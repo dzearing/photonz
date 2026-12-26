@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-parts-find-hinge-walk",
- "seed": "A person finds a model's part by name and hinges it by hand (task a-person-can-find-open-and-work-a-model-s-parts). A house of 15 rows built by model_solid on a video, timeline open, Next defaults with no flag changed. Layer > Model a Solid keeps Layers in the panel with the parts under the model; door typed in Find a part shows Ground Floor and Door (1 of 15); the Door row picks it; Properties > Set Hinge, two clicks on the door's left edge set the hinge; Swing -90 opens it; Cmd Z twice takes the swing and then the hinge back.",
+ "seed": "A person finds a model's part by name and hinges it by hand (task a-person-can-find-open-and-work-a-model-s-parts). A house of 15 rows built by model_solid on a video, timeline open, Next defaults with no flag changed. Layer > 3D Tools > Edit 3D Layer keeps Layers in the panel with the parts under the model; door typed in Find a part shows Ground Floor and Door (1 of 15); the Door row picks it; Properties > Set Hinge, two clicks on the door's left edge set the hinge; Swing -90 opens it; Cmd Z twice takes the swing and then the hinge back.",
  "setup": {
   "timelineOpen": true,
   "forget": [

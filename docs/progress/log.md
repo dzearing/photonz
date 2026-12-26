@@ -25542,3 +25542,14 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Chose the tint over cutting the flat area at the horizon, because one way of colouring a piece cannot disagree with itself. `ModelerAskedSurfaceTests` holds red to blue pixel for pixel in Shaded, Textured and X-ray.
 - Gotcha: a pull with autostash in another window restamps uncommitted files, and a release build stops with "was modified during the build". Commit before building the probe.
 - Perf: the composite path is not touched.
+
+## 2026-12-26: one New 3D Layer, and an empty 3D view that asks what to start with (go loop)
+- The Layer menu had 11 rows about 3D and has 2: New 3D Layer, and 3D Tools for what acts on a layer already there. New Prop, New 3D Shape and Model a Solid are gone as rows; their commands still work for agents and make what they made.
+- An empty 3D view offers Clay, Skeleton, Draw and Shape over the tool bar (`ModelerStart.swift`, `ModelerStartPanel.swift`). Shape holds all eleven old shapes; Model > Parts > Add Shape puts one beside a model.
+- Chose the name 3D Tools for the submenu by asking: shown only the menu, fresh agents told "start a lump of clay" opened "3D" 4 times of 5 and "More 3D" 5 of 5; with 3D Tools all 5 picked New 3D Layer.
+- A sweep round a circle whose profile reaches the middle is laid out from the axle (`ModelerSweep.axle`), so balls and cones close, at any tilt and detail. The size of a turned or sculpted model is in Properties now.
+- `OlderThreeDFilesTests` holds a file made by the code before this: it opens, draws and saves the same.
+- Gotcha: a photograph of the menu shows window rows dimmed unless the walk's setup says `"front": true`.
+- Gotcha: a fresh agent's prompt must not name the row it is being asked to find. The first round did, and scored better than it should.
+- Perf: the 2D composite path is not touched.
+- Next: clay you can push, pull and stretch by tools named for what they do. Moving a Sphere or Cone by hand waits on the swept moulding task.

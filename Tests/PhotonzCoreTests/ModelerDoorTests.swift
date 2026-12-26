@@ -62,10 +62,11 @@ struct ModelerDoorTests {
 
     // MARK: Words
 
-    @Test("The entry and the chip say 3D Model and Model, inside the chrome's budget")
+    @Test("The entry, the chip and the layer say 3D Layer, inside the chrome's budget")
     func words() {
-        #expect(ModelerDoor.title == "3D Model")
-        #expect(ModelerDoor.chipTitle == "Model")
+        #expect(ModelerDoor.title == "3D Layer")
+        #expect(ModelerDoor.chipTitle == "3D Layer")
+        #expect(ModelerDoor.layerName == "3D Layer")
         #expect(ModelerDoor.title.count <= 30)
         #expect(ModelerDoor.detail.count <= 30)
         #expect(!ModelerDoor.detail.contains("\u{2014}"))

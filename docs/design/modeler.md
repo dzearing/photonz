@@ -125,10 +125,41 @@ task carries both).
 
 ## The modelling view (built 2026-12-13)
 
-Layer > Model a Solid (command `model_a_solid`, Next only behind
+Layer > New 3D Layer (command `new_3d_layer`, Next only behind
 `next-modeler`, on by default there) swaps the canvas for a 3D view: one
-area, one purpose. On a picked modelled solid it opens that one; otherwise it
-starts a new one, whose layer is made by the first step.
+area, one purpose. It always begins a new, empty one, whose layer (called 3D
+Layer) is made by the first step. Layer > 3D Tools > Edit 3D Layer, or a double
+click, opens the picked one. The tool bar's 3D Layer entry does whichever
+fits (`ModelerDoor.opens`), and so does the older command `model_a_solid`.
+
+### What to start with (2026-12-26)
+
+The user: "there are way too many layer options ... New 3d shape is what I
+expected to build a 3d shape. instead 'model a solid' is." New Prop, New 3D
+Shape and Model a Solid are gone from the Layer menu, and an empty 3D view
+asks instead (`ModelerStart.swift`, tested; `ModelerStartPanel.swift`):
+
+* **Clay**: a ball two metres across, a brush in hand. **Skeleton**: one ball,
+  Balls in hand. **Draw**: Rectangle in hand, as before. **Shape**: eleven
+  shapes, in the same place. Every picture is made by the app from the steps
+  it stands for.
+* They stand over the tool bar, never on the ground. They go once anything is
+  in the model or a tool is taken up; an undo back to nothing, or Escape
+  before anything is made, brings them back. A second Escape leaves.
+* **Where the old shapes went** (`ModelerStartShape`): Box, Rounded Box and
+  Cylinder are drawn and pulled, so their faces push and pull. Sphere, Cone,
+  Pill and Pedestal are turned on a lathe, Ring and Arch are swept: exact,
+  one smooth piece each. Draped Cloth and Curtain are sculpts of the same
+  fall, in velvet: their folds are no shape a face can hold. The five props
+  are Pill, Cylinder (tube), Ring, Sphere and Rounded Box (block).
+* Model > Parts > Add Shape (`modeler_add_shape`) puts one beside a model that
+  has begun, never longer than it is.
+* `new_prop`, `new_3d_shape` and `add_solid` still work for agents and make
+  what they always did; layers already made that way open and draw unchanged.
+  Where the 3D view is off (Current), the Layer menu is as it was.
+* **Lathes**: a sweep round a closed circle whose profile reaches the circle's
+  middle is laid out from the middle rather than mitred, so a ball or a cone
+  closes (`ModelerSweep.axle`). It was refused before.
 
 * **Everything it decides is pure and tested** (`ModelerSession.swift`,
   `ModelerSessionTests`): the camera (an orbit about a target, its rays and

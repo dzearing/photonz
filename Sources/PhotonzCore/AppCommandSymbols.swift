@@ -202,8 +202,9 @@ extension AppCommandID {
         case .resetAllTransforms: "arrow.counterclockwise.square"
         // Layer
         case .newLayer: "plus.square"
+        case .new3DLayer: "cube"
         case .newProp: "capsule.fill"
-        case .new3DLayerFromFile: "cube"
+        case .new3DLayerFromFile: "arrow.down.doc.fill"
         case .new3DShape: "cylinder"
         case .new3DExtrusion: "cube.fill"
         case .modelASolid: "pencil.and.ruler"
@@ -322,6 +323,7 @@ extension AppCommandID {
         case .modelerMakeSmooth: "capsule"
         case .modelerUseView: "camera.on.rectangle"
         case .holdExposure: "camera.metering.spot"
+        case .modelerAddShape: "pyramid"
         case .modelerAddLamp: "lamp.table"
         case .modelerPositionPattern: "arrow.up.and.down.and.arrow.left.and.right"
         case .modelerSurface: "squareshape.controlhandles.on.squareshape.controlhandles"

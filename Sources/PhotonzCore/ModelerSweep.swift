@@ -683,13 +683,37 @@ extension ModelerSweep {
             }
             tracks[i] = row
         }
+        // Turned on a lathe: a profile that reaches the middle of the ring it
+        // goes round meets itself there. Mitred it would land just past the
+        // middle and never close, so each joint's row is laid straight out
+        // from the middle instead: how far out and how far along the axle each
+        // point is, read once in the frame of the standard detail, so a ring
+        // tipped with its part is the same shape however finely it is drawn.
+        let axle = match == nil && closed && !sharp.contains(true) ? Self.axle(of: C) : nil
+        var onAxle = [Bool](repeating: false, count: flat.count)
+        if let axle, let start = Self.startFrame(of: path, hold: hold) {
+            let outward = start.along.cross(axle.direction).normalized
+            let reach = flat.map { p in
+                let o = start.across * p.x + start.up * p.y
+                return ModelerXY(o.dot(outward), o.dot(axle.direction))
+            }
+            func row(_ i: Int) -> [Vec3] {
+                let out = (C[i] - axle.centre).normalized
+                return reach.map { C[i] + out * $0.x + axle.direction * $0.y }
+            }
+            onAxle = row(0).map { axle.distance($0) < 1e-6 * axle.radius }
+            if onAxle.contains(true) {
+                for i in 0..<V { tracks[i] = zip(row(i), onAxle).map { $1 ? axle.nearest($0) : $0 } }
+            }
+        }
+        let turned = onAxle.contains(true)
         let laid = tracks
 
         // Trim the folds: each point's track never runs backwards.
         let size = max(1e-9, Self.extent(C + (match?.rows.flatMap { $0 } ?? flat).map { $0.v3 }))
         let eps = 1e-9 * size
         var trimmedJoints = [Bool](repeating: false, count: V)
-        for (j, p) in flat.enumerated() {
+        for (j, p) in flat.enumerated() where !turned {
             var col = tracks.map { $0[j] }
             let ranges = Self.trimFolds(&col, runs: D, closed: closed, eps: eps, lineIn: { s in
                 guard match != nil else { return (lineBase(s, p), D[s]) }
@@ -843,6 +867,16 @@ extension ModelerSweep {
                     normalSum[b] = n
                 }
             }
+            // A ball's pole looks straight along the axle all round, where a
+            // cone's point keeps the way each side leans.
+            if turned, let axle {
+                for c in 0..<cols where onAxle[base + colPoint[c]] {
+                    for r in rowJoint.indices {
+                        let n = normalSum[id(r, c)], lean = n.normalized.dot(axle.direction)
+                        if abs(lean) > 0.95 { normalSum[id(r, c)] = axle.direction * (lean > 0 ? n.length : -n.length) }
+                    }
+                }
+            }
             base += m
         }
         out.normals = normalSum.map { $0.normalized }
@@ -910,7 +944,7 @@ extension ModelerSweep {
         base = 0
         for (li, loop) in loops.enumerated() {
             let drawn = match?.cornerAll ?? loopCorners[li]
-            for k in loop.indices where drawn[k] {
+            for k in loop.indices where drawn[k] && !onAxle[base + k] {
                 var line = (0..<V).map { tracks[$0][base + k] }
                 if closed, let f = line.first { line.append(f) }
                 out.edgeLines.append(line)
@@ -928,6 +962,34 @@ extension ModelerSweep {
             base += loop.count
         }
         return out
+    }
+
+    /// The line a ring of joints goes round: where it passes, its way and
+    /// how far out the joints are.
+    struct Axle {
+        var centre: Vec3
+        var direction: Vec3
+        var radius: Double
+
+        func nearest(_ p: Vec3) -> Vec3 { centre + direction * (p - centre).dot(direction) }
+        func distance(_ p: Vec3) -> Double { (p - nearest(p)).length }
+    }
+
+    /// The axle of closed joints that lie evenly round one circle; nil for
+    /// any other path.
+    static func axle(of joints: [Vec3]) -> Axle? {
+        guard joints.count >= 6 else { return nil }
+        let centre = joints.reduce(.zero, +) * (1 / Double(joints.count))
+        let radius = (joints[0] - centre).length
+        var spin = Vec3.zero
+        for (i, p) in joints.enumerated() { spin = spin + (p - centre).cross(joints[(i + 1) % joints.count] - centre) }
+        guard radius > 1e-9, spin.length > 1e-12 else { return nil }
+        let axle = Axle(centre: centre, direction: spin.normalized, radius: radius)
+        let isRound = joints.allSatisfy {
+            let d = $0 - centre
+            return abs(d.length - radius) < 1e-6 * radius && abs(d.dot(axle.direction)) < 1e-6 * radius
+        }
+        return isRound ? axle : nil
     }
 
     /// Whether a row of profile points only runs out along a line or a curve

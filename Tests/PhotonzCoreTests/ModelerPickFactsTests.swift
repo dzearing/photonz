@@ -220,6 +220,17 @@ struct ModelerPickFactsTests {
         #expect(ModelerPickFacts.following(.face(front), from: start, to: body) == .face(front))
     }
 
+    @Test("A model made only of a ball, turned or sculpted, has a size to read", arguments: [ModelerStartShape.sphere.steps(), ModelerStart.clay.steps])
+    func aBallAloneReadsAsAModel(steps: [ModelerStep]) throws {
+        var body = ModelerBody()
+        try body.run(steps)
+        guard case .model(let facts) = ModelerPickFacts.facts(of: ModelerPick?.none, in: body) else {
+            Issue.record("not the model"); return
+        }
+        #expect(facts.faces == 0 && facts.pieces == 1 && !facts.isEmpty)
+        #expect(abs(facts.width - 2) < 0.03 && abs(facts.height - 2) < 0.03 && abs(facts.depth - 2) < 0.03)
+    }
+
     @Test("A model made only of a smooth object is not empty: it has a size and something to dress")
     func aSmoothObjectAloneReadsAsAModel() throws {
         var body = ModelerBody()

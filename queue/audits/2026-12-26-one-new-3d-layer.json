@@ -1,0 +1,135 @@
+{
+ "feature": "One New 3D Layer, and a start screen that asks what to begin with",
+ "epic": "modeler-3d",
+ "task": "one-new-3d-layer-in-the-layer-menu-in-place-of-n",
+ "summary": "The Layer menu had 11 rows about 3D. It has 2 now: New 3D Layer, and a 3D Tools submenu for things done to a layer you already have. New 3D Layer opens the 3D view and asks what to start with: Clay, Skeleton, Draw or Shape, each with a picture. Shape holds every shape the old rows made. Pick one, or just use a tool, and the question goes away.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open any picture.",
+ "switched": {},
+ "rowsBefore": [
+  {
+   "row": "New Prop ▸ (Pill, Tube, Ring, Sphere, Block)",
+   "makes": "a flat shape shaded to look round, for a product shot",
+   "sounds like": "an object to put in the scene"
+  },
+  {
+   "row": "New 3D Layer from File…",
+   "makes": "a 3D model read from a file",
+   "sounds like": "exactly that"
+  },
+  {
+   "row": "New 3D Shape ▸ (9 shapes)",
+   "makes": "one finished solid whose sizes are sliders; it cannot be drawn on, pulled or sculpted",
+   "sounds like": "a place to build a 3D shape. This is the one you expected to build with"
+  },
+  {
+   "row": "Model a Solid",
+   "makes": "a 3D view to draw, push, pull and sculpt in",
+   "sounds like": "a command for someone who already knows CAD. It was the only one that lets you build"
+  },
+  {
+   "row": "New 3D Extrusion from Selected Layer",
+   "makes": "the picked words or shape given thickness",
+   "sounds like": "that, once you know the word extrusion"
+  },
+  {
+   "row": "Remove 3D Extrusion",
+   "makes": "takes the thickness away again",
+   "sounds like": "exactly that; dimmed almost always"
+  },
+  {
+   "row": "Show in Device ▸",
+   "makes": "the picked picture on the screen of a 3D laptop or phone",
+   "sounds like": "exactly that; not a way to start a model"
+  },
+  {
+   "row": "Remove from Device",
+   "makes": "takes it off again",
+   "sounds like": "exactly that; dimmed almost always"
+  },
+  {
+   "row": "Put on Face ▸",
+   "makes": "the picked layer stuck to a side of a solid",
+   "sounds like": "unclear until a solid is there; dimmed almost always"
+  },
+  {
+   "row": "Sit on Floor",
+   "makes": "drops the picked 3D model onto the floor",
+   "sounds like": "exactly that; dimmed without a 3D model"
+  },
+  {
+   "row": "Frame to Fit",
+   "makes": "fits the picked 3D model to the canvas",
+   "sounds like": "sounds like it is about pictures; dimmed without a 3D model"
+  }
+ ],
+ "rowCount": {
+  "before": 11,
+  "after": 2,
+  "after rows": [
+   "New 3D Layer",
+   "3D Tools ▸ (Edit 3D Layer, New 3D Layer from File, extrusion, devices, Put on Face, Sit on Floor, Frame to Fit)"
+  ]
+ },
+ "whereShapesWent": {
+  "Faces to push and pull": "Box, Rounded Box (also the old Block), Cylinder (also the old Tube)",
+  "One smooth piece, exact": "Sphere, Cone, Ring, Pill, Pedestal, Arch",
+  "A sculpt, in velvet": "Draped Cloth and Curtain: folds have no flat faces to hold, and a brush can go on with them",
+  "Kept for agents under their old names": "new_prop, new_3d_shape, model_a_solid, add_solid. They make what they always made"
+ },
+ "try": [
+  {
+   "do": "Open the Layer menu. New 3D Layer is the second row, and everything else about 3D is under 3D Tools.",
+   "shot": "2026-12-26-new-3d-layer-1-menu-sc.png"
+  },
+  {
+   "do": "Choose New 3D Layer. An empty 3D view opens and asks what to start with, over the tool bar.",
+   "shot": "2026-12-26-new-3d-layer-2-starts-sc.png"
+  },
+  {
+   "do": "Click Clay. A ball fills the view, a brush is in your hand, and the question is gone.",
+   "shot": "2026-12-26-new-3d-layer-3-clay-sc.png"
+  },
+  {
+   "do": "Drag on the ball. Clay builds up under the brush.",
+   "shot": "2026-12-26-new-3d-layer-4-stroke-sc.png"
+  },
+  {
+   "do": "Press Command Z twice. The view is empty again and the question is back.",
+   "shot": "2026-12-26-new-3d-layer-5-undone-sc.png"
+  },
+  {
+   "do": "Click Shape. All eleven ready shapes are here, on one small window too.",
+   "shot": "2026-12-26-new-3d-layer-6-shapes-sc.png"
+  },
+  {
+   "do": "Click Sphere. It stands on the floor and Properties says its size.",
+   "shot": "2026-12-26-new-3d-layer-7-sphere-sc.png"
+  },
+  {
+   "do": "Add a Cone and an Arch from Model > Parts > Add Shape, then click Done. One layer called 3D Layer is on the canvas.",
+   "shot": "2026-12-26-new-3d-layer-8-done-sc.png"
+  }
+ ],
+ "beside": [],
+ "evaluate": [
+  "Is New 3D Layer the row you would have looked for?",
+  "Do the four pictures say what each start is for?",
+  "Is there a start you expected that is not there?",
+  "Does the panel stay out of your way when you just want to draw?",
+  "Do Draped Cloth and Curtain make sense here, as something to sculpt?"
+ ],
+ "rough": [
+  "A Sphere, Cone, Ring, Pill, Pedestal or Arch cannot be picked, moved or deleted by hand inside the 3D view yet, only undone. The layer itself moves as before. The task a-swept-moulding-is-a-solid-like-any-other-pick covers it.",
+  "Their sizes are shown and cannot be typed. Box, Rounded Box and Cylinder push and pull as usual.",
+  "Every new one is called 3D Layer, so two of them have the same name until you rename one.",
+  "With the 3D view switched off, the Layer menu still has the old New Prop and New 3D Shape rows, because nothing else would make those shapes.",
+  "The mock was changed in this commit to match your words of 2026-12-26: \"way too many layer options\"."
+ ],
+ "freshEyes": {
+  "how": "Agents who had never seen the app, given only pictures. The menu question named no row. Five asked each thing, each once.",
+  "start a 3D model, the menu": "5 of 5 New 3D Layer",
+  "start a lump of clay, the menu": "1 of 5 while the submenu was called 3D. 5 of 5 now it is called 3D Tools",
+  "start a 3D model, the 3D view": "5 of 5 Shape",
+  "start a lump of clay, the 3D view": "5 of 5 Clay"
+ }
+}

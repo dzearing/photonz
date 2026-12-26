@@ -174,6 +174,24 @@ export const briefs = [
     },
   },
   {
+    id: 'pawn',
+    nouns: ['pawn', 'chess'],
+    ask: 'Model a chess pawn, solid right through and turned in one piece: a round foot 32 mm across, sides that curve in to a slim neck, a thin collar, and a ball 20 mm across on top. 50 mm tall in all.',
+    measure(parts) {
+      const s = sizes(parts, [0.032, 0.032, 0.05], '32 x 32 x 50 mm');
+      const got = volume(parts), ball = Math.PI / 6 * 0.02 ** 3, block = Math.PI * 0.016 ** 2 * 0.05;
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'solid, and slimmer than a plain rod', pass: got > ball * 2 && got < block * 0.8, detail: `volume ${(got * 1e6).toFixed(1)} cm3; its ball alone is ${(ball * 1e6).toFixed(1)}, a rod ${(block * 1e6).toFixed(1)}` },
+          { name: 'one piece turned all the way round', pass: parts.length === 1 && sweeps(parts).some(w => w.closed), detail: `${sweeps(parts).filter(w => w.closed).length} closed sweeps in ${parts.length} layers` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'picture-frame',
     nouns: ['picture frame', 'moulding', 'molding'],
     ask: 'Model a picture frame: a moulding 50 mm wide and 25 mm deep, with a rounded front, running all the way round a 600 by 400 mm opening.',

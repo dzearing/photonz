@@ -4,7 +4,7 @@ import SwiftUI
 
 // MARK: - The modelling view
 //
-// Layer > Model a Solid (`next-modeler`) puts this in place of the canvas: one
+// Layer > New 3D Layer (`next-modeler`) puts this in place of the canvas: one
 // area with one purpose, modelling. The 3D picture fills it
 // (`ModelerSceneNSView`); its own tool bar floats where the editor's does, in
 // the same glass, holding the modelling tools and Done; the size of what is
@@ -74,10 +74,16 @@ struct ModelingView: View {
                         // Over the options when they stand over the bar.
                         .padding(.bottom, floatsOverBar ? ModelerToolOptions.height + 10 : 0)
                 }
+                // An empty model's ways to begin, by the tools, never over
+                // the ground a person draws on.
+                if controller.showsStarts {
+                    ModelerStartPanel(controller: controller).transition(.opacity)
+                }
                 toolBar
             }
             .padding(.bottom, Self.barFoot)
             .animation(.easeOut(duration: 0.18), value: controller.words)
+            .animation(.easeOut(duration: 0.18), value: controller.showsStarts)
         }
         // An undo or redo from the menu changes the document under the view.
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }

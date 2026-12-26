@@ -70,7 +70,7 @@ public enum FeatureCatalog {
     /// (`NaturalMaterial.swift`).
     public static let naturalMaterialsFlag = "next-natural-materials"
 
-    /// The modelling view: Layer > Model a Solid swaps the canvas for a 3D
+    /// The modelling view: Layer > New 3D Layer swaps the canvas for a 3D
     /// view with an orbiting camera, a ground grid and axes, where a person
     /// draws rectangles and circles on the ground or on faces and push-pulls
     /// them into solids (`ModelerSession.swift`, `Sources/Photonz/Modeler`).
@@ -567,7 +567,7 @@ public enum FeatureCatalog {
                 flag: FeatureFlag(
                     name: modelerFlag,
                     title: "Model solids in 3D",
-                    description: "Layer > Model a Solid opens a 3D view: draw rectangles and circles on the ground or a face, then push or pull them into solids, snapped to a grid, at typed sizes. Off hides the row.",
+                    description: "Layer > New 3D Layer opens a 3D view: start from clay, a skeleton, a drawing or a ready shape, then sculpt it, or push and pull it at typed sizes. Off, Layer has New Prop and New 3D Shape.",
                     area: .layers,
                     isEnabled: false,
                     parameters: []),

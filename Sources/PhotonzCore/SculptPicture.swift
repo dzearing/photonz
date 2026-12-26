@@ -39,8 +39,10 @@ extension SculptMesh {
 
     /// It as `eye` sees it, `width` by `height` pixels, clear where there is
     /// nothing. What is masked is dark and each region has its colour, as they
-    /// are in the view.
-    public func picture(_ eye: SculptEyepiece, width: Int, height: Int, finer: Int = 3) -> SculptPicture {
+    /// are in the view. `facing` is each corner's own normal, for a solid
+    /// whose edges are hard, and `lines` the edges to draw on it.
+    public func picture(_ eye: SculptEyepiece, width: Int, height: Int, finer: Int = 3, facing: [SIMD3<Float>]? = nil,
+                        lines: [[Vec3]] = []) -> SculptPicture {
         let w = width * finer, h = height * finer
         var deep = [Float](repeating: .infinity, count: w * h)
         var seen = [SIMD4<Float>](repeating: .zero, count: w * h)
@@ -54,7 +56,8 @@ extension SculptMesh {
             let d = p - target
             at[i] = SIMD3(Float(w) / 2 + sculptDot(d, right) * scale, Float(h) / 2 - sculptDot(d, up) * scale, sculptDot(d, forward))
         }
-        for t in triangles {
+        if let facing { normals = facing }
+        for t in triangles where facing == nil {
             let (a, b, c) = (Int(t.x), Int(t.y), Int(t.z))
             let n = sculptCross(positions[b] - positions[a], positions[c] - positions[a])
             normals[a] += n
@@ -98,6 +101,26 @@ extension SculptMesh {
                             + SculptRegionTint.rgb(Int(region[Int(t.z)])) * s
                     }
                     seen[y * w + x] = SIMD4(clay * min(lit, 1.12), 1)
+                }
+            }
+        }
+        // The edges, dark, where nothing stands in front of them.
+        let near = Float(eye.height) * 0.012, reach = max(1, finer / 2)
+        for line in lines {
+            for (from, to) in zip(line, line.dropFirst()) {
+                let ends = [from, to].map { p -> SIMD3<Float> in
+                    let d = float(p) - target
+                    return SIMD3(Float(w) / 2 + sculptDot(d, right) * scale, Float(h) / 2 - sculptDot(d, up) * scale, sculptDot(d, forward))
+                }
+                let run = ends[1] - ends[0], steps = max(1, Int(max(abs(run.x), abs(run.y)).rounded(.up)))
+                for s in 0...steps {
+                    let p = ends[0] + run * (Float(s) / Float(steps)), cx = Int(p.x), cy = Int(p.y)
+                    for y in cy - reach...cy + reach where y >= 0 && y < h {
+                        for x in cx - reach...cx + reach where x >= 0 && x < w {
+                            guard seen[y * w + x].w > 0, p.z < deep[y * w + x] + near else { continue }
+                            seen[y * w + x] = SIMD4(0.2, 0.2, 0.22, 1)
+                        }
+                    }
                 }
             }
         }

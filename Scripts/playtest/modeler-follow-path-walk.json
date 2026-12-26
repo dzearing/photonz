@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-follow-path-walk",
- "seed": "Follow Path's fixed test set, swept by model_solid followPath at Next defaults with no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a crown moulding (bevel, cove, chamfer) round the outside and the inside of a 4 m room, along an S Bezier, round a Bezier bend tighter than itself, on a closed loop that leaves the ground; a handrail down a two turn spiral held level and banked; a pipe crossing over itself in 3D; a path with a zero-length stretch and two stretches in line; a pipe along an S. Each is rendered on the canvas under a real window light, then opened in the modelling view (Layer > Model a Solid) and photographed Shaded with its edges.",
+ "seed": "Follow Path's fixed test set, swept by model_solid followPath at Next defaults with no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a crown moulding (bevel, cove, chamfer) round the outside and the inside of a 4 m room, along an S Bezier, round a Bezier bend tighter than itself, on a closed loop that leaves the ground; a handrail down a two turn spiral held level and banked; a pipe crossing over itself in 3D; a path with a zero-length stretch and two stretches in line; a pipe along an S. Each is rendered on the canvas under a real window light, then opened in the modelling view (Layer > 3D Tools > Edit 3D Layer) and photographed Shaded with its edges.",
  "setup": {
   "forget": [
    "all"

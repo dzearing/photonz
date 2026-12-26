@@ -44,10 +44,11 @@ public enum AskCommandList {
 
     /// The rows for `query`, what can run now first and the closest words
     /// first within that.
-    public static func matching(_ query: String, canRun: (AskCommandEntry) -> Bool) -> Listing {
+    /// `leavingOut` names commands kept for an agent.
+    public static func matching(_ query: String, leavingOut: Set<AppCommandID> = [], canRun: (AskCommandEntry) -> Bool) -> Listing {
         let wanted = query.lowercased()
         let found = all.enumerated().compactMap { index, entry -> (entry: AskCommandEntry, rank: Int, index: Int)? in
-            rank(entry, for: wanted).map { (entry, $0, index) }
+            leavingOut.contains(entry.call.id) ? nil : rank(entry, for: wanted).map { (entry, $0, index) }
         }
         let ordered = found.sorted { ($0.rank, $0.index) < ($1.rank, $1.index) }.map(\.entry)
         var ready: [AskCommandEntry] = []

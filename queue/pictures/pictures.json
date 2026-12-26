@@ -858,5 +858,25 @@
     "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
     "made": "2026-12-26T21:41:57.203Z",
     "added": "2026-12-26T21:41:57.329Z"
+  },
+  {
+    "file": "2026-12-26-an-empty-3d-layer-before.jpg",
+    "of": "An empty 3D layer",
+    "version": "Before",
+    "says": "Model a Solid opened an empty floor and a row of tools, with nothing to say where to begin.",
+    "kind": "before",
+    "task": "one-new-3d-layer-in-the-layer-menu-in-place-of-n",
+    "made": "2026-12-26T22:08:01.673Z",
+    "added": "2026-12-26T23:17:10.380Z"
+  },
+  {
+    "file": "2026-12-26-an-empty-3d-layer-now.jpg",
+    "of": "An empty 3D layer",
+    "version": "Now",
+    "says": "New 3D Layer asks what to start with: clay, a skeleton, drawing, or a ready shape.",
+    "kind": "now",
+    "task": "one-new-3d-layer-in-the-layer-menu-in-place-of-n",
+    "made": "2026-12-26T23:07:33.624Z",
+    "added": "2026-12-26T23:17:10.481Z"
   }
 ]

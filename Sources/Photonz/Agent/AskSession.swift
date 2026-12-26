@@ -176,7 +176,11 @@ final class AskSession {
             commands = AskCommandList.Listing()
             return
         }
-        commands = AskCommandList.matching(query) { editor.canRun($0.call) }
+        // The 3D view's Shape makes what New Prop and New 3D Shape did: one
+        // way in for a person, as in the Layer menu.
+        commands = AskCommandList.matching(query, leavingOut: Experiments.shared.modelerEnabled ? [.newProp, .new3DShape] : []) {
+            editor.canRun($0.call)
+        }
     }
 
     /// The arrow keys, and the pointer over a row.

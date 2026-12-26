@@ -76,6 +76,12 @@ final class ModelerController {
     /// The Sculpt tool's balls and brushes (`ModelerSculpting.swift`).
     @ObservationIgnored private(set) lazy var sculpting = ModelerSculpting(controller: self)
 
+    /// What to start with was passed over: a tool was taken up instead
+    /// (`ModelerController+Start.swift`).
+    var startsPassed = false
+    /// Shape was picked: its shapes are shown.
+    var choosingShape = false
+
     /// A part put in before anything was drawn began the model: this view
     /// works on it from here.
     func startedWith(_ layer: UUID) {
@@ -123,6 +129,7 @@ final class ModelerController {
     /// drawn first, to sweep from later): held in the view until a step
     /// leaves faces to draw, then landed with it as the model's first undo.
     private var heldSteps: [ModelerStep] = []
+    var holdsSteps: Bool { !heldSteps.isEmpty }
     /// The held steps as they were before each change to them, and those
     /// taken back: ⌘Z and ⇧⌘Z while nothing is in the document yet.
     private var heldUndo: [[ModelerStep]] = []
@@ -136,6 +143,8 @@ final class ModelerController {
             return
         }
         if session.guides != keptGuides { keepGuides() }
+        // Begun: emptied again, it asks again.
+        if (startsPassed || choosingShape), !isBlankModel { (startsPassed, choosingShape) = (false, false) }
         syncSurroundings()
         sculpting.follow()
         revision &+= 1
@@ -604,12 +613,13 @@ final class ModelerController {
         cameraMovedByHand()
     }
 
+    /// The worked body and the parts drawn round it, which count too: a
+    /// model built all of parts has an empty loose body.
+    var wholeBody: ModelerBody { surroundings.map { session.body.placing($0.body) } ?? session.body }
+
     /// The camera, looking from where it does, moved to see the whole model.
     private func framedAll(_ camera: ModelerCamera) -> ModelerCamera {
-        // The parts drawn round the worked body count too: a model built
-        // all of parts has an empty loose body.
-        let whole = surroundings.map { session.body.placing($0.body) } ?? session.body
-        if let (lo, hi) = whole.framingBounds() { return camera.framing(lo, hi) }
+        if let (lo, hi) = wholeBody.framingBounds() { return camera.framing(lo, hi) }
         var empty = camera
         empty.target = ModelerCamera.start.target
         empty.distance = ModelerCamera.start.distance
@@ -755,6 +765,7 @@ final class ModelerController {
     func setTool(_ tool: ModelerTool) {
         if positioningPattern, tool != .select { setPositioningPattern(false) }
         let was = session.tool
+        if isBlankModel, !tool.movesTheView { (startsPassed, choosingShape) = (true, false) }
         if was == .sculpt, tool != .sculpt { sculpting.ended() }
         dropWords()
         change { $0.setTool(tool) }
@@ -994,12 +1005,16 @@ final class ModelerController {
     }
 
     /// Runs `steps` as one undo step on the layer (making it if need be).
-    func apply(_ steps: [ModelerStep]) {
+    func apply(_ steps: [ModelerStep]) { apply(steps, material: nil) }
+
+    /// The same, a new model made of `material`.
+    func apply(_ steps: [ModelerStep], material: NaturalMaterial?) {
         guard let editor else { return }
         let held = layerID == nil ? heldSteps : []
         do {
             let before = session.body
-            let (id, body) = try editor.modelSolid(layerID, steps: held + steps, colorHex: colorHex, part: openPart)
+            let (id, body) = try editor.modelSolid(layerID, steps: held + steps, colorHex: colorHex,
+                                                    material: material.map { .some($0) }, part: openPart)
             layerID = id
             heldSteps = []
             heldUndo = []
@@ -1270,6 +1285,8 @@ final class ModelerController {
                 change { $0.cancel() }
             } else if openPart != nil {
                 leavePart()
+            } else if stepBackToStarts() {
+                break
             } else {
                 editor?.closeModeler()
             }
@@ -1315,10 +1332,26 @@ final class ModelerController {
 
 extension EditorState {
 
-    /// Layer > Model a Solid: the modelling view in place of the canvas, on
-    /// the picked modelled solid or a new one.
-    func openModeler() {
+    /// Layer > New 3D Layer: always a new, empty one, whatever is picked. In
+    /// the 3D view already, the one being worked on is done first.
+    func startNew3DLayer() {
+        guard modeler != nil else { return openModeler(new: true) }
+        closeModeler()
+        Task { @MainActor [weak self] in self?.openModeler(new: true) }
+    }
+
+    /// Whether Layer > 3D Tools > Edit 3D Layer has one picked to step into.
+    var canEditPickedModel: Bool {
+        modeler == nil && Experiments.shared.modelerEnabled
+            && ModelerDoor.stepsIn(model: selectedLayerID.flatMap { document?.layer(id: $0)?.model })
+    }
+
+    /// The modelling view in place of the canvas, on the picked modelled
+    /// solid or a new one (always a new one when `new`).
+    func openModeler(new: Bool = false) {
         guard document != nil, modeler == nil, Experiments.shared.modelerEnabled else { return }
+        // The one picked is not the one about to be made.
+        if new, canEditPickedModel { selectedLayerID = nil }
         var layerID: UUID?
         var body = ModelerBody()
         var colour = ModeledSolid.defaultColor
@@ -1347,7 +1380,7 @@ extension EditorState {
         modeler?.viewChanged(modelerView)
     }
 
-    /// The 3D Model entry on a picture's tool bar (`ModelerDoor`): the
+    /// The 3D Layer entry on a picture's tool bar (`ModelerDoor`): the
     /// picked modelled solid, else a new model with Rectangle in hand.
     func enterModelling() {
         openModeler()

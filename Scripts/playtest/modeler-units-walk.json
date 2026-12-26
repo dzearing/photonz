@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/modeler-units-walk",
-  "seed": "Units and precision in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A wall 4 m by 2.5 m by 20 cm is made by model_solid and opened with Layer > Model a Solid, seen from the front. With nothing picked the panel shows Units under the model's size. Millimetres from the Units list: the sizes read in mm. 2' typed into Width converts; the Precision list reads it finer. Command Z takes the width back and leaves the unit. Feet and Inches: sizes read to the eighth, the Tape Measure's tag and a rectangle's readout read feet and inches, a bare 36 typed is inches. Done and reopened, the unit is kept. An agent's run_command modeler_units sets centimetres. Points are model points (space model). A photo laid on the finish reads Photo, its Photo row opens with a pointer click, and its size reads in cm.",
+  "seed": "Units and precision in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A wall 4 m by 2.5 m by 20 cm is made by model_solid and opened with Layer > 3D Tools > Edit 3D Layer, seen from the front. With nothing picked the panel shows Units under the model's size. Millimetres from the Units list: the sizes read in mm. 2' typed into Width converts; the Precision list reads it finer. Command Z takes the width back and leaves the unit. Feet and Inches: sizes read to the eighth, the Tape Measure's tag and a rectangle's readout read feet and inches, a bare 36 typed is inches. Done and reopened, the unit is kept. An agent's run_command modeler_units sets centimetres. Points are model points (space model). A photo laid on the finish reads Photo, its Photo row opens with a pointer click, and its size reads in cm.",
   "setup": {
     "forget": [
       "all"
@@ -389,7 +389,7 @@
     {
       "do": "describe",
       "stage": "8-kept",
-      "note": "Done, then Layer > Model a Solid again: the model still reads in feet and inches, the guide still 3' in"
+      "note": "Done, then Layer > 3D Tools > Edit 3D Layer again: the model still reads in feet and inches, the guide still 3' in"
     },
     {
       "do": "snapshot",

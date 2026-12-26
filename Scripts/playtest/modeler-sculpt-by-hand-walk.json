@@ -772,7 +772,7 @@
   {
    "do": "agentTool",
    "tool": "model_solid",
-   "arguments": "{\"layer\": \"$layer(Modelled Solid)\", \"part\": \"Stud\", \"steps\": [{\"draw\": \"circle\", \"on\": \"ground\", \"center\": [1.8, 0, 0], \"radius\": 0.1}, {\"pushPull\": \"last\", \"distance\": 0.2}]}"
+   "arguments": "{\"layer\": \"$layer(3D Layer)\", \"part\": \"Stud\", \"steps\": [{\"draw\": \"circle\", \"on\": \"ground\", \"center\": [1.8, 0, 0], \"radius\": 0.1}, {\"pushPull\": \"last\", \"distance\": 0.2}]}"
   },
   {
    "do": "wait",

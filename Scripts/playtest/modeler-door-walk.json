@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/modeler-door-walk",
-  "seed": "Finding 3D modelling from nothing, at Next defaults with no switch changed (task someone-who-has-never-used-photonz-finds-3d-mode). A newcomer opens File > New (the New window), presses New Image, and finds the 3D Model entry at the end of the picture's tool bar. Pressing it by pointer swaps the bar for the modelling tools in one calm change, filmed; the title bar's chip reads Model; Rectangle is already in hand, so two clicks draw a floor, and Push Pull dragged up makes a block. Done goes back to the picture with the model picked and the chip reading Image again. A double click on the model on the canvas steps straight back in, Done, and a double click on its thumbnail in Layers steps in again. Clicks counted: New Image, 3D Model, corner, corner (a first rectangle in four), then Push Pull and one drag. Points in the modelling view are its own, from its top left, for the starting camera at this window size (as modeler-first-solid-walk).",
+  "seed": "Finding 3D modelling from nothing, at Next defaults with no switch changed (task someone-who-has-never-used-photonz-finds-3d-mode). A newcomer opens File > New (the New window), presses New Image, and finds the 3D Layer entry at the end of the picture's tool bar. Pressing it by pointer swaps the bar for the modelling tools in one calm change, filmed; the title bar's chip reads 3D Layer; Rectangle is already in hand, so two clicks draw a floor, and Push Pull dragged up makes a block. Done goes back to the picture with the model picked and the chip reading Image again. A double click on the model on the canvas steps straight back in, Done, and a double click on its thumbnail in Layers steps in again. Clicks counted: New Image, 3D Layer, corner, corner (a first rectangle in four), then Push Pull and one drag. Points in the modelling view are its own, from its top left, for the starting camera at this window size (as modeler-first-solid-walk).",
   "setup": {
     "forget": [
       "all"
@@ -21,12 +21,12 @@
     },
     {
       "do": "expect",
-      "control": "3D Model",
+      "control": "3D Layer",
       "present": true
     },
     {
       "do": "move",
-      "control": "3D Model"
+      "control": "3D Layer"
     },
     {
       "do": "wait",
@@ -35,7 +35,7 @@
     {
       "do": "describe",
       "stage": "1-picture-bar",
-      "note": "A new picture: its tool bar ends with the 3D Model entry (a cube) in a family of its own before the Hand, under the pointer with its tip up"
+      "note": "A new picture: its tool bar ends with the 3D Layer entry (a cube) in a family of its own before the Hand, under the pointer with its tip up"
     },
     {
       "do": "snapshot",
@@ -44,7 +44,7 @@
     {
       "do": "filmWindow",
       "name": "door-2-swap",
-      "press": "3D Model",
+      "press": "3D Layer",
       "seconds": 0.7
     },
     {
@@ -54,7 +54,7 @@
     {
       "do": "expect",
       "control": "Mode",
-      "reads": "Model"
+      "reads": "3D Layer"
     },
     {
       "do": "expect",
@@ -64,7 +64,7 @@
     {
       "do": "describe",
       "stage": "3-modelling",
-      "note": "The modelling view on a new model: the chip reads Model, the bar holds the modelling tools with Rectangle in hand and Done at its end"
+      "note": "The modelling view on a new model: the chip reads 3D Layer, the bar holds the modelling tools with Rectangle in hand and Done at its end"
     },
     {
       "do": "snapshot",
@@ -159,13 +159,13 @@
     },
     {
       "do": "expect",
-      "control": "3D Model",
+      "control": "3D Layer",
       "present": true
     },
     {
       "do": "describe",
       "stage": "6-back",
-      "note": "Done: back on the picture, the block on it and picked, the picture's tool bar back with the 3D Model entry, the chip reading Image"
+      "note": "Done: back on the picture, the block on it and picked, the picture's tool bar back with the 3D Layer entry, the chip reading Image"
     },
     {
       "do": "snapshot",
@@ -186,7 +186,7 @@
     {
       "do": "expect",
       "control": "Mode",
-      "reads": "Model"
+      "reads": "3D Layer"
     },
     {
       "do": "describe",
@@ -212,7 +212,7 @@
     },
     {
       "do": "press",
-      "control": "Modelled Solid thumbnail",
+      "control": "3D Layer thumbnail",
       "count": 2
     },
     {
@@ -222,7 +222,7 @@
     {
       "do": "expect",
       "control": "Mode",
-      "reads": "Model"
+      "reads": "3D Layer"
     },
     {
       "do": "describe",

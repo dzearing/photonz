@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/new-3d-shape-walk",
-  "seed": "Things to light beyond a laptop, at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere). On a warm stone set, Layer > New 3D Shape > Pedestal makes a round plinth and Layer > New 3D Shape > Sphere a ball, both real solids made from numbers, and the ball laid just over the plinth's top rests on it, centred. The Light section's kind is set to Window, the floor to Matte in the wall's colour, and Sweep to 30 curves the floor up into the wall: one seamless studio cyc with no corner. Floor Material Varnished Wood turns the floor into a wooden tabletop under the same pieces. The menu bar is only live with the app in front, so this walk takes the front.",
+  "seed": "Things to light beyond a laptop, at Next defaults with no flag changed (task things-to-light-beyond-a-laptop-pedestals-sphere). On a warm stone set, new_3d_shape pedestal (an agent's since 2026-12-26; a person's is New 3D Layer, Shape) makes a round plinth and new_3d_shape sphere a ball, both real solids made from numbers, and the ball laid just over the plinth's top rests on it, centred. The Light section's kind is set to Window, the floor to Matte in the wall's colour, and Sweep to 30 curves the floor up into the wall: one seamless studio cyc with no corner. Floor Material Varnished Wood turns the floor into a wooden tabletop under the same pieces. The menu bar is only live with the app in front, so this walk takes the front.",
   "setup": {
     "forget": [
       "all"
@@ -11,11 +11,11 @@
     { "do": "blank", "canvasWidth": 1920, "canvasHeight": 1080, "width": 1440, "height": 920 },
     { "do": "wait", "seconds": 1.0 },
     { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#CFC6BA\", \"name\": \"Set\"}" },
-    { "do": "menus", "stage": "1-layer-menu", "menu": "Layer", "choose": "Layer > New 3D Shape > Pedestal" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_3d_shape\", \"arguments\": {\"kind\": \"pedestal\"}}" },
     { "do": "wait", "seconds": 1.5 },
     { "do": "expectLayers", "count": 3 },
     { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 760, \"y\": 640, \"width\": 400, \"height\": 220}" },
-    { "do": "menus", "stage": "2-sphere", "menu": "Layer", "choose": "Layer > New 3D Shape > Sphere" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"new_3d_shape\", \"arguments\": {\"kind\": \"sphere\"}}" },
     { "do": "wait", "seconds": 1.5 },
     { "do": "expectLayers", "count": 4 },
     { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"x\": 880, \"y\": 470, \"width\": 160, \"height\": 160}" },

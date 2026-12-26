@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-faces-read-walk",
- "seed": "A finished face reads at once (task a-rectangle-drawn-in-the-modelling-view-is-plain), at Next defaults, no flag changed. Layer > Model a Solid; a rectangle, a circle and a Pen triangle drawn on the ground, each photographed the moment it is finished; the rectangle pulled into a box and the same three drawn on its top; then the view from below (the ground faces' backs in the back tint), the circle turned over by its right-click Reverse Faces, four-up, Textured and X-ray. Clicks are in model space (metres).",
+ "seed": "A finished face reads at once (task a-rectangle-drawn-in-the-modelling-view-is-plain), at Next defaults, no flag changed. Layer > New 3D Layer; a rectangle, a circle and a Pen triangle drawn on the ground, each photographed the moment it is finished; the rectangle pulled into a box and the same three drawn on its top; then the view from below (the ground faces' backs in the back tint), the circle turned over by its right-click Reverse Faces, four-up, Textured and X-ray. Clicks are in model space (metres).",
  "setup": {
   "forget": [
    "all"

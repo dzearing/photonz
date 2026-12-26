@@ -75,18 +75,21 @@ public enum ModelerPickFacts {
         public var surfaces = 0
         /// Smooth objects, shaped by a cage.
         public var smooth = 0
+        /// Shapes in one smooth piece: turned, carried along a path, sculpted.
+        public var pieces = 0
         /// Along x, z and up.
         public var width: Double
         public var depth: Double
         public var height: Double
 
         /// Whether there is nothing in the model to size or dress.
-        public var isEmpty: Bool { faces == 0 && surfaces == 0 && smooth == 0 }
+        public var isEmpty: Bool { faces == 0 && surfaces == 0 && smooth == 0 && pieces == 0 }
 
-        public init(faces: Int, surfaces: Int = 0, smooth: Int = 0, width: Double, depth: Double, height: Double) {
+        public init(faces: Int, surfaces: Int = 0, smooth: Int = 0, pieces: Int = 0, width: Double, depth: Double, height: Double) {
             self.faces = faces
             self.surfaces = surfaces
             self.smooth = smooth
+            self.pieces = pieces
             self.width = width
             self.depth = depth
             self.height = height
@@ -215,7 +218,8 @@ public enum ModelerPickFacts {
         }
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
         return .model(ModelFacts(faces: body.faces.count, surfaces: body.skins?.count ?? 0,
-                                 smooth: body.cages?.count ?? 0, width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
+                                 smooth: body.cages?.count ?? 0,
+                                 pieces: (body.sweeps?.count ?? 0) + (body.sculpts?.count ?? 0), width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
     }
 
     /// What several picks are: one alone reads as itself, more as how many

@@ -78,12 +78,8 @@
     <div>
       <div class="sc-menu">
         <div class="sc-mi"><span>New Layer</span><span>⇧⌘N</span></div>
-        <div class="sc-mi"><span>New Prop ▸</span></div>
-        <div class="sc-mi"><span>New 3D Layer from File…</span></div>
-        <div class="sc-mi"><span>New 3D Extrusion from Selected Layer</span></div>
-        <div class="sc-mi sc-new sc-dim"><span>Remove 3D Extrusion</span></div>
-        <div class="sc-mi"><span>Show in Device ▸</span></div>
-        <div class="sc-mi sc-new sc-dim"><span>Remove from Device</span></div>
+        <div class="sc-mi sc-new"><span>New 3D Layer</span></div>
+        <div class="sc-mi sc-new"><span>3D Tools ▸</span></div>
         <div class="sc-sep"></div>
         <div class="sc-mi sc-new"><span>Show Camera Settings</span></div>
         <div class="sc-mi sc-new"><span>Show Light Settings</span></div>
@@ -98,7 +94,21 @@
         <div class="sc-mi"><span>Put Back Together</span></div>
         <div class="sc-mi"><span>Compose Shot ▸ · Simplify</span></div>
       </div>
-      <p class="note" style="margin:var(--s2) 0 0">The Layer menu. Tinted: rows this page adds or moves. The scene group sits straight under the rows that put things in the scene, near the top of a menu long enough to scroll. The camera rows leave View, which is for how you look at the document; the camera is in every exported frame. Remove 3D Extrusion and Remove from Device stay on the menu, dimmed when they cannot act, rather than swapping in for their opposite.</p>
+      <div class="sc-menu" style="margin:var(--s2) 0 0 var(--s5)">
+        <div class="sc-mi sc-new sc-dim"><span>Edit 3D Layer</span></div>
+        <div class="sc-mi"><span>New 3D Layer from File…</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi"><span>New 3D Extrusion from Selected Layer</span></div>
+        <div class="sc-mi sc-dim"><span>Remove 3D Extrusion</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi"><span>Show in Device ▸</span></div>
+        <div class="sc-mi sc-dim"><span>Remove from Device</span></div>
+        <div class="sc-mi sc-dim"><span>Put on Face ▸</span></div>
+        <div class="sc-sep"></div>
+        <div class="sc-mi sc-dim"><span>Sit on Floor</span></div>
+        <div class="sc-mi sc-dim"><span>Frame to Fit</span></div>
+      </div>
+      <p class="note" style="margin:var(--s2) 0 0">The Layer menu, and its 3D Tools submenu under it. One row begins anything in 3D and what acts on something already there is under 3D Tools (2026-12-26, the user: "there are way too many layer options"): New Prop, New 3D Shape and Model a Solid are gone, their shapes one click inside the 3D view under Shape. Tinted: rows this page adds or moves. The scene group sits straight under the rows that put things in the scene, near the top of a menu long enough to scroll. The camera rows leave View, which is for how you look at the document; the camera is in every exported frame. Remove 3D Extrusion and Remove from Device stay on the menu, dimmed when they cannot act, rather than swapping in for their opposite.</p>
     </div>
 
     <div class="caption" style="display:block;margin:0">
@@ -119,10 +129,10 @@
     <tr><td>Light, real kinds: Haze, Dust, Colour</td><td>Panel, Light section, only under Spot, Bulb, Sun or Window</td><td>After Effects Light Options: Color; the air is our own</td><td class="sc-st">Stays</td></tr>
     <tr><td>Bloom, Halation on the camera</td><td>Retired to a Look's Bloom; shown on the camera only where already used</td><td>Premiere: glow on an adjustment layer; After Effects: Glow effect</td><td class="sc-mv">Retires</td></tr>
     <tr><td>Material: Finish (Matte, Gloss, Metal, Glass), Thickness</td><td>Panel, Effects list, the + menu's Material</td><td>Photoshop Layer Style (Bevel and Emboss, Satin) is how a layer's surface is set; After Effects Material Options</td><td class="sc-st">Stays</td></tr>
-    <tr><td>New Prop ▸</td><td>Layer menu</td><td>After Effects Layer ▸ New ▸ Shape Layer; Photoshop 3D ▸ New Mesh from Layer</td><td class="sc-st">Stays</td></tr>
-    <tr><td>New 3D Layer from File…</td><td>Layer menu. A model's Surface and Shows in the panel's Model section</td><td>Photoshop 3D ▸ New 3D Layer from File</td><td class="sc-st">Stays</td></tr>
-    <tr><td>New 3D Extrusion, Remove 3D Extrusion</td><td>Layer menu, both rows always; the layer's right-click. Depth, Bevel, Edge, Finish in the Model section</td><td>Photoshop 3D ▸ New 3D Extrusion from Selected Layer</td><td class="sc-mv">Both rows shown</td></tr>
-    <tr><td>Show in Device ▸, Remove from Device; Device, Finish, Screen</td><td>Layer menu, both rows always; the layer's right-click; the three rows in the Model section</td><td>Photoshop's mockup templates: a Smart Object placed in a device</td><td class="sc-mv">Both rows shown</td></tr>
+    <tr><td>New 3D Layer</td><td>Layer menu, and 3D Layer on the tool bar. Clay, Skeleton, Draw or Shape is picked inside (modeler, What to start with)</td><td>Photoshop's 3D ▸ New 3D Layer; SketchUp and Blender open on a scene to build in</td><td class="sc-mv">Replaces New Prop, New 3D Shape and Model a Solid</td></tr>
+    <tr><td>New 3D Layer from File…</td><td>Layer ▸ 3D Tools. A model's Surface and Shows in the panel's Model section</td><td>Photoshop 3D ▸ New 3D Layer from File</td><td class="sc-st">Stays</td></tr>
+    <tr><td>New 3D Extrusion, Remove 3D Extrusion</td><td>Layer ▸ 3D Tools, both rows always; the layer's right-click. Depth, Bevel, Edge, Finish in the Model section</td><td>Photoshop 3D ▸ New 3D Extrusion from Selected Layer</td><td class="sc-mv">Both rows shown</td></tr>
+    <tr><td>Show in Device ▸, Remove from Device; Device, Finish, Screen</td><td>Layer ▸ 3D Tools, both rows always; the layer's right-click; the three rows in the Model section</td><td>Photoshop's mockup templates: a Smart Object placed in a device</td><td class="sc-mv">Both rows shown</td></tr>
     <tr><td>Pull Apart, Pull Out, Lift Out, Click It, Put Back Together, Compose Shot ▸, Simplify</td><td>Layer menu; the right-click of a set or a piece. Lift Out also on the timeline's right-click</td><td>Verbs on the thing: After Effects' Layer menu and a layer's right-click</td><td class="sc-st">Stays</td></tr>
     <tr><td>Move ▸ (Deal, Drawer, Hinge, Flip, Press, Extrude, Fly To, Spring Open, Lift) and Click</td><td>Panel, Properties, under Add Key, for the picked piece at the playhead</td><td>After Effects Animation Presets, applied at the playhead</td><td class="sc-st">Stays</td></tr>
     <tr><td>Stems</td><td>A lane each under a music clip, opened by its track's arrow; mute and solo in the gutter</td><td>Final Cut's audio components, opened under the clip</td><td class="sc-st">Stays</td></tr>

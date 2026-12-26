@@ -71,7 +71,7 @@ final class SculptSamples {
         image(SculptSample.picture(texture, width: Int(textureSize.width) * 2, height: Int(textureSize.height) * 2))
     }
 
-    private nonisolated static func image(_ picture: SculptPicture?) -> CGImage? {
+    nonisolated static func image(_ picture: SculptPicture?) -> CGImage? {
         guard let p = picture, let data = CGDataProvider(data: Data(p.bytes) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         return CGImage(width: p.width, height: p.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: p.width * 4, space: space,
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: data,

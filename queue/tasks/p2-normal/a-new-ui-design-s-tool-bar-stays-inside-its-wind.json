@@ -1,0 +1,28 @@
+{
+  "id": "a-new-ui-design-s-tool-bar-stays-inside-its-wind",
+  "title": "A new UI design's tool bar stays inside its window",
+  "goal": "With the Design UI start switched on, a design begun from the empty window draws about 48 points too low: the tool bar hangs off the bottom edge, so its tools cannot be clicked, and the Sections row under the panel is out of sight. After this the bar and Sections sit where they do on a picture.",
+  "epic": "",
+  "priority": "p2-normal",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T23:16:56.502Z",
+  "updated": "2026-12-26T23:16:56.505Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-26 on Next with next-design-ui-start on (off by default): run Scripts/playtest/design-mode-tool-strip-walk.json. It fails at step 43 and its pictures show the bar cut off. toolbar-1-design.json reads top 891, bottom 929 in a 900 point window; at 1440 by 860 it reads 871 to 909, so the shift is a constant 49, not the panel's contents. A picture opened by the blank step in the same build has its bar inside. Found while working on one-new-3d-layer-in-the-layer-menu-in-place-of-n, whose diff does not touch this layout; not run on an older build. Theory only: the empty window's title bar inset is counted twice when the document replaces the start view.",
+  "acceptance": [
+    "Starting from Design UI at 1280 by 900 and 1440 by 860, the tool bar's foot is inside the window, as far up as on a picture",
+    "Sections shows under the panel",
+    "The other rows of the empty window (New image, New video, Open a file) are checked for the same shift",
+    "Scripts/playtest/design-mode-tool-strip-walk passes, clicking Component insert at the point it is really at"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T23:16:56.504Z",
+      "note": "created (runner)"
+    }
+  ]
+}

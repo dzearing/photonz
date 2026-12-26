@@ -479,7 +479,7 @@ struct AskCommandsList: View {
         .disabled(!canRun)
         .focusEffectDisabled()
         .playtestHover { over in if over, canRun { ask.pickCommand(at: index) } }
-        .help(canRun ? entry.menu : AskCopy.commandNeeds(entry))
+        .help(canRun ? (Experiments.shared.modelerEnabled ? entry.menu : entry.menu.replacingOccurrences(of: "Layer > 3D Tools", with: "Layer")) : AskCopy.commandNeeds(entry))
         .playtestControl("Ask Command \(entry.title)", detail: canRun ? entry.apiName : "can't run now")
     }
 }

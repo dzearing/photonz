@@ -560,7 +560,7 @@ extension EditorState {
         selectedLayerID = layer.id
     }
 
-    /// Layer > New Prop: a rounded solid in the middle of the canvas, lifted a
+    /// New Prop (an agent's, and Layer's without the 3D view): a rounded solid in the middle of the canvas, lifted a
     /// little off the set and picked (`PropKind`). A solid with no shadow
     /// reads as a sticker, so a document with no light gets the standard one
     /// in the same step: pieces lying flat cast nothing, so nothing else on

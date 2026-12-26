@@ -127,17 +127,18 @@ further, start 1 mm clear, or cut from the face it reaches
 ## The modelling view a person sees
 
 While it is open: `run_command` `modeler_view` `view` iso, top, front, right,
-back, left, bottom, picture (its own camera, under a sky) or a saved name; `modeler_projection` `projection`
+back, left, bottom, picture (its own camera, under a sky) or a saved one; `modeler_projection` `projection`
 perspective or parallel, `fieldOfView`; `modeler_frame_all`,
 `modeler_frame_selection`, `modeler_save_view` `name`; `modeler_layout`
 `layout` four or one, `viewport` 1 to 4; `modeler_display` `mode` wireframe,
-shaded, textured, xray or rendered; `modeler_use_view` takes the picture from
-here; `modeler_add_lamp` `kind`; `hold_exposure`; `modeler_show_grid`, `_axes`, `_edges`,
+shaded, textured, xray or rendered; `modeler_use_view` pictures it from
+here; `modeler_add_lamp` `kind`; `modeler_add_shape` `kind`;
+`hold_exposure`; `modeler_show_grid`, `_axes`, `_edges`,
 `_ground_shadow`, `_guides`; `modeler_delete_guides`; `modeler_units` `unit`,
-`precision`. On what is picked:
+`precision`. On the pick:
 `modeler_pick_mode` `mode` vertex, edge, face or any, and a box pick `fromX`,
-`fromY`, `toX`, `toY` (from the viewport's top left; rightward takes what is
-wholly inside, leftward what it touches; `change` add, remove or toggle); `modeler_delete`;
+`fromY`, `toX`, `toY` (from its top left; rightward takes what is
+inside, leftward what it touches; `change` add, remove or toggle); `modeler_delete`;
 `modeler_divide` `into`; `modeler_round_corners`;
 `modeler_keep_level`; and on a smooth object `modeler_make_smooth`,
 `modeler_extrude` `distance`, `modeler_inset` `distance`, `modeler_loop_cut`

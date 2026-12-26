@@ -608,7 +608,7 @@ struct EditorView: View {
     @ViewBuilder
     private var canvas: some View {
         if editorState.hasDocument, let modeler = editorState.modeler {
-            // Layer > Model a Solid: the modelling view in the canvas's place,
+            // Layer > New 3D Layer: the modelling view in the canvas's place,
             // with its own tool bar (`ModelingView`, `next-modeler`).
             ModelingView(controller: modeler)
         } else if editorState.hasDocument {
@@ -1582,7 +1582,7 @@ struct EditorView: View {
         .keyboardShortcut("b", modifiers: [])
     }
 
-    /// The 3D Model entry (`ModelerDoor`): the modelling tools on a new
+    /// The 3D Layer entry (`ModelerDoor`): the modelling tools on a new
     /// model, or the picked modelled solid. Never lit: while modelling, the
     /// modelling view's own bar stands in this one's place.
     private var modelEntryButton: some View {

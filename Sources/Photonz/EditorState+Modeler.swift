@@ -308,7 +308,7 @@ extension EditorState {
         if let material, let material { content.wear(material, on: nil) }
         if let dress { content.dress(dress) }
         content.wear(worn)
-        let drawn = Layer.model(content, poster: poster, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? "Modelled Solid",
+        let drawn = Layer.model(content, poster: poster, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? ModelerDoor.layerName,
                                 frame: box)
         let layer = placedInTimeIfDrawnOnVideo(drawn)
         perform {

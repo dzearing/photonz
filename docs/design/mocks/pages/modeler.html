@@ -186,6 +186,14 @@
 #modeler .md-sv{position:relative;height:300px;border-radius:10px;overflow:hidden;background:#1f2023}
 #modeler .md-sv svg{position:absolute;inset:0;width:100%;height:100%}
 #modeler .md-spanels{display:grid;grid-template-columns:repeat(3,250px);gap:16px;align-items:start;margin:var(--s3) 0 var(--s5)}
+/* What to start with: pictures made by the app (ModelerStart), four at 104
+   by 76, then the shapes at 84 by 62. */
+#modeler .ms-stage{height:230px}
+#modeler .ms-stage.ms-tall{height:300px}
+#modeler .mb-t.ms-t{width:104px}
+#modeler .mb-t.ms-t i{width:104px;height:76px;background:#292929 url(modeler-starts.png) 0 0/924px 138px no-repeat}
+#modeler .mb-t.ms-s{width:84px}
+#modeler .mb-t.ms-s i{width:84px;height:62px;background:#292929 url(modeler-starts.png) 0 0/924px 138px no-repeat}
 /* Every brush in one click: pictures laid by the brushes themselves
    (SculptSample), eight across, 78 by 52. */
 #modeler .mb-stage{height:560px;position:relative}
@@ -216,7 +224,7 @@
 <body class="page">
 <main class="stage">
 <section class="screen on" id="modeler">
-  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, five ways to draw the model, one or four views</h2><span class="k">· the 3D Model entry on a picture's tool bar, a double click on a model, or Layer ▸ Model a Solid</span></div>
+  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, five ways to draw the model, one or four views</h2><span class="k">· the 3D Layer entry on a picture's tool bar, Layer ▸ New 3D Layer, or a double click on a 3D layer</span></div>
 
   <div class="caption">
     <div class="c"><div class="lab">The rule</div><p>How you <b>look</b> at the model lives in a slim header across the top of each viewport: which view, perspective or parallel, how it is drawn, what else shows, framing, and one or four viewports. The tool bar keeps tools only. Every header row is also in <b>View</b> with its key.</p></div>
@@ -309,14 +317,14 @@
   <div class="md-h3">Getting in and out: how 3D sits with 2D</div>
   <div class="caption">
     <div class="c"><div class="lab">The model</div><p>A 3D model is a <b>layer</b> of the picture or the video, like words, a photo or paint: it is lit, placed and filmed with the rest. The canvas and the modelling view are two ways of working on one document, not two apps, so File ▸ New stays Image or Video.</p></div>
-    <div class="c"><div class="lab g2">The doors</div><p>One <b>3D Model</b> entry at the end of a picture's tool bar, before the Hand: it swaps the bar for the modelling tools on a new model, Rectangle in hand, or steps into the picked model. A double click on a model on the canvas, or on its thumbnail in Layers, steps into it (the name still renames). Layer ▸ Model a Solid stays.</p></div>
-    <div class="c"><div class="lab g2">The way back</div><p><b>Done</b> is always the last thing on the modelling bar, and Esc with nothing being drawn does the same. The bar swaps back and the model sits on the picture where it was, picked. While modelling the title bar's chip reads <b>Model</b>.</p></div>
+    <div class="c"><div class="lab g2">The doors</div><p>One <b>3D Layer</b> entry at the end of a picture's tool bar, before the Hand: it swaps the bar for the modelling tools on a new, empty 3D layer, or steps into the picked one. A double click on a model on the canvas, or on its thumbnail in Layers, steps into it (the name still renames). <b>Layer ▸ New 3D Layer</b> always begins a new one, and <b>Layer ▸ 3D Tools ▸ Edit 3D Layer</b> steps into the picked one (2026-12-26, the user: "can we just do something like New 3d layer").</p></div>
+    <div class="c"><div class="lab g2">The way back</div><p><b>Done</b> is always the last thing on the modelling bar, and Esc with nothing being drawn does the same. The bar swaps back and the model sits on the picture where it was, picked. While modelling the title bar's chip reads <b>3D Layer</b>.</p></div>
   </div>
 
   <div class="md-doors">
     <div class="md-door">
-      <div class="md-dl"><b>1 · The door</b>A picture's tool bar, the 3D Model entry under the pointer. Its own family, so a hairline either side.</div>
-      <div class="cnv md-doorcv"><span class="md-tip"><b>3D Model</b> <span>Model in 3D on this picture</span></span><div class="tbar">
+      <div class="md-dl"><b>1 · The door</b>A picture's tool bar, the 3D Layer entry under the pointer. Its own family, so a hairline either side.</div>
+      <div class="cnv md-doorcv"><span class="md-tip"><b>3D Layer</b> <span>Build in 3D on this picture</span></span><div class="tbar">
           <span class="tstrip">
             <button class="tool on" title="Select (V)"><i class="ic sm ic-cursor"></i></button>
             <button class="tool" title="Selection (M)"><i class="ic sm ic-lasso"></i></button>
@@ -331,7 +339,7 @@
             <span class="tsep"></span>
             <button class="tool" title="Fill (G)"><i class="ic sm ic-fill"></i></button>
             <span class="tsep"></span>
-            <button class="tool md-hot" title="3D Model"><i class="ic sm ic-cube"></i></button>
+            <button class="tool md-hot" title="3D Layer"><i class="ic sm ic-cube"></i></button>
             <span class="tsep"></span>
             <button class="tool" title="Hand (H)"><i class="ic sm ic-hand"></i></button>
           </span>
@@ -354,7 +362,7 @@
             <span class="tsep"></span>
             <button class="tool" title="Fill (G)"><i class="ic sm ic-fill"></i></button>
             <span class="tsep"></span>
-            <button class="tool" title="3D Model"><i class="ic sm ic-cube"></i></button>
+            <button class="tool" title="3D Layer"><i class="ic sm ic-cube"></i></button>
             <span class="tsep"></span>
             <button class="tool" title="Hand (H)"><i class="ic sm ic-hand"></i></button>
           </span></div></div><figcaption>0 s · the picture's tools</figcaption></figure>
@@ -387,13 +395,46 @@
       </div>
     </div>
     <div class="md-door">
-      <div class="md-dl"><b>3 · The window says so</b>The chip at the left of the title bar reads Model while modelling. No chevron: the mode list is for pictures.</div>
-      <div class="md-tb"><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-image"></i>Image ⌄</span><span class="md-arrow">→</span><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-cube"></i>Model</span></div>
+      <div class="md-dl"><b>3 · The window says so</b>The chip at the left of the title bar reads 3D Layer while modelling. No chevron: the mode list is for pictures.</div>
+      <div class="md-tb"><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-image"></i>Image ⌄</span><span class="md-arrow">→</span><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-cube"></i>3D Layer</span></div>
     </div>
     <div class="md-door">
       <div class="md-dl"><b>4 · Back in later</b>Double click the model on the canvas, or its thumbnail here.</div>
       <div class="md-lrow"><span class="md-th"><i class="ic sm ic-cube"></i></span><span>Small House</span></div>
     </div>
+  </div>
+
+  <div class="md-h3" id="mdStart">What to start with</div>
+  <div class="caption">
+    <div class="c"><div class="lab">One way in, then a picture of each start</div><p>(2026-12-26, task one-new-3d-layer-in-the-layer-menu-in-place-of-n; the user: "there are way too many layer options ... New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is".) The Layer menu has one <b>New 3D Layer</b>. The empty view it opens offers <b>Clay</b>, a ball with a brush in hand; <b>Skeleton</b>, a ball with Balls in hand; <b>Draw</b>, Rectangle in hand; and <b>Shape</b>.</p></div>
+    <div class="c"><div class="lab g2">Out of the way</div><p>They stand over the tool bar, never on the ground, and Rectangle is already in hand: a person who knows what they want just draws. They go once anything is made or a tool is taken up. An undo back to nothing, or Esc before anything is made, brings them back.</p></div>
+    <div class="c"><div class="lab g2">Shape</div><p>The eleven shapes stand in the same place; the arrow or Esc goes back. Every one New Prop and New 3D Shape made is here. Later, <b>Model ▸ Parts ▸ Add Shape</b> stands one beside the model.</p></div>
+  </div>
+  <div class="md-doors">
+    <div class="md-door"><div class="md-dl"><b>An empty 3D layer</b>Each picture is made by the app from the steps it stands for.</div>
+      <div class="cnv md-doorcv md-dark ms-stage"><div class="mb-pop"><div><div class="mb-h">Start with</div><div class="mb-g"><button class="mb-t ms-t"><i style="background-position:-0px 0"></i><span>Clay</span></button><button class="mb-t ms-t"><i style="background-position:-104px 0"></i><span>Skeleton</span></button><button class="mb-t ms-t"><i style="background-position:-208px 0"></i><span>Draw</span></button><button class="mb-t ms-t"><i style="background-position:-312px 0"></i><span>Shape</span></button></div></div></div><div class="tbar"><span class="tstrip">
+            <button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Line (L)"><i class="ic sm ic-line"></i></button>
+            <button class="tool on" title="Rectangle (R)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Circle (C)"><i class="ic sm ic-circle"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Push Pull (P)"><i class="ic sm ic-layers"></i></button>
+            <span class="tsep"></span>
+            <button class="btn primary sm" title="Back to the picture (Esc)">Done</button>
+          </span></div></div></div>
+    <div class="md-door"><div class="md-dl"><b>Shape picked</b>In the same place.</div>
+      <div class="cnv md-doorcv md-dark ms-stage ms-tall"><div class="mb-pop"><div><div class="mb-h">‹ Shape</div><div class="mx-rows"><div class="mb-g"><button class="mb-t ms-s"><i style="background-position:-0px -76px"></i><span>Box</span></button><button class="mb-t ms-s"><i style="background-position:-84px -76px"></i><span>Rounded Box</span></button><button class="mb-t ms-s"><i style="background-position:-168px -76px"></i><span>Sphere</span></button><button class="mb-t ms-s"><i style="background-position:-252px -76px"></i><span>Cylinder</span></button><button class="mb-t ms-s"><i style="background-position:-336px -76px"></i><span>Cone</span></button><button class="mb-t ms-s"><i style="background-position:-420px -76px"></i><span>Ring</span></button></div><div class="mb-g"><button class="mb-t ms-s"><i style="background-position:-504px -76px"></i><span>Pill</span></button><button class="mb-t ms-s"><i style="background-position:-588px -76px"></i><span>Pedestal</span></button><button class="mb-t ms-s"><i style="background-position:-672px -76px"></i><span>Arch</span></button><button class="mb-t ms-s"><i style="background-position:-756px -76px"></i><span>Draped Cloth</span></button><button class="mb-t ms-s"><i style="background-position:-840px -76px"></i><span>Curtain</span></button></div></div></div></div><div class="tbar"><span class="tstrip">
+            <button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Line (L)"><i class="ic sm ic-line"></i></button>
+            <button class="tool on" title="Rectangle (R)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Circle (C)"><i class="ic sm ic-circle"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Push Pull (P)"><i class="ic sm ic-layers"></i></button>
+            <span class="tsep"></span>
+            <button class="btn primary sm" title="Back to the picture (Esc)">Done</button>
+          </span></div></div></div>
   </div>
 
   <div class="md-h3">Parts: a model built from pieces that never merge</div>
@@ -465,7 +506,7 @@
 
   <div class="md-h3" id="mdSculpt">Sculpting: soft forms by hand, in the same model</div>
   <div class="caption">
-    <div class="c"><div class="lab">One button</div><p><b>Sculpt</b> (K) is one tool at the end of the modelling bar's shaping tools. It swaps the bar for the sculpting tools, the same glass reshaping as 3D Model does on a picture. <b>Select</b> is still first and puts the modelling tools back; <b>Done</b> is still last. The default modelling bar grows by one button, never nine.</p></div>
+    <div class="c"><div class="lab">One button</div><p><b>Sculpt</b> (K) is one tool at the end of the modelling bar's shaping tools. It swaps the bar for the sculpting tools, the same glass reshaping as 3D Layer does on a picture. <b>Select</b> is still first and puts the modelling tools back; <b>Done</b> is still last. The default modelling bar grows by one button, never nine.</p></div>
     <div class="c"><div class="lab g2">Start with balls</div><p>On an empty model <b>Balls</b> is in hand. Click to place one. Drag from a ball to grow the next, drag its rim to size it, &#8984; drag to move it, click a link to add one between. The other side mirrors by itself, and the skin shows live over the balls. <b>Make Skin</b> (Return) hides the balls and takes up a brush.</p></div>
     <div class="c"><div class="lab g2">Then brush</div><p>A ring on the surface shows the brush and its mirror. Drag to stroke. <b>&#8679;</b> smooths with any brush, <b>&#8997;</b> turns it round, <b>[</b> and <b>]</b> size it, a drag that starts off the model turns the view. Size is in screen points, so zooming in gives finer work and finer triangles. One stroke is one undo.</p></div>
     <div class="c"><div class="lab g2">Hard and soft together</div><p>A sculpt is a part like any other. A box or a smooth body offers <b>Make Sculpt</b> in Properties; <b>Remesh</b> evens a sculpt and joins every piece in the part into one.</p></div>

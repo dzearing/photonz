@@ -5,20 +5,23 @@ import Foundation
 ///
 /// A model is a layer of the picture, and the modelling view is a second way
 /// of working on the same document, so there is no New Model: File > New
-/// stays Image or Video (the user, 2026-10-22). The doors are the 3D Model
+/// stays Image or Video (the user, 2026-10-22). The doors are the 3D Layer
 /// entry on a picture's tool bar (`ToolBarLayout.Entry.model`), a double
 /// click on a modelled solid on the canvas or on its thumbnail in Layers, and
-/// Layer > Model a Solid. Done, or Escape with nothing being drawn, is the way
+/// Layer > New 3D Layer. Done, or Escape with nothing being drawn, is the way
 /// back.
 public enum ModelerDoor {
     /// The tool bar entry's name, in its tip and under More.
-    public static let title = "3D Model"
+    public static let title = "3D Layer"
     /// The tip's second line.
-    public static let detail = "Model in 3D on this picture"
+    public static let detail = "Build in 3D on this picture"
     /// The entry's SF Symbol, and the chip's while modelling.
     public static let symbol = "cube"
     /// What the title bar's chip reads while the modelling view is up.
-    public static let chipTitle = "Model"
+    public static let chipTitle = "3D Layer"
+
+    /// What a new one is called in Layers.
+    public static let layerName = "3D Layer"
 
     /// How the picture's tool bar becomes the modelling bar: one glass that
     /// reshapes from the picture bar's width to its own, the picture's tools

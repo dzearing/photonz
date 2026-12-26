@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/modeler-bevel-walk",
-  "seed": "Bevel (B) in the modelling view by hand, at Next defaults with no flag changed (task soften-any-edge-in-one-step-bevel-or-round-one-e). A 1 m box made by model_solid and opened with Layer > Model a Solid. Bevel clicked on the top front edge and moved in shows the round following; 100mm typed and Return rounds it exactly; a drag in from the top right edge rounds that one too and the two meet at the corner; Select on the first round picks its edge, the panel's Size takes 0.2 and the round grows; Command Z takes that off. Points are model points (space model).",
+  "seed": "Bevel (B) in the modelling view by hand, at Next defaults with no flag changed (task soften-any-edge-in-one-step-bevel-or-round-one-e). A 1 m box made by model_solid and opened with Layer > 3D Tools > Edit 3D Layer. Bevel clicked on the top front edge and moved in shows the round following; 100mm typed and Return rounds it exactly; a drag in from the top right edge rounds that one too and the two meet at the corner; Select on the first round picks its edge, the panel's Size takes 0.2 and the round grows; Command Z takes that off. Points are model points (space model).",
   "setup": {
     "forget": [
       "all"
@@ -47,7 +47,7 @@
     {
       "do": "describe",
       "stage": "0-sharp-box",
-      "note": "a 1 m box opened with Layer > Model a Solid: every edge hard, the view from the front right"
+      "note": "a 1 m box opened with Layer > 3D Tools > Edit 3D Layer: every edge hard, the view from the front right"
     },
     {
       "do": "snapshot",

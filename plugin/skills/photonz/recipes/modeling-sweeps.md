@@ -39,8 +39,8 @@ solid. Steps go in `model_solid` `steps`; read `recipes/modeling.md` first.
 - `"path"`: a `drawPath` step's id, or `{"loop": face id}` to go round that
   face's outline (a trim round an opening). `{"drawPath": [...], "closed":
   true}` draws one on its own; the answer lists `paths`. `erasePath` drops one.
-- A round body turned on a lathe: a closed profile swept round a closed
-  circle path, or `add_solid` `turned` with a `profile` of [radius, height].
+- Turned on a lathe: a closed profile swept round a closed
+  circle path (solid: to exactly its middle), or `add_solid` `turned` with `profile` [radius, height].
 
 ## One shape turning into another (blends)
 

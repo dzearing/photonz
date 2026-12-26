@@ -73,6 +73,9 @@ public enum ModelerSculptStep: Hashable, Sendable {
     /// detail keep the sculpt's own (a new one has no symmetry, and the
     /// skeleton's suggested detail).
     case skeleton([SculptBall], mirror: Bool?, middle: SculptMiddle? = nil, detail: Double?, on: ModelerSculptTarget?)
+    /// A closed surface made another way (a cloth, a curtain), a sculpt from
+    /// here on.
+    case made(SculptMesh, detail: Double)
     /// Symmetry turned on or off for one sculpt, its surface left as it is.
     case symmetry(Bool, on: ModelerSculptTarget)
     /// What is on one side put on the other too.
@@ -170,6 +173,11 @@ extension ModelerBody {
                 guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
                 try reskin(id, skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? was.isSymmetric, middle: middle ?? was.middle ?? was.skeleton?.middle),
                            detail: detail)
+                return id
+            case .made(let mesh, let detail):
+                guard mesh.quality.closed else { throw SculptError("the surface does not close") }
+                let id = newID()
+                sculpts = (sculpts ?? [:]).merging([id: ModelerSculpt(skeleton: nil, detail: detail, mesh: mesh)]) { $1 }
                 return id
             case .stroke(let stroke, let on):
                 guard sculpts?.isEmpty == false else {

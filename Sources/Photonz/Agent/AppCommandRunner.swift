@@ -430,6 +430,7 @@ extension EditorState {
         case .resetAllTransforms: resetTransform(.all)
         // Layer
         case .newLayer: newEmptyLayer()
+        case .new3DLayer: startNew3DLayer()
         case .newProp: if let kind = call.word("kind").flatMap(PropKind.init(rawValue:)) { newProp(kind) }
         case .new3DShape:
             if let kind = call.word("kind").flatMap(SolidKind.init(rawValue:)) { addSolid(SolidPrimitive(kind: kind)) }
@@ -467,6 +468,7 @@ extension EditorState {
         case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerUseView: useModelerView()
         case .holdExposure: holdExposure(document?.light?.photo?.ev == nil)
+        case .modelerAddShape: if let kind = call.word("kind").flatMap(ModelerStartShape.init(named:)) { modeler?.add(kind) }
         case .modelerAddLamp: if let kind = call.word("kind").flatMap(LampKind.init(named:)) { modeler?.addLamp(kind) }
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
         case .modelerShell: modeler?.shell(call.amount("thickness"))
@@ -854,6 +856,7 @@ extension EditorState {
         case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
         case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
         case .new3DShape: return hasDocument
+        case .new3DLayer: return hasDocument && Experiments.shared.modelerEnabled
         case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
@@ -865,6 +868,7 @@ extension EditorState {
         case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerUseView: return modeler?.layerID != nil
+        case .modelerAddShape: return modeler != nil && call.word("kind").flatMap(ModelerStartShape.init(named:)) != nil
         case .modelerAddLamp: return modeler != nil && call.word("kind").flatMap(LampKind.init(named:)) != nil
         case .holdExposure: return document?.hasDaylight ?? false
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false

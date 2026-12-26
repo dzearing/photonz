@@ -422,6 +422,7 @@ struct ModelerCommandParityTests {
         .modelerEditPart: "opens a part", .modelerShowOnlyThis: "what is shown", .modelerSetHinge: "its own window (ModelerPartHingeTests)",
         .group: "arrange's (ModelerPartsArrangeTests)", .ungroup: "arrange's (ModelerPartsArrangeTests)",
         .makeComponent: "arrange's (ModelerPartsArrangeTests)", .makeUnique: "arrange's (ModelerPartsArrangeTests)",
+        .modelerAddShape: "the shape is steps an agent can say itself (ModelerStartShape.steps)",
         .modelerAddLamp: "both go through the one lamp call (EditorState.modelLamp)",
     ]
 

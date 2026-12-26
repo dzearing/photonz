@@ -70,7 +70,7 @@ extension EditorState {
         return layer.id
     }
 
-    /// Layer > New 3D Shape (and add_solid): a solid made from numbers
+    /// New 3D Shape (an agent's, and Layer's without the 3D view) and add_solid: a solid made from numbers
     /// (`SolidPrimitive`) as a model layer, as one undo step, picked. Its
     /// file is made here and kept in the store like a model brought in.
     /// `frame` is its box, else it is centred on `point` (the middle) at

@@ -11,9 +11,12 @@ struct ModelInspector: View {
     /// shows something, else one named like a screen, else the first.
     @State private var chosenSurface: String?
 
-    static let sectionHelp = "A real 3D object, lit by the scene light: a model file, words and shapes "
-        + "extruded with Layer > New 3D Extrusion, or a picture or clip in a device from Layer > Show in Device. "
+    static var sectionHelp: String {
+        let menu = Experiments.shared.modelerEnabled ? "Layer > 3D Tools >" : "Layer >"
+        return "A real 3D object, lit by the scene light: a model file, words and shapes "
+        + "extruded with \(menu) New 3D Extrusion, or a picture or clip in a device from \(menu) Show in Device. "
         + "Show a picture or a clip on a model's surface."
+    }
 
     var body: some View {
         if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
