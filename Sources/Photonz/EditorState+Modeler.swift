@@ -150,7 +150,7 @@ extension EditorState {
         let standing = model.frameBeforeDaylight ?? layer.frame
         var box = standing
         if let old = assembledModel(was).body.bounds(), let new = assembledModel(kept).body.bounds() {
-            box = ModelerPlacement.frame(standing, from: old, to: new)
+            box = ModelerPlacement.frame(standing, from: old, to: new, turned: layer)
             if modelBegunHere == layer.id { box = ModelerPlacement.fitted(box, bounds: new, in: document?.canvasSize ?? .zero) }
         }
         model.asset = asset
@@ -265,7 +265,7 @@ extension EditorState {
             var box = standing
             if let was = model.modeled, let new = whole.bounds() {
                 if let old = assembledModel(was).body.bounds() {
-                    box = ModelerPlacement.frame(standing, from: old, to: new)
+                    box = ModelerPlacement.frame(standing, from: old, to: new, turned: layer)
                 } else {
                     // Drawn on again after it was emptied: a new model's box.
                     box = Self.modelBox(aspect: made.aspect, canvas: document.canvasSize,
@@ -331,6 +331,8 @@ final class ModelerBodyMemo {
     private var poster: Task<Void, Never>?
     private var draw: (@MainActor () -> Void)?
     private static let most = 24
+    /// What the surfaces of the model last shown in the panel read as.
+    var labels: (asset: ModelRef, parts: [String], labels: [String: String])?
 
     func body(_ ref: ModelRef) -> ModelerBody? { kept.last { $0.ref == ref.id }?.body }
 
@@ -341,6 +343,7 @@ final class ModelerBodyMemo {
 
     func forget() {
         kept = []
+        labels = nil
         poster?.cancel()
         draw = nil
     }

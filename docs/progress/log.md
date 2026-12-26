@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-26: Done leaves the model as you were looking at it (go loop)
+
+- The first Done on a model begun in the modelling view stands it on the canvas from the side it was seen from, right way up and whole. It used to turn flat to the front, so a box with a hole became a plain rectangle. Four-up uses the perspective viewport. A chosen angle, or keys on the turn, are kept. Undo takes back what it did before.
+- The Model section names faces as the modelling view does (Top, Front, Front 2). Stored names (`Face9`) are unchanged, so documents and agents still work.
+- Outline match on window pictures: 83.8% and 87.4% (from behind) before; 99.1%, 98.8% and 98.9% (four-up) now. Parallel three-quarter views reach 91 to 93%, because the canvas has perspective.
+- `ModelerSeenAngle.swift` (PhotonzCore) works out the angle and fits the model; `docs/design/modeler.md` has the rules for a lit floor and Sun and Sky.
+- Gotcha: `History.applyOutsideHistory` does not redraw; call `rerender()`. Gotcha: under Sun and Sky a model's drawn box is its photograph's frame (`drawnSolidPoints`), not its turned outline. Gotcha: a walk's `wait` ends early once the app is quiet; a traced photograph needs `onTheClock`.
+- Perf: the 2D composite path is not touched; a turned model's Layers tile is drawn from its drawn box.
+- Audit: `queue/audits/2026-12-26-done-keeps-the-view.json`.
+
 ## 2026-12-25: a rounded corner is picked where it is drawn (go loop)
 
 - Double click round a face with a round or bevel on it and the loop runs along the curve and closes, with the curve in the count and length. With faces on, the rounded surface picks and fills. With points on, each end of the curve is a dot that picks (End of round). Checked on one round, two rounds of different sizes with a bevel, and every solid in the combination matrix.

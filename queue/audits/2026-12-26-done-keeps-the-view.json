@@ -1,0 +1,29 @@
+{
+ "feature": "Done leaves the model as you were looking at it",
+ "epic": "modeler-3d",
+ "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+ "summary": "Press Done in the modelling view and the model stands on the canvas from the side you were looking at, right way up and all in the picture. It used to turn flat to the front, so a box with a hole became a plain rectangle.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open a picture and choose Layer > Model a Solid.",
+ "switched": {},
+ "try": [
+  { "do": "Draw a rectangle on the ground, pull it up into a box, draw a circle on top and push it down through the box.", "shot": "2026-12-26-done-keeps-the-view-1-view-sc.png" },
+  { "do": "Press Done. The box stands on the canvas from the same side, hole showing.", "shot": "2026-12-26-done-keeps-the-view-2-done-sc.png" },
+  { "do": "Press Command Z once. Only the hole goes; the box stays as it stood.", "shot": "2026-12-26-done-keeps-the-view-3-undo-sc.png" },
+  { "do": "Redo, then open Surface under Model. The faces are named Top, Front, Right and so on.", "shot": "2026-12-26-done-keeps-the-view-4-front-sc.png" },
+  { "do": "Make another one, turn right round to the back before pressing Done.", "shot": "2026-12-26-done-keeps-the-view-5-behind-view-sc.png" },
+  { "do": "Press Done. You get the back, the way you saw it.", "shot": "2026-12-26-done-keeps-the-view-6-behind-done-sc.png" },
+  { "do": "Try it with four viewports up and the Top one picked. Done uses the perspective viewport's angle.", "shot": "2026-12-26-done-keeps-the-view-7-four-up-sc.png" },
+  { "do": "Add a spot light and a floor. The box stands upright on it, the same side toward you.", "shot": "2026-12-26-done-keeps-the-view-8-floor-sc.png" }
+ ],
+ "evaluate": [
+  "Is what you get on the canvas what you were looking at?",
+  "Is it right that the angle is kept after the first Done, even if you go back in and look from somewhere else?"
+ ],
+ "rough": [
+  "Outline match with the view, measured on pictures of the window: 99.1% from the starting view, 98.8% from behind, 98.9% with four viewports. Before: 83.8% and 87.4%.",
+  "A three-quarter view set to Parallel matches to about 91 to 93%, under the 95% asked for: the canvas always draws with perspective.",
+  "With a light and a floor in the picture the model turns to the same side but stands upright on the floor, not tipped toward you.",
+  "Under Sun and Sky the picture is a photograph from its own camera, so Done changes nothing there."
+ ],
+ "before": "2026-12-26-done-keeps-the-view-0-before-sc.png"
+}

@@ -161,8 +161,10 @@ extension PhotonzDocument {
     /// extruded (`Extrusion.standardTip`) square, for a floor just put under
     /// it: tipped, it leans on the floor, and words each swung about their
     /// own middle are no longer one line. One a person or a key has turned
-    /// is left as it is.
+    /// is left as it is. A model still at the angle Done left it at stands up
+    /// too, the same side round (`standModelsUpright`).
     mutating func standBlocksSquare() {
+        standModelsUpright()
         let tilted = allLayers.filter { layer in
             guard layer.drawnExtrusion != nil, let turn = layer.turn3D,
                   turn.rotationX == Extrusion.standardTip, turn.rotationY == Extrusion.standardSwing else { return false }

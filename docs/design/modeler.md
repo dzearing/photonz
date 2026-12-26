@@ -165,6 +165,25 @@ starts a new one, whose layer is made by the first step.
   distance). Esc drops what is being drawn, or leaves the view. Two fingers
   orbit, Shift pans, a pinch or wheel zooms toward the pointer; the middle
   button orbits.
+* **Done leaves the model as you were looking at it** (2026-12-26). The first
+  Done on a model begun in the view gives its layer the camera's angle
+  (`ModelerSeenAngle`: a tip, a swing and a flat turn, since a camera's yaw and
+  pitch cannot be copied onto a layer one for one) and fits the whole model on
+  the canvas (`PhotonzDocument.standAsSeen`). Four-up uses the perspective
+  viewport, whichever is active. A model that already has an angle, or keys on
+  its turn, keeps it. Under Sun and Sky nothing is turned, since the picture is
+  a photograph; on a lit floor the model only swings, so it stays upright.
+  * It is not an undo step: `History.applyOutsideHistory` puts it in every
+    snapshot, so Undo takes back the last modelling step and the angle stays.
+    That call does not draw, so `closeModeler` calls `rerender()`.
+  * `ModelContent.leftAt` remembers the angle Done gave, so the size tag does
+    not show a turn nobody made (`chosenFlatTurnDegrees`) and Sun and Sky can
+    lay the layer flat and put it back (`layPlacesFlat`).
+  * A parallel three-quarter view only matches to about 91 to 93%: the canvas
+    draws with perspective and that view has none.
+* **Faces have the same names outside the view** (`ModelSurfaceLabel`): Top,
+  Front, Front 2, Round Face, Rounded Edge. Only the label changed; the stored
+  names (`Face9`) are what documents and agents use, and they still work.
 * **A push that would run into something stops short of it** rather than
   failing (`ModelerSession.settledDistance`): the clean distance the kernel
   reports, less a millimetre when the full clean distance itself touches.

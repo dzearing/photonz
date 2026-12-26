@@ -301,7 +301,11 @@ extension PhotonzDocument {
         // put back where it started, and the card takes the camera's move.
         let seen = isInsideACard(id) ? projection.unmoved : projection
         let view = ModelView(projection: seen, depth: layer.turn3D?.depth ?? 0)
-        var points = solid.onPlane(view)
+        // Under a sun and sky it is a photograph from its own camera, edge to
+        // edge in its frame, however the model stands without one.
+        let box = solidPhotoBox(of: layer, at: origin)
+        var points = box.map { [$0.origin, CGPoint(x: $0.maxX, y: $0.minY), CGPoint(x: $0.maxX, y: $0.maxY), CGPoint(x: $0.minX, y: $0.maxY)] }
+            ?? solid.onPlane(view)
         if let reshape = layer.shownReshape,
            let map = Homography(box: layer.turnBox, to: reshape.corners(of: layer.turnBox)) {
             points = points.compactMap { p in
@@ -316,6 +320,13 @@ extension PhotonzDocument {
         if let chain = spaceChain(of: id) { return chain.carry(points) }
         let turn = inheritedTurn(of: id)
         return turn.isIdentity ? points : points.map { $0.applying(turn) }
+    }
+
+    /// The edges of the photograph a modelled solid shows as under a sun and
+    /// sky, or nil when it shows as a model.
+    private func solidPhotoBox(of layer: Layer, at origin: CGPoint) -> CGRect? {
+        guard hasDaylight, layer.model?.modeled != nil else { return nil }
+        return layer.frame.offsetBy(dx: origin.x, dy: origin.y)
     }
 
     /// The box round the model layer `id` as it is drawn: the box a person

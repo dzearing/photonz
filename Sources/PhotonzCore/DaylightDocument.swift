@@ -29,6 +29,7 @@ extension PhotonzDocument {
             }
             next.daylight = day.bounded
             light = next
+            layPlacesFlat(true)
             openLonePlace()
         } else {
             guard var next = light, next.daylight != nil else { return }
@@ -37,6 +38,7 @@ extension PhotonzDocument {
             next.motions = next.motions?.filter { $0.property != .lightHour && $0.property != .lightExposure }
             if next.motions?.isEmpty == true { next.motions = nil }
             light = next == .standard ? nil : next
+            layPlacesFlat(false)
             let whole = CGRect(origin: .zero, size: canvasSize)
             for layer in placeLayers {
                 guard let was = layer.model?.frameBeforeDaylight else { continue }

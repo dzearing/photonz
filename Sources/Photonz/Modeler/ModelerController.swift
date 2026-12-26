@@ -479,6 +479,12 @@ final class ModelerController {
     /// Which viewports are parallel, in reading order.
     private(set) var parallels: [Bool] = Array(repeating: false, count: ModelerViewSettings.paneCount)
     /// The active viewport's.
+    /// The camera the model is left at: the perspective viewport's of four.
+    var leavingCamera: ModelerCamera {
+        let all = (0..<ModelerViewSettings.paneCount).map { camera(of: $0) }
+        return editor?.modelerView.leavingCamera(all) ?? session.camera
+    }
+
     var viewTitle: String { viewTitles[activePane] }
     var isParallel: Bool { parallels[activePane] }
     private(set) var fieldOfView = ModelerCamera.start.fieldOfView
@@ -1374,34 +1380,31 @@ extension EditorState {
         modeler?.viewChanged(next)
     }
 
-    /// Back to the canvas, with what was modelled picked.
-    /// A sculpt begun in the modelling view stands on the picture the way it
-    /// was last looked at.
-    private func turnAsSeen(_ id: UUID, _ camera: ModelerCamera) {
-        guard let document, let layer = document.layer(id: id), layer.turn3D == nil, let modeled = layer.model?.modeled else { return }
-        let body = assembledModel(modeled).body
-        guard body.sculpts?.isEmpty == false, let bounds = body.bounds(),
-              let way = ModelerPlacement.turned(layer.frame, bounds: bounds, seenFrom: camera, in: document.canvasSize) else { return }
-        perform { doc in
-            doc.updateLayer(id: id) {
-                $0.turn3D = LayerTurn3D(rotationY: way.degrees)
-                $0.frame = way.frame
-            }
-        }
+    /// A model begun in the modelling view stands on the picture the way it
+    /// was last looked at. How it is shown, not an edit: no undo step, so one
+    /// Undo still takes back the last thing done to the model, and every step
+    /// back shows it from the same side.
+    private func turnAsSeen(_ id: UUID, _ camera: ModelerCamera) -> Bool {
+        guard let layer = document?.layer(id: id), layer.takesItsAngleFromTheView, let modeled = layer.model?.modeled,
+              let bounds = assembledModel(modeled).body.bounds() else { return false }
+        return applyOutsideHistory { $0.standAsSeen(id, from: camera, bounds: bounds) }
     }
 
+    /// Back to the canvas, with what was modelled picked.
     func closeModeler() {
         guard let modeler else { return }
         modeler.sculpting.finish()
         modeler.keepCamera()
-        let made = modeler.layerID, camera = modeler.session.camera
-        if let made, modelBegunHere == made { turnAsSeen(made, camera) }
+        let made = modeler.layerID, camera = modeler.leavingCamera
+        let turned = made.map { modelBegunHere == $0 && turnAsSeen($0, camera) } ?? false
         pictureBarLeaving = false
         pictureBarFaded = false
         modelerBarArrival = nil
         self.modeler = nil
         // What the canvas left undrawn while this view stood in front of it.
         if let document, document.hasDaylight { submit(document) }
+        // A change outside history draws nothing by itself.
+        if turned { rerender() }
         modelerBodies.drawPosterNow()
         SculptMesh.forgetBounds()
         modelBegunHere = nil

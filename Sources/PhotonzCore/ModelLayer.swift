@@ -111,6 +111,9 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// Its box on the canvas before the sun and sky opened its picture to
     /// the whole canvas, to go back to.
     public var frameBeforeDaylight: CGRect?
+    /// The angle Done left it at, the one it was being looked at from
+    /// (`ModelerSeenAngle`); nil for one never turned so.
+    public var leftAt: ModelerSeenAngle?
 
     /// The frame for a layer shown as `shown` once its model, edited, stands
     /// in `box`. A place is a

@@ -25,16 +25,16 @@ struct ModelInspector: View {
         } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
                   let model = layer.model,
                   !model.materials.isEmpty || Experiments.shared.naturalMaterialsEnabled {
-            let surface = surface(of: model)
+            let surface = surface(of: model), labels = editorState.surfaceLabels(of: model)
             VStack(alignment: .leading, spacing: 2) {
                 if !model.materials.isEmpty {
                     VideoKit.DropdownRow(
-                        label: "Surface", value: surface.map { ModelSurfaceLabel.label($0, in: model.materials) } ?? Self.allSurfaces,
+                        label: "Surface", value: surface.map { labels[$0] ?? $0 } ?? Self.allSurfaces,
                         choices: (Experiments.shared.naturalMaterialsEnabled
                                   ? [.item(Self.allSurfaces, isOn: surface == nil) { chosenSurface = Self.allSurfaces },
                                      .divider] : [])
                             + model.materials.map { name in
-                                .item(ModelSurfaceLabel.label(name, in: model.materials), isOn: name == surface) { chosenSurface = name }
+                                .item(labels[name] ?? name, isOn: name == surface) { chosenSurface = name }
                             }
                             // A solid box's faces, which take words as well.
                             + (model.faceNames.isEmpty ? [] : [.divider])
@@ -167,6 +167,20 @@ extension EditorState {
 }
 
 extension EditorState {
+
+    /// What each surface of `model` reads as (`ModelSurfaceLabel`): a
+    /// modelled solid's faces as the modelling view names them. Worked out
+    /// once for each file the model is written to.
+    func surfaceLabels(of model: ModelContent) -> [String: String] {
+        guard let modeled = model.modeled, ModelSurfaceLabel.needsBody(model.materials) else {
+            return ModelSurfaceLabel.labels(model.materials, in: nil)
+        }
+        let parts = modeled.partTree.parts.map(\.name)
+        if let kept = modelerBodies.labels, kept.asset == model.asset, kept.parts == parts { return kept.labels }
+        let labels = ModelSurfaceLabel.labels(model.materials, in: assembledModel(modeled).body, parts: parts)
+        modelerBodies.labels = (model.asset, parts, labels)
+        return labels
+    }
 
     /// The layers a model's surface can show: pictures and clips, not models.
     func modelScreenSources(excluding id: UUID) -> [(id: UUID, name: String)] {

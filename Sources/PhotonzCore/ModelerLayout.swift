@@ -94,6 +94,15 @@ extension ModelerViewSettings {
         layout = .one
     }
 
+    /// Which of the viewports' `cameras` a model is left at when the view
+    /// closes: the one shown alone; of four, the active one if it is in
+    /// perspective, else the Iso one, else any in perspective.
+    public func leavingCamera(_ cameras: [ModelerCamera]) -> ModelerCamera? {
+        let order = layout == .one ? [active] : [active, Self.mainPane] + visiblePanes
+        let seen = order.compactMap { cameras.indices.contains($0) ? cameras[$0] : nil }
+        return layout == .one ? seen.first : seen.first { !$0.parallel } ?? (cameras.indices.contains(Self.mainPane) ? cameras[Self.mainPane] : seen.first)
+    }
+
     /// The camera `pane` starts at on a model it has not looked through:
     /// its view, framing the model's box (`bounds`), or the starting camera
     /// turned to its view on an empty model.

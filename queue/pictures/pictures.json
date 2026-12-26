@@ -628,5 +628,45 @@
     "task": "the-round-ends-neatly-at-the-corners-inside-the",
     "made": "2026-12-26T11:13:34.921Z",
     "added": "2026-12-26T12:17:55.639Z"
+  },
+  {
+    "file": "2026-12-26-box-with-a-hole-after-done-before.jpg",
+    "of": "Box with a hole, after Done",
+    "version": "Before",
+    "says": "Pressing Done turned the box flat to the front: a plain rectangle, with no hole in sight.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T12:35:56.881Z",
+    "added": "2026-12-26T13:13:00.879Z"
+  },
+  {
+    "file": "2026-12-26-box-looked-at-from-behind-after-done-before.jpg",
+    "of": "Box looked at from behind, after Done",
+    "version": "Before",
+    "says": "Looking from behind made no difference: the same plain rectangle.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T12:35:56.889Z",
+    "added": "2026-12-26T13:13:00.974Z"
+  },
+  {
+    "file": "2026-12-26-box-with-a-hole-after-done-now.jpg",
+    "of": "Box with a hole, after Done",
+    "version": "Now",
+    "says": "Done keeps the side you were looking at, so the hole is there to see.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T13:25:07.932Z",
+    "added": "2026-12-26T13:28:24.836Z"
+  },
+  {
+    "file": "2026-12-26-box-looked-at-from-behind-after-done-now.jpg",
+    "of": "Box looked at from behind, after Done",
+    "version": "Now",
+    "says": "Looked at from behind, it is left from behind.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T13:25:21.484Z",
+    "added": "2026-12-26T13:28:24.925Z"
   }
 ]

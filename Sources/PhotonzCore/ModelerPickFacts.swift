@@ -134,12 +134,16 @@ public enum ModelerPickFacts {
     /// face looking the same way is "Front 2", counted in the order the faces
     /// were made. A slanted or round face has none.
     public static func faceNames(_ body: ModelerBody) -> [Int: String] {
-        var count: [Side: Int] = [:]
+        // A whole model's parts are each numbered in a block of their own,
+        // and counted by themselves, as one open by itself is.
+        struct Counted: Hashable { var side: Side, part: Int }
+        var count: [Counted: Int] = [:]
         var names: [Int: String] = [:]
         for id in body.faces.keys.sorted() {
             guard let side = side(of: id, in: body) else { continue }
-            let n = (count[side] ?? 0) + 1
-            count[side] = n
+            let counted = Counted(side: side, part: id / ModelerAssembly.block)
+            let n = (count[counted] ?? 0) + 1
+            count[counted] = n
             names[id] = n == 1 ? side.title : "\(side.title) \(n)"
         }
         return names

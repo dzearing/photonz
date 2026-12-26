@@ -2636,9 +2636,18 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// bring the eye right up to it: a creature's tile lost its head. Nil for
     /// any other layer, and for one that hangs off the canvas.
     private func modelThumbnail(for id: UUID, in document: PhotonzDocument, store: ImageStore, maxDimension: CGFloat) -> CGImage? {
-        guard let layer = document.layer(id: id), let model = layer.model, layer.transform.isIdentity,
+        guard let layer = document.layer(id: id), let model = layer.model,
               let frame = document.canvasFrame(of: id), maxDimension > 0 else { return nil }
         ModelRenderer.shared.readOutline(of: model, store: store)
+        if !layer.transform.isIdentity {
+            // Turned flat as well, it reaches only as far as it is drawn.
+            let canvas = CGRect(origin: .zero, size: document.canvasSize)
+            guard let box = document.drawnSolidBox(of: id)?.insetBy(dx: -4, dy: -4), canvas.contains(box),
+                  box.width >= 1, box.height >= 1 else { return nil }
+            let scale = min(1, maxDimension / max(box.width, box.height))
+            return render(document, store: store, only: id, scale: scale)?.cropping(to:
+                CGRect(x: box.minX * scale, y: box.minY * scale, width: box.width * scale, height: box.height * scale).integral)
+        }
         let view = ModelView(projection: document.projection, depth: layer.turn3D?.depth ?? 0)
         let room = PosedSolid(layer, box: frame)?.room(past: frame, view) ?? layer.modelRoom
         let reach = frame.insetBy(dx: -room, dy: -room), canvas = CGRect(origin: .zero, size: document.canvasSize)

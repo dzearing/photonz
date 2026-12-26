@@ -457,7 +457,7 @@ extension CanvasNSView {
                 document?.parentSpaceFrame(layer.withSlack(frame), of: layer.id)?.size
             } ?? layer.frame.size
             return SelectionTag.resting(mode: shown.grips.mode, size: size,
-                                        rotation: Double(layer.transform.rotation) * 180 / .pi,
+                                        rotation: layer.chosenFlatTurnDegrees,
                                         turn: document.map { $0.shownSpaceTurn(layerID: layer.id,
                                                                                atDocumentTimeMS: documentTimeMS) },
                                         name: layer.name)

@@ -658,9 +658,11 @@ extension PhotonzDocument {
         // it: the painted light draws haze its own way, and had none.
         if kind == nil, light.real != nil, light.haze == SceneLight.realHaze { light.haze = 0 }
         light.real = kind
+        let hadSky = light.daylight != nil
         if kind != nil { light.daylight = nil }
         let stood = hasLitFloor
         self.light = light
+        if hadSky, kind != nil { layPlacesFlat(false) }
         if !stood, hasLitFloor { standBlocksSquare() }
     }
 

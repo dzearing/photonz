@@ -1027,36 +1027,19 @@ public enum ModelerPlacement {
         return CGRect(x: ((canvas.width - width) / 2).rounded(), y: ((canvas.height - height) / 2).rounded(), width: width, height: height)
     }
 
-    /// How a sculpt shaped in the modelling view lands on the picture: turned
-    /// the way it was being looked at, standing upright, so a creature shaped
-    /// from the side is not left square on as a pair of legs. `bounds` is its
-    /// body, front on in `frame`; the box comes back smaller when what is seen
-    /// now is wider than the picture. Nil when it was seen from the front.
-    public static func turned(_ frame: CGRect, bounds: (Vec3, Vec3), seenFrom camera: ModelerCamera, in canvas: CGSize) -> (degrees: Double, frame: CGRect)? {
-        // The picture turns a model about its middle, anticlockwise from
-        // above: the other way from an eye that walks round it.
-        let yaw = atan2(sin(camera.yaw), cos(camera.yaw)), degrees = -(yaw * 180 / .pi).rounded()
-        guard abs(degrees) >= 5 else { return nil }
-        let k = pointsPerUnit(frame, bounds: bounds), c = abs(cos(yaw)), s = abs(sin(yaw))
-        guard k > 0, frame.width > 0 else { return (degrees, frame) }
-        let e = bounds.1 - bounds.0, wide = e.x * c + e.z * s, deep = e.z * c + e.x * s
-        let seen = CGRect(x: frame.midX - wide * k / 2, y: frame.minY, width: wide * k, height: frame.height)
-        let fits = fitted(seen, bounds: (Vec3(-wide / 2, 0, -deep / 2), Vec3(wide / 2, e.y, deep / 2)), in: canvas)
-        guard fits != seen else { return (degrees, frame) }
-        let size = fits.height / seen.height
-        return (degrees, CGRect(x: fits.midX - frame.width * size / 2, y: fits.minY, width: frame.width * size, height: fits.height))
-    }
-
-    /// The box for a body that was `old` in `frame` and is now `new`.
-    public static func frame(_ frame: CGRect, from old: (Vec3, Vec3), to new: (Vec3, Vec3)) -> CGRect {
+    /// The box for a body that was `old` in `frame` and is now `new`, on the
+    /// layer `turned` (its turn in space and its flat one), so what did not
+    /// change stays where it is drawn whichever way the model faces.
+    public static func frame(_ frame: CGRect, from old: (Vec3, Vec3), to new: (Vec3, Vec3), turned layer: Layer? = nil) -> CGRect {
         let k = pointsPerUnit(frame, bounds: old)
         guard k > 0 else { return frame }
         let oldMid = (old.0 + old.1) * 0.5, newMid = (new.0 + new.1) * 0.5
         let width = max(1, ((new.1.x - new.0.x) * k).rounded())
         let height = max(1, ((new.1.y - new.0.y) * k).rounded())
-        let midX = Double(frame.midX) + (newMid.x - oldMid.x) * k
+        let moved = ModelerSeenAngle(layer).apply(newMid - oldMid)
+        let midX = Double(frame.midX) + moved.x * k
         // Canvas y runs down, the body's up.
-        let midY = Double(frame.midY) - (newMid.y - oldMid.y) * k
+        let midY = Double(frame.midY) - moved.y * k
         return CGRect(x: (midX - width / 2).rounded(), y: (midY - height / 2).rounded(), width: width, height: height)
     }
 }
