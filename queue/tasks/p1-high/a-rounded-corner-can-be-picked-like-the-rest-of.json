@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 75,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.120Z",
-  "updated": "2026-12-26T04:49:04.123Z",
+  "updated": "2026-12-26T06:47:40.394Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, each seen twice. Pictures: queue/audits/2026-12-25-second-look-today-loop-skips-curve.jpg, -round-face-picks-neighbour.jpg, -no-dots-on-curve.jpg. Box 2.5 x 1 x 1.25 m, one upright edge rounded by 0.386 m.",
@@ -23,6 +23,31 @@
     {
       "t": "2026-12-26T04:49:04.122Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-26T05:31:16.691Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T06:47:23.341Z",
+      "note": "left rough: a round and a bevel picked together show the bevel's shape and size for both in Properties, not that they differ"
+    },
+    {
+      "t": "2026-12-26T06:47:23.426Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T06:47:29.347Z",
+      "note": "Loops run along a round's or bevel's curve and close, counted and measured (5 edges, 6.834 m on the box in the goal; 7 edges with two rounds and a bevel). Faces on: the rounded surface picks and fills. Points on: each end of the curve has a dot that picks. Also fixed: a step's edge was drawn short of a round running into its wall. In Sources/PhotonzCore/ModelerSeenPicking.swift and ModelerSoften.swift, commit 8c9443272. Verified: Scripts/test.sh green here, clicked by pointer in the probe at Next defaults, nine modelling walks pass. Not claimed: GitHub's checks, main was already red. Rough: rounding a loop past a bigger round leaves a crooked corner, on soften-any-edge-in-one-step."
     }
-  ]
+  ],
+  "started": "2026-12-26T05:31:16.690Z",
+  "walks": [],
+  "completed": "2026-12-26T06:47:29.348Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 21
+  }
 }

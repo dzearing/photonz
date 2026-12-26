@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T04:11:22.097Z",
+  "updated": "2026-12-26T05:31:46.560Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -108,13 +108,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T04:11:22.096Z",
-      "note": "... 37 earlier entries elided",
-      "elided": 37
-    },
-    {
-      "t": "2026-12-16T17:50:57.999Z",
-      "note": "Still red on run 49826018368 (commit 6396e17e2, 2026-12-16 15:14Z), slice 2: LightTransportPerfTests.aPreviewFrameAt1080pStaysInsideItsBudget failed after 126.7s at LightTransportPerfTests.swift:30 (seen by the walks-film-real-usage runner; not touched by that task)."
+      "t": "2026-12-26T05:31:46.559Z",
+      "note": "... 38 earlier entries elided",
+      "elided": 38
     },
     {
       "t": "2026-12-16T18:10:32.488Z",
@@ -507,6 +503,10 @@
     {
       "t": "2026-12-26T04:11:22.095Z",
       "note": "CI run 51888948865 (215939dbf) is red on slice 3: blackMatteThingsAreBlack, 'A picture's mask cuts the rounded corners' (PerCornerRenderTests) and 'The rounded corner is a real quarter circle' (TurnIntoPathRenderTests) read empty pixels (alpha 0) after 172 s each. Not reproduced here; they pass on this Mac's suite. Looks like pictures the GitHub chip never drew under load, not a wrong picture."
+    },
+    {
+      "t": "2026-12-26T05:31:46.558Z",
+      "note": "Red again on 2026-12-25, run 51888948865 (215939dbf): slice 2 failed only on aSceneWithNoGlassThrowsNoPhotons, 'LightTransportStageTests.swift:27:22: Expectation failed: LightTransport() → nil' (the tracer could not be made on GitHub's chip), after 553 s. Slice 3 also stopped at Run tests. Not the modeler."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"
