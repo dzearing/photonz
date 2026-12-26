@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.137Z",
-  "updated": "2026-12-26T21:51:46.846Z",
+  "updated": "2026-12-26T21:59:11.974Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nCause found in code: SculptDesk.init sets mirror = true (Sources/PhotonzCore/SculptDesk.swift ~408) and ModelerBody+Sculpt.swift:151 uses mirror ?? true for a new skeleton. The desk is one per view, not per sculpt; a skeleton keeps its own mirror. Agents: SculptAgent.swift:54 documents x as the unsaid symmetry; either keep it and say why, or change the default and the skill recipe together. Trap: a mirrored skeleton stores one side only, so turning symmetry off must turn the copies into real balls, not drop them. See build-half-get-both-live-mirroring-and-soft-move for the same idea on hard shapes; use one word and one button for both.",
@@ -75,6 +75,14 @@
     {
       "t": "2026-12-26T21:51:41.041Z",
       "note": "Fault from the second look fixed in fa8c6f9de: with Symmetry on, Grab and Pull dragged across the line stop there and leave the surface clean, instead of passing through and turning it inside out. New tests fail on the old code (15 issues) and pass now, for 21 pulls and 24 random ones; watched and filmed in the probe at Next defaults; walk modeler-sculpt-by-hand-walk ok; sculpt bench inside its limits; full Scripts/test.sh green. The rest of the task shipped in 8578f0593. GitHub's checks have not finished on either, so CI is not claimed."
+    },
+    {
+      "t": "2026-12-26T21:59:11.907Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. A long Grab pull (180 to 330 points with the 110 point brush) folds the surface over itself and leaves a ragged pale blue inside-out patch. It happens with Symmetry off, and with it on away from the line, so it is the Grab brush and not the middle line. Expected: A long pull stretches the clay or stops, without showing the inside of the surface. To see it: Ball, Make Skin, Front view, Symmetry off, Grab from 660,460 to 480,460 (picture 44). Also on a V shape with Symmetry on, 1050,270 to 720,230 (picture 38). Picture: queue/audits/2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-2-2.jpg"
+    },
+    {
+      "t": "2026-12-26T21:59:11.973Z",
+      "note": "Sent back twice, so it closes with what is left filed as coming-back-to-a-sculpt-and-pulling-it-moves-onl: Symmetry itself now does what was asked and the earlier tear at the middle line is gone, but coming back to a sculpt and pulling it with Grab can shred the model on screen, with Symmetry on or off, so I would send it back for that."
     }
   ],
   "started": "2026-12-26T20:55:46.287Z",
@@ -104,10 +112,38 @@
         "tokens": 1387797,
         "usd": 1.33,
         "actions": 181
+      },
+      {
+        "at": "2026-12-26T21:59:11.906Z",
+        "round": 2,
+        "verdict": "sent_back",
+        "says": "Symmetry itself now does what was asked and the earlier tear at the middle line is gone, but coming back to a sculpt and pulling it with Grab can shred the model on screen, with Symmetry on or off, so I would send it back for that.",
+        "findings": [
+          {
+            "what": "After a brush stroke, leaving Sculpt and coming back, the next Grab pull shreds the model on screen: long pale blue shards run from the pulled spot to the earlier stroke. They stay after letting go, turning the view, and leaving and reopening Sculpt. Seen once with Symmetry on and once with it off, so Symmetry itself is probably not the cause.",
+            "expected": "Coming back to a sculpt and pulling it moves only the clay under the brush, and the rest of the surface stays whole.",
+            "how": "New solid, Sculpt, Front view. Ball at 500,400, drag 535,400 to 680,330, then 710,330 to 760,440 for a bent arm. Make Skin. Clay Layers 640,340 to 690,330. Click the arrow (326,865), click the model (680,330), click empty space, click Sculpt (736,865), press G, drag 520,390 to 450,400. Pictures 63 (Symmetry on), 70 to 73 (off). The fresh clay stroke before leaving seems to matter: a repeat where the last steps were undo and a Symmetry toggle came out clean, and so did the same pull without leaving Sculpt. The shards appear during the drag (film 5, picture 73).",
+            "picture": "2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-2-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "A long Grab pull (180 to 330 points with the 110 point brush) folds the surface over itself and leaves a ragged pale blue inside-out patch. It happens with Symmetry off, and with it on away from the line, so it is the Grab brush and not the middle line.",
+            "expected": "A long pull stretches the clay or stops, without showing the inside of the surface.",
+            "how": "Ball, Make Skin, Front view, Symmetry off, Grab from 660,460 to 480,460 (picture 44). Also on a V shape with Symmetry on, 1050,270 to 720,230 (picture 38).",
+            "picture": "2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-2-2.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "Balls already marked with clay, crease, smooth and grab strokes, one remeshed, and a lopsided bent arm with a clay stroke on it",
+        "moves": "Filmed a Grab pull across the line, growing mirrored balls, a long pull, turning the model, and the shredding pull. I stepped through frames of the turn, where the line stayed on the surface, and of the shredding pull, where the shards appear during the drag and stay. The other films I judged only from their stills.",
+        "minutes": 7.1,
+        "tokens": 2634263,
+        "usd": 2,
+        "actions": 313
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 2
   }
 }
