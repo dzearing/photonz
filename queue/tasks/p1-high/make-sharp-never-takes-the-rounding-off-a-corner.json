@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "done",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:10:06.767Z",
-  "updated": "2026-12-26T18:18:47.270Z",
+  "updated": "2026-12-26T18:25:34.889Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
@@ -52,14 +52,51 @@
     {
       "t": "2026-12-26T18:18:20.936Z",
       "note": "Make Sharp, Delete on a round and the right click take a corner piece only when it is lit, at every size, round and bevel. What is missing is marked in red with a dot that shows from any side, and a plain click on it adds it. Held by ModelerSharpPickTests (top smaller, equal and bigger than the upright; the old core fails 8 of 30 such cases), full suite green, seen in the probe at four sizes. The right click was checked by tests, not from an open menu."
+    },
+    {
+      "t": "2026-12-26T18:25:34.829Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. Making just the upright corner sharp behaves differently depending on sizes. With the top round bigger (0.4 over 0.3) it goes straight through and also replaces the unpicked corner piece; with the top round smaller (0.1) the same pick is refused with \"Pick the corner piece too\". The final shape is right both ways. Expected: The same pick gets the same answer whatever the sizes. To see it: Box, round front right upright 0.3, round top 0.4, pick only the upright round, Make Sharp: done. Repeat with top 0.1: refused (picture 41). Picture: queue/audits/2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--1-1.jpg"
+    },
+    {
+      "t": "2026-12-26T18:25:34.888Z",
+      "note": "SENT BACK by a second pair of eyes (round 1 of 2): Make Sharp now leaves the corners you did not pick alone at every size I tried, but the red mark showing which corner to pick is drawn torn or spills over its edges when the corner curves away from you. 1. The red mark that shows which corner to pick is drawn torn when that corner curves away from view. It has a deep notch where the model has no edge, stray slivers across it, and it leaves about half the corner unmarked, with the red dot sitting outside the red area on bare model. Expected: The red covers the whole visible corner piece, the same shape as the blue when that piece is picked (picture 48), with the dot on it. To see it: Box; round front right upright 0.3 and front left upright 0.6; round the top 0.4; in the default view pick the front top round and press Make Sharp. Look at the left corner, then pinch in. Same on a second press. Picture: queue/audits/2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--1-2.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
     }
   ],
   "started": "2026-12-26T17:23:24.290Z",
   "completed": "2026-12-26T18:18:20.937Z",
   "secondLook": {
-    "looks": [],
-    "sentBack": 0,
-    "owed": true,
+    "looks": [
+      {
+        "at": "2026-12-26T18:25:34.828Z",
+        "round": 1,
+        "verdict": "sent_back",
+        "says": "Make Sharp now leaves the corners you did not pick alone at every size I tried, but the red mark showing which corner to pick is drawn torn or spills over its edges when the corner curves away from you.",
+        "findings": [
+          {
+            "what": "Making just the upright corner sharp behaves differently depending on sizes. With the top round bigger (0.4 over 0.3) it goes straight through and also replaces the unpicked corner piece; with the top round smaller (0.1) the same pick is refused with \"Pick the corner piece too\". The final shape is right both ways.",
+            "expected": "The same pick gets the same answer whatever the sizes.",
+            "how": "Box, round front right upright 0.3, round top 0.4, pick only the upright round, Make Sharp: done. Repeat with top 0.1: refused (picture 41).",
+            "picture": "2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--1-1.jpg",
+            "kind": "rough"
+          },
+          {
+            "what": "The red mark that shows which corner to pick is drawn torn when that corner curves away from view. It has a deep notch where the model has no edge, stray slivers across it, and it leaves about half the corner unmarked, with the red dot sitting outside the red area on bare model.",
+            "expected": "The red covers the whole visible corner piece, the same shape as the blue when that piece is picked (picture 48), with the dot on it.",
+            "how": "Box; round front right upright 0.3 and front left upright 0.6; round the top 0.4; in the default view pick the front top round and press Make Sharp. Look at the left corner, then pinch in. Same on a second press.",
+            "picture": "2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--1-2.jpg",
+            "kind": "wrong"
+          }
+        ],
+        "workedOn": "A box with its front right upright rounded 0.3 m (and later the front left 0.6 m), with the top then rounded at 0.1, 0.3, 0.302, 0.4 and 0.8 m, and once cut with a 0.4 m flat bevel.",
+        "moves": "Filmed Make Sharp being pressed and a turn of the view, but only stepped through part of the turn film, in frames from before the view started moving, so I make no claim about the movement. The results were judged from still pictures.",
+        "minutes": 6.5,
+        "tokens": 2374519,
+        "usd": 1.74,
+        "actions": 332
+      }
+    ],
+    "sentBack": 1,
+    "owed": false,
     "files": 5
   }
 }
