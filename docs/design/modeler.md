@@ -821,11 +821,16 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
   edge beside it too". This holds for the upright a loop runs round as well. What
   is missing is worked out by making the model sharp and seeing which pieces
   went, not from which round is the smaller. It is marked on the model in red
-  (`SharpAsk`, faint round the back) until the pick it goes with is let go, with a
-  dot on its middle that is drawn over everything, since a piece seen edge on
-  shows nothing else. A plain click on the piece or its dot adds it to the pick. A corner piece picked beside
-  a round it has nothing to do with stays as it is. `model_solid` names whole
-  edges and is not asked.
+  (`SharpAsk`) until the pick it goes with is let go: the piece itself is tinted in
+  the scene as a picked one is (`askedSurfaces`, `ModelerViewport.Look.asked`),
+  never a flat `ModelerMark.area` over the view, which tore where a corner curves
+  away and showed through the model. Its outline is faint round the back, like a
+  pick's. A dot stands on its middle; where that is out of sight, on the middle of
+  what is seen of it; and where none of it is, on its middle over everything. A
+  plain click on the piece or its dot adds it to the pick. A corner piece picked beside
+  a round it has nothing to do with stays as it is. An upright smaller than the top
+  over it runs on round the corner, so the corner is lit with it and goes with it
+  without asking. `model_solid` names whole edges and is not asked.
 * **Rounds that run on into each other light as one band** (`surfacesLit`): the
   patch between two picked rounds is lit with them. Edges softened differently
   read "Mixed" (`ModelerSoftMix`), and a change to one value keeps the rest of

@@ -539,6 +539,15 @@ extension ModelerSoftPart {
     /// A curve at a corner: one a round ends on, or runs on along.
     var isEnd: Bool { corner != nil }
 
+    /// The name a round's strip or a corner piece is drawn by.
+    var surfaceName: String? {
+        switch self {
+        case .round(let e): "Round\(e)"
+        case .corner(let v): "Corner\(v)"
+        default: nil
+        }
+    }
+
     /// The corner such a curve is at.
     var corner: Int? {
         switch self {
@@ -575,15 +584,13 @@ extension ModelerSession {
     public var litSurfaces: Set<String> {
         let shown = preview ?? body
         var out = shown.surfaces(ofFaces: Set(picks.compactMap { if case .face(let id) = $0 { id } else { nil } }))
-        for part in picker.surfacesLit(picks, parts: pickedParts) {
-            switch part {
-            case .round(let e): out.insert("Round\(e)")
-            case .corner(let v): out.insert("Corner\(v)")
-            default: break
-            }
-        }
+        out.formUnion(picker.surfacesLit(picks, parts: pickedParts).compactMap(\.surfaceName))
         return out
     }
+
+    /// The surfaces Make Sharp asked to have picked too, by the same names:
+    /// tinted red just as the picked ones are tinted blue.
+    public var askedSurfaces: Set<String> { Set(askedPieces.compactMap(\.surfaceName)) }
 
     /// `found` changing what is picked.
     mutating func take(_ found: [ModelerSeen], _ change: ModelerPickChange) {

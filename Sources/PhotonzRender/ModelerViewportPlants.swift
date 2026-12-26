@@ -144,6 +144,7 @@ extension ModelerViewport {
                 } else {
                     var plantLook = look
                     plantLook.lit = []
+                    plantLook.asked = []
                     plantLook.showsEdges = false
                     plantLook.dress.worn = worn
                     plantLook.dress.pictures = [:]

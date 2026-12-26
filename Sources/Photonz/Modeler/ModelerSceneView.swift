@@ -329,10 +329,11 @@ final class ModelerStage {
                 continue
             }
             let paneLook = drawings.looks[slot]
-            let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
+            var look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
                                             colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
+            look.asked = session.askedSurfaces
             let round = controller.drawnSurroundings
             let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look, round: round.body,
                                roundLit: controller.pickedPartFaces, dimmed: controller.openPart != nil,
@@ -803,6 +804,8 @@ final class ModelerStage {
         guard let cut = roundShape?.shape else { return }
         var roundLook = look
         roundLook.lit = wanted.round?.surfaces(ofFaces: wanted.roundLit) ?? []
+        // Names are each body's own: what is asked for is on the one worked on.
+        roundLook.asked = []
         let made = ModelerViewport.model(cut, look: roundLook)
         ModelerViewport.categorize(made, slot: slot)
         let node = SCNNode()
@@ -823,6 +826,7 @@ final class ModelerStage {
         }
         var plain = look
         plain.lit = []
+        plain.asked = []
         let key = PlantsKey(plants: wanted.plants, picked: wanted.pickedPlants, look: plain)
         let node: SCNNode
         if let kept = plantsDrawn[slot], kept.key == key {
@@ -884,7 +888,7 @@ final class ModelerSceneNSView: SCNView {
     var controller: ModelerController { stage.controller }
 
     /// The accent of a redline: what is being drawn, and its measurement.
-    static let redline = NSColor(srgbRed: 1, green: 0x3B / 255, blue: 0x30 / 255, alpha: 1)
+    static let redline = ModelerViewport.redline
 
     init(stage: ModelerStage, pane: Int, editor: EditorState) {
         self.stage = stage

@@ -30,8 +30,8 @@ extension ModelerSession {
         var pieces: Set<ModelerSoftPart>
         /// The outline of each, closed.
         var outlines: [ModelerSoftPart: [[Vec3]]]
-        /// A place on the middle of each: its dot, seen from any side.
-        var middles: [ModelerSoftPart: Vec3]
+        /// Places on each, its middle first: where its dot can stand.
+        var places: [ModelerSoftPart: [Vec3]]
     }
 
     /// Make Sharp on the pick.
@@ -88,9 +88,7 @@ extension ModelerSession {
         if !now.missing.isEmpty {
             sharpAsk = SharpAsk(picks: Set(picks), pieces: now.missing,
                                 outlines: Dictionary(uniqueKeysWithValues: now.missing.map { ($0, picker.soft?.outline(of: $0) ?? []) }),
-                                middles: Dictionary(uniqueKeysWithValues: now.missing.compactMap { part in
-                                    picker.soft?.middle(of: part).map { (part, $0) }
-                                }))
+                                places: Dictionary(uniqueKeysWithValues: now.missing.map { ($0, picker.soft?.spread(over: $0) ?? []) }))
         }
         return why
     }
@@ -111,17 +109,28 @@ extension ModelerSession {
         askedPieces.flatMap { sharpAsk?.outlines[$0] ?? [] }
     }
 
-    /// The dot on each of them, seen past whatever stands in front.
-    var askedDots: [Vec3] {
-        askedPieces.compactMap { sharpAsk?.middles[$0] }
+    /// The dot on each of them: on its middle; where that is round the back,
+    /// on the middle of what is seen of it; and past whatever stands in front
+    /// when none of it is.
+    func askedDots(hidden: (Vec3) -> Bool) -> [Vec3] {
+        askedPieces.compactMap { askedDot(on: $0, hidden: hidden) }
+    }
+
+    private func askedDot(on part: ModelerSoftPart, hidden: (Vec3) -> Bool) -> Vec3? {
+        guard let places = sharpAsk?.places[part], let middle = places.first else { return nil }
+        guard hidden(middle) else { return middle }
+        let seen = places.filter { !hidden($0) }
+        guard !seen.isEmpty else { return middle }
+        let mean = seen.reduce(Vec3.zero, +) * (1 / Double(seen.count))
+        return seen.min { ($0 - mean).length < ($1 - mean).length }
     }
 
     /// The piece asked for whose dot the ray passes, or that it lands on.
     func askedPiece(under ray: ModelerRay) -> ModelerSoftPart? {
-        guard let ask = sharpAsk else { return nil }
+        guard sharpAsk != nil else { return nil }
         var best: (part: ModelerSoftPart, off: Double)?
         for part in askedPieces {
-            guard let p = ask.middles[part] else { continue }
+            guard let p = askedDot(on: part, hidden: { !seesThrough && picker.isHidden($0, from: ray.origin) }) else { continue }
             let t = (p - ray.origin).dot(ray.direction)
             guard t > 1e-6 else { continue }
             let off = (ray.point(at: t) - p).length / t
@@ -191,8 +200,9 @@ extension ModelerSoftened.Triangle {
 }
 
 extension ModelerSoftened {
-    /// The place on a round's strip or a corner piece nearest its middle.
-    func middle(of part: ModelerSoftPart) -> Vec3? {
+    /// Up to `most` places spread over a round's strip or a corner piece, the
+    /// one nearest its middle first.
+    func spread(over part: ModelerSoftPart, most: Int = 16) -> [Vec3] {
         var sum = Vec3.zero, whole = 0.0
         let its = triangles.filter { $0.isPart(of: part) }.map { t in
             let at = (t.p.0 + t.p.1 + t.p.2) * (1.0 / 3), size = (t.p.1 - t.p.0).cross(t.p.2 - t.p.0).length
@@ -201,9 +211,10 @@ extension ModelerSoftened {
             // The middle of each side, where a long strip's two triangles meet.
             return [at, (t.p.0 + t.p.1) * 0.5, (t.p.1 + t.p.2) * 0.5, (t.p.2 + t.p.0) * 0.5]
         }
-        guard whole > 0 else { return nil }
+        guard whole > 0 else { return [] }
         let middle = sum * (1 / whole)
-        return its.joined().min { ($0 - middle).length < ($1 - middle).length }
+        let near = its.joined().sorted { ($0 - middle).length < ($1 - middle).length }
+        return stride(from: 0, to: near.count, by: max(1, (near.count + most - 1) / most)).map { near[$0] }
     }
 
     /// The outline of a round's strip or a corner piece, each run closed: the

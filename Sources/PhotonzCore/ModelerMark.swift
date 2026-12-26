@@ -164,14 +164,14 @@ extension ModelerSession {
         // While Move, Rotate or Scale is under way the picks ride along. On a
         // softened body the lines a round is drawn with, never the sharp
         // corner it replaced.
-        // What Make Sharp needs picked too, in the colour of what a tool is
-        // about to do; faint where it is round the back.
+        // The outline of what Make Sharp needs picked too, as a pick's is
+        // drawn: faint where it runs round the back. The piece itself is
+        // tinted in the scene (`askedSurfaces`), so it is never seen through
+        // the model.
         for run in askedOutlines {
-            // By places on it: its middle is inside the model.
-            let places = stride(from: 0, to: run.count - 1, by: max(1, run.count / 8)).map { run[$0] }
-            let behind = places.count(where: hidden) * 2 > places.count
-            for mark in [ModelerMark.area(run, .redline, opacity: 0.4), .line(run, .redline, opacity: 1, width: 3, round: false)] {
-                out.append(behind ? mark.faint(0.45) : mark)
+            for (piece, behind) in view.pieces(run) {
+                let line = ModelerMark.line(piece, .redline, opacity: 1, width: 3, round: true)
+                out.append(behind ? line.faint(0.3) : line)
             }
         }
         let marks = pickMarks()
@@ -180,7 +180,7 @@ extension ModelerSession {
         for v in marks.points { picked(v, 4.5) }
         // Over the picks and never faint: a piece seen edge on, or round the
         // back, has only this to say where it is.
-        out += askedDots.map { .dot($0, radius: 5, fill: .redline, opacity: 1, rim: .init(.white, width: 1.5)) }
+        out += askedDots(hidden: hidden).map { .dot($0, radius: 5, fill: .redline, opacity: 1, rim: .init(.white, width: 1.5)) }
 
         // A smooth object's cage. Its creases: pink, wider the sharper.
         let shown = preview ?? body
