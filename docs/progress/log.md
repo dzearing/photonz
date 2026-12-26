@@ -25526,3 +25526,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: the menu walk passes 5 of 5 with and without the strips on a quiet Mac. Judge menus with the chip busy.
 - Perf: the 2D composite path is not touched.
 - Next: realism stays on its own task, last in line.
+
+## 2026-12-26: the corner Make Sharp asks for is red all over (go loop)
+- The red was a flat `ModelerMark.area` over the view: torn where a corner curves away, and seen through the model. The piece itself is tinted now (`ModelerViewport.Look.asked`), just as a pick is, and its dot stands on what is seen of it.
+- Chose the tint over cutting the flat area at the horizon, because one way of colouring a piece cannot disagree with itself. `ModelerAskedSurfaceTests` holds red to blue pixel for pixel in Shaded, Textured and X-ray.
+- Gotcha: a pull with autostash in another window restamps uncommitted files, and a release build stops with "was modified during the build". Commit before building the probe.
+- Perf: the composite path is not touched.

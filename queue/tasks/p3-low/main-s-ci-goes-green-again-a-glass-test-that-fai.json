@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T18:09:44.728Z",
+  "updated": "2026-12-26T19:21:55.210Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T18:09:44.727Z",
-      "note": "... 41 earlier entries elided",
-      "elided": 41
-    },
-    {
-      "t": "2026-12-17T01:58:08.369Z",
-      "note": "Run 49935190835 (commit 282289c33), slice 3: FrostedGlassLookTests.whatIsBehindAFrostedPaneIsASoftBlur failed (throughFrost 4.52, wanted >= 20, 134 s) and LightTransportPerfTests.aPreviewFrameAt1080pStaysInsideItsBudget failed; the frosted glass suite took 1184 s. Seen by the material-patterns runner, which did not touch either."
+      "t": "2026-12-26T19:21:55.209Z",
+      "note": "... 42 earlier entries elided",
+      "elided": 42
     },
     {
       "t": "2026-12-17T02:38:22.166Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-26T18:09:44.726Z",
       "note": "Red again: run 51968775364 (926836103), slice 3 only. No test failed: 611 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' errors from the paravirtual graphics chip, then the log stops mid-test at 16:02:42, in eachBoardIsItsOwnCutOfTheGrain. The other three slices passed. Command: gh run view 51968775364 --log-failed. Seen while running make-sharp-never-takes-the-rounding-off-a-corner; not the modeler."
+    },
+    {
+      "t": "2026-12-26T19:21:55.208Z",
+      "note": "Seen on 2026-12-26 too: run 51968775364 (commit 926836103), slice 3 of 4 failed at Run tests, with 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' from CoreImage's Metal queue in the last 60 lines of the log. Which test failed was not read."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

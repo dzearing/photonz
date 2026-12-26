@@ -788,5 +788,25 @@
     "task": "make-sharp-never-takes-the-rounding-off-a-corner",
     "made": "2026-12-26T18:18:12.459Z",
     "added": "2026-12-26T18:18:20.840Z"
+  },
+  {
+    "file": "2026-12-26-red-corners-after-make-sharp-before.jpg",
+    "of": "Red corners after Make Sharp",
+    "version": "Before",
+    "says": "The left corner's red is torn and its dot stands off it.",
+    "kind": "before",
+    "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+    "made": "2026-12-26T19:21:34.672Z",
+    "added": "2026-12-26T19:21:34.819Z"
+  },
+  {
+    "file": "2026-12-26-red-corners-after-make-sharp-whole.jpg",
+    "of": "Red corners after Make Sharp",
+    "version": "Whole",
+    "says": "The red covers the whole corner, the same shape as the blue once it is picked.",
+    "kind": "now",
+    "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+    "made": "2026-12-26T19:21:34.661Z",
+    "added": "2026-12-26T19:21:54.632Z"
   }
 ]

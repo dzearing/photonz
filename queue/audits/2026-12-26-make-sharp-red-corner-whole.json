@@ -1,0 +1,24 @@
+{
+ "feature": "The corner Make Sharp asks for is red all over",
+ "epic": "modeler-3d",
+ "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+ "summary": "The corner to pick is now coloured red the way a picked one is coloured blue, so it is whole however it curves away from you. It was torn, with its dot beside it.",
+ "setup": "Photonz Dev, release Next, no switch changed. In the modelling view make a box 2.8 x 2 x 1.25 m. Round the front right upright 0.3 and the front left one 0.6, then double click the top edge and round the loop 0.4. No mock covers this.",
+ "switched": {},
+ "try": [
+  { "do": "Press 3 for faces, click the front piece of the top round and press Make Sharp. Both corners turn red, the left one whole, each with its dot on it.", "shot": "2026-12-26-sharp-red-1-asks-sc.png" },
+  { "do": "Turn the view with two fingers. The red stays on the corners and never shows through the box.", "shot": "2026-12-26-sharp-red-3-turned-sc.png" },
+  { "do": "Click the left red corner. It turns blue, in the same shape.", "shot": "2026-12-26-sharp-red-2-added-sc.png" },
+  { "do": "Click the right red corner and press Make Sharp. The front goes sharp and every other round stays.", "shot": "2026-12-26-sharp-red-4-sharp-sc.png" },
+  { "do": "Undo, click the flat top, then click the front right upright. The corner over it turns blue with it, so Make Sharp does not ask.", "shot": "2026-12-26-sharp-red-5-upright-lights-the-corner-sc.png" }
+ ],
+ "evaluate": [
+  "Is it clear at a glance which corners to click?",
+  "Does the faint line of the corner's far side help, or is it clutter?"
+ ],
+ "rough": [
+  "In Textured the red is a light glow, as the blue is, so on a strongly coloured model the outline and the dot do most of the work.",
+  "The far side of the outline shows faintly through the corner, as it does on a picked one."
+ ],
+ "before": "2026-12-26-sharp-red-0-before-sc.png"
+}

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:10:06.767Z",
-  "updated": "2026-12-26T18:25:34.889Z",
+  "updated": "2026-12-26T19:21:56.843Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
@@ -60,10 +60,42 @@
     {
       "t": "2026-12-26T18:25:34.888Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): Make Sharp now leaves the corners you did not pick alone at every size I tried, but the red mark showing which corner to pick is drawn torn or spills over its edges when the corner curves away from you. 1. The red mark that shows which corner to pick is drawn torn when that corner curves away from view. It has a deep notch where the model has no edge, stray slivers across it, and it leaves about half the corner unmarked, with the red dot sitting outside the red area on bare model. Expected: The red covers the whole visible corner piece, the same shape as the blue when that piece is picked (picture 48), with the dot on it. To see it: Box; round front right upright 0.3 and front left upright 0.6; round the top 0.4; in the default view pick the front top round and press Make Sharp. Look at the left corner, then pinch in. Same on a second press. Picture: queue/audits/2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--1-2.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-26T18:25:38.112Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T18:27:29.812Z",
+      "note": "Saw the torn red mark with the reviewer's steps. Cause: the red was a flat shape drawn over the view, so the part of the corner round the back showed through the model. Tinting the piece itself, as a blue pick is."
+    },
+    {
+      "t": "2026-12-26T19:07:40.521Z",
+      "note": "Second look's other point (the upright goes straight through under a bigger top) is not a fault: the smaller round is the one that runs on round the corner, so clicking the upright turns the corner blue with it, and Make Sharp takes what is lit. Under a smaller top the corner is not lit, so it asks. Picture: 2026-12-26-sharp-red-5-upright-lights-the-corner-sc.png. Now held by a test at five sizes."
+    },
+    {
+      "t": "2026-12-26T19:21:54.706Z",
+      "note": "Chose tinting the piece itself over trimming the flat red shape, because it is then coloured by the same code as a blue pick and cannot differ from it: a test holds red to blue pixel for pixel in Shaded, Textured and X-ray. Looked at the front view, three turns, Textured, X-ray, and the corner after it was clicked: whole in all of them, the dot on the red."
+    },
+    {
+      "t": "2026-12-26T19:21:54.828Z",
+      "note": "Filmed a turn with the red up: 96 frames, none dropped, the red typically 0.04 pt off the model. 4 of 94 frames read 1 pt or more (2.8 at worst): two places, off the same way going and coming back, where a stretch of the outline goes from solid to faint. The meter reads that as a move; it is not drift."
+    },
+    {
+      "t": "2026-12-26T19:21:54.954Z",
+      "note": "left rough: in Textured the red is a light glow, as the blue is, so on a strongly coloured model the outline and dot do most of the work. Same as every pick there, so not filed."
+    },
+    {
+      "t": "2026-12-26T19:21:55.077Z",
+      "note": "Main's red check (slice 3, run 51968775364) is the GitHub runner out of graphics memory, nothing this touches; main-s-ci-goes-green-again-a-glass-test-that-fai owns it."
+    },
+    {
+      "t": "2026-12-26T19:21:56.841Z",
+      "note": "The corner Make Sharp asks for is tinted red as a pick is tinted blue: whole where it curves away, never through the model, its dot on what is seen. The upright alone going straight through is right, its corner is lit with it. Full suite green (20,885 tests), seen in the probe from four sides, in Textured and X-ray, and filmed turning."
     }
   ],
-  "started": "2026-12-26T17:23:24.290Z",
-  "completed": "2026-12-26T18:18:20.937Z",
+  "started": "2026-12-26T18:25:38.111Z",
+  "completed": "2026-12-26T19:21:56.842Z",
   "secondLook": {
     "looks": [
       {
