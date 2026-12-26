@@ -256,6 +256,7 @@ extension PhotonzDocument {
     /// Puts the whole scene in the photographer's studio (`SceneLight.studio`)
     /// in one step, in place of whatever light it had.
     public mutating func setStudioLight() {
+        setDaylight(on: false)
         light = .studio
     }
 }

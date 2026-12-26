@@ -652,17 +652,16 @@ extension PhotonzDocument {
     /// with clear air shows no beam, so turning real light on where there is
     /// no haze yet gives it some, and going back takes that haze away again.
     public mutating func setLightKind(_ kind: LitLight.Kind?) {
+        // Another kind takes the sky's place, so what it opened closes.
+        setDaylight(on: false)
         var light = self.light ?? .standard
         if kind != nil, light.real == nil, light.haze <= 0 { light.haze = SceneLight.realHaze }
         // Back to the painted light, the haze real light brought goes with
         // it: the painted light draws haze its own way, and had none.
         if kind == nil, light.real != nil, light.haze == SceneLight.realHaze { light.haze = 0 }
         light.real = kind
-        let hadSky = light.daylight != nil
-        if kind != nil { light.daylight = nil }
         let stood = hasLitFloor
         self.light = light
-        if hadSky, kind != nil { layPlacesFlat(false) }
         if !stood, hasLitFloor { standBlocksSquare() }
     }
 
@@ -670,6 +669,8 @@ extension PhotonzDocument {
         if on {
             if light == nil { light = .standard }
         } else {
+            // The models the sky opened go back to their boxes with it.
+            setDaylight(on: false)
             light = nil
         }
     }

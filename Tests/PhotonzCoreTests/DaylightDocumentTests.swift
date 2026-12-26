@@ -33,16 +33,51 @@ struct DaylightDocumentTests {
         #expect(doc == before)
     }
 
-    @Test("The model under the sky says its time of day; a picture beside it does not")
-    func saysItsTime() {
+    /// The Light section's own ways out of the sky: its switch, and every
+    /// other kind of light.
+    @Test("Leaving the sky by the Light switch or another kind puts the model back in its box")
+    func leavingTheSky() {
+        let (start, id) = Self.document()
+        let box = start.layer(id: id)?.frame
+        var sky = start
+        sky.setDaylight(on: true)
+        #expect(sky.layer(id: id)?.frame != box)
+
+        var off = sky
+        off.turnLight(on: false)
+        #expect(off == start)
+
+        for kind in [nil, .spot, .omni, .sun, .area] as [LitLight.Kind?] {
+            var other = sky
+            other.setLightKind(kind)
+            #expect(!other.hasDaylight, "\(String(describing: kind))")
+            #expect(other.light != nil)
+            #expect(other.light?.real == kind)
+            #expect(other.layer(id: id)?.frame == box, "\(String(describing: kind))")
+        }
+        var studio = sky
+        studio.setStudioLight()
+        #expect(studio.light?.isStudio == true)
+        #expect(studio.layer(id: id)?.frame == box)
+    }
+
+    @Test("A picked model has the light in its panel, on or off; a picture beside it does not")
+    func hasTheLight() {
         var (doc, id) = Self.document()
         let photo = Layer(name: "Photo", content: .image(ImageRef(pixelSize: CGSize(width: 4, height: 4))),
                           frame: CGRect(x: 0, y: 0, width: 10, height: 10))
         doc.layers.append(photo)
-        #expect(!doc.showsDaylight(on: id))
+        // Off too: its switch is where a person turns a light on.
+        #expect(doc.showsLight(on: id))
         doc.setDaylight(on: true)
-        #expect(doc.showsDaylight(on: id))
-        #expect(!doc.showsDaylight(on: photo.id))
+        #expect(doc.showsLight(on: id))
+        #expect(!doc.showsLight(on: photo.id))
+        // One brought in from a file, not modelled here, is lit as well.
+        var brought = Layer(name: "Chair", content: .image(ImageRef(pixelSize: CGSize(width: 4, height: 4))),
+                            frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        brought.model = ModelContent(asset: ModelRef(fileExtension: "usdz"))
+        doc.layers.append(brought)
+        #expect(doc.showsLight(on: brought.id))
     }
 
     @Test("Built on under the sky, its picture stays the whole canvas and only its own box grows")

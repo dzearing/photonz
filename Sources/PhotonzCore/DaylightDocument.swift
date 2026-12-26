@@ -15,11 +15,9 @@ extension PhotonzDocument {
 
     public var hasDaylight: Bool { light?.daylight != nil }
 
-    /// Whether a layer is a place whose sun and sky are on, so its own panel
-    /// says the time of day.
-    public func showsDaylight(on id: UUID) -> Bool {
-        hasDaylight && layer(id: id)?.model?.modeled != nil
-    }
+    /// Whether a layer is a 3D model, so its own panel has the scene's light,
+    /// on or off: a switch to turn it on by, then its kind or time of day.
+    public func showsLight(on id: UUID) -> Bool { layer(id: id)?.model != nil }
 
     /// The sun and sky switched on, at `day` or the standard one, or off.
     /// A model alone in the document opens to the whole canvas, and goes

@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-26: a picked model always has Light (go loop)
+
+- Picking a 3D model shows Light in its panel whether a light is on or not. It used to appear only once Sun and Sky was on, so there was nowhere to turn it on from the picture. Off, it is one switch; on, Kind offers Sun and Sky for a solid modelled here.
+- `PhotonzDocument.showsLight(on:)` replaces `showsDaylight(on:)`. Extruded words and drawn devices still reach Light by the canvas or Layer > Show Light Settings.
+- Light sits under Model (panel order move 10), so a model's own Finish stays in view.
+- Fixed on the way: leaving Sun and Sky by Light's switch left the model blown up past the canvas, and choosing Global did nothing. `turnLight`, `setLightKind` and `setStudioLight` now all leave the sky through `setDaylight(on: false)`, which puts the model back in its box.
+- Gotcha: a solid begun in the modelling view starts with the Global light on, so Light is seldom off until a person turns it off.
+- Perf: the composite path is not touched.
+- Audit: `queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json`.
+
 ## 2026-12-26: Done leaves the model as you were looking at it (go loop)
 
 - The first Done on a model begun in the modelling view stands it on the canvas from the side it was seen from, right way up and whole. It used to turn flat to the front, so a box with a hole became a plain rectangle. Four-up uses the perspective viewport. A chosen angle, or keys on the turn, are kept. Undo takes back what it did before.

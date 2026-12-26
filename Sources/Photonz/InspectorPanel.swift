@@ -112,6 +112,11 @@ struct InspectorPanel: View {
     /// are two ways of making a move, and this is what is moving
     /// (`PropertyKeysInspector`).
     private static let orderVersionKeysAboveReframe = 9
+
+    /// A picked model brings the light with it, and what the model is comes
+    /// before what lights it: Light has a dozen rows once it is on, and above
+    /// Model they pushed its Finish off the bottom of the panel.
+    private static let orderVersionLightUnderModel = 10
     /// The sections named after the thing you have picked, in the order they
     /// sit in. One list, so the migration and the rule stay the same sentence.
     private static let pickedSections: [InspectorSectionID] =
@@ -168,6 +173,10 @@ struct InspectorPanel: View {
             .init(version: orderVersionKeysAboveReframe,
                   sections: [InspectorSectionID.keys.rawValue],
                   .before, InspectorSectionID.reframe.rawValue),
+            // ...and a model's own surfaces above the light on them.
+            .init(version: orderVersionLightUnderModel,
+                  sections: [InspectorSectionID.light.rawValue],
+                  .after, InspectorSectionID.model.rawValue),
         ]
     }
     @State private var order: [InspectorSectionID] = InspectorSectionID.allCases
@@ -1494,9 +1503,10 @@ struct InspectorPanel: View {
             set.insert(.camera)
             set.insert(.light)
         }
-        // A model standing under the sun and sky carries its time of day and
-        // exposure with it, where a person looks for them once it is picked.
-        if let picked = editorState.selectedLayerID, let document = editorState.document, document.showsDaylight(on: picked) {
+        // A picked model has the light with it, on or off: that is where a
+        // person looks for a way to light it, and for its time of day.
+        if Experiments.shared.turnInDepthEnabled || Experiments.shared.modelerEnabled,
+           let picked = editorState.selectedLayerID, editorState.document?.showsLight(on: picked) == true {
             set.insert(.light)
         }
         // The picked shapes' own settings: thickness, corners, an arrow's head
