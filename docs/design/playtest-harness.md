@@ -67,6 +67,18 @@ The wrapper builds and launches the probe with the script, waits for
 renders, and quits the probe. Exit status is 0 only when `done.json` says
 `ok`. `Scripts/probe-app.sh --playtest <script>` does the launch alone.
 
+### A live session: act, look, act again
+
+A walk is written blind from start to end. `"live": "<folder>"` at the top level
+keeps the probe up after the walk's own steps and takes more, a batch at a time:
+write `1.json` (`{"steps": [...]}`, renamed into place whole), wait for
+`1.done.json` (`status`, `error`, and what each step said), then `2.json`. A step
+that fails ends its batch, not the session. A file called `end` ends it, and so
+does 240 seconds of silence, after which the probe quits by itself
+(`PlaytestLive`). It is how the loop's second pair of eyes uses the app
+(`queue/bin/second-look-hand.mjs`); `Scripts/playtest.sh` waits for a walk to
+finish, so start a live one with `Scripts/probe-app.sh --playtest`.
+
 ### Four ways a walk can end, and they are not the same news
 
 | What happened | What it prints | Exit |

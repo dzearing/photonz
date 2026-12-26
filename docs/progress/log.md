@@ -25402,3 +25402,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Eyes that had not been told judged films of the version before the user's four reports, and found all four. Stills alone would have missed the slipping lines: they were one frame out.
 - Gotcha: letting go of the mouse goes through `ModelerController.act` too. Anything `act` does "before the next thing" needs `letsGo`. `modeler-follow-path-blend-walk` caught it.
 - Left: Follow Path shows nothing before the click (`follow-path-shows-the-shape-it-will-make-before`), a cylinder's rim, and a push through a box that leaves 2 mm.
+
+## 2026-12-25: a second pair of eyes on every finished feature (go loop)
+- When a task that landed app code is marked `done`, the loop hands its title and goal, and nothing else, to a fresh agent that uses the app by pointer and keys (`queue/bin/second-look.mjs`, its hand `second-look-hand.mjs`, its instructions `second-look-prompt.md`). It can send the task back; after two rounds what is left is filed as p1 tasks. The state is `secondLook` on the task (`queue-lib.mjs`), so a loop that is stopped still owes the look.
+- The probe has a live mode for it: a walk with `"live": <folder>` stays up and takes batches of steps (`PlaytestLive`, `docs/design/playtest-harness.md`). `click` at a window point in the modelling view now fails when the tool bar or a panel is over the point, instead of drawing behind it.
+- Proof on the app from before the user's four reports of 2026-12-24 is in `queue/audits/2026-12-25-a-second-pair-of-eyes.json`.
+- What made the difference was the hand and the form, not more minutes: the tester has to account for every thing the goal names, beside something an earlier step changed, with Option tapped and the menu read, before `answer` is taken.
+- Gotcha: the probe never has the front, so its menu bar is frozen at launch. The hand reads what is dimmed from the app's own command list, sends Undo as a `shortcut` step, and reads a dropdown without opening it.
+- Gotcha: a new document is not the one an agent call lands in; the hand names the newest one.
+- Gotcha: `Scripts/probe-app.sh --help` starts a build.
+

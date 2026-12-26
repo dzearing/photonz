@@ -233,6 +233,12 @@ jobs:
           node queue/bin/sweep-parse-drill.mjs
           node queue/bin/walk-check-drill.mjs
 
+      # A finished feature is tried by an agent that did not build it, and can
+      # be sent back. This holds what each answer does to the task, and a
+      # tester that dies or hangs, with stand-ins (no app, no agent).
+      - name: A finished feature gets a second pair of eyes
+        run: node queue/bin/second-look-drill.mjs
+
       # --release, not the bare default. The default variant is the DEV bundle,
       # which meant this step built "dist/Photonz Dev.app" while the upload
       # below asked for dist/Photonz.app and quietly got nothing.

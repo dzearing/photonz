@@ -22,12 +22,17 @@ public struct PlaytestScript: Sendable, Equatable {
     /// modelling gesture): the pointer glides there along `HandGlide` instead
     /// of landing at once, which is what a filmed walk needs.
     public var handSeconds: [Int: Double]
+    /// The folder further steps arrive in once the walk's own are done
+    /// (`PlaytestLive`). Absolute, or relative to the script; nil, as in every
+    /// ordinary walk, means the walk ends with its last step.
+    public var live: String?
 
     /// The steps whose `seconds` is the hand's pace rather than anything else.
     public static let handPacedSteps: Set<String> = ["drag", "move", "click", "pinch", "modelerGesture"]
 
     public init(out: String? = nil, setup: PlaytestSetup = PlaytestSetup(), steps: [PlaytestStep],
-                handSeconds: [Int: Double] = [:]) {
+                handSeconds: [Int: Double] = [:], live: String? = nil) {
+        self.live = live
         self.out = out
         self.setup = setup
         self.steps = steps
@@ -39,7 +44,7 @@ public struct PlaytestScript: Sendable, Equatable {
     /// `setup`, where the runner can act on it. `clock` is read by
     /// `Scripts/playtest.sh`, not by the app: how many seconds this walk may
     /// take, for the rare walk that writes minutes of video.
-    static let knownKeys = ["clock", "out", "seed", "setup", "steps"]
+    static let knownKeys = ["clock", "live", "out", "seed", "setup", "steps"]
 
     /// Every answer the canvas gives for what a press at the pointer would
     /// take hold of, which is what `expectCue` may claim. A walk naming
@@ -85,9 +90,19 @@ public struct PlaytestScript: Sendable, Equatable {
             }
             return try PlaytestStep(index: index, fields: fields)
         }
+        if let live = top["live"], (live as? String)?.isEmpty != false {
+            throw PlaytestScriptError.invalidJSON("\"live\" is the folder further steps arrive in")
+        }
         return PlaytestScript(out: top["out"] as? String,
                               setup: try PlaytestSetup(fields: top["setup"]),
-                              steps: steps, handSeconds: handSeconds)
+                              steps: steps, handSeconds: handSeconds, live: top["live"] as? String)
+    }
+
+    /// The folder a live session reads its batches from, or nil for a walk.
+    public func liveDirectory(besides scriptURL: URL) -> URL? {
+        guard let live else { return nil }
+        if live.hasPrefix("/") { return URL(fileURLWithPath: live) }
+        return scriptURL.deletingLastPathComponent().appendingPathComponent(live).standardizedFileURL
     }
 
     /// Where a walk writes when it does not say: a folder of its own under

@@ -1,0 +1,60 @@
+{
+  "feature": "A second pair of eyes tries each finished feature",
+  "epic": "unmanned-loop",
+  "task": "a-second-pair-of-eyes-tries-each-finished-featur",
+  "summary": "When a task that changed the app says it is done, a fresh agent now uses the feature by hand before it counts. It gets the title, the goal and the app, and nothing the builder wrote. On the app from before your four reports of 24 December, one look of 7 minutes found three of them on its own: the misplaced offset, the hidden corner choice, and the lines that slide off while you turn. It has not found the faint preview line in seven looks. On today's app it no longer finds the ones that were fixed, and it found three faults still there that nobody had filed. They are filed now.",
+  "setup": "Nothing to switch on. The loop does this after every task that changes the app. The dashboard is at http://127.0.0.1:8791, on Summary.",
+  "switched": {},
+  "try": [
+    { "do": "See the misplaced offset it found: beside a rounded edge the copy runs past the face (left), and round a corner the gap closes (right).", "shot": "2026-12-25-second-look-1-offset-uneven-beside-a-round.jpg" },
+    { "do": "See the missing options it found: Offset in hand, round corners on, and nothing on the screen that says so or changes it.", "shot": "2026-12-25-second-look-2-hidden-corner-choice.jpg" },
+    { "do": "See the lag it found by filming a turn and stepping through the frames: the blue lines leave the edges and catch up when it stops.", "shot": "2026-12-25-second-look-4-lines-slide-off-film.jpg" },
+    { "do": "See one nobody had reported, also on the older app: the round you are shown while dragging (left) is not the one you get (right).", "shot": "2026-12-25-second-look-3-shown-then-landed.jpg" },
+    { "do": "See what it found in today's app: double click the top edge and the loop stops at the curve.", "shot": "2026-12-25-second-look-today-loop-skips-curve.jpg" },
+    { "do": "Open the dashboard, Summary. Under the health tiles, one line says how many features were sent back this week and why. Rest the pointer on it for every reason and the cost. This picture uses made up numbers from the drill; the line appears after the first real look.", "shot": "2026-12-25-second-look-dashboard-line.png" }
+  ],
+  "evaluate": [
+    "Read the faults it found. Would you have sent these back?",
+    "Is about 7 minutes and 2 dollars a feature a fair price for this?",
+    "Two rounds, then what is left becomes its own task. Is that the right point to stop?",
+    "Is the dashboard line enough, or do you want the pictures there too?"
+  ],
+  "options": {
+    "about": "Your four reports of 24 December, on the app from before any of them was fixed. The tester was given the goal Offset shipped under, word for word. The instructions changed between looks because the first two missed Offset; no look was told about any fault.",
+    "columns": ["Look", "Misplaced offset", "Missing options", "Lines slide off while turning", "Faint preview line", "Verdict", "Minutes", "Tokens", "Dollars"],
+    "rows": [
+      ["1, first instructions, another goal (tools combined)", "no", "no", "no", "no", "sent back, 9 faults", "4.9", "2.4 million", "2.10"],
+      ["2, first instructions", "no", "no", "no", "no", "sent back, 3 faults", "4.5", "1.6 million", "1.40"],
+      ["3, must account for every part of the goal", "yes", "no", "no", "no", "sent back, 12 faults", "5.6", "1.8 million", "1.83"],
+      ["4, must look for hidden choices", "yes", "no", "no", "no", "sent back, 11 faults", "6.4", "2.2 million", "1.92"],
+      ["5, must say where it looked", "yes", "no", "no", "no", "sent back, 9 faults", "6.4", "2.5 million", "2.07"],
+      ["6, and can tap Option", "yes", "yes", "yes", "no", "sent back, 10 faults", "7.0", "3.7 million", "2.62"],
+      ["7, the same again, asked about faint lines", "yes", "yes", "no", "no", "sent back, 11 faults", "6.3", "2.8 million", "2.23"]
+    ]
+  },
+  "measured": {
+    "about": "What it costs, and what stops it.",
+    "columns": ["What", "Measured", "Ceiling"],
+    "rows": [
+      ["Using the app, one look", "4.5 to 7 minutes", "10 minutes, stopped at 12"],
+      ["Tokens, one look", "1.6 to 3.7 million, nearly all of them reread rather than new", "4 dollars"],
+      ["Dollars, one look", "1.40 to 2.62", "4 dollars"],
+      ["Looks for one feature", "1, or 2 when it is sent back", "2, and one more try each if the tester dies"],
+      ["Walks run", "none", "none"]
+    ]
+  },
+  "choices": [
+    "The loop runs it, not the builder, so the builder cannot skip it or answer it.",
+    "The tester has four tools and no files: use the app, look at film frames, write a fault down, answer. It cannot read what the builder wrote.",
+    "A tester that hangs or dies leaves the feature done, and the dashboard says nobody tried it. Holding the feature back would stop the loop over a broken tester.",
+    "A task filed from what is left never files more of its own, so it cannot go round for good."
+  ],
+  "rough": [
+    "The faint preview line got past all seven looks, though it is plain in their own pictures. The instructions now ask about lines that are hard to see, and look 7 still did not report it.",
+    "The instructions were tuned on these four faults, so three of four is the best case. The fair test is what it finds on the next features.",
+    "It calls nearly everything wrong and little rough, so most first looks may send a feature back. The dashboard line will show it.",
+    "While somebody is using this Mac, a button is pressed by its name instead of by the pointer, because a real click takes the front.",
+    "Building the app before each look adds minutes when it has not been built since the change. That time is not in the table.",
+    "Three faults it found in today's app are filed: picking round a rounded corner, Offset shown outward and then refused, and the tape from the middle of an edge."
+  ]
+}

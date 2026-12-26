@@ -354,7 +354,8 @@ settle_leftovers() { # $1 = kind (task|digest|manager), $2 = task id or "-", $3 
 # settled, so a dirty tree between tasks only ever means real leftovers.
 commit_queue_records() { # $1 = label
   (( SANDBOX == 0 )) || return 0
-  local paths=(queue/tasks queue/decisions queue/history.jsonl)
+  # (N): a second look's pictures, when there are any.
+  local paths=(queue/tasks queue/decisions queue/history.jsonl queue/audits/*-second-look-*.jpg(N))
   git add -A -- "${paths[@]}" >> "$LOG" 2>&1 || return 0
   git diff --cached --quiet -- "${paths[@]}" && return 0
   git commit -q -m "queue: task records after ${1:-a pass}" -- "${paths[@]}" >> "$LOG" 2>&1 \
@@ -493,6 +494,32 @@ walk_check_pass() {
   state busy
   queue/bin/walk-check.sh run 2>&1 | tee -a "$LOG"
   Q event walk_check "$(queue/bin/walk-check.sh summary 2>/dev/null || echo '{}')"
+  return 0
+}
+
+# A second pair of eyes (queue/bin/second-look.mjs): a finished task that
+# changed the app is used by hand by an agent that did not build it, for ten
+# minutes at most, and can go back to the queue. Until 2026-12-25 the builder
+# judged its own work, and the user found four faults in the modelling view
+# within minutes. Run at the top of a pass, before anything is claimed, so a
+# task sent back is the next one worked on, and one still owed when the loop
+# stopped is looked at when it starts again. PHOTONZ_SECOND_LOOK=0 turns it
+# off; a drill (PHOTONZ_SECOND_LOOK_TESTER) runs it in a sandbox.
+owe_second_look() { # $1 = task id, $2 = git rev before the task ran
+  [[ "${PHOTONZ_SECOND_LOOK:-1}" == 1 && -n "$2" ]] || return 0
+  node queue/bin/second-look.mjs after "$1" "$2" 2>&1 | tee -a "$LOG"
+}
+second_look_pass() {
+  [[ "${PHOTONZ_SECOND_LOOK:-1}" == 1 ]] || return 0
+  (( SANDBOX == 0 )) || [[ -n "${PHOTONZ_SECOND_LOOK_TESTER:-}" ]] || return 0
+  local id; id=$(node queue/bin/second-look.mjs due 2>/dev/null)
+  [[ -n "$id" && "$id" != none ]] || return 0
+  echo "[go-loop] $(date +%T) $id says it is done; a second pair of eyes tries it before the next task" | tee -a "$LOG"
+  banner "**Go loop** a second pair of eyes is trying: $id"
+  state busy
+  node queue/bin/second-look.mjs run 2>&1 | tee -a "$LOG"
+  commit_queue_records "a second look at $id"
+  (( SANDBOX )) || git push -q origin main >> "$LOG" 2>&1 || true
   return 0
 }
 
@@ -686,6 +713,9 @@ while :; do
   # else in the pass claims work.
   walk_check_pass
 
+  # The last finished feature, tried by somebody who did not build it.
+  second_look_pass
+
   # Daily digest + triage: once per calendar day, at or after 05:00 so it reads
   # as a morning report rather than a midnight one. (10# forces base-10: date
   # prints 08/09 and zsh arithmetic would otherwise read those as bad octal.)
@@ -773,6 +803,8 @@ TASK FILE: $TASK_FILE" "$SESSION"
   # retry: recorded with its exit code and last error, retried more slowly each
   # time, and after three straight failures of the same task, parked.
   record_exit "$TASK_ID" "$EXIT"
+  # Whatever it landed in the app is owed a second pair of eyes once it is done.
+  owe_second_look "$TASK_ID" "$REV_BEFORE"
   # Blunt safety net for anything the line above did not cover.
   Q guard >> "$LOG" 2>&1
   # Every new Photonz crash report (probe, Dev app, release) is read and filed

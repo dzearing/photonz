@@ -984,6 +984,121 @@ export function claimNext(pid = null) {
   return t;
 }
 
+// ---- a second pair of eyes --------------------------------------------------
+// A task that changed the app is tried by an agent that did not build it
+// before it counts as done (queue/bin/second-look.mjs). The state is on the
+// task: `secondLook.owed` from the moment its code lands, so a loop that is
+// stopped, reloaded or killed between a runner and its look still owes it, and
+// `secondLook.looks`, what each tester answered.
+export const SECOND_LOOK_ROUNDS = 2;
+const LOOKS_KEPT = 6, MOST_FILED = 3;
+
+export function oweSecondLook(id, files = 0) {
+  const t = findTask(id);
+  if (!t) return null;
+  t.secondLook = { looks: [], sentBack: 0, ...(t.secondLook || {}), owed: true, files };
+  saveTask(t);
+  return t;
+}
+export function nextSecondLook(tasks = readAllTasks()) {
+  const row = tasks.filter((t) => t.status === 'done' && t.secondLook && t.secondLook.owed)
+    .sort((a, b) => (a.completed || '').localeCompare(b.completed || ''))[0];
+  return row ? findTask(row.id) : null;
+}
+export const secondLookRound = (t) => ((t.secondLook || {}).sentBack || 0) + 1;
+// What the round before this one found, for the next tester to look at first.
+export function lastFindings(t) {
+  const L = t.secondLook || {};
+  if (!L.sentBack) return [];
+  const last = (L.looks || []).filter((l) => l.verdict === 'sent_back').pop();
+  return ((last || {}).findings || []).filter((f) => f.kind !== 'rough');
+}
+
+const firstSentence = (s, n = 110) => clip(String(s || '').split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/, ''), n);
+const findingLine = (f, i) => `${i + 1}. ${f.what} Expected: ${f.expected} To see it: ${f.how}${f.picture ? ` Picture: queue/audits/${f.picture}` : ''}`;
+
+// Act on what a tester answered. A tester that ran out of time after writing
+// down something wrong still sent it back: each fault was seen twice and kept
+// with its picture as it was found. One that said nothing leaves the task done
+// and says, where the dashboard counts it, that nobody tried it.
+export function recordSecondLook(id, result) {
+  const t = findTask(id);
+  if (!t) throw new Error(`no task ${id}`);
+  const L = t.secondLook = { looks: [], sentBack: 0, ...(t.secondLook || {}), owed: false };
+  const wrong = (result.findings || []).filter((f) => f.kind !== 'rough');
+  const rough = (result.findings || []).filter((f) => f.kind === 'rough');
+  const answered = result.answer && result.answer.verdict;
+  const verdict = answered === 'sent_back' || (!answered && wrong.length) ? 'sent_back' : answered || 'untried';
+  const says = (result.answer && result.answer.says) || (verdict === 'sent_back' ? firstSentence(wrong[0].what) : result.why || '');
+  const round = L.sentBack + 1;
+  L.looks = [...L.looks, {
+    at: now(), round, verdict, says, findings: result.findings || [],
+    ...(result.answer ? { workedOn: result.answer.workedOn, moves: result.answer.moves } : { outcome: result.outcome }),
+    minutes: result.minutes ?? null, tokens: result.tokens ?? null, usd: result.usd ?? null, actions: result.actions ?? 0,
+  }].slice(-LOOKS_KEPT);
+  if (rough.length) appendLog(t, `A second pair of eyes also noticed, not worth sending back: ${rough.map(findingLine).join(' ')}`);
+
+  let line;
+  const filed = [];
+  if (verdict !== 'sent_back') {
+    L.sentBack = 0;
+    line = verdict === 'works' ? `Tried by a second pair of eyes, and it works: ${says}`
+      : verdict === 'nothing_to_try' ? `A second pair of eyes found nothing to try by hand here: ${says}`
+        : `NOT tried by a second pair of eyes: ${says}. It stays done on the builder's word.`;
+    appendLog(t, line);
+    saveTask(t);
+  } else if (round < SECOND_LOOK_ROUNDS) {
+    L.sentBack = round;
+    line = `SENT BACK by a second pair of eyes (round ${round} of ${SECOND_LOOK_ROUNDS}): ${says} ${wrong.map(findingLine).join(' ')}`;
+    saveTask(t);
+    setStatus(id, 'pending', `${line} See each one yourself first. One that is not a fault gets a line here saying why, with a picture.`);
+  } else {
+    // Twice is enough. What is left becomes work of its own, unless this task
+    // was itself filed that way: then it is written down here and stops.
+    L.sentBack = 0;
+    if (!t.fromSecondLook) {
+      for (const f of wrong.slice(0, MOST_FILED)) {
+        const title = firstSentence(f.expected).split(/\s+/).length >= 3 ? firstSentence(f.expected) : firstSentence(f.what);
+        const n = draftTask({
+          title, goal: `${f.what} ${f.expected}`, epic: t.epic, priority: 'p1-high', release: t.release, area: t.area, source: 'second look',
+          acceptance: [`Seen first as it is: ${f.how}`, `Then done again the same way: ${f.expected}`, 'A test fails on today\'s app and passes after'],
+          notes: `Left after two rounds of a second pair of eyes on ${t.id}. Picture: queue/audits/${f.picture || '(none)'}`,
+        });
+        n.fromSecondLook = t.id;
+        saveTask(n);
+        appendEvent('task_created', { id: n.id, priority: n.priority, title: n.title });
+        filed.push(n.id);
+      }
+    }
+    const over = t.fromSecondLook ? wrong : wrong.slice(MOST_FILED);
+    line = `Sent back twice, so it closes with what is left ${filed.length ? `filed as ${filed.join(', ')}` : 'written here'}: ${says}`
+      + (over.length ? ` Not filed: ${over.map(findingLine).join(' ')}` : '');
+    appendLog(t, line);
+    saveTask(t);
+  }
+  appendEvent('second_look', { id, verdict, round, says, minutes: result.minutes ?? null, tokens: result.tokens ?? null, usd: result.usd ?? null, ...(filed.length ? { filed } : {}) });
+  return { verdict, line, filed };
+}
+
+// The dashboard's one line: of the features tried in a week, how many went
+// back, and why.
+export function secondLookState(tasks = readAllTasks(), days = 7) {
+  const since = new Date(Date.now() - days * 86400 * 1000).toISOString();
+  const rows = tasks.map((t) => ({ t, looks: ((t.secondLook || {}).looks || []).filter((l) => l.at >= since) })).filter((r) => r.looks.length);
+  const tried = rows.filter((r) => r.looks.some((l) => l.verdict === 'works' || l.verdict === 'sent_back'));
+  const back = tried.filter((r) => r.looks.some((l) => l.verdict === 'sent_back'));
+  const untried = rows.filter((r) => r.looks[r.looks.length - 1].verdict === 'untried');
+  const reasons = back.map((r) => ({ id: r.t.id, title: r.t.title, ...r.looks.filter((l) => l.verdict === 'sent_back').pop() }))
+    .sort((a, b) => b.at.localeCompare(a.at)).map((l) => ({ id: l.id, title: l.title, at: l.at, says: l.says }));
+  const all = rows.flatMap((r) => r.looks);
+  const sum = (k) => all.reduce((n, l) => n + (l[k] || 0), 0);
+  const waiting = tasks.filter((t) => t.status === 'done' && t.secondLook && t.secondLook.owed).length;
+  const line = !rows.length ? '' : `${back.length} of ${tried.length} feature${tried.length === 1 ? '' : 's'} sent back this week`
+    + (untried.length ? `, ${untried.length} not tried` : '') + (reasons.length ? `. Latest: ${firstSentence(reasons[0].says, 140)}` : '');
+  return { days, tried: tried.length, sentBack: back.length, untried: untried.length, waiting, reasons: reasons.slice(0, 8), line,
+    looks: all.length, minutes: Math.round(sum('minutes')), tokens: sum('tokens'), usd: Math.round(sum('usd') * 100) / 100 };
+}
+
 // ---- runner failures --------------------------------------------------------
 // On 2026-08-23 the monthly spend limit killed every runner the instant it
 // started. The loop treated "runner exited" as "task finished", reset the task
@@ -2203,6 +2318,7 @@ export function aggregateState({ tasks: includeTasks = true } = {}) {
     // history is already read whole above; hand it over rather than read it
     // again on every four-second poll
     walkCheck: walkCheckState(),
+    secondLook: secondLookState(raw),
     leftovers: leftoversState(),
     // The app the user actually opens. Says nothing at all when it is current,
     // which is the normal case; see devAppState for why it is only ever a

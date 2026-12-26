@@ -602,26 +602,7 @@ private final class Run {
             let number = index + 1
             handPace = script.handSeconds[index]
             do {
-                await holdTheFront()
-                PlaytestSchedulingRole.shared.takeTheFrontAppsRole()
-                // A wait that guards the step before it belongs to that step:
-                // the markers stay down until it has read what it guards.
-                // Put back up at its start, they went up in the middle of the
-                // work it was watching, after half a second, and every pass
-                // after that paid for them.
-                if !step.guardsTheStepBefore { await putTheMarkersBackUp() }
-                do {
-                    try await perform(step, number: number)
-                } catch let failure where !(failure is LockedOut) && !(failure is FailedAfterActing)
-                            && PanelBuildsEverything.shared.buildWhatWaits() {
-                    // What the step looked for may be in a dock section still
-                    // waiting below the fold, which a person would have
-                    // scrolled to. Built now, and for the rest of the walk.
-                    note(number, step.name, "looked again with every dock section built "
-                         + "(some waited below the fold): \(failure)")
-                    await sleep(0.4)
-                    try await perform(step, number: number)
-                }
+                try await take(step, number: number)
                 PlaytestHarness.sendWindowsBehindThePerson()
                 // While a take rolls, keys go in at a typing rhythm rather
                 // than all in one frame, so a viewer sees a value typed.
@@ -640,6 +621,9 @@ private final class Run {
                 return
             }
         }
+        if let live = script.liveDirectory(besides: scriptURL) {
+            completed = await takeLiveBatches(from: live, after: completed)
+        }
         await stopALeftOverTake(number: completed)
         // Every step of every guide this walk drove had to point at a control
         // that was really on screen. A step that pointed at nothing fails the
@@ -652,6 +636,90 @@ private final class Run {
             return
         }
         finish(status: "ok", steps: completed, error: nil)
+        if liveWentQuiet { exit(0) }
+    }
+
+    /// Nobody is driving this live session any more, so nobody will quit it.
+    private var liveWentQuiet = false
+
+    /// One step, as every walk takes it, a live batch's steps included.
+    private func take(_ step: PlaytestStep, number: Int) async throws {
+        await holdTheFront()
+        PlaytestSchedulingRole.shared.takeTheFrontAppsRole()
+        // A wait that guards the step before it belongs to that step:
+        // the markers stay down until it has read what it guards.
+        // Put back up at its start, they went up in the middle of the
+        // work it was watching, after half a second, and every pass
+        // after that paid for them.
+        if !step.guardsTheStepBefore { await putTheMarkersBackUp() }
+        do {
+            try await perform(step, number: number)
+        } catch let failure where !(failure is LockedOut) && !(failure is FailedAfterActing)
+                    && PanelBuildsEverything.shared.buildWhatWaits() {
+            // What the step looked for may be in a dock section still
+            // waiting below the fold, which a person would have
+            // scrolled to. Built now, and for the rest of the walk.
+            note(number, step.name, "looked again with every dock section built "
+                 + "(some waited below the fold): \(failure)")
+            await sleep(0.4)
+            try await perform(step, number: number)
+        }
+    }
+
+    /// Takes further steps as they are written into the walk's `live` folder,
+    /// until its driver says it is finished or goes quiet (`PlaytestLive`).
+    /// Returns the number of the last step taken.
+    private func takeLiveBatches(from folder: URL, after steps: Int) async -> Int {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        var number = steps
+        var batch = 1
+        var heardAt = Date()
+        note(number, "live", "taking further steps from \(folder.path)")
+        while true {
+            if fm.fileExists(atPath: folder.appendingPathComponent(PlaytestLive.endName).path) {
+                note(number, "live", "told to end after \(batch - 1) batches")
+                return number
+            }
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(PlaytestLive.askName(batch))) else {
+                guard Date().timeIntervalSince(heardAt) < PlaytestLive.idleLimit else {
+                    note(number, "live", "heard nothing for \(Int(PlaytestLive.idleLimit)) s, so the session ends")
+                    liveWentQuiet = true
+                    return number
+                }
+                await sleep(0.05)
+                continue
+            }
+            let logged = log.count
+            var error: String?
+            do {
+                let ask = try PlaytestScript.decode(data)
+                if let trouble = PlaytestLive.trouble(with: ask) { throw Failure(description: trouble) }
+                if PlaytestScreenState.isLocked, !PlaytestScreenState.isAllowedAnyway,
+                   let refused = PlaytestLockSafety.refusal(for: ask.steps) {
+                    throw Failure(description: refused)
+                }
+                for (index, step) in ask.steps.enumerated() {
+                    number += 1
+                    handPace = ask.handSeconds[index]
+                    try await take(step, number: number)
+                    PlaytestHarness.sendWindowsBehindThePerson()
+                    if walkCamera != nil, case .key = step { await sleep(0.11) }
+                }
+            } catch let failure {
+                error = "\(failure)"
+                note(number, "live", "FAILED: \(failure)")
+            }
+            let said = log.dropFirst(logged).map { "\($0["do"] ?? ""): \($0["note"] ?? "")" }
+            var answer: [String: Any] = ["batch": batch, "status": error == nil ? "ok" : "failed", "said": said]
+            if let error { answer["error"] = error }
+            // Beside the ask, and whole when it appears: the driver polls for it.
+            if let written = try? JSONSerialization.data(withJSONObject: answer) {
+                try? written.write(to: folder.appendingPathComponent(PlaytestLive.answerName(batch)), options: .atomic)
+            }
+            batch += 1
+            heardAt = Date()
+        }
     }
 
     /// How many of the steps this walk drove were really judged, for the log.
@@ -1667,6 +1735,14 @@ private final class Run {
             // The modelling view takes the place of the canvas: the click is
             // its own (`ModelerSceneNSView`).
             if let (scene, p) = modelerTarget(at) {
+                // The tool bar and the panel float over the model, or sit
+                // beside it. A window point is how chrome is aimed at, so one
+                // that chrome takes fails, as it does over the canvas below:
+                // handed to the model it would draw behind the button.
+                if at.space == .window, let took = try chromeOverTheModel(at) {
+                    throw Failure(description: "a click at \(short(at.point)) window never reaches the model: "
+                        + "\(took) takes a real one there; use `windowClick`\(controlNamed(at))")
+                }
                 let flags = eventFlags(modifiers)
                 await glideHand(to: scene.convert(p, to: nil)) { inWindow in
                     if let e = self.mouseEvent(.mouseMoved, at: scene.convert(inWindow, from: nil), on: scene,
@@ -1700,7 +1776,8 @@ private final class Run {
             if !reachesCanvas, at.space == .window {
                 throw Failure(description: "a click at \(short(at.point)) window never reaches the picture: "
                     + "\(coveredBy) takes a real one there. `click` hands its press to the canvas, so to "
-                    + "click the timeline, the panel or anything else over the picture use `windowClick`")
+                    + "click the timeline, the panel or anything else over the picture use `windowClick`"
+                    + controlNamed(at))
             }
             let covered = reachesCanvas ? "" : "a real click here goes to \(coveredBy), not the picture; "
             let flags = eventFlags(modifiers)
@@ -12839,6 +12916,33 @@ private final class Run {
         let hit = root.hitTest(try windowPoint(at))
         let reaches = hit === canvas || (hit?.isDescendant(of: canvas) ?? false)
         return (reaches, hit.map { String(describing: type(of: $0)) } ?? "nothing at all")
+    }
+
+    /// What takes a real click at a point over the modelling view, when it is
+    /// not the model.
+    private func chromeOverTheModel(_ at: PlaytestPoint) throws -> String? {
+        let window = try requireWindow()
+        let scenes = modelerScenes()
+        guard !scenes.isEmpty, let root = window.contentView?.superview ?? window.contentView else { return nil }
+        guard let hit = root.hitTest(try windowPoint(at)) else { return nil }
+        if scenes.contains(where: { hit === $0 || hit.isDescendant(of: $0) }) { return nil }
+        return String(describing: type(of: hit))
+    }
+
+    /// The control drawn at a point, by the name `press` knows it by, or that
+    /// it opens a menu, for the end of a refusal. Nothing when no control has
+    /// said it is there.
+    private func controlNamed(_ at: PlaytestPoint) -> String {
+        guard let point = try? windowPoint(at), let all = try? pressTargets() else { return "" }
+        // A dropdown holds the whole Mac while it is open, so it is said to be
+        // one: `rightClick` at the same point reads it and picks from it.
+        if let content = window?.contentView, PlaytestPanelMenu.buttons(in: content).contains(where: {
+            $0.convert($0.bounds, to: nil).contains(point)
+        }) { return ". It opens a menu" }
+        let under = all.filter { $0.window === window && $0.visible.contains(point) }
+        guard let smallest = under.min(by: { $0.box.width * $0.box.height < $1.box.width * $1.box.height })
+        else { return "" }
+        return ". The control there is \"\(smallest.name)\""
     }
 
     private func checkClickReaches(_ at: PlaytestPoint,

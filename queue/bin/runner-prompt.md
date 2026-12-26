@@ -426,6 +426,8 @@ Write the findings into the task log. A mock assumption the app cannot deliver b
 
 **Before you call it ready**, review the built thing the same way, on the real app: run it, use it as a person would, and be honest about what feels clumsy. Fix what you can, and record what you could not.
 
+**Then somebody else tries it.** When your task landed app code and you mark it `done`, the loop hands the title and the goal, and nothing else, to a fresh agent that uses the app by pointer and keys for ten minutes (`queue/bin/second-look.mjs`). It tries the feature on something already worked on, films what moves, and can send it back. So write a `goal` a stranger can act on, and try those two things yourself first. You cannot answer it or skip it. If your task's log says `SENT BACK by a second pair of eyes`, that is your work list: see each fault yourself first with the steps it gives, fix it, and log what you saw after. If one is not a fault, log why with a picture. After two rounds what is left is filed as tasks of its own.
+
 **Prove a control works the way a hand uses it.** A walk that opens a menu, dropdown or button by accessibility press (by name) proves the control exists, not that a person can click it. On 2026-09-28 the user found every panel dropdown dead to the pointer while every walk that pressed them by name was green. Any walk that is the proof a control works for a person clicks it at a point on its face with the pointer step, and a control whose hit target is a near-transparent overlay is a defect.
 
 **Two checks every UI task must pass before `done`:**

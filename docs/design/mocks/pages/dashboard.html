@@ -118,6 +118,10 @@
   #dashboard .db-htile.t-warn .hbar i{background:var(--warn)}
   #dashboard .db-htile .sub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+  #dashboard .db-second{margin:0;padding:0 var(--pad) var(--pad);font-size:12px;color:var(--fg)}
+  #dashboard .db-second b{color:var(--ink);font-weight:620}
+  #dashboard .db-second span{color:var(--dim)}
+
   /* ---- summary grid ---- */
   #dashboard .db-sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:var(--gap)}
   #dashboard .db-sumgrid .span2{grid-column:1/-1}
@@ -950,6 +954,22 @@
     return '<span class="' + cls + '" title="' + esc((c.failing || []).join(', ')) + '">' + esc(t) + '</span>';
   }
 
+  // A finished feature is tried by an agent that did not build it before it
+  // counts as done (queue/bin/second-look.mjs). One line: how many went back
+  // this week, and the latest reason in the tester's own words. Every reason,
+  // with the feature it is about, is in the tooltip.
+  function secondLookLine() {
+    var K = S.secondLook;
+    if (!K || (!K.line && !K.waiting)) return '';
+    var r = (K.reasons || [])[0];
+    var all = (K.reasons || []).map(function (x) { return x.title + ': ' + x.says; }).join('\n');
+    var cost = K.looks ? K.looks + ' tries, ' + K.minutes + ' min and ' + Math.round(K.tokens / 1000) + 'k tokens in all' : '';
+    var t = !K.tried ? (K.untried ? 'nobody could try ' + K.untried + ' of them this week' : 'none tried yet')
+      : K.sentBack + ' of ' + K.tried + ' feature' + (K.tried === 1 ? '' : 's') + ' sent back this week' + (K.untried ? ', ' + K.untried + ' not tried' : '');
+    return '<p class="db-second" title="' + esc([all, cost].filter(Boolean).join('\n')) + '"><b>Tried by a second pair of eyes:</b> ' + esc(t)
+      + (r ? '. <span>Latest:</span> ' + esc(r.says) : '') + '</p>';
+  }
+
   // A walk check that crashed the app or lost it altogether is news worth a
   // strip, not a grey line in the corner.
   function blindStrip() {
@@ -1183,7 +1203,7 @@
     var L = S.loop;
     var pend = S.decisions.pending;
     var h = '<div class="db-card">' + runCard(st, L) + '</div>';
-    h += '<div class="db-card"><div class="db-card-h"><i class="ic ic-refresh"></i><h3>Development loop</h3><span class="k">heartbeat ' + rel(L.updatedAt) + '</span></div>' + healthTiles(st, L);
+    h += '<div class="db-card"><div class="db-card-h"><i class="ic ic-refresh"></i><h3>Development loop</h3><span class="k">heartbeat ' + rel(L.updatedAt) + '</span></div>' + healthTiles(st, L) + secondLookLine();
     // When the person was last told about the stall, and whether that was on
     // coming back to the Mac (advancePresence in queue-lib.mjs) or at its start.
     var told = '';

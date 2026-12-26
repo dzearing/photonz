@@ -137,6 +137,15 @@ floors, sittings, resumes, rotating checks, answer ages and locked partial
 runs, each a state of its own. The lean set replaced all of it, and with it
 the drill that held it.
 
+## What the second pair of eyes found
+
+Under the health tiles, one line: how many of the features finished in the last
+seven days were sent back by the agent that tries each one
+(`queue/bin/second-look.mjs`), how many nobody could try, and the latest reason
+in the tester's words. The tooltip has every reason, with the
+feature it is about, and what the week's tries cost. The numbers come from each task's
+`secondLook.looks` (`secondLookState` in `queue-lib.mjs`).
+
 ## When a task walks out on its changes
 
 A task that runs out of its turn stops without putting its work away. On
