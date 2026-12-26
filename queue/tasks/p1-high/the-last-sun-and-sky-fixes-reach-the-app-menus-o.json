@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.487Z",
-  "updated": "2026-12-26T14:10:07.574Z",
+  "updated": "2026-12-26T14:51:27.141Z",
   "deps": [],
   "blockedBy": [],
   "notes": "START HERE, 2026-12-26: use the newer set aside work, git stash 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f (2026-12-25 14:53), not 0aa10635a0db. It is the same fixes with strips of 100 ms in place of 24, because 24 ms strips made a furnished room 31 percent slower to trace and 100 ms ones 7. Its files under Sources, Tests and docs apply cleanly to today's main (git diff 8f2eba97^1 8f2eba97 -- Sources Tests docs | git apply); leave its queue files out. Measured by that run: a one second daylit film exported in 194 s against 367, the menu walk 5 of 5, none of 20 menus late under load, and the full tests passed at 14:29. LEFT: retake the audit's timeline picture (it does not show Light, though its step says it does), run the full tests once more on today's main, commit. Its working files are in /tmp/sunfix if they are still there. The menu walk passes 5 of 5 without the fix too, so judge menus by /tmp/sunfix/loaded.sh or the like.\n\nFrom git stash 0aa10635a0db, checked by the digest 2026-12-24: git apply --check passes on 3eb00ab35. What the runner had seen before it was cut off (queue/loop.log, before 12:05): the picture is byte for byte the same, graphics passes went from about 950 ms in one piece to strips of about 24 ms (LightTransport.stripRows), the walk passed 5 of 5 on the release build, and the full tests had one failure, a stopwatch on blueprints in the orbit view that this does not touch; it was running those again when it stopped. The audit queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json is on disk but not committed, and already describes these fixes as done.",
@@ -74,9 +74,37 @@
     {
       "t": "2026-12-26T14:10:07.573Z",
       "note": "seq 30 -> 10"
+    },
+    {
+      "t": "2026-12-26T14:11:25.453Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T14:11:25.458Z",
+      "note": "a previous attempt at this task left 9 file(s) changed; they are set aside. Restore them with `git stash apply 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-26T14:51:26.150Z",
+      "note": "owns these walks: modeler-room-through-a-day-walk"
+    },
+    {
+      "t": "2026-12-26T14:51:26.238Z",
+      "note": "Checked on a release probe built from de57b6005, at Next defaults: full tests green; the room walk 5 of 5, about 52 s each; the menu walk passed once more with the graphics chip kept busy. The export times (367 s before, 194 s after, one second film) were measured on 2026-12-25 on the same code and not run again."
+    },
+    {
+      "t": "2026-12-26T14:51:26.379Z",
+      "note": "Tried every audit step. Step 3 was wrong: Select does not drag a part, so it now says to press M first (checked: the lamp went from X -1.1 to 1.2). Picture 4 was taken before the fix and had no Light section, retaken. Picture 5 already showed Light, taken 2026-12-25. Looked at pictures 1 to 5, the crops and rooms: no photographs among them."
+    },
+    {
+      "t": "2026-12-26T14:51:26.537Z",
+      "note": "Found: in a daylit video the picture follows a jump 3 to 6 s late, 13 to 17 s just after opening, because the canvas finishes the moment you left. Filed as a-daylit-video-shows-the-moment-you-jumped-to-wi (p2). Not compared with the build before the strips, which trace about 7 percent slower."
+    },
+    {
+      "t": "2026-12-26T14:51:27.139Z",
+      "note": "On main in de57b6005: menus open while a daylit view sharpens, a daylit video is drawn once (194 s against 367 for one second), and a picked model shows Light. Full tests green, the menu walk 5 of 5 on a release build, and every audit step tried by hand with two corrected."
     }
   ],
-  "started": "2026-12-25T21:39:52.527Z",
+  "started": "2026-12-26T14:11:25.452Z",
   "failures": 0,
   "lastError": {
     "at": "2026-12-25T22:53:54.723Z",
@@ -84,5 +112,9 @@
     "message": "API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
   },
   "parked": false,
-  "parkReason": ""
+  "parkReason": "",
+  "walks": [
+    "modeler-room-through-a-day-walk"
+  ],
+  "completed": "2026-12-26T14:51:27.140Z"
 }

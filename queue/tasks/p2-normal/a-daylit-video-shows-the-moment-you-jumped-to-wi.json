@@ -1,0 +1,28 @@
+{
+  "id": "a-daylit-video-shows-the-moment-you-jumped-to-wi",
+  "title": "A daylit video shows the moment you jumped to, without finishing the one you left",
+  "goal": "In a video with a model under Sun and Sky, clicking somewhere else on the timeline leaves the old picture up while the app finishes drawing the moment you already left. It takes 3 to 6 seconds, and 13 to 17 just after opening the video. It should drop the old picture at once and start on the new one.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 175,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:48:40.832Z",
+  "updated": "2026-12-26T14:48:40.835Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found while checking the sun and sky audit, step 5, on a release probe at de57b6005. Repro: Scripts/playtest.sh /tmp/sunfix/audit/audit-cold.json --no-build (open /tmp/daywork/film/day2.photonz, pick Room, set_playhead 7.8 at 5.7 s, photograph every 4 s). Output: 6:00 still up in the pictures at 10.0, 14.1 and 18.3 s, 18:00 at 22.4 s. Settled app (audit-late.json): asked at 17.5 s, old picture at 20.3, right one at 23.1; a typed Time asked at 38.9, old at 41.7, right at 44.6. /tmp may be gone: any video with a modelled room and Time keyed twice does it. LightTransport.givesUp is asked before every strip of about 100 ms, but only ModelerRenderedView passes one; the canvas path never does (grep givesUp Sources).",
+  "acceptance": [
+    "Jumping again while a daylit picture is still being drawn stops that picture at once, checked by a test",
+    "Jumping to 7.8 s straight after opening the daylit film shows the 18:00 picture within 6 seconds; it took 13 to 17 on 2026-12-26",
+    "Dragging the playhead across the day shows a rough picture of each place it pauses, sharpening once it rests",
+    "The finished picture is the same as today"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:48:40.834Z",
+      "note": "created (manual)"
+    }
+  ]
+}

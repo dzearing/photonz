@@ -1,0 +1,28 @@
+{
+  "id": "sun-and-sky-by-place-date-and-time-realistic-day-2026-12-24T20-05-23-828Z",
+  "task": "sun-and-sky-by-place-date-and-time-realistic-day",
+  "kind": "task",
+  "label": "Sun and sky by place, date and time: realistic daylight and interior light, with the time of day animated, at a quality past SketchUp with V-Ray",
+  "title": "Sun and sky by place, date and time: realistic daylight and interior light, with the time of day animated, at a quality past SketchUp with V-Ray",
+  "outcome": "failed",
+  "at": "2026-12-24T20:05:23.828Z",
+  "files": [
+    "Sources/Photonz/EditorState+VideoExport.swift",
+    "Sources/Photonz/InspectorPanel.swift",
+    "Sources/Photonz/VideoExportDialog.swift",
+    "Sources/PhotonzCore/DaylightDocument.swift",
+    "Sources/PhotonzRender/LightTransport.swift",
+    "Sources/PhotonzRender/LightTransportShaders.swift",
+    "Tests/PhotonzCoreTests/DaylightDocumentTests.swift",
+    "Tests/PhotonzRenderTests/DaylightRenderTests.swift",
+    "docs/design/rendering.md",
+    "docs/progress/log.md"
+  ],
+  "count": 10,
+  "state": "stashed",
+  "stash": "0aa10635a0db824d352df92f9d77e18129695b6d",
+  "restore": "git stash apply 0aa10635a0db824d352df92f9d77e18129695b6d",
+  "why": "",
+  "handed": "2026-12-26T14:51:26.066Z",
+  "clearedWhy": "older copy of the same fixes; the newer one landed on main in de57b6005"
+}

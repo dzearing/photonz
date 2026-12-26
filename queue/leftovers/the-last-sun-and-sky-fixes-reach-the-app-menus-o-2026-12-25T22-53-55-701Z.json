@@ -1,0 +1,27 @@
+{
+  "id": "the-last-sun-and-sky-fixes-reach-the-app-menus-o-2026-12-25T22-53-55-701Z",
+  "task": "the-last-sun-and-sky-fixes-reach-the-app-menus-o",
+  "kind": "task",
+  "label": "The last sun and sky fixes reach the app: menus open while the view sharpens, and a daylit video is drawn once",
+  "title": "The last sun and sky fixes reach the app: menus open while the view sharpens, and a daylit video is drawn once",
+  "outcome": "parked",
+  "at": "2026-12-25T22:53:55.701Z",
+  "files": [
+    "Sources/Photonz/EditorState+VideoExport.swift",
+    "Sources/Photonz/InspectorPanel.swift",
+    "Sources/Photonz/VideoExportDialog.swift",
+    "Sources/PhotonzCore/DaylightDocument.swift",
+    "Sources/PhotonzRender/LightTransport.swift",
+    "Sources/PhotonzRender/LightTransportShaders.swift",
+    "Tests/PhotonzCoreTests/DaylightDocumentTests.swift",
+    "Tests/PhotonzRenderTests/DaylightRenderTests.swift",
+    "docs/design/rendering.md"
+  ],
+  "count": 9,
+  "state": "stashed",
+  "stash": "8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f",
+  "restore": "git stash apply 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f",
+  "why": "",
+  "handed": "2026-12-26T14:51:26.038Z",
+  "clearedWhy": "landed on main in de57b6005"
+}

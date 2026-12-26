@@ -27848,3 +27848,16 @@
 {"t":"2026-12-26T14:10:40.225Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":120,"to":170}
 {"t":"2026-12-26T14:10:40.312Z","ev":"triage","summary":"filed 4, dropped 2 false crash reports, requeued 1 parked by connection timeouts, reset 0, merged 0; Make Sharp and Follow Path faults reproduced on the current build; checklists widened on 5 tasks; modelling bugs moved ahead of new work in p2; renumbered in tens; open 178 to 180"}
 {"t":"2026-12-26T14:11:11.249Z","ev":"digest","file":"2026-12-26.md"}
+{"t":"2026-12-26T14:11:25.459Z","ev":"leftovers_handed","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","task":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","count":1}
+{"t":"2026-12-26T14:11:25.461Z","ev":"task_started","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","title":"The last sun and sky fixes reach the app: menus open while the view sharpens, and a daylit video is drawn once","priority":"p1-high"}
+{"t":"2026-12-26T14:44:38.799Z","ev":"task_created","id":"route-an-edge-with-a-shape-you-drew-cut-your-own","priority":"p1-high","title":"Route an edge with a shape you drew: cut your own profile along one edge, or all the way round"}
+{"t":"2026-12-26T14:44:38.952Z","ev":"task_resequenced","id":"route-an-edge-with-a-shape-you-drew-cut-your-own","from":245,"to":1005}
+{"t":"2026-12-26T14:44:39.060Z","ev":"task_note","id":"a-door-a-gable-and-an-overhang-push-through-the"}
+{"t":"2026-12-26T14:48:40.836Z","ev":"task_created","id":"a-daylit-video-shows-the-moment-you-jumped-to-wi","priority":"p2-normal","title":"A daylit video shows the moment you jumped to, without finishing the one you left"}
+{"t":"2026-12-26T14:51:26.039Z","ev":"leftovers_cleared","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","task":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","why":"landed on main in de57b6005"}
+{"t":"2026-12-26T14:51:26.067Z","ev":"leftovers_cleared","id":"sun-and-sky-by-place-date-and-time-realistic-day","task":"sun-and-sky-by-place-date-and-time-realistic-day","why":"older copy of the same fixes; the newer one landed on main in de57b6005"}
+{"t":"2026-12-26T14:51:26.152Z","ev":"task_walks","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","walks":["modeler-room-through-a-day-walk"]}
+{"t":"2026-12-26T14:51:26.240Z","ev":"task_note","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o"}
+{"t":"2026-12-26T14:51:26.381Z","ev":"task_note","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o"}
+{"t":"2026-12-26T14:51:26.539Z","ev":"task_note","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o"}
+{"t":"2026-12-26T14:51:27.142Z","ev":"task_done","id":"the-last-sun-and-sky-fixes-reach-the-app-menus-o","from":"in_progress","note":"On main in de57b6005: menus open while a daylit view sharpens, a daylit video is drawn once (194 s against 367 for one second), and a picked model shows Light. Full tests green, the menu walk 5 of 5 on a release build, and every audit step tried by hand with two corrected."}

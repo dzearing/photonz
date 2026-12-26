@@ -1,0 +1,140 @@
+{
+ "feature": "A model stands under the real sun, sky and lamps",
+ "epic": "modeler-3d",
+ "task": "sun-and-sky-by-place-date-and-time-realistic-day",
+ "summary": "Pick a place, a date and a time, and a room or a house is lit as it would be there: sun through the window, light bouncing off the walls, lamps in lumens, and a camera that sets its own exposure. Key two times and a day passes. Beside real photographs a judge still picks the photograph every time, so the realism bar is not reached yet.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Any modelled solid works; a room needs walls, a ceiling and an opening for a window.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Pick a modelled room and choose Layer > Model a Solid. Press Space to let go of the tool, then turn on Sun and Sky in the panel. Set Place, Date and Time; turn North until the sun comes in at the window.",
+   "shot": "2026-12-24-sun-and-sky-1-golden-hour-sc.png"
+  },
+  {
+   "do": "Click Time, type 7:45 pm and press Return. The sky goes blue and the lamps take over.",
+   "shot": "2026-12-24-sun-and-sky-2-dusk-sc.png"
+  },
+  {
+   "do": "Right-click a wall of the model and choose Add Lamp > Wall Sconce. Its section has Kind, Light, Brightness and Warmth. Press M and drag it along the wall.",
+   "shot": "2026-12-24-sun-and-sky-3-lamp-sc.png"
+  },
+  {
+   "do": "Press Done. The picture is traced to its finish, exposed and balanced by the camera. Under Light, change Exposure, White or Look.",
+   "shot": "2026-12-24-sun-and-sky-4-picture-sc.png"
+  },
+  {
+   "do": "In a video, pick the model: Light has the same rows. Click the diamond by Time, move the playhead, change Time, then click back and forth along the timeline. Give each picture a few seconds: sun, shadows, sky and exposure all move.",
+   "shot": "2026-12-24-sun-and-sky-5-timeline-sc.png"
+  }
+ ],
+ "beside": [
+  "2026-12-24-sun-and-sky-an-agents-nook.jpg",
+  "2026-12-24-sun-and-sky-room-sunrise.jpg",
+  "2026-12-24-sun-and-sky-room-noon.jpg",
+  "2026-12-24-sun-and-sky-room-golden-hour.jpg",
+  "2026-12-24-sun-and-sky-room-dusk.jpg",
+  "2026-12-24-sun-and-sky-room-night.jpg",
+  "2026-12-24-sun-and-sky-house-golden-hour.jpg",
+  "2026-12-24-sun-and-sky-crop-golden-hour.jpg",
+  "2026-12-24-sun-and-sky-crop-window-at-dusk.jpg",
+  "2026-12-24-sun-and-sky-crop-wall-at-noon.jpg",
+  "2026-12-24-sun-and-sky-crop-house.jpg"
+ ],
+ "measured": {
+  "columns": [
+   "What V-Ray for SketchUp gives",
+   "Settings there",
+   "Here"
+  ],
+  "rows": [
+   [
+    "Sun by place, date and time",
+    "7, and SketchUp's own Shadows panel",
+    "Matches. Place, Date, Time, Weather and North, in one section. Names a time by sunrise, golden hour or blue hour."
+   ],
+   [
+    "Sky: model, haze, ozone, horizon",
+    "69 on the sun and sky page",
+    "One sky worked out from the air itself, with Clear, Hazy and Overcast. Fewer looks to choose from: no drifting clouds or vapour trails."
+   ],
+   [
+    "Night sky and moon",
+    "16",
+    "The moon stands where it really was, at its real phase. No stars drawn in detail."
+   ],
+   [
+    "Rectangle, sphere, spot and dome lights",
+    "21 for a rectangle light alone",
+    "Six fixtures that look like themselves: pendant, downlight, sconce, strip, table lamp, floor lamp. Four rows each."
+   ],
+   [
+    "Light files from makers (IES)",
+    "14",
+    "Behind. A fixture's own shade shapes its light; a maker's file cannot be loaded."
+   ],
+   [
+    "Camera: exposure and white",
+    "24",
+    "Matches on Auto, EV, stops and white in kelvins. Behind on focus blur, which it does not have."
+   ],
+   [
+    "Bounced light",
+    "19",
+    "None to set. Bounces are always followed and aimed at where the light is."
+   ],
+   [
+    "Clean up of grain",
+    "11",
+    "None to set."
+   ],
+   [
+    "A day passing",
+    "Not checked",
+    "Key the time twice. Exposure and white follow it through the day by themselves."
+   ],
+   [
+    "Tone",
+    "Curves in the frame window",
+    "Filmic or Neutral."
+   ]
+  ],
+  "note": "Settings counted on the maker's own documentation pages on 24 December 2026; its Render Settings page would not open, so that one is not counted. Here: 11 rows for the sun, sky and camera, and 4 for a lamp. Finished 1920 x 1080 interiors on this Mac: 90 s sunrise, 102 s noon, 105 s golden hour, 112 s dusk, 109 s night; the house outside, 25 s. The bar was 120 s.",
+  "again": "Export a 1920 x 1080 picture of a room under Sun and Sky and time it."
+ },
+ "judge": {
+  "what": "Ten renders beside ten free photographs of the same kind of place, shuffled twice, each set judged by a separate agent asked which one is the photograph.",
+  "score": "0 of 20 fooled (bar: chance on 6 of 10)",
+  "note": "Before this work it was also 0 of 20. What gave the renders away changed: now it is mostly missing wear, clutter and lens blur. On light alone, one judge would have been sure on 2 of 10. Both doubted that one of the photographs was a photograph."
+ },
+ "choices": [
+  "Fixed on the way: menus open while the view sharpens (none of 20 late with the graphics chip busy), and a video under the sun and sky is drawn once: a one second film took 194 s where it took 367.",
+  "The camera leaves a moonlit room dark by about two stops more than a meter would. Lifted all the way it looked like noon.",
+  "Large pictures use fewer samples a point, because the finished picture looks the same and takes 95 s where it took 153 s.",
+  "A hazier sky, clouds that drift and light files from makers were left out: each adds rows most rooms never need."
+ ],
+ "film": {
+  "who": "You, who asked for time of day.",
+  "message": "One room, one day: only the clock moves, and everything else follows.",
+  "format": "One fixed view from 6:00 to 22:00, the hour in the corner, solo piano. Fixed because any camera move would hide what the light is doing.",
+  "gaps": [
+   "The view out of the window is bare ground to the horizon."
+  ]
+ },
+ "evaluate": [
+  "Does the room at golden hour and at dusk feel like a real room at that hour?",
+  "Is the lamp light too yellow, too white or right?",
+  "Are eleven rows few enough, or is something in the way?",
+  "Outside, does the low sun on the house look golden enough?",
+  "Would you miss focus blur first, or clouds?"
+ ],
+ "rough": [
+  "Beside real photographs the renders are still picked out every time. The task stays open for that.",
+  "No focus blur, and no maker's light files.",
+  "Small pale specks along thin ledges and curtain edges, seen when you zoom far in.",
+  "Metal close round a bulb can still look a little patchy.",
+  "In a video the keys for Time sit on the Camera row, not on a row named Time.",
+  "In a video the picture takes 3 to 6 seconds to follow the playhead, and up to 17 just after opening. Filed as a-daylit-video-shows-the-moment-you-jumped-to-wi.",
+  "Ground outside is bare to the horizon unless you model something there.",
+  "With every lamp off at night, the window reads brighter than it would to your eye."
+ ]
+}
