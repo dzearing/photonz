@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.192Z",
-  "updated": "2026-12-26T01:08:51.048Z",
+  "updated": "2026-12-26T01:09:10.607Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nConfirmed by reading: ComboTool has .offset and ComboStart has .roundedBox (Tests/PhotonzCoreTests/ModelerCombination.swift:19 and 25), so this very case is in the matrix. Combo.problems asks only whether the result is sound, closed, not empty, with every round drawn and picking and snapping consistent. An offset measured from the hidden sharp edge passes all of that.\n\nRun after offset-drawing-and-sizes-follow-the-face-you-see so its fix can be taken out to prove the checks. Update the combination rule in queue/bin/runner-prompt.md to match what is built.",
@@ -55,7 +55,17 @@
     {
       "t": "2026-12-26T01:08:51.047Z",
       "note": "left rough: rounding every edge of a solid can make them all smaller than asked because of one short edge; a face whose visible corners are arcs is still copied with its square outline; Follow Path along a rounded face's outline follows the edge before rounding; a changing round reads 1.3 to 2.6 mm off after its edge is cut. Chose rounds scale only when a solid is sized evenly over stretching them, because a true round has one radius."
+    },
+    {
+      "t": "2026-12-26T01:09:10.501Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T01:09:10.605Z",
+      "note": "Each of the 20 modelling tools in the combination tests is now held to the result a person expects, measured from the model as drawn. Proof: with the Offset fix taken out, the old tests pass and the new ones fail naming Offset on the rounded box. Found and fixed: rounds not sized with their solid (56 pairs of tools), Follow Path sweeping the face as it was before rounding (45), lines and scales refused because of a round elsewhere (21), half a pushed top losing the other half's round (2), a deleted round coming back, a copied face at its old size. Two tasks filed: a stray line beside a round, and the walk film that finds no model (fails 4 of 4; not checked on the older build). Full test run green, 222 s warm against 216 to 224 before. Commit e1f585579; audit 2026-12-25-modelling-tests-check-the-right-answer."
     }
   ],
-  "started": "2026-12-25T23:39:50.761Z"
+  "started": "2026-12-25T23:39:50.761Z",
+  "walks": [],
+  "completed": "2026-12-26T01:09:10.606Z"
 }
