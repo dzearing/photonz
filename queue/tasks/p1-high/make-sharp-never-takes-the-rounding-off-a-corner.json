@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:10:06.767Z",
-  "updated": "2026-12-26T14:10:07.746Z",
+  "updated": "2026-12-26T18:18:20.938Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
@@ -28,6 +28,32 @@
     {
       "t": "2026-12-26T14:10:07.745Z",
       "note": "seq 295 -> 30"
+    },
+    {
+      "t": "2026-12-26T17:23:24.291Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T17:25:37.264Z",
+      "note": "Reproduced with the notes' command, round and bevel: front piece picked, Make Sharp, the corner patch is gone and nothing is said. Cause: the check only knows corner pieces the loop runs round (SoftTurn.edges > 1); when the top is bigger the piece belongs to the upright, and when equal it is a ball with no turn."
+    },
+    {
+      "t": "2026-12-26T18:18:12.822Z",
+      "note": "Chose one rule for every size (a corner piece goes only when it is lit) over keeping the old exceptions, because a rule that changes with which round is bigger is what caused this. So an upright under a rounded top, and one edge of a box rounded all over, now ask for their corner pieces too; both used to go sharp alone."
+    },
+    {
+      "t": "2026-12-26T18:18:12.964Z",
+      "note": "Chose a plain click adding a marked piece over needing Shift, because a plain click used to swap the pick and bring the same words round again."
+    },
+    {
+      "t": "2026-12-26T18:18:13.108Z",
+      "note": "Proof: the size check run on yesterday's core took pieces not lit in 8 of 30 cases (sizes equal and bigger); none now. Looked at every audit picture and the round 0.1, 0.25, 0.4 and bevel 0.4 sheets. First pass had two faults, both fixed: a bevelled corner seen edge on showed no mark (it has a dot now), and the words stayed up after the piece was picked."
+    },
+    {
+      "t": "2026-12-26T18:18:20.936Z",
+      "note": "Make Sharp, Delete on a round and the right click take a corner piece only when it is lit, at every size, round and bevel. What is missing is marked in red with a dot that shows from any side, and a plain click on it adds it. Held by ModelerSharpPickTests (top smaller, equal and bigger than the upright; the old core fails 8 of 30 such cases), full suite green, seen in the probe at four sizes. The right click was checked by tests, not from an open menu."
     }
-  ]
+  ],
+  "started": "2026-12-26T17:23:24.290Z",
+  "completed": "2026-12-26T18:18:20.937Z"
 }

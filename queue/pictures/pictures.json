@@ -768,5 +768,25 @@
     "task": "pressing-done-leaves-the-model-on-the-canvas-the",
     "made": "2026-12-26T17:09:41.928Z",
     "added": "2026-12-26T17:09:59.474Z"
+  },
+  {
+    "file": "2026-12-26-make-sharp-on-the-front-piece-of-a-round-before.jpg",
+    "of": "Make Sharp on the front piece of a round",
+    "version": "Before",
+    "says": "One piece picked, and the corner beside it lost its round too, with no word.",
+    "kind": "before",
+    "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+    "made": "2026-12-26T18:18:12.578Z",
+    "added": "2026-12-26T18:18:12.702Z"
+  },
+  {
+    "file": "2026-12-26-make-sharp-on-the-front-piece-of-a-round-asks-for-the-corner.jpg",
+    "of": "Make Sharp on the front piece of a round",
+    "version": "Asks for the corner",
+    "says": "It marks the corner in red and changes nothing; with the corner picked too, both go sharp.",
+    "kind": "now",
+    "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+    "made": "2026-12-26T18:18:12.459Z",
+    "added": "2026-12-26T18:18:20.840Z"
   }
 ]

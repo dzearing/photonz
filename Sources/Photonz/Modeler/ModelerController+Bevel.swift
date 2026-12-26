@@ -20,8 +20,12 @@ extension ModelerController {
     /// The picked edges softened as `softening` (nil: sharp again, or what is
     /// missing from the pick for that).
     func softenPicked(_ softening: ModelerSoftening?) {
-        if softening == nil, let why = session.sharpRefusal { return say(why) }
-        if softening == nil { clearNotice() }
+        if softening == nil {
+            var why: String?
+            change { why = $0.askToSharpen() }
+            if let why { return say(why) }
+            clearNotice()
+        }
         guard let steps = session.softenSteps(softening) else { return }
         apply(steps)
     }
@@ -70,7 +74,10 @@ extension ModelerController {
         let picked = session.sharpening
         if picked.refusal != nil || picked.edges.contains(edge) { return softenPicked(nil) }
         let alone = session.sharpening(of: edge)
-        if let why = alone.refusal { return say(why) }
+        if alone.refusal != nil {
+            change { $0.pickExactly([.edge(edge)]) }
+            return softenPicked(nil)
+        }
         clearNotice()
         if !alone.edges.isEmpty { apply([.soften(.ids(alone.edges), nil)]) }
     }

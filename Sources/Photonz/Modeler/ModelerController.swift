@@ -712,7 +712,10 @@ final class ModelerController {
 
     /// Changes the session, and redraws.
     func change(_ work: (inout ModelerSession) -> Void) {
+        let asked = !session.askedPieces.isEmpty
         work(&session)
+        // What Make Sharp asked for is picked, or let go: so are its words.
+        if asked, session.askedPieces.isEmpty { dropWords() }
         bump()
     }
 

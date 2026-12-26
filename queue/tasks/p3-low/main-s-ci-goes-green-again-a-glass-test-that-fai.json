@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T14:10:17.966Z",
+  "updated": "2026-12-26T18:09:44.728Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T14:10:17.965Z",
-      "note": "... 40 earlier entries elided",
-      "elided": 40
-    },
-    {
-      "t": "2026-12-16T23:20:05.217Z",
-      "note": "Red again at 79e83b40c (run 49897763992, slice 3/3): parked 180s in VideoExportBudgetTests.twiceIsTheSameFile (VideoExportBudgetTests.swift:310) and DocumentMovieWriterTests.anEmptyFrameDoesNotKeepTheLastOne (DocumentMovieWriterTests.swift:157), waiting in AVAssetReader / FigSemaphoreWaitRelative / _dispatch_group_wait_slow, then the 30 minute step timeout. Same stall this task names; noted by the lean walk set runner, which touched no video code."
+      "t": "2026-12-26T18:09:44.727Z",
+      "note": "... 41 earlier entries elided",
+      "elided": 41
     },
     {
       "t": "2026-12-17T01:58:08.369Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-26T14:10:17.964Z",
       "note": "seq 20 -> 30"
+    },
+    {
+      "t": "2026-12-26T18:09:44.726Z",
+      "note": "Red again: run 51968775364 (926836103), slice 3 only. No test failed: 611 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' errors from the paravirtual graphics chip, then the log stops mid-test at 16:02:42, in eachBoardIsItsOwnCutOfTheGrain. The other three slices passed. Command: gh run view 51968775364 --log-failed. Seen while running make-sharp-never-takes-the-rounding-off-a-corner; not the modeler."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

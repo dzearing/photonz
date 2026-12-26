@@ -1,0 +1,49 @@
+{
+ "feature": "Make Sharp takes only what is lit",
+ "epic": "modeler-3d",
+ "task": "make-sharp-never-takes-the-rounding-off-a-corner",
+ "summary": "Make Sharp no longer takes the corner beside the round you picked, whichever round is the bigger. It marks the piece it still needs in red with a dot, and a plain click on the piece or its dot adds it.",
+ "setup": "Photonz Dev, release Next, no switch changed. In the modelling view make a box 4 x 6 x 1.25 m. Round the front right upright 0.25, bevel the back right one 0.25, then double click the top edge and round the loop 0.4. No mock covers this.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Press 3 for faces, click the front piece of the top round and press Make Sharp. Nothing changes, it says Pick the corner piece too, and that corner is marked in red.",
+   "shot": "2026-12-26-sharp-lit-1-asks-sc.png"
+  },
+  {
+   "do": "Click the red corner, no Shift needed. It joins the pick.",
+   "shot": "2026-12-26-sharp-lit-2-added-sc.png"
+  },
+  {
+   "do": "Press Make Sharp again. The front and its corner go sharp; every other round stays.",
+   "shot": "2026-12-26-sharp-lit-3-sharp-sc.png"
+  },
+  {
+   "do": "Undo, click the long right piece and press Make Sharp. Both its corners are marked, and the dot shows the one round the back.",
+   "shot": "2026-12-26-sharp-lit-4-right-asks-sc.png"
+  },
+  {
+   "do": "Set the loop's Corner to Bevel and do the same. The far corner is edge on from here, and its dot still shows it.",
+   "shot": "2026-12-26-sharp-lit-5-bevel-sc.png"
+  },
+  {
+   "do": "Click the flat top to let go, then click only the corner piece and press Make Sharp. The rounds beside it are marked; click any one.",
+   "shot": "2026-12-26-sharp-lit-6-corner-alone-sc.png"
+  },
+  {
+   "do": "Click the flat top, then click the front piece and press Delete. It asks for the same corner.",
+   "shot": "2026-12-26-sharp-lit-7-delete-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Is it clear that the red piece is the one to click?",
+  "Does a plain click adding the red piece feel right, or did you expect to hold Shift?",
+  "Rounding a whole box and then sharpening one edge now takes a click on each end corner too. Is that worth it?"
+ ],
+ "rough": [
+  "One round cannot go sharp while the corner piece at its end stays: the piece only exists between the rounds that meet there.",
+  "An upright with a rounded top over it now asks for the corner piece as well. It used to go sharp by itself.",
+  "The right click's Make Sharp runs the same code and is held by tests; it was not filmed from an open menu."
+ ],
+ "before": "2026-12-26-make-sharp-takes-the-corner.png"
+}

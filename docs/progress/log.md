@@ -2,6 +2,14 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-26: Make Sharp takes only what is lit (go loop)
+
+- Make Sharp on one piece of a round took the corner piece beside it whenever the top round was as big as the upright's or bigger. The check only knew corner pieces a loop runs round; now it makes the model sharp, sees which corner pieces went, and asks for any that is not lit (`ModelerSession+Sharp.swift`).
+- What it asks for is marked in red on the model, with a dot that shows from any side, and a plain click on the piece or its dot adds it to the pick. Delete on a round and the right click follow the same rule.
+- One rule for every size means an upright with a rounded top, or one edge of a box rounded all over, asks for its corner pieces too. They used to go sharp alone.
+- Perf: the composite path is not touched; the extra work is one coarse build when Make Sharp is pressed.
+- Audit: `queue/audits/2026-12-26-make-sharp-only-what-is-lit.json`.
+
 ## 2026-12-26: a model on the canvas keeps the lens it was seen through (go loop)
 
 - Sent back by the second look and reworked. Done now keeps the eye as well as the angle (`ModelLens`, `ModelContent.seenThrough`), so the canvas shows the same sides in the same proportions, Parallel stays parallel, and sliding or resizing the model no longer changes which sides show.

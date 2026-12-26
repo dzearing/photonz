@@ -92,7 +92,7 @@ struct ModelerSharpPickTests {
         }
     }
 
-    @Test("The corner of a box rounded all over is no edge of its own, and one edge there goes sharp by itself")
+    @Test("The corner of a box rounded all over is no edge of its own, and one edge there goes sharp with the corners at its ends")
     func ball() throws {
         var body = try ModelerSoftenTests.box(1, 1, 1)
         try body.soften(body.softenableEdges(), .init(.round, size: 0.2))
@@ -100,8 +100,10 @@ struct ModelerSharpPickTests {
         let v = try #require(body.vertices.keys.min())
         s.take(s.picker.surface(.corner(vertex: v)), .replace)
         #expect(s.picks.count == 3 && s.sharpRefusal == "Pick an edge beside it too")
-        let edge = try #require(body.edges.keys.min())
+        let edge = try #require(body.edges.keys.min()), ends = try #require(body.edges[edge])
         s.pickExactly([.edge(edge)])
+        #expect(s.sharpRefusal == "Pick the corner pieces too" && s.sharpening.missing == [.corner(vertex: ends.start), .corner(vertex: ends.end)])
+        for v in [ends.start, ends.end] { s.take(s.picker.surface(.corner(vertex: v)), .add) }
         try Self.sharpen(&s)
         #expect(s.body.softenings?.count == 11 && s.body.softening(of: edge) == nil)
     }
@@ -137,10 +139,12 @@ struct ModelerSharpPickTests {
         }
     }
 
-    @Test("The upright itself goes sharp alone: the loop turns a plain corner there")
+    @Test("The upright asks for the piece the loop runs round it with, then the loop turns a plain corner there")
     func upright() throws {
         var (s, top, ups) = try Self.box(.init(.round, size: 0.184))
         s.pickExactly([.edge(ups[0])])
+        #expect(s.sharpRefusal == "Pick the corner piece too")
+        s.take(s.picker.surface(.corner(vertex: Self.corner(s, ups[0]))), .add)
         try Self.sharpen(&s)
         #expect(top.allSatisfy { s.body.softening(of: $0) != nil } && s.body.softening(of: ups[0]) == nil)
     }
@@ -149,13 +153,113 @@ struct ModelerSharpPickTests {
     func otherWays() throws {
         var (s, top, ups) = try Self.box(.init(.round, size: 0.184))
         #expect(s.sharpening(of: top[1]).refusal == "Pick the corner pieces too")
-        #expect(s.sharpening(of: ups[0]).edges == [ups[0]] && s.sharpening(of: ups[0]).refusal == nil)
+        #expect(s.sharpening(of: ups[0]).refusal == "Pick the corner piece too")
         Self.click(&s, .right, 0.184)
         #expect(s.deletePick() == nil && s.deleteRefusal == "Pick the corner pieces too")
         Self.click(&s, .round, 0.184, .add)
         Self.click(&s, .bevel, 0.184, .add)
         #expect(s.deletePick() == [.delete([.edge(top[1])])], "the rounds past the corner pieces stay")
         #expect([s.deleteRefusal, "Pick an edge beside it too", "Pick the corner pieces too"].allSatisfy { $0.count <= 30 })
+    }
+
+    // MARK: Whatever the sizes
+
+    /// The digest's box, 4 by 1.25 by 6: uprights of 0.25, one round and one
+    /// bevelled, the loop round the top `size`.
+    static func digest(_ shape: ModelerSoftening.Shape, _ size: Double) throws -> (s: ModelerSession, top: [Int], corners: [Int]) {
+        var body = try ModelerSoftenTests.box(4, 1.25, 6)
+        let ups = try [Vec3(4, 0, 6), Vec3(4, 0, 0)].map { try #require(ModelerSoftenTests.edge(body, $0, $0 + Vec3(0, 1.25, 0))) }
+        try body.soften([ups[0]], .init(.round, size: 0.25))
+        try body.soften([ups[1]], .init(.bevel, size: 0.25))
+        let ring = [Vec3(0, 1.25, 6), Vec3(4, 1.25, 6), Vec3(4, 1.25, 0), Vec3(0, 1.25, 0)]
+        let top = try (0..<4).map { try #require(ModelerSoftenTests.edge(body, ring[$0], ring[($0 + 1) % 4])) }
+        try body.soften(top, .init(shape, size: size))
+        return (Seen.session(body, .face), top, ups.map { Seen.top(body, $0) })
+    }
+
+    /// What is picked, in the words of the box.
+    enum Picked: CaseIterable { case front, right, roundCorner, bevelCorner, cornerAndFront, cornerAndRight, wrongCorner }
+
+    @Test("Smaller than the upright, as big or bigger: what was not lit is still there, and what is asked for is marked",
+          arguments: [ModelerSoftening.Shape.round, .bevel], [0.1, 0.25, 0.4])
+    func everySize(shape: ModelerSoftening.Shape, size: Double) throws {
+        for picked in Picked.allCases {
+            var (s, top, corners) = try Self.digest(shape, size)
+            let pieces: [ModelerSoftPart] = switch picked {
+            case .front: [.round(edge: top[0])]
+            case .right: [.round(edge: top[1])]
+            case .roundCorner: [.corner(vertex: corners[0])]
+            case .bevelCorner: [.corner(vertex: corners[1])]
+            case .cornerAndFront: [.corner(vertex: corners[0]), .round(edge: top[0])]
+            case .cornerAndRight: [.corner(vertex: corners[0]), .round(edge: top[1])]
+            case .wrongCorner: [.corner(vertex: corners[1]), .round(edge: top[0])]
+            }
+            for piece in pieces { s.take(s.picker.surface(piece), .add) }
+            let before = Set(s.picker.soft?.surfacesSeen ?? []), body = s.body, name = "\(shape) \(size) \(picked)"
+            #expect(before.isSuperset(of: pieces), "\(name)")
+            #expect(s.askToSharpen() == (picked == .cornerAndFront ? nil : picked == .right ? "Pick the corner pieces too"
+                    : pieces.count == 1 && picked != .front ? "Pick an edge beside it too" : "Pick the corner piece too"), "\(name)")
+            let asked: Set<ModelerSoftPart> = switch picked {
+            case .front, .wrongCorner: [.corner(vertex: corners[0])]
+            case .right: Set(corners.map { .corner(vertex: $0) })
+            case .cornerAndRight: [.corner(vertex: corners[1])]
+            case .cornerAndFront: []
+            case .roundCorner, .bevelCorner: s.askedPieces
+            }
+            #expect(s.askedPieces == asked && s.askedOutlines.count == asked.count && s.askedDots.count == asked.count, "\(name)")
+            if picked != .cornerAndFront {
+                #expect(!s.askedPieces.isEmpty && s.softenSteps(nil) == nil && s.body == body, "\(name)")
+            }
+            // Clicked, no Shift held, the pieces marked are added to the pick.
+            for _ in 0..<4 where s.askToSharpen() != nil {
+                let piece = try #require(s.askedPieces.min { "\($0)" < "\($1)" })
+                let tri = try #require(s.picker.triangles.filter { piece.edge == nil ? .corner(vertex: $0.corner ?? -1) == piece : $0.edge == piece.edge }
+                    .max { ($0.b - $0.a).cross($0.c - $0.a).length < ($1.b - $1.a).cross($1.c - $1.a).length })
+                let at = (tri.a + tri.b + tri.c) * (1.0 / 3), n = (tri.b - tri.a).cross(tri.c - tri.a).normalized
+                let had = s.picker.surfacesLit(s.picks, parts: s.pickedParts)
+                s.pick(Seen.ray(at + n * 3, at))
+                #expect(s.picker.surfacesLit(s.picks, parts: s.pickedParts).isSuperset(of: had.union([piece])), "\(name) \(piece)")
+            }
+            let lit = s.picker.surfacesLit(s.picks, parts: s.pickedParts)
+            try Self.sharpen(&s)
+            let after = Set(s.picker.soft?.surfacesSeen ?? [])
+            #expect(before.subtracting(after).isSubset(of: lit), "\(name) took \(before.subtracting(after).subtracting(lit))")
+            #expect(!before.subtracting(after).isEmpty && ModelerRunOutTests.wrong(s.body) == [], "\(name)")
+            #expect(s.askedPieces.isEmpty)
+        }
+    }
+
+    @Test("What was asked for is marked until the pick it goes with is let go")
+    func askedFor() throws {
+        var (s, top, corners) = try Self.digest(.round, 0.4)
+        s.take([ModelerSeen(.edge(top[0]), .round(edge: top[0]))], .replace)
+        #expect(s.askedPieces.isEmpty, "nothing is marked before it is asked for")
+        #expect(s.deletePick() == nil && s.askedPieces == [.corner(vertex: corners[0])], "Delete marks it too")
+        let marked = { (s: ModelerSession) in s.marks(in: ModelerMarkView(hidden: { _ in false })).contains { if case .area(_, .redline, _) = $0 { true } else { false } } }
+        #expect(marked(s))
+        // Seen from the far side its dot is still drawn whole, and takes a click.
+        let dot = try #require(s.askedDots.first)
+        let dots = s.marks(in: ModelerMarkView(hidden: { _ in true })).filter { if case .dot(dot, _, .redline, 1, _) = $0 { true } else { false } }
+        #expect(s.askedDots.count == 1 && dots.count == 1)
+        var behind = s
+        behind.pick(Seen.ray(Vec3(-6, 4, -6), dot))
+        #expect(behind.picker.surfacesLit(behind.picks, parts: behind.pickedParts) == [.round(edge: top[0]), .corner(vertex: corners[0])])
+        #expect(behind.sharpRefusal == nil && behind.askedDots.isEmpty)
+        // A wrong corner added: the right one stays marked.
+        s.take(s.picker.surface(.corner(vertex: corners[1])), .add)
+        #expect(s.askToSharpen() == "Pick the corner piece too" && s.askedPieces == [.corner(vertex: corners[0])])
+        s.clearPick()
+        #expect(s.askedPieces.isEmpty && !marked(s))
+        s.take([ModelerSeen(.edge(top[0]), .round(edge: top[0]))], .replace)
+        #expect(s.askedPieces.isEmpty)
+    }
+
+    @Test("A right click on a round picked only by its corner piece picks the round")
+    func underTheMenu() throws {
+        var (s, top, corners) = try Self.digest(.round, 0.1)
+        s.take(s.picker.surface(.corner(vertex: corners[0])), .replace)
+        s.pickForDelete(.edge(top[0]))
+        #expect(s.picks == [.edge(top[0])] && s.sharpRefusal == "Pick the corner piece too")
     }
 
     // MARK: After every other tool
@@ -176,8 +280,16 @@ struct ModelerSharpPickTests {
             for piece in stride(from: 0, to: pieces.count, by: max(1, pieces.count / 6)).map({ pieces[$0] }) {
                 var s = fresh
                 s.take(s.picker.surface(piece), .replace)
+                // What it asks for is marked, and picking that gets there.
+                for _ in 0..<4 {
+                    guard let why = s.askToSharpen() else { break }
+                    #expect(why.count <= 30 && !s.askedPieces.isEmpty, "\(start), \(tool), \(piece): \(why)")
+                    #expect(s.askedOutlines.count >= s.askedPieces.count, "\(start), \(tool), \(piece): asked for and not drawn")
+                    for one in s.askedPieces.prefix(piece.edge == nil ? 1 : 9) { s.take(s.picker.surface(one), .add) }
+                }
+                let lit = s.picker.surfacesLit(s.picks, parts: s.pickedParts)
                 guard let steps = s.softenSteps(nil) else {
-                    #expect((s.sharpRefusal?.count ?? 99) <= 30, "\(start), \(tool), \(piece)")
+                    Issue.record("\(start), \(tool), \(piece): asks and asks")
                     continue
                 }
                 // Half of an edge cut in two is refused by the model itself.
@@ -186,13 +298,8 @@ struct ModelerSharpPickTests {
                 s.replaceBody(now)
                 done += 1
                 let left = Set(s.picker.soft?.surfacesSeen ?? [])
-                for other in pieces where other != piece && !left.contains(other) {
-                    // A plain corner is where three rounds meet, not a piece
-                    // that runs on round one; and it goes when what it ran
-                    // round does.
-                    guard case .corner(let v) = other else { Issue.record("\(start), \(tool): \(piece) sharp took \(other)"); continue }
-                    let runs = soft.turns[v] ?? []
-                    #expect(runs.count < 2 || piece.edge.map(runs.contains) == false, "\(start), \(tool): \(piece) sharp took \(other)")
+                for other in pieces where !lit.contains(other) && !left.contains(other) {
+                    Issue.record("\(start), \(tool): \(piece) sharp took \(other)")
                 }
             }
         }

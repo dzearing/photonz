@@ -1218,8 +1218,11 @@ public struct ModelerSession: Sendable {
         didSet {
             if !picks.isEmpty { skinPick = nil }
             if !pickedParts.isEmpty { pickedParts = pickedParts.filter { picks.contains($0.key) } }
+            if let ask = sharpAsk, !ask.picks.isSubset(of: picks) { sharpAsk = nil }
         }
     }
+    /// What Make Sharp asked to have picked too (`ModelerSession+Sharp.swift`).
+    var sharpAsk: SharpAsk?
     /// On a softened body, which pieces of it each picked edge was picked
     /// by: lines of its round, its strip, or a corner patch. The pick is
     /// the edge (so the round stays editable as one thing); this is what is
@@ -1280,6 +1283,7 @@ public struct ModelerSession: Sendable {
     /// The body after a step landed (or an undo), kept from now on.
     public mutating func replaceBody(_ body: ModelerBody) {
         offsetGround = nil
+        sharpAsk = nil
         // The pick follows what it was across the edit: a push can make a
         // stretched edge again under a new number (`ModelerPickFacts.following`).
         var kept: [ModelerPick] = []
@@ -1343,6 +1347,7 @@ public struct ModelerSession: Sendable {
     /// leaves the pick be.
     public mutating func pick(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
         guard tool == .select else { return }
+        if change == .replace, let piece = askedPiece(under: ray) { return take(picker.surface(piece), .add) }
         if pickCage(ray, change) { return }
         if pickSkin(ray, change) { return }
         if pickMode == nil, change == .replace, picker.edge(along: ray, throughFaces: seesThrough) == nil,
@@ -1597,7 +1602,11 @@ public struct ModelerSession: Sendable {
         // the pick would light others in their place.
         deletingCagePick = cagePick != nil
         if cagePick != nil { return cageDeletion }
-        return roundDeleteRefusal == nil ? [.delete(deletable)] : nil
+        guard roundDeleteRefusal == nil else {
+            _ = askToSharpen()
+            return nil
+        }
+        return [.delete(deletable)]
     }
 
     /// Why Delete takes nothing of the pick, in a toast's few words.
@@ -1608,7 +1617,9 @@ public struct ModelerSession: Sendable {
     /// The pick a right-click's Delete acts on: the pick as it is when
     /// `target` is part of it, else `target` alone.
     public mutating func pickForDelete(_ target: ModelerPick) {
-        if !picks.contains(target) { pickExactly([target]) }
+        // Lit only by a corner piece, the round itself is not picked.
+        let isLit = pickedParts[target]?.allSatisfy { if case .corner = $0 { true } else { false } } != true
+        if !picks.contains(target) || !isLit { pickExactly([target]) }
     }
 
     /// A smooth object's picked edges or points dissolve into what is round
@@ -1689,6 +1700,7 @@ public struct ModelerSession: Sendable {
         cancel()
         nextOffset = nil
         nextBevel = nil
+        sharpAsk = nil
         self.tool = tool
         if leavesOutline { (leavesOutline, copyFace) = (false, false) }
         hoverPick = nil
