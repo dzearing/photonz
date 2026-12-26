@@ -348,6 +348,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerBrush = "modeler_brush"
     case modelerMakeSkin = "modeler_make_skin"
     case modelerRemesh = "modeler_remesh"
+    case modelerSymmetry = "modeler_symmetry"
+    case modelerCopySide = "modeler_copy_side"
     case modelerMask = "modeler_mask"
     case modelerExtract = "modeler_extract"
     case modelerRegion = "modeler_region"
@@ -1343,6 +1345,13 @@ public enum AppCommandTable {
                  options: [.init("detail", .amount(minimum: 0, maximum: 1000),
                                  "The new triangles' size, metres. Left out, the sculpt's own.")],
                  also: ["Make Sculpt", "Dynamesh", "Voxel Remesh", "Even Triangles"]),
+            // The sculpt's own symmetry (`SculptSymmetry.swift`).
+            make(.modelerSymmetry, "Symmetry", "Model > Sculpt", .edit, needs: "the Sculpt tool in hand",
+                 also: ["Mirror", "Mirror Sculpting", "Both Sides", "Left and Right", "X Symmetry"], toggle: true),
+            make(.modelerCopySide, "Copy Side", "Model > Sculpt", .edit, needs: "a sculpt being worked on",
+                 options: [.init("from", .choice(["left", "right"]),
+                                 "The side that is kept, as the view shows it; the other becomes its reflection.", required: true)],
+                 also: ["Copy Left to Right", "Copy Right to Left", "Symmetrize", "Smart ReSym", "Make Symmetrical", "Mirror Half"]),
             make(.modelerMask, "Mask", "Model > Sculpt", .edit, needs: "a sculpt with a mask painted on it",
                  options: [.init("change", .choice(SculptMaskChange.allCases.map(\.rawValue)),
                                  "invert covers what was bare, blur softens its edge, clear takes it off.", required: true)],

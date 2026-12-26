@@ -83,7 +83,7 @@ public struct SculptSketch: Hashable, Sendable {
     public func hit(_ ray: ModelerRay, eye: Eye) -> Hit? {
         let near = first(ray, eye, flipped: false)
         guard skeleton.mirror else { return near }
-        let far = first(Self.mirrored(ray), eye, flipped: true)
+        let far = first(skeleton.plane.over(ray), eye, flipped: true)
         guard let near else { return far }
         guard let far else { return near }
         return far.distance < near.distance - 1e-9 ? far : near
@@ -93,7 +93,7 @@ public struct SculptSketch: Hashable, Sendable {
         let reach = Self.rimReach * eye.metresPerPoint
         var best: Hit?
         func keep(_ hit: Hit) { if best.map({ hit.distance < $0.distance }) ?? true { best = hit } }
-        for (i, b) in skeleton.balls.enumerated() {
+        for (i, b) in skeleton.balls.enumerated() where !flipped || skeleton.hasCopy(i) {
             let t = (b.center - ray.origin).dot(ray.direction)
             guard t > 0 else { continue }
             let miss = (ray.point(at: t) - b.center).length
@@ -107,9 +107,11 @@ public struct SculptSketch: Hashable, Sendable {
         }
         if let best { return best }
         // Nothing round under it: the link between two.
-        for (i, b) in skeleton.balls.enumerated() {
+        for (i, b) in skeleton.balls.enumerated() where !flipped || skeleton.hasCopy(i) {
             guard let p = b.parent else { continue }
-            let a = skeleton.balls[p]
+            var a = skeleton.balls[p]
+            // A copy grows from the ball itself where that has none.
+            if flipped, !skeleton.hasCopy(p) { a.center = skeleton.plane.over(a.center) }
             guard let (t, s, gap) = Self.closest(ray, a.center, b.center) else { continue }
             let wide = max(0.45 * (a.radius + (b.radius - a.radius) * s), reach)
             if gap < wide { keep(Hit(spot: .link(i), flipped: flipped, distance: t, along: s)) }
@@ -143,6 +145,8 @@ public struct SculptSketch: Hashable, Sendable {
         if at.y < r, let low = ray.hit(ModelerPlane(origin: Vec3(0, r, 0), normal: Vec3(0, 1, 0))) { at = ray.point(at: low) }
         at.y = max(at.y, r)
         if abs(at.x) < r { at.x = 0 }
+        // Its two sides meet where it is put.
+        if skeleton.mirror { skeleton.middle = at.x == 0 ? nil : SculptMiddle(x: at.x) }
         skeleton.balls = [SculptBall(center: at, radius: r)]
         picked = 0
         return true
@@ -154,8 +158,8 @@ public struct SculptSketch: Hashable, Sendable {
         before = skeleton
         flipped = hit.flipped
         self.eye = eye
-        let ray = flipped ? Self.mirrored(ray) : ray
-        let facing = flipped ? Self.mirrored(eye.forward) : eye.forward
+        let ray = flipped ? skeleton.plane.over(ray) : ray
+        let facing = flipped ? skeleton.plane.flipped(eye.forward) : eye.forward
         var i = hit.spot.ball
         if case .link(let child) = hit.spot, let made = insert(before: child, along: hit.along) { i = made }
         guard skeleton.balls.indices.contains(i) else { return }
@@ -171,7 +175,7 @@ public struct SculptSketch: Hashable, Sendable {
 
     public mutating func move(_ ray: ModelerRay) {
         guard let drag else { return }
-        let ray = flipped ? Self.mirrored(ray) : ray
+        let ray = flipped ? skeleton.plane.over(ray) : ray
         guard let t = ray.hit(plane) else { return }
         let to = ray.point(at: t)
         let slop = Self.slop * eye.metresPerPoint
@@ -184,7 +188,9 @@ public struct SculptSketch: Hashable, Sendable {
             if let made {
                 skeleton.balls[made].center = center
             } else if (to - from).length > slop, skeleton.balls.count < Self.mostBalls {
-                skeleton.balls.append(SculptBall(center: center, radius: skeleton.balls[parent].radius * Self.taper, parent: parent))
+                var ball = SculptBall(center: center, radius: skeleton.balls[parent].radius * Self.taper, parent: parent)
+                if skeleton.mirror, !skeleton.growsBothSides(parent) { ball.alone = true }
+                skeleton.balls.append(ball)
                 picked = skeleton.balls.count - 1
                 self.drag = .grow(from: parent, made: picked)
             }
@@ -210,7 +216,7 @@ public struct SculptSketch: Hashable, Sendable {
 
     /// A ball near the middle goes onto it, where the two sides share it.
     private func onTheMiddle(_ p: Vec3) -> Vec3 {
-        skeleton.mirror && abs(p.x) < Self.middlePull * eye.metresPerPoint ? Vec3(0, p.y, p.z) : p
+        skeleton.mirror && abs(skeleton.plane.distance(p)) < Self.middlePull * eye.metresPerPoint ? skeleton.plane.onto(p) : p
     }
 
     // MARK: Changing
@@ -221,7 +227,8 @@ public struct SculptSketch: Hashable, Sendable {
     private mutating func insert(before child: Int, along: Double) -> Int? {
         guard skeleton.balls.indices.contains(child), let p = skeleton.balls[child].parent else { return nil }
         let a = skeleton.balls[p], b = skeleton.balls[child]
-        let new = SculptBall(center: a.center + (b.center - a.center) * along, radius: a.radius + (b.radius - a.radius) * along, parent: p)
+        var new = SculptBall(center: a.center + (b.center - a.center) * along, radius: a.radius + (b.radius - a.radius) * along, parent: p)
+        new.alone = b.alone
         for i in skeleton.balls.indices {
             if let q = skeleton.balls[i].parent, q >= child { skeleton.balls[i].parent = q + 1 }
         }
@@ -264,10 +271,10 @@ public struct SculptSketch: Hashable, Sendable {
         return true
     }
 
-    public mutating func setMirror(_ on: Bool) { skeleton.mirror = on }
-
-    static func mirrored(_ v: Vec3) -> Vec3 { Vec3(-v.x, v.y, v.z) }
-    static func mirrored(_ ray: ModelerRay) -> ModelerRay {
-        ModelerRay(origin: mirrored(ray.origin), direction: mirrored(ray.direction))
+    /// Symmetry on or off, every ball where it was.
+    public mutating func setSymmetry(_ on: Bool) {
+        let (next, now) = skeleton.symmetric(on)
+        picked = picked.map { now[$0] }
+        skeleton = next
     }
 }

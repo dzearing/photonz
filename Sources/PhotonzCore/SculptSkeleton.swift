@@ -7,7 +7,7 @@ import Foundation
 // runs as a tapered capsule (two spheres and the cone tangent to both), and
 // where capsules meet, at an elbow or a hip, the union is blended so the
 // skin fills the inside of the bend instead of creasing. A skeleton is
-// mirrored across the middle (x = 0) unless told not to be: a ball on the
+// mirrored across the middle (x = 0) when asked to be: a ball on the
 // middle is shared by both sides, the rest are copied.
 //
 // The skin is meshed from that blended distance (`SculptSkinMesher`), so it
@@ -23,6 +23,9 @@ public struct SculptBall: Hashable, Codable, Sendable {
     /// The ball it grows from, by its place in the list (always earlier);
     /// nil is a root.
     public var parent: Int?
+    /// It stands on its side alone, with no copy across the middle: put there
+    /// before symmetry was on. Nil for every other.
+    public var alone: Bool?
 
     public init(center: Vec3, radius: Double, parent: Int? = nil) {
         self.center = center
@@ -39,13 +42,19 @@ public struct SculptError: Error, CustomStringConvertible, Sendable {
 
 public struct SculptSkeleton: Hashable, Codable, Sendable {
     public var balls: [SculptBall]
-    /// Copied across the middle (x = 0): a ball on it is shared.
+    /// Copied across the middle: a ball on it is shared.
     public var mirror: Bool
+    /// Where the middle is; nil x = 0.
+    public var middle: SculptMiddle?
 
-    public init(balls: [SculptBall], mirror: Bool = true) {
+    public init(balls: [SculptBall], mirror: Bool = false, middle: SculptMiddle? = nil) {
         self.balls = balls
         self.mirror = mirror
+        self.middle = middle
     }
+
+    /// The middle its two sides meet on.
+    public var plane: SculptMiddle { middle ?? .x }
 
     /// A ball this close to the middle is on it.
     static let middle = 1e-6
@@ -70,10 +79,11 @@ public struct SculptSkeleton: Hashable, Codable, Sendable {
     public var mirroredBalls: [SculptBall] {
         guard mirror else { return balls }
         var out = balls
+        for i in out.indices { out[i].alone = nil }
         var copyOf: [Int: Int] = [:]
-        for (i, b) in balls.enumerated() where abs(b.center.x) > Self.middle {
+        for (i, b) in balls.enumerated() where hasCopy(i) {
             var m = b
-            m.center.x = -b.center.x
+            m.center = plane.over(b.center)
             if let p = b.parent { m.parent = copyOf[p] ?? p }
             copyOf[i] = out.count
             out.append(m)

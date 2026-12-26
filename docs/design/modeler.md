@@ -542,10 +542,19 @@ surface `Sculpt<id>` with smooth normals, so parts, materials, the real-light
 renderer and the modelling view take it with no code of their own.
 
 - **Skeleton** (`SculptSkeleton.swift`): balls in a tree, each grown from an
-  earlier one; mirrored across x = 0 by default (a ball on the middle is
+  earlier one; with symmetry on, repeated across the middle (a ball on it is
   shared). The skin is the union of tapered capsules (Quilez's round cone,
   exact) blended with a polynomial smooth minimum whose reach is half the
   thinner end, so a thin limb gets a small fillet and never swells.
+- **Symmetry** (`SculptSymmetry.swift`, `SculptMiddle.swift`): off for a new
+  sculpt (the user, 2026-12-26: "it seems to be the default which is odd").
+  It belongs to the sculpt, is stored with it, and is about the sculpt's own
+  middle, which moves and turns with it. On or off changes no point: balls
+  that already stand across pair up, any other is marked `alone`. A sculpt
+  saved before 2026-12-26 reads its skeleton's `mirror`. Copy Left to Right
+  cuts the mesh along the middle and puts one side across, sharing the points
+  on it. The line round the model is drawn by the sculpt's own shader
+  (`ModelerSculptDrawing.middle`), so it follows a brush at no cost of its own.
 - **Meshing** (`SculptSkinMesher.swift`): the field sampled on a grid one
   detail apart, only near each capsule; surface nets with one point per
   sheet of skin in a cell (a checkerboard face settled by its mean, the same

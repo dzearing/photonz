@@ -31,7 +31,7 @@ final class ModelerSculpting {
     /// balls, or the sculpt's own.
     private(set) var detail: Double?
 
-    /// Where the brush would go, how wide, and whether the mirror's shows.
+    /// Where the brush would go, and how wide.
     @ObservationIgnored private(set) var ring: (hit: SculptHit, radius: Double)?
     /// An opening's line as far as it is drawn.
     @ObservationIgnored private(set) var edge: [Vec3] = []
@@ -56,7 +56,7 @@ final class ModelerSculpting {
         /// sculpt.
         let scale: Double
         let onSculpt: Bool
-        /// Where the mirror's ring stands, when it shows.
+        /// Where the far side's ring stands, when it shows.
         let mirror: CGPoint?
     }
     /// The regions' colours are up.
@@ -65,6 +65,8 @@ final class ModelerSculpting {
     var pickedRegion: Int?
     /// The part Insert puts down; nil the first there is.
     var insertPart: UUID?
+    /// Symmetry turned on before there is a sculpt to have it.
+    private var nextIsSymmetric = false
     /// New balls were asked for beside a sculpt already brushed.
     @ObservationIgnored private var startsNew = false
 
@@ -213,6 +215,7 @@ final class ModelerSculpting {
         worker?.close()
         open = nil
         tint(false)
+        nextIsSymmetric = false
     }
 
     func take(_ tool: SculptTool) {
@@ -227,6 +230,7 @@ final class ModelerSculpting {
         if tool == .balls, (sculpt?.strokes ?? 0) > 0 || (sculpt != nil && sculpt?.skeleton == nil) {
             // Its balls are gone under the strokes: new ones start another.
             startsNew = true
+            nextIsSymmetric = false
             sculptID = nil
             sketch = SculptSketch()
             controller.bump()
@@ -243,12 +247,7 @@ final class ModelerSculpting {
     }
 
     func change(_ work: (inout SculptDesk) -> Void) {
-        let mirrored = desk.mirror
         work(&desk)
-        if mirrored != desk.mirror, isDrawingBalls, !sketch.isEmpty {
-            sketch.setMirror(desk.mirror)
-            landBalls()
-        }
         controller.stage?.drawSculpting()
     }
 
@@ -274,7 +273,7 @@ final class ModelerSculpting {
         finish()
         let before = Set((body.sculpts ?? [:]).keys)
         let was = body
-        controller.apply([.sculpt(.remesh(detail: detail ?? shownDetail))])
+        controller.apply([.sculpt(.remesh(detail: detail ?? shownDetail))] + (sculpt == nil && nextIsSymmetric ? [.sculpt(.symmetry(true, on: .last))] : []))
         guard body != was else { return }
         sculptID = (body.sculpts ?? [:]).keys.first { !before.contains($0) } ?? (body.sculpts ?? [:]).keys.max()
         self.detail = nil
@@ -329,13 +328,12 @@ final class ModelerSculpting {
     /// The balls, or the open mesh, brought up to the body.
     private func reset() {
         if isDrawingBalls {
-            let kept = sculpt?.skeleton ?? SculptSkeleton(balls: [], mirror: desk.mirror)
+            let kept = sculpt?.skeleton ?? SculptSkeleton(balls: [], mirror: nextIsSymmetric)
             if sketch.skeleton != kept {
                 let picked = sketch.picked
                 sketch = SculptSketch(kept)
                 sketch.pick(picked)
             }
-            if !kept.balls.isEmpty { desk.mirror = kept.mirror }
             skin = nil
         } else {
             openForBrushing()
@@ -500,7 +498,7 @@ final class ModelerSculpting {
             // On something already there, the first ball sits on it.
             let under = body.sculpt(along: ray)?.hit.point ?? controller.session.picker.face(along: ray).map { ray.point(at: $0.t) }
             let target = under ?? camera.target
-            sketch = SculptSketch(SculptSkeleton(balls: [], mirror: desk.mirror))
+            sketch = SculptSketch(SculptSkeleton(balls: [], mirror: nextIsSymmetric))
             guard sketch.placeFirst(ray, target: target, eye: eye(camera, at: target, height: height)) else { return true }
             landBalls()
             return true
@@ -542,7 +540,7 @@ final class ModelerSculpting {
         }
         // A locked or hidden part never gets here: it is not the open one.
         let scale = camera.metresPerPoint(at: hit.point, height: height)
-        guard var stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
+        guard var stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, across: middle, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
         if stroke.brush == .opening {
             guard let ball = body.ball(near: ray, besides: sculptID) ?? controller.surroundings?.body.ball(near: ray, besides: nil) else {
                 controller.say("Set a ball there first")
@@ -595,7 +593,10 @@ final class ModelerSculpting {
             worker?.end()
         case .balls:
             drag = nil
+            let had = sculpt?.skeleton?.balls.count ?? 0
             if sketch.release() { landBalls() } else { controller.stage?.drawSculpting() }
+            // Drawn with symmetry on, and only one came of it.
+            if let i = sketch.picked, sketch.skeleton.balls.count > had, sketch.skeleton.balls[i].alone == true { controller.say("Nothing across to grow from") }
         case .setting: endSetting()
         case nil: break
         }
@@ -648,7 +649,7 @@ final class ModelerSculpting {
         drag = .setting
         setting = Setting(pane: pane, at: p, drag: SculptBrushDrag(desk.settings, at: p),
                           scale: camera.metresPerPoint(at: at.point, height: height), onSculpt: under != nil,
-                          mirror: under != nil && desk.mirror ? camera.project(Vec3(-at.point.x, at.point.y, at.point.z), in: size) : nil)
+                          mirror: under != nil ? middle.flatMap { camera.project($0.over(at.point), in: size) } : nil)
         ring = (at, desk.settings.size / 2 * camera.metresPerPoint(at: at.point, height: height))
         // The ring stays where the drag began, so the pointer is put away as
         // Photoshop does: it would run over the values.
@@ -717,6 +718,9 @@ final class ModelerSculpting {
         case 33, 30:
             resize(up: event.keyCode == 30)
             return true
+        case 16:
+            if flags.isEmpty { toggleSymmetry() }
+            return true
         default:
             if flags.isEmpty, let letter = event.charactersIgnoringModifiers?.first, let tool = SculptTool.tool(forLetter: letter) {
                 // Its letter again: the textures.
@@ -768,7 +772,7 @@ final class ModelerSculpting {
         let was = body
         // Off first, so the body's follow takes up the sculpt just made.
         startsNew = false
-        controller.apply([.sculpt(.skeleton(balls.balls, mirror: balls.mirror, detail: detail ?? balls.suggestedDetail * 0.6,
+        controller.apply([.sculpt(.skeleton(balls.balls, mirror: balls.mirror, middle: balls.middle, detail: detail ?? balls.suggestedDetail * 0.6,
                                             on: on.map { .id($0) }))])
         if body == was {
             // Refused: as the document has them.
@@ -802,6 +806,62 @@ final class ModelerSculpting {
                     if self.skinWanted != nil { self.wantSkin() }
                 }
             }
+        }
+    }
+}
+
+// MARK: - Symmetry
+
+extension ModelerSculpting {
+
+    /// What is done on one side is done on the other: the sculpt's own, or
+    /// what the one about to be made will have.
+    var isSymmetric: Bool { sculpt?.isSymmetric ?? nextIsSymmetric }
+
+    /// Where its two sides meet; nil with symmetry off.
+    var middle: SculptMiddle? {
+        guard isSymmetric else { return nil }
+        return sculpt?.ownMiddle ?? sketch.skeleton.plane
+    }
+
+    func toggleSymmetry() { setSymmetry(!isSymmetric) }
+
+    func setSymmetry(_ on: Bool) {
+        guard isActive, on != isSymmetric else { return }
+        cancel()
+        finish()
+        if let id = sculptID, sculpt != nil {
+            // Pairs of balls are one ball and its copy with it on: the one
+            // picked is found again by where it is.
+            let picked = isDrawingBalls ? sketch.picked.map { sketch.skeleton.balls[$0].center } : nil
+            controller.apply([.sculpt(.symmetry(on, on: .id(id)))])
+            if let picked {
+                let now = sketch.skeleton
+                sketch.pick(now.balls.firstIndex { ($0.center - picked).length < 1e-9 } ?? now.balls.firstIndex { (now.plane.over($0.center) - picked).length < 1e-6 })
+            }
+        } else {
+            nextIsSymmetric = on
+            reset()
+        }
+        controller.bump()
+        controller.stage?.redraw()
+        controller.say(on ? "Symmetry on" : "Symmetry off")
+    }
+
+    var canCopySide: Bool { isActive && sculpt != nil }
+
+    /// What is on one side of the view put on the other too.
+    func copySide(_ side: SculptSideWord) {
+        guard canCopySide, let id = sculptID else { return }
+        cancel()
+        finish()
+        guard let s = sculpt else { return }
+        let across = s.ownMiddle, right = side.isRight(of: across, seenWith: controller.camera(of: controller.activePane).right)
+        if s.skeleton != nil, (s.strokes ?? 0) == 0 {
+            controller.apply([.sculpt(.copySide(right: right, on: .id(id)))])
+            controller.stage?.redraw()
+        } else {
+            land(SliceWork(id: id) { try s.mesh.copied(right: right, across: across, detail: s.detail) })
         }
     }
 }
@@ -882,8 +942,12 @@ extension ModelerSculpting {
         guard let c = cutting else { return }
         cutting = nil
         guard c.drag.isCut, let id = sculptID, let s = sculpt else { return }
-        let cut = c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option), mirror = desk.mirror
-        let work = SliceWork(id: id) { try s.mesh.sliced(cut, detail: s.detail, mirror: mirror) }
+        let cut = c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option), across = middle
+        land(SliceWork(id: id) { try s.mesh.sliced(cut, detail: s.detail, across: across) })
+    }
+
+    /// Runs what changes the whole sculpt off the main thread.
+    fileprivate func land(_ work: SliceWork) {
         slicing = work
         slicer.async { [weak self] in
             work.run()
@@ -899,7 +963,8 @@ extension ModelerSculpting {
         case .success(let mesh): controller.apply([.sculpt(.brushed(mesh, on: work.id))])
         case .failure(let error):
             let words = (error as? SculptError)?.description ?? ""
-            controller.say(words.contains("meet") ? "The cut missed it" : words.contains("whole") ? "That would take all of it" : "Can't cut there. Move it a little")
+            controller.say(words.contains("on that side") ? "Nothing on that side" : words.contains("hidden") ? "Show All Regions first"
+                : words.contains("joined") ? "Can't join the sides there" : words.contains("meet") ? "The cut missed it" : words.contains("whole") ? "That would take all of it" : "Can't cut there. Move it a little")
         }
     }
 

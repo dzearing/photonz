@@ -84,6 +84,26 @@ struct ModelerSculptDrawingTests {
         zip(a, b).filter { abs(Int($0) - Int($1)) > by }.count
     }
 
+    @Test("With symmetry on, a line where its sides meet, in every display and over balls; none with it off, none elsewhere",
+          arguments: [ModelerDisplay.shaded, .textured, .wireframe, nil])
+    func middle(display: ModelerDisplay?) throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: Self.fine, device: device))
+        let shot = { try Self.picture(drawing, display ?? .shaded, style: display == nil ? .skin : .model) }
+        let off = try shot()
+        for x in [0, 0.15] {
+            drawing.middle = SculptMiddle(x: x)
+            let on = try shot()
+            // 0.6 metres from the middle of the picture to its edge.
+            let column = 80 + x / 0.6 * 80
+            let changed = (0..<160 * 160).filter { abs(Int(on[$0]) - Int(off[$0])) > 1 }
+            #expect(changed.allSatisfy { abs(Double($0 % 160) + 0.5 - column) < 4 }, "\(String(describing: display)) at \(x)")
+            #expect(Set(changed.map { $0 / 160 }).count > (display == .wireframe ? 25 : 55), "\(String(describing: display)) at \(x): \(Set(changed.map { $0 / 160 }).count) rows")
+        }
+        drawing.middle = nil
+        #expect(try shot() == off)
+    }
+
     @Test("Strokes written into the buffers draw what the sculpt they leave draws when made afresh")
     func liveIsWhole() throws {
         let device = try #require(MTLCreateSystemDefaultDevice())

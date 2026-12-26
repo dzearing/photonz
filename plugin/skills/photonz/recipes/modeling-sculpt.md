@@ -1,31 +1,27 @@
 # Sculpting organic forms
 
-Anything soft and grown. Rough it out as a **skeleton of
-balls**, then sculpt the skin with **brushes**. A sculpt sits in a `part`
-beside hard parts and takes `material` like any other.
+Anything soft and grown: a **skeleton of balls**, then **brushes** on its
+skin. A sculpt sits in a `part` beside hard parts and takes `material`.
 
 ## Work from pictures, never from memory
 
 1. **Gather** before the first ball: ask the person for their references, or
    find them. The subject from the side and the front, and a close photo of
    every hard part (eye, teeth, horn, skin). An invented creature: take each
-   part's proportions from a real animal's photo, then draw your own side and
-   front outline as one sheet, with the same numbers in both.
-2. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm) and turn
-   every place on the side picture into metres: x 0 at the middle, y from the
-   pixel's height, z from its column. Widths come from the front or top
+   part's proportions from a real animal, then draw your own side and front
+   outline, the same numbers in both.
+2. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm): x 0 at the
+   middle, y from the pixel's height, z from its column. Widths come from the front or top
    picture. Balls, `path`s and horns are then the picture's own points.
 3. **Stand it up**: `set_blueprint` side and front at that scale
    (`recipes/modeling-reference.md`), so the person sees both line up.
 4. **Compare after each stage** (balls; middle shapes; skin): the same view
    and crop, sculpt and picture side by side and one outline over the other.
-   Write down what differs, fix it, look again. Go on only when the outlines
+   Fix what differs, look again. Go on only when the outlines
    overlap by nine tenths and the eye, nostril, mouth corner and horn roots sit
    where the picture has them.
 
 ## Skeleton to skin
-
-One step makes the skin:
 
 ```json
 {"layer": "L", "part": "Creature", "steps": [{"skeleton": [
@@ -34,30 +30,30 @@ One step makes the skin:
   {"at": [0, 0.48, 0.16], "radius": 0.08, "from": 0},
   {"at": [0.07, 0.17, 0.04], "radius": 0.035, "from": 0},
   {"at": [0.08, 0.03, 0.06], "radius": 0.028, "from": 3}],
-  "detail": 0.01}]}
+  "symmetry": "x", "detail": 0.01}]}
 ```
 
 - **Balls in a tree.** Each grows `from` an earlier ball (0 the first); the
   skin runs between them as a tube tapering from one radius to the other,
   blended where tubes meet. A ball with no `from` starts a new trunk.
-- **Mirrored across x = 0** unless `"mirror": false`: give the middle line
+- **`"symmetry": "x"`** for the same left and right: give the middle line
   (x 0) and ONE side (x above 0). A limb's root grows from a middle ball.
-- **Proportions first.** Lay the spine (hips, shoulders, neck, head) at x 0,
-  then each limb as two or three balls getting thinner, one a joint. Feet at
+  Unsaid: none.
+- **Proportions first.** The spine (hips, shoulders, neck, head) at x 0,
+  then each limb as two or three thinning balls, one a joint. Feet at
   y equal to their radius stand.
 - **`detail`**: triangle size in metres, a quarter of the smallest ball
   unsaid. Halving it is about 4x the triangles.
 - **Change it**: the whole list again with `"sculpt": id` (or `last`): the
-  balls are replaced and the skin made again; `mirror` and `detail` stay
+  balls are replaced and the skin made again; `symmetry` and `detail` stay
   unless said.
 
 ## Check
 
-The answer's `sculpts` give each one's `skeleton` (the balls as given),
+The answer's `sculpts` give each one's `skeleton`, `symmetry`,
 `triangles`, `closed`, `smallestAngle` (above 15 is even), `volume`, `bounds`
-[min, max], `strokes` and `edges` [shortest, middle, longest]. Read `bounds` against the size asked for, then
-`render_picture` from the front and the side: a limb too thin is a ball to
-resize, not a new sculpt.
+[min, max], `strokes` and `edges` [shortest, middle, longest]. Check `bounds`, then
+`render_picture` from the front and the side; resize a ball that is wrong.
 
 ## Brushes
 
@@ -71,8 +67,8 @@ Then stroke brushes along the skin, one step each:
 - **`path`**: points near the surface, metres, joined as a smooth curve.
   Easier: draw it in a view with **`"through"`**, the way you look
   (`[-1, 0, 0]` from the right, `[0, 0, -1]` from the front): each point
-  lands on the nearest surface seen there, so only the two numbers you see
-  matter. `"paths"` (a list) is several in one stroke.
+  lands on the nearest surface seen there, so the third number does not
+  matter. `"paths"` is several in one stroke.
   **`radius`** the brush, `strength` 0 to 1 (0.5 unsaid; draw at 1 raises
   half the radius a pass), `"invert": true` the opposite.
 - **Build**: `clayLayers` stacking flat slabs (muscle, bulk; 0.4 radius a
@@ -88,17 +84,19 @@ Then stroke brushes along the skin, one step each:
   (hair, bark).
 - **Even**: `smooth`, `flatten` level, `polish` hard flat planes, `trim`
   shave only what sticks up, `pinch` sharpen a ridge.
-- **Mirrored across x = 0** unless `"symmetry"` says `none` (or `y`, `z`,
-  a list); stroke one side.
+- **Both sides** at once while the sculpt has symmetry; `"symmetry"` (`none`,
+  `x`, `y`, `z`, a list) is for one stroke. A step `{"symmetry": "x"}`
+  or `"none"` switches it, moving nothing. `{"copySide": "right"}` puts the
+  side above x 0 on the other too.
 - The surface adds triangles under the brush as it stretches (`detail`, by
   the radius unsaid): pull freely.
 - `falloff` `smooth`, `sharp` or `flat`;
   `pressure` one 0 to 1 a path point.
-- A stroke fixes the balls: get them right first.
+- A stroke fixes the balls: right first.
 
 ## Textures and grown pieces
 
-Last, over finished forms.
+Last.
 
 - **`{"stroke": "texturing", "texture": "scales"}`** covers the brush's whole
   width, turned the way the stroke goes. `texture`:
@@ -217,4 +215,5 @@ Leave a tool in their hand (modelling view open): `modeler_brush` `brush`
 `balls`, or a brush above (`pull` is `snakeHook`). `modeler_make_skin`
 skins their balls, `modeler_remesh` `detail` remeshes, `modeler_mask`
 `change` works their mask, `modeler_region` `change` the region they point
-at, `modeler_extract` `thickness` lifts it off.
+at, `modeler_extract` `thickness` lifts it off, `modeler_symmetry` switches
+Symmetry, `modeler_copy_side` `from` a side copies it across.

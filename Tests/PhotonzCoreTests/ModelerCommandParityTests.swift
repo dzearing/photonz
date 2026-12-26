@@ -366,6 +366,17 @@ struct ModelerCommandParityTests {
             return [Pair(body: b, steps: [.sculpt(.remesh(detail: nil))], agent: #"{"remesh": true}"#),
                     Pair(body: b, steps: [.sculpt(.remesh(detail: 0.05))], agent: #"{"remesh": true, "detail": 0.05}"#)]
         },
+        .modelerSymmetry: {
+            let b = try masked()
+            return [Pair(body: b, steps: [.sculpt(.symmetry(true, on: .last))], agent: #"{"symmetry": "x"}"#)]
+        },
+        .modelerCopySide: {
+            var b = try masked()
+            try b.run([.sculpt(.stroke(SculptStroke(brush: .draw, path: [Vec3(-0.45, 0, 0)], radius: 0.2, strength: 1, symmetry: []), on: .last))])
+            return SculptSideWord.allCases.map {
+                Pair(body: b, steps: [.sculpt(.copySide(right: $0 == .right, on: .last))], agent: #"{"copySide": "\#($0.rawValue)"}"#)
+            }
+        },
         .modelerMask: {
             let b = try masked()
             return SculptMaskChange.allCases.map { Pair(body: b, steps: [.sculpt(.mask($0, on: .last))], agent: #"{"mask": "\#($0.rawValue)"}"#) }

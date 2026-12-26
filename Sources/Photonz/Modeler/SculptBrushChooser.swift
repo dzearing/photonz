@@ -176,6 +176,34 @@ struct SculptBrushesButton: View {
     }
 }
 
+/// Symmetry on or off for the sculpt being worked on. Filled while it is on,
+/// as a tool in hand is.
+struct SculptSymmetryButton: View {
+    let sculpting: ModelerSculpting
+
+    var body: some View {
+        let isOn = sculpting.isSymmetric
+        Button { sculpting.toggleSymmetry() } label: {
+            HStack(spacing: 5) {
+                Image(systemName: AppCommandID.modelerSymmetry.symbol).font(.system(size: 13, weight: .medium))
+                Text("Symmetry").font(.system(size: 13, weight: .medium))
+            }
+            .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .background(Capsule().fill(isOn ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.08))))
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .toolTip("Symmetry", key: "Y", detail: "Works both sides at once", fallback: "Works both sides at once")
+        .accessibilityLabel("Symmetry")
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+        .playtestControl("Symmetry", detail: isOn ? "on" : "off")
+    }
+}
+
 /// One of the brushes last used, or the balls: a click takes it up. A click
 /// on Texturing in hand opens its textures.
 struct SculptToolButton: View {

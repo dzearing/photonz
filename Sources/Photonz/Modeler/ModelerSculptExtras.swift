@@ -143,7 +143,7 @@ extension ModelerSculpting {
 
     fileprivate func turnAndSink() -> (Double, Double) { (desk.settings[.turn], desk.settings[.sink]) }
 
-    /// A copy of it on the surface at `hit`, and one across the mirror.
+    /// A copy of it on the surface at `hit`, and one across the middle with symmetry on.
     func insert(at hit: SculptHit, scale: Double) {
         guard let editor = controller.editor, let layerID = controller.layerID, let part = insertSource else {
             controller.say("Make a part to insert first")
@@ -152,7 +152,7 @@ extension ModelerSculpting {
         finish()
         let (turn, sink) = turnAndSink()
         let one = SculptInsert(at: hit.point, normal: hit.normal, width: desk.settings.size * scale, turn: turn, sink: sink)
-        if editor.insertModelPart(layerID, part.id, at: one.sides(mirror: desk.mirror)) == nil {
+        if editor.insertModelPart(layerID, part.id, at: one.sides(across: middle)) == nil {
             controller.say("\(part.name) can't go there")
         }
     }

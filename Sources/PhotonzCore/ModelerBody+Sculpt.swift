@@ -22,6 +22,11 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
     /// How many brush strokes have been laid on it since its skin was
     /// made; nil for none, so a sculpt never stroked stores as before.
     public var strokes: Int?
+    /// What is done on one side is done on the other (`SculptSymmetry.swift`);
+    /// nil as its skeleton has it, or off without one.
+    public var symmetry: Bool?
+    /// Where its two sides meet; nil where nobody has asked, or x = 0.
+    public var middle: SculptMiddle?
     /// The name of the part it is to be, for one just lifted off another
     /// sculpt (`ModelerBody.takeExtracted`); nil for every sculpt at rest.
     public var leavesFor: String?
@@ -41,7 +46,14 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
         var grow = 1.0
         if case .scale(_, let f) = motion { grow = pow(abs(f.x * f.y * f.z), 1.0 / 3) }
         out.detail = detail * grow
-        if var s = skeleton {
+        // Its middle goes with it.
+        let at = middle ?? skeleton?.middle
+        if isSymmetric || at != nil {
+            let now = (at ?? .x).moved(motion), kept = now == .x ? nil : now
+            out.middle = kept
+            out.skeleton?.middle = kept
+        }
+        if var s = out.skeleton {
             s.balls = s.balls.map { b in
                 var m = b
                 m.center = motion.apply(b.center)
@@ -57,10 +69,14 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
 /// A sculpt step of model_solid.
 public enum ModelerSculptStep: Hashable, Sendable {
     /// A skeleton of balls skinned into a new sculpt, or, on a sculpt, its
-    /// skeleton replaced and the skin made again. Nil mirror and detail keep
-    /// the sculpt's own (a new one mirrors, at the skeleton's suggested
-    /// detail).
-    case skeleton([SculptBall], mirror: Bool?, detail: Double?, on: ModelerSculptTarget?)
+    /// skeleton replaced and the skin made again. Nil mirror, middle and
+    /// detail keep the sculpt's own (a new one has no symmetry, and the
+    /// skeleton's suggested detail).
+    case skeleton([SculptBall], mirror: Bool?, middle: SculptMiddle? = nil, detail: Double?, on: ModelerSculptTarget?)
+    /// Symmetry turned on or off for one sculpt, its surface left as it is.
+    case symmetry(Bool, on: ModelerSculptTarget)
+    /// What is on one side put on the other too.
+    case copySide(right: Bool, on: ModelerSculptTarget)
     /// A brush stroke laid on a sculpt.
     case stroke(SculptStroke, on: ModelerSculptTarget)
     /// A stroke a person drew, already laid on the open sculpt
@@ -82,11 +98,11 @@ public enum ModelerSculptStep: Hashable, Sendable {
 }
 
 extension ModelerStep {
-    /// A stroke a person drew, already laid, or a mask or a region, which are not seen
-    /// outside the modelling view.
+    /// A stroke a person drew, already laid, or a mask, a region or symmetry,
+    /// which are not seen outside the modelling view.
     public var isBrushed: Bool {
         switch self {
-        case .sculpt(.brushed), .sculpt(.mask), .sculpt(.region): true
+        case .sculpt(.brushed), .sculpt(.mask), .sculpt(.region), .sculpt(.symmetry): true
         default: false
         }
     }
@@ -146,13 +162,14 @@ extension ModelerBody {
     mutating func runSculpt(_ step: ModelerSculptStep, last: Int?) throws -> Int {
         do {
             switch step {
-            case .skeleton(let balls, let mirror, let detail, let on):
+            case .skeleton(let balls, let mirror, let middle, let detail, let on):
                 guard let on else {
-                    return try addSculpt(skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? true), detail: detail)
+                    return try addSculpt(skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? false, middle: middle), detail: detail)
                 }
                 let id = try sculptID(on, last: last)
                 guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
-                try reskin(id, skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? was.skeleton?.mirror ?? true), detail: detail)
+                try reskin(id, skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? was.isSymmetric, middle: middle ?? was.middle ?? was.skeleton?.middle),
+                           detail: detail)
                 return id
             case .stroke(let stroke, let on):
                 guard sculpts?.isEmpty == false else {
@@ -160,7 +177,7 @@ extension ModelerBody {
                 }
                 let id = try sculptID(on, last: last)
                 guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
-                s.mesh = try s.mesh.stroked(stroke, detail: s.detail)
+                s.mesh = try s.mesh.stroked(stroke.laid(on: s), detail: s.detail)
                 s.strokes = (s.strokes ?? 0) + 1
                 sculpts?[id] = s
                 return id
@@ -180,6 +197,14 @@ extension ModelerBody {
                 let (id, s) = try sculpt(on, last: last)
                 sculpts?[id]?.mesh = try s.mesh.parted(change)
                 return id
+            case .symmetry(let isOn, let on):
+                let (id, s) = try sculpt(on, last: last)
+                sculpts?[id] = s.symmetric(isOn)
+                return id
+            case .copySide(let right, let on):
+                let (id, s) = try sculpt(on, last: last)
+                sculpts?[id] = try s.copied(right: right)
+                return id
             case .extract(let thickness, let name, let on):
                 let (id, s) = try sculpt(on, last: last)
                 let mesh = try s.mesh.extracted(thickness: thickness, detail: s.detail)
@@ -192,7 +217,7 @@ extension ModelerBody {
             case .slice(let cut, let mirror, let on):
                 var (id, s) = try sculpt(on, last: last)
                 guard s.mesh.hidden == nil else { throw SculptError("part of the sculpt is hidden and would be cut unseen; show it all first") }
-                s.mesh = try s.mesh.sliced(cut, detail: s.detail, mirror: mirror)
+                s.mesh = try s.mesh.sliced(cut, detail: s.detail, across: mirror ? s.ownMiddle : nil)
                 // Its balls no longer say what it is.
                 s.strokes = (s.strokes ?? 0) + 1
                 sculpts?[id] = s
@@ -221,7 +246,7 @@ extension ModelerBody {
         let id: Int
         do { id = try sculptID(on, last: last) } catch let error as SculptError { throw failure(0, error) }
         guard var s = sculpts?[id] else { return nil }
-        s.mesh = try s.mesh.stroked(strokes, detail: s.detail, said: failure)
+        s.mesh = try s.mesh.stroked(strokes.map { $0.laid(on: s) }, detail: s.detail, said: failure)
         s.strokes = (s.strokes ?? 0) + strokes.count
         sculpts?[id] = s
         return (strokes.count, id)
@@ -261,6 +286,17 @@ extension ModelerBody {
             }
             return only
         }
+    }
+}
+
+extension SculptStroke {
+    /// The stroke as `sculpt` takes it: across that sculpt's own middle, and
+    /// with its symmetry when the stroke says none.
+    func laid(on sculpt: ModelerSculpt) -> SculptStroke {
+        var out = self
+        if symmetry == .ofTheSculpt { out.symmetry = sculpt.isSymmetric ? .x : [] }
+        if out.middle == nil { out.middle = sculpt.ownMiddle }
+        return out
     }
 }
 
@@ -313,7 +349,10 @@ extension ModelerRead {
         /// How many balls its skeleton was given (before the mirror); nil
         /// for one made without a skeleton.
         public var balls: Int?
-        public var mirror: Bool?
+        /// What is done on one side is done on the other.
+        public var symmetry: Bool
+        /// A place on its middle, where that is not x = 0.
+        public var middle: [Double]?
         /// The balls as given, while there are few enough to list.
         public var skeleton: [Ball]?
         public var detail: Double
@@ -345,6 +384,8 @@ extension ModelerRead {
             public var at: [Double]
             public var radius: Double
             public var from: Int?
+            /// Stands on its side alone though symmetry is on.
+            public var alone: Bool?
         }
     }
 
@@ -356,8 +397,8 @@ extension ModelerRead {
             let q = s.mesh.quality
             let (lo, hi) = s.mesh.bounds ?? (.zero, .zero)
             let few = (s.skeleton?.balls.count ?? 0) <= 60
-            return Sculpt(id: id, balls: s.skeleton?.balls.count, mirror: s.skeleton?.mirror,
-                          skeleton: few ? s.skeleton?.balls.map { Sculpt.Ball(at: triple($0.center), radius: rounded($0.radius), from: $0.parent) } : nil,
+            return Sculpt(id: id, balls: s.skeleton?.balls.count, symmetry: s.isSymmetric, middle: s.isSymmetric && s.ownMiddle != .x ? triple(s.ownMiddle.normal * s.ownMiddle.offset) : nil,
+                          skeleton: few ? s.skeleton?.balls.map { Sculpt.Ball(at: triple($0.center), radius: rounded($0.radius), from: $0.parent, alone: $0.alone) } : nil,
                           detail: rounded(s.detail), triangles: s.mesh.triangles.count, points: s.mesh.positions.count,
                           closed: q.closed, smallestAngle: (q.smallestAngle * 10).rounded() / 10, volume: rounded(q.volume),
                           bounds: Bounds(min: triple(lo), max: triple(hi)), strokes: s.strokes, masked: s.mesh.mask.map { m in rounded(Double(m.filter { $0 >= 128 }.count) / Double(max(m.count, 1))) },

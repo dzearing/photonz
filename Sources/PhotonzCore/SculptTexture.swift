@@ -131,9 +131,9 @@ extension SculptBrushRun {
         guard stroke.shape.texture != nil else { return }
         stampsAlone = alone && (stroke.shape.textureSize ?? 1) == 1
         for f in frames.indices {
-            let sign = frames[f].sign, n = frames[f].facing == .zero ? edit.normal(at: frames[f].seed) : frames[f].facing
+            let side = frames[f].across, n = frames[f].facing == .zero ? edit.normal(at: frames[f].seed) : frames[f].facing
             // A press has no way to go: the picture stands upright.
-            let going = ahead == .zero ? (abs(n.y) < 0.95 ? SIMD3<Float>(0, 1, 0) : SIMD3(0, 0, -1)) : ahead * sign / sculptLength(ahead)
+            let going = ahead == .zero ? (abs(n.y) < 0.95 ? SIMD3<Float>(0, 1, 0) : SIMD3(0, 0, -1)) : side.way(ahead) / sculptLength(ahead)
             var way = frames[f].way == .zero ? going : ahead == .zero ? frames[f].way : frames[f].way * 0.6 + going * 0.4
             way -= n * sculptDot(way, n)
             let long = sculptLength(way)
@@ -141,7 +141,7 @@ extension SculptBrushRun {
             if let was = frames[f].wasAt { frames[f].gone += sculptLength(at - was) }
             frames[f].wasAt = at
             // A mirror's picture is mirrored too.
-            frames[f].side = sculptCross(frames[f].way, n) * (sign.x * sign.y * sign.z)
+            frames[f].side = sculptCross(frames[f].way, n) * (side.isMirror ? -1 : 1)
         }
     }
 

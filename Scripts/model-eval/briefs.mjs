@@ -1010,7 +1010,9 @@ export const briefs = [
     measure(parts) {
       // The skin's facts from the sculpt, its size from its part's box
       // (a part moved after it was sculpted keeps its skin).
-      const holder = parts.find(p => (p.body.sculpts || []).length) || null;
+      // The biggest of them: a nose or an eye may be a sculpt of its own.
+      const big = p => Math.max(...[0, 1, 2].map(i => p.body.bounds.max[i] - p.body.bounds.min[i]));
+      const holder = parts.filter(p => (p.body.sculpts || []).length).sort((p, q) => big(q) - big(p))[0] || null;
       const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
       const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
       return {
@@ -1021,7 +1023,7 @@ export const briefs = [
           { name: 'about 30 cm tall', pass: !!ext && rel(ext[1], 0.3) <= 0.12, detail: ext ? `${(ext[1] * 100).toFixed(1)} cm` : '-' },
           { name: 'about 40 cm nose to tail along z', pass: !!ext && rel(ext[2], 0.4) <= 0.15, detail: ext ? `${(ext[2] * 100).toFixed(1)} cm` : '-' },
           { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.01, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
-          { name: 'the same left and right', pass: !!s && s.mirror !== false && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.01, detail: s ? `x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
+          { name: 'the same left and right', pass: !!s && s.symmetry === true && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.01, detail: s ? `symmetry ${s.symmetry}, x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
         ],
       };
     },

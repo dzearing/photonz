@@ -759,7 +759,12 @@ extension ModelerBody {
         var fresh = ModelerBody()
         fresh.nextID = nextID
         let id = fresh.newID()
-        fresh.sculpts = [id: ModelerSculpt(skeleton: nil, detail: h, mesh: made)]
+        var sculpt = ModelerSculpt(skeleton: nil, detail: h, mesh: made)
+        // Made afresh, it is still worked on both sides at once.
+        if let was = (sculpts ?? [:]).sorted(by: { $0.key < $1.key }).map(\.value).first(where: \.isSymmetric) {
+            (sculpt.symmetry, sculpt.middle) = (true, was.middle ?? was.skeleton?.middle)
+        }
+        fresh.sculpts = [id: sculpt]
         self = fresh
         return id
     }

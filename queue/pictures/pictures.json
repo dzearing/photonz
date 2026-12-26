@@ -808,5 +808,35 @@
     "task": "make-sharp-never-takes-the-rounding-off-a-corner",
     "made": "2026-12-26T19:21:34.661Z",
     "added": "2026-12-26T19:21:54.632Z"
+  },
+  {
+    "file": "2026-12-26-one-stroke-on-a-new-sculpt-before.jpg",
+    "of": "One stroke on a new sculpt",
+    "version": "Before",
+    "says": "One stroke on the right was copied to the left without asking. The only sign is the Mirror row in the panel.",
+    "kind": "before",
+    "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+    "made": "2026-12-26T19:33:36.675Z",
+    "added": "2026-12-26T19:33:36.763Z"
+  },
+  {
+    "file": "2026-12-26-one-stroke-on-a-new-sculpt-symmetry-off.jpg",
+    "of": "One stroke on a new sculpt",
+    "version": "Symmetry off",
+    "says": "A new sculpt starts with Symmetry off, so one stroke changes one side. The Symmetry button is on the bar.",
+    "kind": "now",
+    "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+    "made": "2026-12-26T20:39:41.158Z",
+    "added": "2026-12-26T20:39:41.315Z"
+  },
+  {
+    "file": "2026-12-26-one-stroke-on-a-new-sculpt-symmetry-on.jpg",
+    "of": "One stroke on a new sculpt",
+    "version": "Symmetry on",
+    "says": "With Symmetry on the button is blue, a line runs round the model where its sides meet, and the second ring shows where the other side is worked.",
+    "kind": "now",
+    "task": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+    "made": "2026-12-26T20:39:41.163Z",
+    "added": "2026-12-26T20:39:41.425Z"
   }
 ]

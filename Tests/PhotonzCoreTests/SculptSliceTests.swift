@@ -137,7 +137,7 @@ struct SculptSliceTests {
     @Test("The mirror cuts the other side the same, and a cut across the middle once")
     func mirrored() throws {
         let slant = Self.cut([Vec3(0.05, 0.1, 0), Vec3(0.1, 0.03, 0)], away: Vec3(0.2, 0.2, 0))
-        let m = try Self.ball.sliced(slant, detail: 0.008, mirror: true)
+        let m = try Self.ball.sliced(slant, detail: 0.008, across: .x)
         Self.sound(m, "mirrored")
         let (lo, hi) = try #require(m.bounds)
         #expect(abs(lo.x + hi.x) < 0.0015)
@@ -146,7 +146,7 @@ struct SculptSliceTests {
             #expect(past < 1e-5)
         }
         let level = Self.cut([Vec3(-1, 0.03, 0), Vec3(1, 0.03, 0)], away: Vec3(0, 1, 0))
-        #expect(try Self.ball.sliced(level, detail: 0.008, mirror: true) == Self.ball.sliced(level, detail: 0.008))
+        #expect(try Self.ball.sliced(level, detail: 0.008, across: .x) == Self.ball.sliced(level, detail: 0.008))
     }
 
     @Test("Seen from an eye, the cut follows its lines of sight")

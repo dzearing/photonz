@@ -47,7 +47,6 @@ public enum SculptSample {
         var desk = SculptDesk()
         desk.take(.texturing)
         desk.texture = texture
-        desk.mirror = false
         desk.settings.size = 100
         // Columns of stitches stay straight in one wide pass.
         let isOne = texture.kind == .knit, radius = isOne ? 0.95 : 0.4
@@ -87,8 +86,7 @@ public enum SculptSample {
         func stroke(_ laid: SculptTool, _ path: Path, _ radius: Double, strength: Double? = nil) -> SculptStroke? {
             var desk = SculptDesk()
             desk.take(laid)
-            desk.mirror = false
-            desk.settings.size = 100
+                desk.settings.size = 100
             if let strength { desk.settings.strength = strength }
             var s = desk.stroke(metresPerPoint: radius / 50, detail: 0.05)
             s?.path = path.map { Vec3($0.0, $0.1, 0) }

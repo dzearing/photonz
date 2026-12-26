@@ -337,6 +337,8 @@ extension AppCommandID {
         case .modelerBrush: "paintbrush.pointed"
         case .modelerMakeSkin: "circle.hexagongrid"
         case .modelerRemesh: "square.grid.3x3.square"
+        case .modelerSymmetry: "arrowtriangle.left.and.line.vertical.and.arrowtriangle.right"
+        case .modelerCopySide: "square.and.line.vertical.and.square.filled"
         case .modelerMask: "circle.bottomhalf.filled"
         case .modelerRegion: "chart.pie"
         case .modelerExtract: "shield.lefthalf.filled"

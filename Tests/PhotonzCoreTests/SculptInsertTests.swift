@@ -34,8 +34,8 @@ struct SculptInsertTests {
     @Test("The mirrored one is where the other's reflection is, a reflected part included")
     func mirrors() {
         let one = SculptInsert(at: Vec3(0.3, 0.6, 0.2), normal: Vec3(0.7, 0.5, 0.4), width: 0.2, turn: 40)
-        let m = one.motions(low: lo, high: hi), other = one.mirrored.motions(low: lo, high: hi, reflected: true)
-        let asIs = one.mirrored.motions(low: lo, high: hi)
+        let m = one.motions(low: lo, high: hi), other = one.over(.x).motions(low: lo, high: hi, reflected: true)
+        let asIs = one.over(.x).motions(low: lo, high: hi)
         for p in Self.corners(lo, hi) {
             let r = Self.put(p, m)
             #expect(Self.near(Self.put(Vec3(-p.x, p.y, p.z), other), Vec3(-r.x, r.y, r.z)))

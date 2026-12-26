@@ -282,7 +282,7 @@ struct SculptWorkerTests {
     func leaves() throws {
         let heard = Heard()
         let worker = SculptWorker { heard.hear($0) }
-        let mesh = try SculptSkeleton(balls: [SculptBall(center: Vec3(0.4, 0.3, 0), radius: 0.2)]).skin(detail: 0.03)
+        let mesh = try SculptSkeleton(balls: [SculptBall(center: Vec3(0.4, 0.3, 0), radius: 0.2)], mirror: true).skin(detail: 0.03)
         worker.open(mesh, detail: 0.03, generation: 1)
         let stroke = SculptStroke(brush: .draw, path: [], radius: 0.05, strength: 1, symmetry: [])
         worker.begin(stroke, along: Self.ray(0, 0.3), forward: Vec3(0, 0, -1), line: 0, pressure: 1)

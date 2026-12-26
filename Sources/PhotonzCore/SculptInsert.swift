@@ -20,16 +20,18 @@ public struct SculptInsert: Hashable, Sendable {
     /// How much of its height is under the surface, 0 to 1, so no gap shows
     /// where the surface curves away from it.
     public var sink: Double
-    /// The one across the mirror, x to -x.
-    public var isMirrored = false
+    /// The middle this one stands across from where it was put; nil for one
+    /// that stands there.
+    public var middle: SculptMiddle?
+    public var isMirrored: Bool { middle != nil }
 
     public init(at: Vec3, normal: Vec3, width: Double, turn: Double = 0, sink: Double = 0.15) {
         (self.at, self.normal, self.width, self.turn, self.sink) = (at, normal, width, turn, sink)
     }
 
-    public var mirrored: SculptInsert {
+    public func over(_ middle: SculptMiddle) -> SculptInsert {
         var out = self
-        out.isMirrored.toggle()
+        out.middle = middle
         return out
     }
 
@@ -57,18 +59,26 @@ public struct SculptInsert: Hashable, Sendable {
         let axis = up.cross(n), lean = atan2(axis.length, up.dot(n)) * 180 / .pi
         if lean > 1e-6 { out.append(.rotate(centre: .zero, axis: axis.length > 1e-9 ? axis.normalized : Vec3(1, 0, 0), degrees: lean)) }
         out.append(.move(at - n * (tall * size * min(max(sink, 0), 1))))
-        guard isMirrored else { return out }
+        guard let middle else { return out }
         // Fetched from where it stands: only a reflected one stands across.
-        return (reflected ? [] : [out[0]]) + out.dropFirst(reflected ? 0 : 1).map(Self.across)
+        return (reflected ? [] : [out[0]]) + Self.turn(to: middle) + out.dropFirst(reflected ? 0 : 1).map { Self.across($0, middle) }
     }
 
-    /// `m` as it is on the other side of x = 0.
-    private static func across(_ m: ModelerMotion) -> ModelerMotion {
-        func flip(_ v: Vec3) -> Vec3 { Vec3(-v.x, v.y, v.z) }
-        return switch m {
-        case .move(let d): .move(flip(d))
-        case .rotate(let c, let a, let deg): .rotate(centre: flip(c), axis: flip(a), degrees: -deg)
-        case .scale(let c, let f): .scale(centre: flip(c), factors: f)
+    /// Reflected across x = 0 and then across `middle`: a turn and a move.
+    private static func turn(to middle: SculptMiddle) -> [ModelerMotion] {
+        let x = Vec3(1, 0, 0), axis = x.cross(middle.normal)
+        var out: [ModelerMotion] = []
+        if axis.length > 1e-9 { out.append(.rotate(centre: .zero, axis: axis.normalized, degrees: 2 * atan2(axis.length, x.dot(middle.normal)) * 180 / .pi)) }
+        if middle.offset != 0 { out.append(.move(middle.normal * (2 * middle.offset))) }
+        return out
+    }
+
+    /// `m` as it is on the other side of `middle`.
+    private static func across(_ m: ModelerMotion, _ middle: SculptMiddle) -> ModelerMotion {
+        switch m {
+        case .move(let d): .move(middle.flipped(d))
+        case .rotate(let c, let a, let deg): .rotate(centre: middle.over(c), axis: middle.flipped(a), degrees: -deg)
+        case .scale(let c, let f): .scale(centre: middle.over(c), factors: f)
         }
     }
 }
@@ -100,17 +110,18 @@ public struct ModelerPartInsert: Hashable, Sendable {
                 (place, way) = (found.point, found.normal)
             }
             let one = SculptInsert(at: place, normal: way ?? Vec3(0, 1, 0), width: width ?? own, turn: turn, sink: sink)
-            out += one.sides(mirror: mirror)
+            out += one.sides(across: mirror ? .x : nil)
         }
         return out
     }
 }
 
 extension SculptInsert {
-    /// It, and the one across the mirror when there is one and it is not the
+    /// It, and the one across `middle` when there is one and it is not the
     /// same place.
-    public func sides(mirror: Bool) -> [SculptInsert] {
-        mirror && abs(at.x) > width * 0.2 ? [self, mirrored] : [self]
+    public func sides(across middle: SculptMiddle?) -> [SculptInsert] {
+        guard let middle, abs(middle.distance(at)) > width * 0.2 else { return [self] }
+        return [self, over(middle)]
     }
 }
 

@@ -14,8 +14,9 @@ struct SculptSketchTests {
         ModelerRay(origin: Vec3(x, y, 5), direction: Vec3(0, 0, -1))
     }
 
+    /// Drawn with symmetry on.
     static func body() -> SculptSketch {
-        var s = SculptSketch()
+        var s = SculptSketch(SculptSkeleton(balls: [], mirror: true))
         _ = s.placeFirst(ray(0.05, 1), target: Vec3(0, 0.5, 0), eye: eye, radius: 30)
         return s
     }
@@ -66,8 +67,12 @@ struct SculptSketchTests {
         let hand = try #require(s.skeleton.balls.last)
         #expect(hand.parent == 1 && (hand.center - Vec3(1.5, 1.1, 0)).length < 1e-9)
         #expect(s.skeleton.mirroredBalls.count == 5)
-        s.setMirror(false)
-        #expect(s.hit(Self.ray(-0.9, 1.4), eye: Self.eye) == nil)
+        // Turned off, the copy is a ball of its own.
+        s.setSymmetry(false)
+        #expect(s.skeleton.balls.count == 5)
+        #expect(s.hit(Self.ray(-0.9, 1.4), eye: Self.eye)?.flipped == false)
+        try Self.drag(&s, (0.1, 1), (0.6, 0.4))
+        #expect(s.skeleton.mirroredBalls.count == 6)
     }
 
     @Test("The rim sizes, and a small ball still has a middle to take")
@@ -144,6 +149,7 @@ struct SculptSketchTests {
         #expect(Set(SculptTool.allCases.compactMap(\.brush)) == Set(SculptBrush.allCases).subtracting([.scales, .pebbles, .wrinkles, .grain]))
         #expect(SculptTool.tool(forLetter: "E") == .texturing, "the key Scales had")
         #expect(SculptTool.tool(forLetter: "K") == .pull && SculptTool.tool(forLetter: "z") == nil)
+        #expect(SculptTool.tool(forLetter: "y") == nil, "the key Symmetry has")
         for tool in SculptTool.allCases { #expect(tool.title.count <= 14 && tool.detail.count <= 40, "\(tool)") }
     }
 
@@ -160,14 +166,13 @@ struct SculptSketchTests {
         #expect(d.settings.size == 36)
         d.take(.draw)
         let s = try #require(d.stroke(metresPerPoint: 0.002, option: true))
-        #expect(s.brush == .draw && abs(s.radius - 0.1) < 1e-12 && s.invert && s.symmetry == .x)
+        #expect(s.brush == .draw && abs(s.radius - 0.1) < 1e-12 && s.invert && s.symmetry == [], "one side unless asked")
         // Triangles an eighth of the brush, or the sculpt's own if finer.
         #expect(abs((s.detail ?? 0) - 0.0125) < 1e-12)
         #expect(d.stroke(metresPerPoint: 0.002, detail: 0.004)?.detail == 0.004)
         let smooth = try #require(d.stroke(metresPerPoint: 0.002, shift: true))
         #expect(smooth.brush == .smooth && abs(smooth.radius - 0.1) < 1e-12)
-        d.mirror = false
-        #expect(d.stroke(metresPerPoint: 1)?.symmetry == [])
+        #expect(d.stroke(metresPerPoint: 1, across: SculptMiddle(x: 2))?.symmetry == .x)
         d.settings.grow(false)
         #expect(d.settings.size == 90)
         d.settings.size = 4

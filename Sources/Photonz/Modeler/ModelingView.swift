@@ -230,6 +230,8 @@ struct ModelingView: View {
         ForEach(Array(controller.sculpting.desk.spots.enumerated()), id: \.offset) { _, tool in
             SculptToolButton(tool: tool, sculpting: controller.sculpting, namespace: toolNamespace)
         }
+        Divider().frame(height: 18).padding(.horizontal, 4)
+        SculptSymmetryButton(sculpting: controller.sculpting)
     }
 
     private var modelTools: some View {

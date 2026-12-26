@@ -295,7 +295,7 @@ struct SculptRoot {
     var height: Float
     var vary: Float
     var seed: Int
-    var sign: SIMD3<Float>
+    var across: SculptSide
     var luck: UInt32
     /// The horn itself.
     var piece: SculptEditMesh.Piece
@@ -359,7 +359,7 @@ struct SculptRoot {
                 let q = edit.positions[p], near = nearest(q), d = sculptLength(q - near.at) - near.radius
                 guard d < reach else { continue }
                 let far = min(1, max(0, (radius * 4 - sculptLength(q - center)) / radius))
-                let own = SculptNoise.smooth((q * sign) / (radius * 0.8), luck &+ 11) * vary
+                let own = SculptNoise.smooth(across.point(q) / (radius * 0.8), luck &+ 11) * vary
                 // A quarter of an ellipse: level far out, straight up at the horn.
                 let t = 1 - max(0, d) / reach, w = 1 - max(0, 1 - t * t).squareRoot()
                 let up = high * (1 + 0.45 * own) * w * far / Float(steps) * edit.give(p)
@@ -470,7 +470,7 @@ struct SculptRoot {
         // Easing a loop draws it in: back out to the horn's side.
         return out.map { p in
             // It wanders up and down the horn as it goes round.
-            let at = (p * sign) / radius, up = SculptNoise.smooth(at * 0.9, luck &+ 22) + 0.4 * SculptNoise.smooth(at * 2.6, luck &+ 23)
+            let at = across.point(p) / radius, up = SculptNoise.smooth(at * 0.9, luck &+ 22) + 0.4 * SculptNoise.smooth(at * 2.6, luck &+ 23)
             let q = p + nearest(p).way * (radius * 0.42 * vary * up), near = nearest(q), side = q - near.at, l = sculptLength(side)
             return l > 1e-9 ? near.at + side / l * near.radius : q
         }
@@ -497,7 +497,7 @@ struct SculptRoot {
         }
         edit.refine(edit.withRing(patch(edit, half * 1.8)), detail: min(fine, radius / 16))
         let to: [(Int, SIMD3<Float>)] = patch(edit, reach).map { p in
-            let q = edit.positions[p], d = off(q), near = nearest(q), at = (q * sign) / radius
+            let q = edit.positions[p], d = off(q), near = nearest(q), at = across.point(q) / radius
             let own = SculptNoise.smooth(at * 1.7, luck &+ 21), t = max(0, 1 - d / (half * (1 + 0.35 * own)))
             // Open most of the way round, and gone where the skin runs on.
             let cut = t * t * (3 - 2 * t) * max(0, min(1, 0.7 + 1.5 * vary * own))
@@ -534,7 +534,7 @@ struct SculptRoot {
                 guard below > 0, below < 1 else { return nil }
                 // Steep up beside the horn, and long down into the skin.
                 let t = below < 0.38 ? below / 0.38 : 1 - (below - 0.38) / 0.62, w = t * t * (3 - 2 * t)
-                let own = SculptNoise.smooth((q * sign) / (radius * 0.55), luck &+ 31) * vary
+                let own = SculptNoise.smooth(across.point(q) / (radius * 0.55), luck &+ 31) * vary
                 let out = side / l + near.way * 0.15
                 return (p, q + out * (thick * (1 + 0.55 * own) * w / Float(steps) * edit.give(p)))
             }
@@ -549,8 +549,8 @@ struct SculptRoot {
         let folds: [(Int, SIMD3<Float>)] = points.compactMap { p in
             let q = edit.positions[p], d = gap(q), t = d / reach
             guard t > 0, t < 1 else { return nil }
-            let own = SculptNoise.smooth((q * sign) / (radius * 0.8), luck &+ 11)
-            let fold = sin((d / radius + 0.2 * own) * 2 * .pi / 0.36) * max(0, 0.25 + SculptNoise.smooth((q * sign) / (radius * 0.9), luck &+ 12))
+            let own = SculptNoise.smooth(across.point(q) / (radius * 0.8), luck &+ 11)
+            let fold = sin((d / radius + 0.2 * own) * 2 * .pi / 0.36) * max(0, 0.25 + SculptNoise.smooth(across.point(q) / (radius * 0.9), luck &+ 12))
             return (p, q + edit.normal(at: p) * (deep * fold * min(1, t * 6) * (1 - t) * edit.give(p)))
         }
         for (p, to) in folds { edit.move(p, to: to) }
@@ -704,10 +704,10 @@ extension SculptBrushRun {
             let number = UInt32(truncatingIfNeeded: grown)
             func luck(_ k: UInt32) -> Float { SculptNoise.luck(number &* 8 &+ k, UInt32(truncatingIfNeeded: shape.seed ?? 1)) * sway }
             let n = surface(edit, frame.seed)
-            let travel = sculptLength(ahead) > 0 ? ahead / sculptLength(ahead) * frame.sign : .zero
+            let travel = sculptLength(ahead) > 0 ? frame.across.way(ahead / sculptLength(ahead)) : .zero
             var to = n + travel * 0.6
             if let l = shape.lean {
-                let want = SIMD3(Float(l.x), Float(l.y), Float(l.z)) * frame.sign
+                let want = frame.across.way(SculptMesh.float(l))
                 to = want / max(sculptLength(want), 1e-9)
             }
             to += (sculptCross(n, travel) * luck(1) + travel * luck(2)) * 0.35
@@ -733,7 +733,7 @@ extension SculptBrushRun {
             let piece = edit.append(m)
             // One with a root is made firm where its skin ends.
             if root == 0 { edit.keepSkin(piece.points, firm: true) }
-            if root > 0 { roots.append(SculptRoot(center: on, facing: n, along: out, radius: radius * size, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, sign: frame.sign, luck: spike.seed, piece: piece)) }
+            if root > 0 { roots.append(SculptRoot(center: on, facing: n, along: out, radius: radius * size, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, across: frame.across, luck: spike.seed, piece: piece)) }
         }
         grown += 1
     }
@@ -785,12 +785,12 @@ extension SculptBrushRun {
             // Where the skin falls away from under the root, the root is
             // run on down after it, or its round end would stand out like a
             // cap. The rest of the horn stays where it was drawn.
-            let way = (path[1] - path[0]) * frame.sign, way1 = way / max(sculptLength(way), 1e-9), up = root > 0 ? Self.out(way1, n) : way1
-            let from = frame.center - path[0] * frame.sign, under = hollow(edit, frame, along: up) + radius * 0.3 * min(1, root * 2)
+            let way = frame.across.way(path[1] - path[0]), way1 = way / max(sculptLength(way), 1e-9), up = root > 0 ? Self.out(way1, n) : way1
+            let from = frame.center - frame.across.point(path[0]), under = hollow(edit, frame, along: up) + radius * 0.3 * min(1, root * 2)
             var far: [Float] = [0]
             for i in 1..<path.count { far.append(far[i - 1] + sculptLength(path[i] - path[i - 1])) }
             let whole = max(far[path.count - 1], 1e-9)
-            let line = path.indices.map { path[$0] * frame.sign + from * (1 - far[$0] / whole) }
+            let line = path.indices.map { frame.across.point(path[$0]) + from * (1 - far[$0] / whole) }
             var spike = SculptSpike(line: line, radius: radius)
             spike.leaves = up
             spike.under = under
@@ -802,7 +802,7 @@ extension SculptBrushRun {
             spike.swell = Float(stroke.shape.swell ?? 0)
             spike.vary = Float(stroke.shape.vary ?? 0.5)
             spike.seed = UInt32(truncatingIfNeeded: stroke.shape.seed ?? 1)
-            let bend = sculptCross(path[1] - path[0], path[path.count - 1] - path[0]) * frame.sign
+            let bend = frame.across.way(sculptCross(path[1] - path[0], path[path.count - 1] - path[0]))
             // A mirrored bend turns the other way round; which side is thin
             // is the same either way.
             spike.side = bend
@@ -813,7 +813,7 @@ extension SculptBrushRun {
             let piece = edit.append(m)
             horns.append(piece)
             if root == 0 { edit.keepSkin(piece.points, firm: true) }
-            if root > 0 { roots.append(SculptRoot(center: frame.center, facing: n, along: up, radius: radius, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, sign: frame.sign, luck: spike.seed, piece: piece)) }
+            if root > 0 { roots.append(SculptRoot(center: frame.center, facing: n, along: up, radius: radius, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, across: frame.across, luck: spike.seed, piece: piece)) }
         }
     }
 }

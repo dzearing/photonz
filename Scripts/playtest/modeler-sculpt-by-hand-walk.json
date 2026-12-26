@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-sculpt-by-hand-walk",
- "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, a texture picked in Texturing's gallery by click and by key, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click, and a stud of the same model put on with Insert.",
+ "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls, Symmetry clicked on for its legs, its skin made with Return, a texture picked in Texturing's gallery by click and by key, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click, and a stud of the same model put on with Insert.",
  "setup": {
   "forget": [
    "all"
@@ -151,6 +151,11 @@
    "name": "1-spine"
   },
   {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "off"
+  },
+  {
    "do": "agentTool",
    "tool": "run_command",
    "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
@@ -158,6 +163,19 @@
   {
    "do": "wait",
    "seconds": 0.6
+  },
+  {
+   "do": "press",
+   "control": "Symmetry"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "on"
   },
   {
    "do": "move",
@@ -240,7 +258,7 @@
   {
    "do": "describe",
    "stage": "2-legs",
-   "note": "One leg drawn in the front view grew on both sides: the ball picked is ringed in the accent, its mirror fainter"
+   "note": "Symmetry clicked on in the bar: one leg drawn in the front view grew on both sides, the line round the model shows where they meet, and the ball picked is ringed in the accent, its copy fainter"
   },
   {
    "do": "snapshot",
@@ -262,7 +280,7 @@
   {
    "do": "describe",
    "stage": "3-skin",
-   "note": "Return: the balls are put down, the skin is clay, Clay Layers is in hand and Properties shows Size, Strength, Falloff, Mirror and Steady"
+   "note": "Return: the balls are put down, the skin is clay, Clay Layers is in hand and Properties shows Size, Strength, Falloff, Symmetry and Steady"
   },
   {
    "do": "snapshot",
@@ -283,7 +301,7 @@
   },
   {
    "do": "panelMenu",
-   "menu": "Modeler Mirror",
+   "menu": "Modeler Symmetry",
    "at": [
     "centre",
     "start",
@@ -686,6 +704,32 @@
   },
   {
    "do": "key",
+   "key": "y"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "off"
+  },
+  {
+   "do": "key",
+   "key": "y"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "on"
+  },
+  {
+   "do": "key",
    "key": "escape"
   },
   {
@@ -719,6 +763,11 @@
   {
    "do": "snapshot",
    "name": "8-back"
+  },
+  {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "on"
   },
   {
    "do": "agentTool",
@@ -772,7 +821,7 @@
   {
    "do": "describe",
    "stage": "9-insert",
-   "note": "Insert stands a copy of a part on the surface where it is clicked, and one across the mirror"
+   "note": "Insert stands a copy of a part on the surface where it is clicked, and one across the middle"
   },
   {
    "do": "snapshot",

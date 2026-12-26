@@ -8,8 +8,9 @@ import SceneKit
 // While Balls is in hand each ball is drawn solid with a thin link to the one
 // it grows from, the skin clear over them; the picked one is ringed in the
 // accent, the one under the pointer in white. With a brush in hand a ring
-// lies on the surface where the stroke would go, and a fainter one on the
-// mirror's side. In every viewport, since the scene is one.
+// lies on the surface where the stroke would go. With symmetry on a fainter one
+// lies across from it, and a line on the surface shows where the two sides
+// meet. In every viewport, since the scene is one.
 
 extension ModelerStage {
 
@@ -25,6 +26,7 @@ extension ModelerStage {
         let sculpting = controller.sculpting
         drawBalls(sculpting)
         drawRing(sculpting)
+        drawMiddle(sculpting.isActive ? sculpting.middle : nil, on: sculpting.sculptID)
     }
 
     private func drawBalls(_ sculpting: ModelerSculpting) {
@@ -62,7 +64,7 @@ extension ModelerStage {
         func ring(_ i: Int, _ colour: NSColor, _ width: CGFloat, wide: Double = 1.03) {
             guard sketch.skeleton.balls.indices.contains(i) else { return }
             let b = sketch.skeleton.balls[i]
-            let sides = sketch.skeleton.mirror && abs(b.center.x) > 1e-6 ? [b.center, Vec3(-b.center.x, b.center.y, b.center.z)] : [b.center]
+            let sides = sketch.skeleton.hasCopy(i) ? [b.center, sketch.skeleton.plane.over(b.center)] : [b.center]
             for (k, c) in sides.enumerated() {
                 let run = Self.circle(at: c, camera.right, camera.up, b.radius * wide)
                 if let node = ModelerViewport.lines([run], colour: k == 0 ? colour : colour.withAlphaComponent(0.45), onTop: true, width: width * 2) {
@@ -75,9 +77,12 @@ extension ModelerStage {
         case .rim(let i)?: ring(i, .white, 2.5, wide: 1.06)
         case .link(let i)?:
             if let p = sketch.skeleton.balls[i].parent, let hit = sculpting.hover {
-                let a = sketch.skeleton.balls[p], b = sketch.skeleton.balls[i]
-                var c = a.center + (b.center - a.center) * hit.along
-                if hit.flipped { c.x = -c.x }
+                var a = sketch.skeleton.balls[p], b = sketch.skeleton.balls[i]
+                if hit.flipped {
+                    b.center = sketch.skeleton.plane.over(b.center)
+                    if sketch.skeleton.hasCopy(p) { a.center = sketch.skeleton.plane.over(a.center) }
+                }
+                let c = a.center + (b.center - a.center) * hit.along
                 let run = Self.circle(at: c, camera.right, camera.up, a.radius + (b.radius - a.radius) * hit.along)
                 if let node = ModelerViewport.lines([run], colour: NSColor(white: 1, alpha: 0.8), onTop: true, width: 3) { ballsNode.addChildNode(node) }
             }
@@ -146,13 +151,14 @@ extension ModelerStage {
         let p = ring.hit.point, n = ring.hit.normal
         place(ringNode.childNodes[0], p, n)
         let far = ringNode.childNodes[1]
-        far.isHidden = !sculpting.desk.mirror || abs(p.x) < ring.radius * 0.1 || sculpting.setting?.onSculpt == false
+        let middle = sculpting.middle
+        far.isHidden = middle.map { abs($0.distance(p)) < ring.radius * 0.1 } ?? true || sculpting.setting?.onSculpt == false
         for side in ringNode.childNodes {
             guard let disc = side.childNode(withName: Self.strengthDisc, recursively: false) else { continue }
             disc.isHidden = sculpting.setting == nil
             disc.simdScale = SIMD3(repeating: Float(max(sculpting.desk.settings.strength, 0.001)))
         }
-        if !far.isHidden { place(far, Vec3(-p.x, p.y, p.z), Vec3(-n.x, n.y, n.z)) }
+        if !far.isHidden, let middle { place(far, middle.over(p), middle.flipped(n)) }
     }
 
     private static let strengthDisc = "Strength"

@@ -69,6 +69,48 @@ public final class ModelerSculptDrawing {
     public var tintsRegions = false
     private static let tints: [SIMD3<Float>] = (0..<256).map(SculptRegionTint.rgb)
     private func tint(_ region: UInt8) -> SIMD3<Float> { tintsRegions ? Self.tints[Int(region)] : SIMD3(repeating: 1) }
+    /// Where its two sides meet, drawn as a line on its surface; nil for none.
+    /// Every pixel asks how far it is from there, so the line is on the surface
+    /// however a brush is changing it.
+    public var middle: SculptMiddle? {
+        didSet {
+            guard middle != oldValue else { return }
+            for one in shown.values { place(middleOf: one) }
+        }
+    }
+
+    private func place(middleOf one: Shown) {
+        // Nowhere is near a middle that faces no way.
+        let at = middle.map { SCNVector4($0.normal.x, $0.normal.y, $0.normal.z, $0.offset) } ?? SCNVector4(0, 0, 0, 1)
+        for node in one.nodes { for m in node.materials where m.shaderModifiers?[.fragment]?.contains("photonzMiddle") == true {
+            m.setValue(NSValue(scnVector4: at), forKey: "photonzMiddle")
+        } }
+    }
+
+    /// Lets `material` show the line, over whatever else it draws.
+    private static func showsMiddle(_ material: SCNMaterial) {
+        let c = NSColor.controlAccentColor.usingColorSpace(.sRGB) ?? .systemBlue
+        // What a material already has before its body (functions, arguments)
+        // stays there, and the line goes after all it draws.
+        let was = material.shaderModifiers?[.fragment] ?? "#pragma body\n"
+        guard let body = was.range(of: "#pragma body") else { return }
+        let before = was[..<body.lowerBound]
+        material.shaderModifiers = (material.shaderModifiers ?? [:]).merging([.fragment: """
+        \(before)
+        \(before.contains("#pragma arguments") ? "" : "#pragma arguments")
+        float4 photonzMiddle;
+        \(was[body.lowerBound...])
+        {
+            float4 photonzAt = scn_node.inverseModelViewTransform * float4(_surface.position, 1.0);
+            float photonzOff = dot(photonzAt.xyz, photonzMiddle.xyz) - photonzMiddle.w;
+            float photonzPixels = abs(photonzOff) / max(fwidth(photonzOff), 1e-7);
+            float photonzLine = 0.75 * (1.0 - smoothstep(1.0, 2.0, photonzPixels));
+            _output.color = mix(_output.color, float4(\(c.redComponent), \(c.greenComponent), \(c.blueComponent), 1.0), photonzLine);
+        }
+        """]) { $1 }
+        material.setValue(NSValue(scnVector4: SCNVector4(0, 0, 0, 1)), forKey: "photonzMiddle")
+    }
+
     /// The mesh it shows, as the body has it: what tells whether the body's
     /// needs drawing again. A brush at work leaves it as it was.
     public private(set) var mesh: SculptMesh
@@ -476,10 +518,14 @@ public final class ModelerSculptDrawing {
         one.eyes = shown[slot]?.eyes ?? []
         shown[slot] = one
         hasOutgrown = false
-        defer { fill(one, changed: true) }
+        defer {
+            place(middleOf: one)
+            fill(one, changed: true)
+        }
         guard style == .model else {
-            let node = SCNNode()
-            one.nodes = [(node, [Self.clearSkin(look)], false)]
+            let node = SCNNode(), skin = Self.clearSkin(look)
+            Self.showsMiddle(skin)
+            one.nodes = [(node, [skin], false)]
             node.renderingOrder = ModelerViewport.Order.seeThrough
             return ModelerViewport.Model(faces: nil, depth: nil, edges: node, runs: [], triangles: triangleCount)
         }
@@ -496,6 +542,7 @@ public final class ModelerSculptDrawing {
             let shadow = SCNNode()
             one.shadow = (shadow, one.nodes[0].materials)
             made.shadow = shadow
+            one.nodes[0].materials.forEach { Self.showsMiddle($0) }
             castShadow(one)
             faces.castsShadow = false
         }
@@ -506,7 +553,9 @@ public final class ModelerSculptDrawing {
             let node = SCNNode()
             node.renderingOrder = ModelerViewport.Order.edges
             made.edges = node
-            one.nodes.append((node, [Self.triangleLines(look)], false))
+            let lines = Self.triangleLines(look)
+            Self.showsMiddle(lines)
+            one.nodes.append((node, [lines], false))
         }
         return made
     }

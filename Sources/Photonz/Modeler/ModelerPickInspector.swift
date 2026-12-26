@@ -225,7 +225,7 @@ struct ModelerPickInspector: View {
         return VStack(alignment: .leading, spacing: 2) {
             switch Self.subject(modeler) {
             case .sculpting(let s):
-                if s.isDrawingBalls { ballRows(s, modeler) } else if s.isSlicing { mirrorRow(s) } else { brushRows(s) }
+                if s.isDrawingBalls { ballRows(s, modeler) } else if s.isSlicing { symmetryRow(s) } else { brushRows(s) }
             case .parts(let parts):
                 partRows(parts, modeler)
             case .smooth(let smooth):
@@ -366,7 +366,7 @@ struct ModelerPickInspector: View {
         .panelReadout(set.falloff.title)
         .playtestField("Modeler Falloff")
         }
-        mirrorRow(s)
+        symmetryRow(s)
         if tool != .insert {
             percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
                 .panelHelp("Tows the brush on a line, for smooth curves.")
@@ -470,18 +470,18 @@ struct ModelerPickInspector: View {
         if let i = s.sketch.picked, s.sketch.skeleton.balls.indices.contains(i) {
             length("Radius", s.sketch.skeleton.balls[i].radius, typeable: true, floor: 0.001, modeler) { s.setRadius($0) }
         }
-        mirrorRow(s)
+        symmetryRow(s)
         detailRow(s, modeler)
         sculptButton("Make Skin", live: s.canMakeSkin) { s.makeSkin() }
     }
 
-    private func mirrorRow(_ s: ModelerSculpting) -> some View {
-        VideoKit.DropdownRow(label: "Mirror", value: s.desk.mirror ? "Left and Right" : "Off", choices: [
-            .item("Off", isOn: !s.desk.mirror) { s.change { $0.mirror = false } },
-            .item("Left and Right", isOn: s.desk.mirror) { s.change { $0.mirror = true } },
+    private func symmetryRow(_ s: ModelerSculpting) -> some View {
+        VideoKit.DropdownRow(label: "Symmetry", value: s.isSymmetric ? "Left and Right" : "Off", choices: [
+            .item("Off", isOn: !s.isSymmetric) { s.setSymmetry(false) },
+            .item("Left and Right", isOn: s.isSymmetric) { s.setSymmetry(true) },
         ])
-        .panelReadout(s.desk.mirror ? "Left and Right" : "Off")
-        .playtestField("Modeler Mirror")
+        .panelReadout(s.isSymmetric ? "Left and Right" : "Off")
+        .playtestField("Modeler Symmetry")
     }
 
     @ViewBuilder

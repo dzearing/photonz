@@ -46,14 +46,13 @@ public struct SculptCut: Hashable, Sendable {
         self.invert = invert
     }
 
-    /// The same cut on the other side of x = 0.
-    var mirrored: SculptCut {
-        func over(_ v: Vec3) -> Vec3 { Vec3(-v.x, v.y, v.z) }
+    /// The same cut on the other side of `middle`.
+    func over(_ middle: SculptMiddle) -> SculptCut {
         var out = self
-        out.path = path.map(over)
-        out.through = over(through)
-        out.eye = eye.map(over)
-        out.away = away.map(over)
+        out.path = path.map(middle.over)
+        out.through = middle.flipped(through)
+        out.eye = eye.map(middle.over)
+        out.away = away.map(middle.over)
         return out
     }
 }
@@ -257,9 +256,9 @@ struct SculptCutPlan {
 extension SculptMesh {
 
     /// The mesh with one side of `cut` taken away and the cut face closed at
-    /// `detail` or as fine as the triangles it meets. `mirror` cuts the other
-    /// side of x = 0 the same.
-    public func sliced(_ cut: SculptCut, detail: Double, mirror: Bool = false) throws -> SculptMesh {
+    /// `detail` or as fine as the triangles it meets. `across` cuts the other
+    /// side of that middle the same.
+    public func sliced(_ cut: SculptCut, detail: Double, across middle: SculptMiddle? = nil) throws -> SculptMesh {
         guard let (lo, hi) = bounds else { throw SculptError("the sculpt has no surface to cut") }
         let reach = (hi - lo).length + cut.path.reduce(0) { max($0, ($1 - (lo + hi) * 0.5).length) }
         // A cut can run exactly through a point where the surface turns back
@@ -271,7 +270,7 @@ extension SculptMesh {
             let nudge = Double(k) * detail * 0.013
             near.path = cut.path.map { $0 + Vec3(nudge, nudge * 0.71, -nudge * 0.37) }
             do {
-                return try sliced(near, detail: detail, reach: reach, mirror: mirror)
+                return try sliced(near, detail: detail, reach: reach, across: middle)
             } catch let e as Unclosed {
                 trouble = SculptError(e.words)
             }
@@ -282,12 +281,12 @@ extension SculptMesh {
     /// An opening the cut left could not be filled.
     private struct Unclosed: Error { let words = "the cut could not be closed there; move it a little" }
 
-    private func sliced(_ cut: SculptCut, detail: Double, reach: Double, mirror: Bool) throws -> SculptMesh {
+    private func sliced(_ cut: SculptCut, detail: Double, reach: Double, across middle: SculptMiddle?) throws -> SculptMesh {
         var plan = try SculptCutPlan(cut, reach: reach)
         plan.side = side(of: plan, cut)
         guard let once = try sliced(plan, detail: detail) else { throw SculptError("the cut does not meet the sculpt") }
-        guard mirror else { return once }
-        var other = try SculptCutPlan(cut.mirrored, reach: reach)
+        guard let middle else { return once }
+        var other = try SculptCutPlan(cut.over(middle), reach: reach)
         // Mirrored, what was on the left is on the right; the inside stays in.
         other.side = cut.closed ? plan.side : -plan.side
         return try once.sliced(other, detail: detail) ?? once

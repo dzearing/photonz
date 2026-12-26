@@ -40,8 +40,10 @@ def drop(f, start):
 for p in glob.glob(f"{work}/src/*.swift"):
     f = p.split("/")[-1][:-6]
     while "\nextension ModelerBody {" in open(p).read(): drop(f, "extension ModelerBody {")
+drop("SculptSymmetry", "extension ModelerSculpt {")
 drop("SculptTexture", "extension AgentModelerCall {")
 drop("SculptMesh", "    public func moved(_ motion: ModelerMotion)")
+drop("SculptMiddle", "    func moved(_ motion: ModelerMotion)")
 p = f"{work}/src/SculptSlice.swift"; s = open(p).read()
 open(p, "w").write(s[:s.index("// MARK: - Drawing a cut on the screen")])
 drop("SculptSight", "    public init(_ camera: ModelerCamera")

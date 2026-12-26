@@ -106,6 +106,7 @@ extension EditorState {
         case .modelerShowBlueprints: modelerView.showsBlueprints
         case .modelerHideRestOfModel: modelerView.hidesRestOfModel
         case .modelerRoundCorners: modeler?.session.roundsCorners ?? false
+        case .modelerSymmetry: modeler.map { $0.sculpting.isActive && $0.sculpting.isSymmetric } ?? false
         case .modelerKeepLevel: modeler?.session.sweepHold == .level
         case .modelerLeaveOutline: modeler?.session.leavesOutline ?? false
         case .modelerLeaveCopy: modeler?.session.leavesACopy ?? false
@@ -486,6 +487,8 @@ extension EditorState {
             sculpting.take(named.tool)
             if let texture = named.texture { sculpting.take(.made(texture)) }
         case .modelerMakeSkin: modeler?.sculpting.makeSkin()
+        case .modelerSymmetry: modeler?.sculpting.toggleSymmetry()
+        case .modelerCopySide: if let side = call.word("from").flatMap(SculptSideWord.init(rawValue:)) { modeler?.sculpting.copySide(side) }
         case .modelerRemesh: modeler?.sculpting.remesh(detail: call.amount("detail"))
         case .modelerMask: if let change = call.word("change").flatMap(SculptMaskChange.init(rawValue:)) { modeler?.sculpting.changeMask(change) }
         case .modelerRegion:
@@ -874,6 +877,8 @@ extension EditorState {
         case .modelerThicken: return modeler?.session.canAsk(.thicken) ?? false
         case .modelerBrush: return modeler != nil && (call.options.isEmpty || call.word("brush").flatMap(SculptTool.named) != nil)
         case .modelerMakeSkin: return modeler?.sculpting.canMakeSkin ?? false
+        case .modelerSymmetry: return modeler?.sculpting.isActive ?? false
+        case .modelerCopySide: return modeler?.sculpting.canCopySide ?? false
         case .modelerRemesh: return modeler?.sculpting.canRemesh ?? false
         case .modelerRegion:
             guard let sculpting = modeler?.sculpting else { return false }

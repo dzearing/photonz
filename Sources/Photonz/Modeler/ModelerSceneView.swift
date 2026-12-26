@@ -705,6 +705,11 @@ final class ModelerStage {
         }
     }
 
+    /// The line where the two sides of sculpt `id` meet; nil draws none.
+    func drawMiddle(_ middle: SculptMiddle?, on id: Int?) {
+        for (one, drawing) in sculptDrawings { drawing.middle = one == id ?? Self.newSculpt ? middle : nil }
+    }
+
     /// The regions' colours come on or go.
     func tintRegions(_ on: Bool) {
         for drawing in sculptDrawings.values where drawing.tintsRegions != on {
@@ -1626,13 +1631,15 @@ final class ModelerSceneNSView: SCNView {
     /// modelling tools: a ball is picked, so Delete takes it.
     private func sculptItems(_ r: ModelerRay) -> [NSMenuItem]? {
         let sculpting = controller.sculpting
+        let symmetry = sculpting.isActive ? [modelRow(.modelerSymmetry)].compactMap { $0 }
+            + SculptSideWord.allCases.compactMap { modelRow(.modelerCopySide, ["from": .string($0.rawValue)]) } : []
         if sculpting.isDrawingBalls {
             sculpting.pickBall(r, camera: controller.camera(of: pane), height: Double(bounds.height))
             let delete = NSMenuItem(title: "Delete Ball", action: #selector(deleteBallFromMenu(_:)), keyEquivalent: "\u{8}")
             delete.keyEquivalentModifierMask = []
             delete.target = self
             delete.isEnabled = sculpting.canDeleteBall
-            return [modelRow(.modelerMakeSkin), .separator(), delete].compactMap { $0 }
+            return [modelRow(.modelerMakeSkin), .separator()].compactMap { $0 } + symmetry + [.separator(), delete]
         }
         let balls = modelRow(.modelerBrush, ["brush": .string(SculptTool.balls.rawValue)])
         let brushes = [SculptTool.draw, .clayLayers, .crease, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
@@ -1644,7 +1651,7 @@ final class ModelerSceneNSView: SCNView {
         sculpting.pickRegion(r)
         let regions = sculpting.regionList.isEmpty ? []
             : [SculptRegionWord.only, .hide, .showAll, .mask].compactMap { modelRow(.modelerRegion, ["change": .string($0.rawValue)]) } + [.separator()]
-        return masks + regions + brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
+        return masks + regions + brushes + [.separator()] + (symmetry.isEmpty ? [] : symmetry + [.separator()]) + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
     }
 
     @objc private func deleteBallFromMenu(_ sender: NSMenuItem) { controller.sculpting.deleteBall() }

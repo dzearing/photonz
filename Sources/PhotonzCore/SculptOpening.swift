@@ -101,10 +101,9 @@ struct SculptOpening {
     }
 
     /// The opening a stroke draws, or its mirror.
-    init?(_ stroke: SculptStroke, _ ball: SculptBall, edge: [SIMD3<Float>], sign: SIMD3<Float>) {
-        func vector(_ v: Vec3) -> SIMD3<Float> { SIMD3(Float(v.x), Float(v.y), Float(v.z)) * sign }
-        self.init(line: edge.map { $0 * sign }, center: vector(ball.center), radius: Float(ball.radius), lid: Float(stroke.shape.size ?? ball.radius * Self.lid),
-                  reach: Float(stroke.radius), through: stroke.through.map(vector))
+    init?(_ stroke: SculptStroke, _ ball: SculptBall, edge: [SIMD3<Float>], across: SculptSide) {
+        self.init(line: edge.map(across.point), center: across.point(SculptMesh.float(ball.center)), radius: Float(ball.radius), lid: Float(stroke.shape.size ?? ball.radius * Self.lid),
+                  reach: Float(stroke.radius), through: stroke.through.map { across.way(SculptMesh.float($0)) })
     }
 
     /// How thick a lid is when nobody says, a share of the ball's radius.

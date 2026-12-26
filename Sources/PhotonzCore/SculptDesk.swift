@@ -384,8 +384,6 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     public var texture: SculptTextureChoice
     /// How each texture is set, by its name: a picture's are any picture's.
     private var textured: [String: SculptBrushSettings]
-    /// Everything done on one side is done on the other.
-    public var mirror: Bool
     /// How long a line the brush is towed on, 0 to 1 of twice its width.
     public var steady: Double
     /// The brush taken up when the skin is made.
@@ -405,7 +403,6 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         kept = [:]
         texture = .made(.scales)
         textured = [:]
-        mirror = true
         steady = 0
         lastBrush = .clayLayers
         worn = [:]
@@ -481,8 +478,9 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     /// hand's own size with Smooth's strength; Option turns the brush round.
     /// Its triangles are an eighth of its radius or finer
     /// (`SculptBrush.fineness`), never coarser than the sculpt's own
-    /// `detail`: a smaller brush cuts finer.
-    public func stroke(metresPerPoint: Double, detail: Double? = nil, shift: Bool = false, option: Bool = false) -> SculptStroke? {
+    /// `detail`: a smaller brush cuts finer. `across` is the sculpt's middle
+    /// when what is done on one side is done on the other.
+    public func stroke(metresPerPoint: Double, detail: Double? = nil, across: SculptMiddle? = nil, shift: Bool = false, option: Bool = false) -> SculptStroke? {
         guard let laid = brush(shift: shift), var brush = laid.brush else { return nil }
         let own = settings, with = settings(for: laid)
         let radius = max(own.size / 2 * metresPerPoint, 1e-5)
@@ -490,7 +488,8 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         let picture = laid == .texturing ? texture.picture : nil
         if picture != nil { brush = .draw }
         var stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
-                                  symmetry: mirror ? .x : [])
+                                  symmetry: across == nil ? [] : .x)
+        stroke.middle = across
         if laid == .texturing { (stroke.shape.kind, stroke.shape.texture) = (texture.kind, picture) }
         for extra in SculptExtra.of(laid, texture) {
             let range = laid == .texturing ? extra.range(texture) : extra.range, v = min(max(with[extra], range.lowerBound), range.upperBound)

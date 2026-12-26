@@ -293,7 +293,7 @@ struct SculptAgentTests {
         [{"skeleton": [{"at": [0, 0.3, 0], "radius": 0.1},
                        {"at": [0.1, 0.15, 0], "radius": 0.04, "from": 0},
                        {"at": [0, 0.45, 0.1], "radius": 0.06, "from": 0}],
-          "detail": 0.02}]
+          "symmetry": "x", "detail": 0.02}]
         """#))
         let id = try #require(made.first)
         #expect(b.sculpts?[id]?.skeleton?.mirror == true)
@@ -301,12 +301,12 @@ struct SculptAgentTests {
         let s = try #require(read.sculpts?.first)
         #expect(s.id == id)
         #expect(s.balls == 3)
-        #expect(s.mirror == true)
+        #expect(s.symmetry)
         #expect(s.closed)
         #expect(s.triangles == b.sculpts?[id]?.mesh.triangles.count)
         #expect(s.smallestAngle >= 15)
         #expect(s.volume > 0)
-        // Mirrored: the arm shows on both sides.
+        // Symmetry: the arm shows on both sides.
         #expect(s.bounds.min[0] < -0.1 && s.bounds.max[0] > 0.1)
     }
 

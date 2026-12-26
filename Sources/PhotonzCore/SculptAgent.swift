@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Skeletons and sculpts by model_solid
 //
-// {"skeleton": [{"at": [x,y,z], "radius": r, "from": n}, ...], "mirror", "detail", "sculpt"}
+// {"skeleton": [{"at": [x,y,z], "radius": r, "from": n}, ...], "symmetry", "detail", "sculpt"}
 // skins a skeleton into a new sculpt, or with "sculpt" makes an existing
 // one's skin again from new balls. The answer's sculpts say what came out.
 
@@ -18,9 +18,9 @@ extension AgentTools {
                 "from": ["type": "integer", "minimum": 0, "description": "The ball it grows from, by its place in this list (0 the first, always an earlier one); left out, a root."],
             ],
             "required": ["at", "radius"],
-        ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
+        ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). With \"symmetry\": \"x\" it is alike on both sides of x = 0: give the middle and one side (x > 0) only, a ball at x = 0 is shared; unsaid, every ball stands where it is given. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
         "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
-        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: clayLayers lays flat slabs that stack each pass, clayStrips square crisp strips, clay fills hollows and joins into one mass, draw raises a ridge, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines, opening lays lids over an eye: path round the slit, \"ball\" the eye already set (its size how thick a lid is, radius how far out the lids blend). Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Cover: texturing lays a whole surface over the brush's width, the one \"texture\" names, turned the way the stroke goes (scales, pebbles, wrinkles and grain are the same as brushes of their own). Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. region paints an area with a number of its own (\"region\", a new one unsaid) to hide, show alone or mask with regions. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: clayLayers lays flat slabs that stack each pass, clayStrips square crisp strips, clay fills hollows and joins into one mass, draw raises a ridge, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines, opening lays lids over an eye: path round the slit, \"ball\" the eye already set (its size how thick a lid is, radius how far out the lids blend). Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Cover: texturing lays a whole surface over the brush's width, the one \"texture\" names, turned the way the stroke goes (scales, pebbles, wrinkles and grain are the same as brushes of their own). Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. region paints an area with a number of its own (\"region\", a new one unsaid) to hide, show alone or mask with regions. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Laid on both sides when the sculpt has symmetry, unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
         "remesh": ["type": "boolean", "description": "true: everything in the part (boxes, pushed and smooth solids, sculpts) made into ONE closed, evenly meshed sculpt at \"detail\" (the finest sculpt's unsaid), as a voxel remesh does: overlapping pieces join, buried parts go, sharp edges round to about the detail. Turns any part into a sculpt to stroke, evens a sculpt whose strokes left long triangles, or merges a hard part into a soft one. Closed solids only."],
         "mask": ["type": "string", "enum": .array(SculptMaskChange.allCases.map { .string($0.rawValue) }), "description": "The sculpt's whole mask (painted with stroke mask): invert it, blur its edge, or clear it. Clear it when done."],
         "regions": ["type": "string", "enum": .array(SculptRegionWord.allCases.map { .string($0.rawValue) }), "description": "The sculpt's painted regions: only (every other hidden) or hide \"region\", showAll, mask \"region\" (covers it), fromMask (the masked area becomes one), clear. What is hidden no stroke touches; pictures and exports show it. Region 0 is what is in none."],
@@ -51,9 +51,10 @@ extension AgentTools {
         "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
         "invert": ["type": "boolean"],
         "falloff": ["type": "string", "enum": .array(SculptFalloff.allCases.map { .string($0.rawValue) })],
-        "symmetry": ["type": ["string", "array"], "description": "x (unsaid), y, z, none, or a list such as [\"x\", \"z\"]: the planes through 0 the stroke is mirrored across."],
+        "symmetry": ["type": ["string", "array"], "description": "With skeleton, or in a step alone (with \"sculpt\") to turn it on or off: x or none, kept with the sculpt. A new sculpt has none. With stroke, for that stroke only: x, y, z, none, or a list such as [\"x\", \"z\"]; unsaid, as the sculpt has it. x is across the sculpt's own middle (x = 0 until it is moved)."],
+        "copySide": ["type": "string", "enum": ["left", "right"], "description": "What is on this side of the sculpt put on the other too, in place of what was there. right is x above its middle, on the right seen from the front."],
         "pressure": ["type": "array", "items": ["type": "number", "minimum": 0, "maximum": 1], "description": "A pen's pressure at each path point, scaling the strength."],
-        "mirror": ["type": "boolean"],
+        "mirror": ["type": "boolean", "description": "With skeleton, true is the same as symmetry x."],
         "detail": ["type": "number", "exclusiveMinimum": 0],
     ]
 
@@ -94,7 +95,21 @@ extension AgentTools {
             }
             return .success(.sculpt(.remesh(detail: detail)))
         }
-        guard let raw = step["skeleton"] else { return nil }
+        if let raw = step["copySide"] {
+            guard let side = raw.stringValue, ["left", "right"].contains(side) else { return .failure(AgentToolError("copySide is left or right, the side that is kept.")) }
+            guard let target = sculptTarget(step["sculpt"]) else { return .failure(AgentToolError("sculpt is a sculpt's id or last.")) }
+            return .success(.sculpt(.copySide(right: side == "right", on: target ?? .last)))
+        }
+        var symmetry = step["mirror"]?.boolValue
+        if let raw = step["symmetry"] {
+            guard let w = raw.stringValue, ["x", "none"].contains(w) else { return .failure(AgentToolError("a sculpt's symmetry is x or none.")) }
+            symmetry = w == "x"
+        }
+        guard let raw = step["skeleton"] else {
+            guard step["symmetry"] != nil, let symmetry else { return nil }
+            guard let target = sculptTarget(step["sculpt"]) else { return .failure(AgentToolError("sculpt is a sculpt's id or last.")) }
+            return .success(.sculpt(.symmetry(symmetry, on: target ?? .last)))
+        }
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
         guard let list = raw.arrayValue, !list.isEmpty else {
             return fail("skeleton is a list of balls, at least one: {\"at\": [x,y,z], \"radius\": r, \"from\": an earlier ball's number}.")
@@ -132,7 +147,7 @@ extension AgentTools {
             guard let v = d.doubleValue, v > 0, v.isFinite else { return fail("detail is the triangle size in metres, above 0.") }
             detail = v
         }
-        return .success(.sculpt(.skeleton(balls, mirror: step["mirror"]?.boolValue, detail: detail, on: target)))
+        return .success(.sculpt(.skeleton(balls, mirror: symmetry, detail: detail, on: target)))
     }
 
     private static func sculptTarget(_ raw: AgentJSON?) -> ModelerSculptTarget?? {
@@ -295,7 +310,7 @@ extension AgentTools {
         guard let radius = step["radius"]?.doubleValue, radius > 0, radius.isFinite else {
             return fail("a stroke needs \"radius\": the brush's size in metres, above 0.")
         }
-        var stroke = SculptStroke(brush: brush, path: path, radius: radius)
+        var stroke = SculptStroke(brush: brush, path: path, radius: radius, symmetry: .ofTheSculpt)
         if let raw = step["strength"] {
             guard let v = raw.doubleValue, (0...1).contains(v) else { return fail("strength is 0 to 1.") }
             stroke.strength = v
