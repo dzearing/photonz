@@ -40,6 +40,7 @@
       ["Tokens, one look", "1.6 to 3.7 million, nearly all of them reread rather than new", "4 dollars"],
       ["Dollars, one look", "1.40 to 2.62", "4 dollars"],
       ["Looks for one feature", "1, or 2 when it is sent back", "2, and one more try each if the tester dies"],
+      ["The whole path once for real on today's app, on a copy of the queue: build, look, verdict", "sent back with 6 faults, 6.7 minutes, 2.52 dollars", "as above"],
       ["Walks run", "none", "none"]
     ]
   },
@@ -55,6 +56,6 @@
     "It calls nearly everything wrong and little rough, so most first looks may send a feature back. The dashboard line will show it.",
     "While somebody is using this Mac, a button is pressed by its name instead of by the pointer, because a real click takes the front.",
     "Building the app before each look adds minutes when it has not been built since the change. That time is not in the table.",
-    "Three faults it found in today's app are filed: picking round a rounded corner, Offset shown outward and then refused, and the tape from the middle of an edge."
+    "Three faults it found in today's app are filed: picking round a rounded corner, Offset shown outward and then refused, and the tape from the middle of an edge. Five more about rounding went onto the open edge rounding task."
   ]
 }
