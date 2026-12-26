@@ -1,0 +1,28 @@
+{
+  "id": "double-clicking-the-curve-picks-a-loop-that-runs",
+  "title": "Double clicking the curve picks a loop that runs through it, as the curve just above it does (picture 17)",
+  "goal": "Once the loop round a rounded corner has been rounded, double clicking the lower curve of that corner picks only that one curve. No loop is picked and nothing says why, although every straight line around it, and the upper curve, does pick a loop. Double clicking the curve picks a loop that runs through it, as the curve just above it does (picture 17).",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 78.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T08:27:50.173Z",
+  "updated": "2026-12-26T08:27:50.176Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-1.jpg",
+  "acceptance": [
+    "Seen first as it is: Box 1.75 x 3.5 x 1.5 m, round one upright edge 0.386, double click the top edge, Round, Size 0.1. Click empty space, then with edges on double click the curve where the upright round meets the new top round. The panel shows one edge, 0.606 m. Same at two places on the curve (16 and 19).",
+    "Then done again the same way: Double clicking the curve picks a loop that runs through it, as the curve just above it does (picture 17).",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T08:27:50.175Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "that-one-edge-goes-sharp-and-the-top-still-follo",
+  "title": "That one edge goes sharp and the top still follows the rounded and bevelled corners",
+  "goal": "Make Sharp on one piece of a rounded loop tears the model. The flat top shoots out past the rounded corner and past the bevelled corner as sharp overhanging points, with nothing under them. No message appears. That one edge goes sharp and the top still follows the rounded and bevelled corners. If it cannot be done, the app says so and leaves the model alone.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 79.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T08:27:50.232Z",
+  "updated": "2026-12-26T08:27:50.235Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
+  "acceptance": [
+    "Seen first as it is: Box 1.75 x 3.5 x 1.5 m, upright edges rounded 0.386 and 0.7, a third bevelled 0.523. Double click the top curve (7 edges), Round, Size 0.08. With faces on click the long round on the right, press Make Sharp (picture 42). The same tear comes from the round piece above the bevel (picture 39).",
+    "Then done again the same way: That one edge goes sharp and the top still follows the rounded and bevelled corners. If it cannot be done, the app says so and leaves the model alone.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T08:27:50.234Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+}

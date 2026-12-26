@@ -1,0 +1,28 @@
+{
+  "id": "the-round-ends-neatly-at-the-corners-inside-the",
+  "title": "The round ends neatly at the corners, inside the box's outline",
+  "goal": "Rounding one straight top edge that runs between a rounded and a bevelled corner tears the model. The top juts out over both corners like a loose lid, with nothing under it, and no message appears. The round ends neatly at the corners, inside the box's outline. If it cannot be made, the app says so and leaves the model alone.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 79.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T08:27:50.287Z",
+  "updated": "2026-12-26T08:27:50.290Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-3.jpg",
+  "acceptance": [
+    "Seen first as it is: Box 1.75 x 3.5 x 1.5 m, upright edges rounded 0.386 and 0.7, a third bevelled 0.523. With edges on, click the long top edge between the 0.386 round and the bevel, press Round, set Size to 0.1, and turn to the bevelled corner. At the default size the top juts out over the bevel too (picture 44).",
+    "Then done again the same way: The round ends neatly at the corners, inside the box's outline. If it cannot be made, the app says so and leaves the model alone.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T08:27:50.289Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+}
