@@ -97,8 +97,10 @@ final class ModelerController {
         // Each viewport opens where it last saw this model, or at its own
         // view framing it (`ModelerViewSettings.startCamera`).
         let bounds = body.bounds()
+        let left = layerID.flatMap { editor.document?.layer(id: $0)?.model?.seenThrough?.camera }
         cameras = (0..<ModelerViewSettings.paneCount).map { pane in
-            layerID.flatMap { settings.camera(for: $0, pane: pane) } ?? settings.startCamera(pane: pane, bounds: bounds)
+            layerID.flatMap { settings.camera(for: $0, pane: pane) }
+                ?? (pane == settings.leavingPane ? left : nil) ?? settings.startCamera(pane: pane, bounds: bounds)
         }
         session.camera = cameras[activePane]
         refreshTitles()
@@ -478,13 +480,13 @@ final class ModelerController {
     private(set) var viewTitles: [String] = Array(repeating: ModelerStandardView.iso.title, count: ModelerViewSettings.paneCount)
     /// Which viewports are parallel, in reading order.
     private(set) var parallels: [Bool] = Array(repeating: false, count: ModelerViewSettings.paneCount)
-    /// The active viewport's.
     /// The camera the model is left at: the perspective viewport's of four.
     var leavingCamera: ModelerCamera {
         let all = (0..<ModelerViewSettings.paneCount).map { camera(of: $0) }
         return editor?.modelerView.leavingCamera(all) ?? session.camera
     }
 
+    /// The active viewport's.
     var viewTitle: String { viewTitles[activePane] }
     var isParallel: Bool { parallels[activePane] }
     private(set) var fieldOfView = ModelerCamera.start.fieldOfView
@@ -1380,14 +1382,15 @@ extension EditorState {
         modeler?.viewChanged(next)
     }
 
-    /// A model begun in the modelling view stands on the picture the way it
-    /// was last looked at. How it is shown, not an edit: no undo step, so one
-    /// Undo still takes back the last thing done to the model, and every step
-    /// back shows it from the same side.
-    private func turnAsSeen(_ id: UUID, _ camera: ModelerCamera) -> Bool {
-        guard let layer = document?.layer(id: id), layer.takesItsAngleFromTheView, let modeled = layer.model?.modeled,
+    /// A model stands on the picture the way it was last looked at, unless
+    /// somebody turned it there themselves. How it is shown, not an edit: no
+    /// undo step, so one Undo still takes back the last thing done to the
+    /// model, and every step back shows it from the same side.
+    private func showAsSeen(_ id: UUID, _ camera: ModelerCamera) -> Bool {
+        let isNew = modelBegunHere == id
+        guard let layer = document?.layer(id: id), layer.takesItsAngleFromTheView(isNew: isNew), let modeled = layer.model?.modeled,
               let bounds = assembledModel(modeled).body.bounds() else { return false }
-        return applyOutsideHistory { $0.standAsSeen(id, from: camera, bounds: bounds) }
+        return applyOutsideHistory { $0.standAsSeen(id, from: camera, bounds: bounds, isNew: isNew) }
     }
 
     /// Back to the canvas, with what was modelled picked.
@@ -1396,7 +1399,7 @@ extension EditorState {
         modeler.sculpting.finish()
         modeler.keepCamera()
         let made = modeler.layerID, camera = modeler.leavingCamera
-        let turned = made.map { modelBegunHere == $0 && turnAsSeen($0, camera) } ?? false
+        let turned = made.map { showAsSeen($0, camera) } ?? false
         pictureBarLeaving = false
         pictureBarFaded = false
         modelerBarArrival = nil

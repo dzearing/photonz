@@ -72,6 +72,9 @@ public final class ModelRenderer: @unchecked Sendable {
         /// word, lit mostly by its softbox room, takes less so its face keeps
         /// its colour rather than burning to white.
         var keyScale: CGFloat = 1
+        /// A solid modelled here, read back at the colours it was drawn in
+        /// (`render(_:shot:linearRead:)`).
+        var isModelled = false
         var lastDrawn: Int
         /// A model file made with a node per part
         /// (`PrimitiveModel.make(_:colorHex:)` on an assembly): each part's
@@ -174,6 +177,10 @@ public final class ModelRenderer: @unchecked Sendable {
         public var pose: ModelPose
         public var view: ModelView
         public var light: SceneLight
+        /// How far the picture is turned flat once it is drawn, degrees
+        /// clockwise: the light is turned back by as much, so it stays where
+        /// it is and only the model turns.
+        public var roll = 0.0
         /// The picture on each surface that shows one, by material name.
         public var screens: [String: CGImage]
         /// The real materials the model wears (`ModelContent.worn`): its
@@ -224,7 +231,7 @@ public final class ModelRenderer: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let model = loadedModel(ref, data: data, device: device) else { return nil }
-        return render(model, shot: shot)
+        return render(model, shot: shot, linearRead: model.isModelled)
     }
 
     /// Whether `shot` is a picture that can be drawn at all.
@@ -241,8 +248,10 @@ public final class ModelRenderer: @unchecked Sendable {
     /// linear light, so the picture must be tagged linear or every colour in
     /// it comes out darker than drawn (a mid grey 77 read back as 19). A
     /// device's screen shows a recording and has to match it, so devices
-    /// read it right; models and solids were tuned by eye on the darker
-    /// reading and keep it until they are re-tuned.
+    /// read it right, and so do solids modelled here, whose sides have to
+    /// read as they do in the modelling view; model files and extruded words
+    /// were tuned by eye on the darker reading and keep it until they are
+    /// re-tuned.
     private func render(_ model: Loaded, shot: Shot, linearRead: Bool = false) -> CIImage? {
         guard let device, let queue else { return nil }
         let inner = (width: Int(shot.pixelSize.width.rounded()), height: Int(shot.pixelSize.height.rounded()))
@@ -263,7 +272,7 @@ public final class ModelRenderer: @unchecked Sendable {
         if !shot.shapeMeshes.isEmpty || !model.restGeometry.isEmpty {
             model.model.reshapeModelParts(shot.shapeMeshes, rest: &model.restGeometry)
         }
-        light(model, shot.light)
+        light(model, shot.light, roll: shot.roll)
         unlookParts(model)
         dress(model, screens: shot.screens, worn: shot.worn)
         lookParts(model, shot.partLooks, base: shot.baseColorHex, worn: shot.worn)
@@ -412,6 +421,11 @@ public final class ModelRenderer: @unchecked Sendable {
         guard let entry = assemble(model, extent: extent, middle: middle, device: device) else { return nil }
         model.enumerateHierarchy { node, _ in
             if let id = PrimitiveModel.part(ofNode: node.name) { entry.partNodes[id] = node }
+        }
+        if ref.fileExtension == PrimitiveModel.modelledExtension {
+            entry.isModelled = true
+            entry.keyScale = Self.modelledKeyScale
+            entry.scene.lightingEnvironment.intensity = Self.modelledRoomIntensity
         }
         loaded[ref.id] = entry
         if SolidOutlineBook.shared.outline(of: ref.id) == nil {
@@ -604,9 +618,10 @@ public final class ModelRenderer: @unchecked Sendable {
     /// The scene light, as a key light shining from where it stands. Its
     /// strength sets how much the key outshines the room's soft light, its
     /// softness how soft the model's shadows on itself are.
-    private func light(_ model: Loaded, _ light: SceneLight) {
+    private func light(_ model: Loaded, _ light: SceneLight, roll: Double) {
         let toward = light.towardLight
-        let direction = SIMD3<Float>(Float(-toward.x), Float(toward.y), Float(-toward.z))
+        let back = simd_quatf(angle: Float(roll * .pi / 180), axis: SIMD3<Float>(0, 0, 1))
+        let direction = back.act(SIMD3<Float>(Float(-toward.x), Float(toward.y), Float(-toward.z)))
         model.key.simdOrientation = simd_quatf(from: SIMD3<Float>(0, 0, -1), to: simd_normalize(direction))
         guard let key = model.key.light else { return }
         key.intensity = (600 + 1200 * CGFloat(min(max(light.strength, 0), 1))) * model.keyScale
@@ -871,6 +886,12 @@ extension ModelRenderer {
     /// solid takes (`Loaded.keyScale`).
     static let softboxIntensity: CGFloat = 1.5
     static let solidKeyScale: CGFloat = 0.7
+
+    /// The same for a solid modelled here: bright enough that its sides look
+    /// as they did in the modelling view, and never so bright that the one
+    /// facing the light burns out to a white page's white.
+    static let modelledKeyScale: CGFloat = 0.5
+    static let modelledRoomIntensity: CGFloat = 0.9
 
     /// The room an extruded word's reflections come from: a dark studio with
     /// one wide softbox overhead and a thin strip low on one side. A face

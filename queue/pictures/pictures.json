@@ -688,5 +688,85 @@
     "task": "the-last-sun-and-sky-fixes-reach-the-app-menus-o",
     "made": "2026-12-26T15:42:49.247Z",
     "added": "2026-12-26T15:46:47.981Z"
+  },
+  {
+    "file": "2026-12-26-box-starting-view-before.jpg",
+    "of": "Box, starting view",
+    "version": "Before",
+    "says": "Left is the modelling view, right is after Done. The top vanishes into the white page.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T16:47:10.912Z",
+    "added": "2026-12-26T16:47:11.375Z"
+  },
+  {
+    "file": "2026-12-26-box-front-wide-before.jpg",
+    "of": "Box, front wide",
+    "version": "Before",
+    "says": "The second Done ignores the new view and keeps the old angle.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T16:47:11.027Z",
+    "added": "2026-12-26T16:47:11.448Z"
+  },
+  {
+    "file": "2026-12-26-box-from-behind-before.jpg",
+    "of": "Box, from behind",
+    "version": "Before",
+    "says": "One wall is almost black and the light comes from the wrong side.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T16:47:11.145Z",
+    "added": "2026-12-26T16:47:11.523Z"
+  },
+  {
+    "file": "2026-12-26-box-parallel-before.jpg",
+    "of": "Box, Parallel",
+    "version": "Before",
+    "says": "Parallel is lost: the walls lean in, and the top is gone.",
+    "kind": "before",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T16:47:11.261Z",
+    "added": "2026-12-26T16:47:11.597Z"
+  },
+  {
+    "file": "2026-12-26-box-starting-view-after.jpg",
+    "of": "Box, starting view",
+    "version": "After",
+    "says": "The same sides in the same shape, and the top shows on the white page. The black edge lines are not drawn on the canvas.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T17:09:41.582Z",
+    "added": "2026-12-26T17:09:59.264Z"
+  },
+  {
+    "file": "2026-12-26-box-front-wide-after.jpg",
+    "of": "Box, front wide",
+    "version": "After",
+    "says": "Done follows the new view, and the narrow side is as narrow as you saw it.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T17:09:41.695Z",
+    "added": "2026-12-26T17:09:59.333Z"
+  },
+  {
+    "file": "2026-12-26-box-from-behind-after.jpg",
+    "of": "Box, from behind",
+    "version": "After",
+    "says": "Half the box was out of sight, so it is looked at straight on from the same side.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T17:09:41.809Z",
+    "added": "2026-12-26T17:09:59.403Z"
+  },
+  {
+    "file": "2026-12-26-box-parallel-after.jpg",
+    "of": "Box, Parallel",
+    "version": "After",
+    "says": "The upright edges stay upright.",
+    "kind": "now",
+    "task": "pressing-done-leaves-the-model-on-the-canvas-the",
+    "made": "2026-12-26T17:09:41.928Z",
+    "added": "2026-12-26T17:09:59.474Z"
   }
 ]

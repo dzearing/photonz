@@ -114,6 +114,9 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// The angle Done left it at, the one it was being looked at from
     /// (`ModelerSeenAngle`); nil for one never turned so.
     public var leftAt: ModelerSeenAngle?
+    /// The eye it was seen from then, which it is still drawn from; nil for
+    /// one seen from the document's camera.
+    public var seenThrough: ModelLens?
 
     /// The frame for a layer shown as `shown` once its model, edited, stands
     /// in `box`. A place is a
@@ -366,6 +369,9 @@ public struct ModelView: Hashable, Sendable {
     /// How far the eye stands in front of the box's plane, in document points.
     /// Nil where there is no perspective: the model is drawn straight on.
     public var eyeDistance: Double?
+    /// How much further off than the model's nearest point the eye is kept
+    /// (`clear(of:)`).
+    var standoff = ModelView.standoff
 
     public init(projection: Projection3D, depth: Double) {
         eye = CGPoint(x: Double(projection.centre.x) + projection.offset.x,

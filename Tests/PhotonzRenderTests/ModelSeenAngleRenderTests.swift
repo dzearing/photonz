@@ -1,4 +1,5 @@
 import CoreGraphics
+import CoreImage
 import Foundation
 import Testing
 import PhotonzCore
@@ -23,7 +24,7 @@ struct ModelSeenAngleRenderTests {
         let camera = ModelerCamera(target: .zero, yaw: yaw, pitch: pitch, distance: 9)
         #expect(share(doc, layer.id, camera, bounds, store) < 0.9, "square on, it is another shape")
         doc.standAsSeen(layer.id, from: camera, bounds: bounds)
-        #expect(share(doc, layer.id, camera, bounds, store) >= 0.95)
+        #expect(share(doc, layer.id, camera, bounds, store) >= 0.98)
 
         let alpha = SolidPlacementTests.alpha(try #require(DocumentRenderer().render(doc, store: store, only: layer.id)))
         let ink = try #require(SolidPlacementTests.ink(alpha, width: 480, height: 360))
@@ -65,5 +66,69 @@ struct ModelSeenAngleRenderTests {
             if i || j { either += 1 }
         } }
         return Double(both) / Double(max(either, 1))
+    }
+
+    /// Seen as the modelling view shows it, on a new white picture with the
+    /// default finish and light: how bright each side in sight is drawn.
+    @Test("Every side in sight can be told from the page and from its neighbours", arguments: [
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 0.6, pitch: 0.45, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 0.152, pitch: 0.61, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 2.496, pitch: 0.37, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: -0.8, pitch: 0.45, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 1.5, pitch: 0.45, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 3.7, pitch: 0.45, distance: 10),
+        ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 0.6, pitch: 0.45, distance: 10, parallel: true),
+    ])
+    func sidesRead(_ camera: ModelerCamera) throws {
+        let store = ImageStore(), size = CGSize(width: 600, height: 400)
+        var body = ModelerBody()
+        try body.run([.draw(.rectangle(center: .zero, width: 4, height: 3), on: nil), .pushPull(.last, by: 2.5, newFace: false)])
+        let bounds = try #require(body.bounds())
+        var doc = PhotonzDocument(canvasSize: size)
+        doc.light = SceneLight()
+        let layer = try ModeledSolidRenderTests.layer(body, colour: ModeledSolid.defaultColor,
+                                                      frame: CGRect(x: 180, y: 120, width: 240, height: 150), store: store)
+        doc.addLayer(layer)
+        ModelRenderer.shared.readOutline(of: try #require(layer.model), store: store)
+        doc.standAsSeen(layer.id, from: camera, bounds: bounds)
+        let page = CIImage(color: .white).cropped(to: CGRect(origin: .zero, size: size))
+        let drawn = CIImage(cgImage: try #require(DocumentRenderer().render(doc, store: store, only: layer.id)))
+        let picture = try #require(CIContext().createCGImage(drawn.composited(over: page), from: page.extent))
+        // The middle of each side in sight, where the lens puts it.
+        let mid = (bounds.0 + bounds.1) * 0.5, half = (bounds.1 - bounds.0) * 0.5
+        let eye = camera.parallel ? mid - camera.forward * 100 : camera.eye
+        let axes = [("right", Vec3(1, 0, 0)), ("left", Vec3(-1, 0, 0)), ("top", Vec3(0, 1, 0)), ("bottom", Vec3(0, -1, 0)),
+                    ("front", Vec3(0, 0, 1)), ("back", Vec3(0, 0, -1))]
+        let view = CGSize(width: 1015, height: 868)
+        let seen = try #require(SolidPlacement.bounds([bounds.0.x, bounds.1.x].flatMap { x in
+            [bounds.0.y, bounds.1.y].flatMap { y in [bounds.0.z, bounds.1.z].compactMap { camera.project(Vec3(x, y, $0), in: view) } }
+        }))
+        let box = try #require(doc.drawnSolidBox(of: layer.id))
+        var sides: [(name: String, light: Double)] = [], places: [CGPoint] = []
+        for (name, n) in axes {
+            let p = mid + Vec3(n.x * half.x, n.y * half.y, n.z * half.z)
+            guard (eye - p).normalized.dot(n) > 0.02, let at = camera.project(p, in: view) else { continue }
+            let x = box.minX + (at.x - seen.minX) / seen.width * box.width, y = box.minY + (at.y - seen.minY) / seen.height * box.height
+            places.append(CGPoint(x: x / size.width, y: y / size.height))
+            let (r, g, b) = SolidPrimitiveRenderTests.rgb(picture, at: CGPoint(x: x / size.width, y: y / size.height))
+            sides.append((name, 255 * (0.2126 * r + 0.7152 * g + 0.0722 * b)))
+        }
+        // At its strongest the light still leaves the page white alone.
+        doc.light?.strength = 1
+        let strong = CIImage(cgImage: try #require(DocumentRenderer().render(doc, store: store, only: layer.id)))
+        let glare = try #require(CIContext().createCGImage(strong.composited(over: page), from: page.extent))
+        for at in places {
+            let (r, g, b) = SolidPrimitiveRenderTests.rgb(glare, at: at)
+            #expect(255 * (0.2126 * r + 0.7152 * g + 0.0722 * b) <= 245)
+        }
+        print("SIDES yaw \(camera.yaw) pitch \(camera.pitch):", sides.map { "\($0.name) \(Int($0.light))" }.joined(separator: ", "))
+        #expect(sides.count >= 2)
+        for side in sides {
+            #expect(side.light <= 255 - 20, "\(side.name) is lost in a white page: \(side.light)")
+            #expect(side.light >= 60, "\(side.name) is a black hole: \(side.light)")
+            for other in sides where other.name != side.name {
+                #expect(abs(side.light - other.light) >= 10, "\(side.name) \(side.light) runs into \(other.name) \(other.light)")
+            }
+        }
     }
 }

@@ -2,28 +2,52 @@
  "feature": "Done leaves the model as you were looking at it",
  "epic": "modeler-3d",
  "task": "pressing-done-leaves-the-model-on-the-canvas-the",
- "summary": "Press Done in the modelling view and the model stands on the canvas from the side you were looking at, right way up and all in the picture. It used to turn flat to the front, so a box with a hole became a plain rectangle.",
- "setup": "Photonz Dev, release Next, no switch changed. Open a picture and choose Layer > Model a Solid.",
+ "summary": "Press Done in the modelling view and the model stands on the canvas just as you saw it: same side, same shape, every face visible on a white page. Go back in, turn it, press Done, and it stands the new way.",
+ "setup": "Photonz Dev, release Next, no switch changed. Make a new white picture and choose Layer > Model a Solid.",
  "switched": {},
  "try": [
-  { "do": "Draw a rectangle on the ground, pull it up into a box, draw a circle on top and push it down through the box.", "shot": "2026-12-26-done-keeps-the-view-1-view-sc.png" },
-  { "do": "Press Done. The box stands on the canvas from the same side, hole showing.", "shot": "2026-12-26-done-keeps-the-view-2-done-sc.png" },
-  { "do": "Press Command Z once. Only the hole goes; the box stays as it stood.", "shot": "2026-12-26-done-keeps-the-view-3-undo-sc.png" },
-  { "do": "Redo, then open Surface under Model. The faces are named Top, Front, Right and so on.", "shot": "2026-12-26-done-keeps-the-view-4-front-sc.png" },
-  { "do": "Make another one, turn right round to the back before pressing Done.", "shot": "2026-12-26-done-keeps-the-view-5-behind-view-sc.png" },
-  { "do": "Press Done. You get the back, the way you saw it.", "shot": "2026-12-26-done-keeps-the-view-6-behind-done-sc.png" },
-  { "do": "Try it with four viewports up and the Top one picked. Done uses the perspective viewport's angle.", "shot": "2026-12-26-done-keeps-the-view-7-four-up-sc.png" },
-  { "do": "Add a spot light and a floor. The box stands upright on it, the same side toward you.", "shot": "2026-12-26-done-keeps-the-view-8-floor-sc.png" }
+  {
+   "do": "Draw a rectangle on the ground, pull it up into a box, draw a circle on top and push it down through the box.",
+   "shot": "2026-12-26-done-keeps-the-view-1-view-sc.png"
+  },
+  {
+   "do": "Press Done. The box looks as it did, top and hole included.",
+   "shot": "2026-12-26-done-keeps-the-view-2-done-sc.png"
+  },
+  {
+   "do": "Double-click the box, turn it, press Done. It now stands the new way.",
+   "shot": "2026-12-26-done-keeps-the-view-3-again-sc.png"
+  },
+  {
+   "do": "Drag the box to a corner of the page. The same sides stay in sight.",
+   "shot": "2026-12-26-done-keeps-the-view-4-slid-sc.png"
+  },
+  {
+   "do": "Go back in, choose Parallel at the top, press Done. The upright edges stay upright.",
+   "shot": "2026-12-26-done-keeps-the-view-5-parallel-sc.png"
+  },
+  {
+   "do": "Turn the box by hand with the green arc on the canvas, then go in, look from elsewhere and press Done. It keeps the turn you gave it.",
+   "shot": "2026-12-26-done-keeps-the-view-6-by-hand-sc.png"
+  },
+  {
+   "do": "Try it with four viewports up. Done uses the perspective viewport's angle.",
+   "shot": "2026-12-26-done-keeps-the-view-7-four-up-sc.png"
+  }
  ],
  "evaluate": [
   "Is what you get on the canvas what you were looking at?",
-  "Is it right that the angle is kept after the first Done, even if you go back in and look from somewhere else?"
+  "Can you tell every side from the page and from the side next to it?",
+  "Is it right that a model you turned on the canvas keeps that turn after Done?"
  ],
  "rough": [
-  "Outline match with the view, measured on pictures of the window: 99.1% from the starting view, 98.8% from behind, 98.9% with four viewports. Before: 83.8% and 87.4%.",
-  "A three-quarter view set to Parallel matches to about 91 to 93%, under the 95% asked for: the canvas always draws with perspective.",
-  "With a light and a floor in the picture the model turns to the same side but stands upright on the floor, not tipped toward you.",
-  "Under Sun and Sky the picture is a photograph from its own camera, so Done changes nothing there (2026-12-26-done-keeps-the-view-9-sky-sc.png)."
+  "Outline match with the view on pictures of the window: 99.5% from the start, 99.4% with the front wide, 99.1% in Parallel. This morning's build: 91.0%, 78.6% and 84.0%.",
+  "Each side's share of the outline is within 1% of the modelling view's, in tests over seventeen angles, Parallel included.",
+  "Brightness from the starting view, out of 255: page 255, top 208, front 163, right 134. Before, the top was the page's white. From seven angles the closest two sides are 15 apart.",
+  "The modelling view's black edge lines are not drawn on the canvas, and the canvas draws the sides a little darker than the view does.",
+  "A model partly out of sight when you press Done is looked at straight on from the same side, so it does not match exactly.",
+  "With a real light in the picture one camera sees everything, so the model takes its angle but not the exact shape. On a lit floor it stands upright. Under Sun and Sky Done changes nothing.",
+  "Turning the model by hand after Done can tumble it round a slanted line: filed as turning-a-modelled-solid-by-hand-after-done-spin."
  ],
  "before": "2026-12-26-done-keeps-the-view-0-before-sc.png"
 }

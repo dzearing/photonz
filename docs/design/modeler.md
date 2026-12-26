@@ -165,22 +165,35 @@ starts a new one, whose layer is made by the first step.
   distance). Esc drops what is being drawn, or leaves the view. Two fingers
   orbit, Shift pans, a pinch or wheel zooms toward the pointer; the middle
   button orbits.
-* **Done leaves the model as you were looking at it** (2026-12-26). The first
-  Done on a model begun in the view gives its layer the camera's angle
-  (`ModelerSeenAngle`: a tip, a swing and a flat turn, since a camera's yaw and
-  pitch cannot be copied onto a layer one for one) and fits the whole model on
-  the canvas (`PhotonzDocument.standAsSeen`). Four-up uses the perspective
-  viewport, whichever is active. A model that already has an angle, or keys on
-  its turn, keeps it. Under Sun and Sky nothing is turned, since the picture is
-  a photograph; on a lit floor the model only swings, so it stays upright.
+* **Done leaves the model as you were looking at it** (2026-12-26). Done gives
+  the layer the camera's angle (`ModelerSeenAngle`: a tip, a swing and a flat
+  turn, since a camera's yaw and pitch cannot be copied onto a layer one for
+  one) and the eye it was seen from (`ModelLens`, `ModelContent.seenThrough`),
+  and brings the whole model onto the canvas (`PhotonzDocument.standAsSeen`).
+  Four-up uses the perspective viewport, whichever is active.
+  * **The lens is the model's own.** `ModelView(projection:layer:box:)` draws
+    it from an eye held to its middle, in its own metres, so the sides keep
+    their proportions wherever it is slid to and however big it is made, and
+    one left in Parallel stays parallel. The document's camera, moved, moves
+    that eye by the same share of its distance. One partly out of sight
+    when Done is pressed, or stepped into, is looked at straight on instead.
+  * **Every Done follows the view** until somebody turns the model on the
+    canvas or keys its turn (`takesItsAngleFromTheView`: still at `leftAt`).
+    An agent's model, never left by Done, keeps the way it was put.
+  * With a real light one camera takes the whole picture and the lens is not
+    used: the angle is matched along the line of sight. On a lit floor the
+    model only swings, so it stays upright. Under Sun and Sky nothing is
+    turned, since the picture is a photograph.
+  * **Its light.** A modelled solid is read back at the colours it was drawn
+    in, under less light than a model file (`modelledKeyScale`,
+    `modelledRoomIntensity`), so its top never burns to a white page's white;
+    and the light stays put when the layer is turned flat (`Shot.roll`).
   * It is not an undo step: `History.applyOutsideHistory` puts it in every
     snapshot, so Undo takes back the last modelling step and the angle stays.
     That call does not draw, so `closeModeler` calls `rerender()`.
   * `ModelContent.leftAt` remembers the angle Done gave, so the size tag does
     not show a turn nobody made (`chosenFlatTurnDegrees`) and Sun and Sky can
     lay the layer flat and put it back (`layPlacesFlat`).
-  * A parallel three-quarter view only matches to about 91 to 93%: the canvas
-    draws with perspective and that view has none.
 * **Faces have the same names outside the view** (`ModelSurfaceLabel`): Top,
   Front, Front 2, Round Face, Rounded Edge. Only the label changed; the stored
   names (`Face9`) are what documents and agents use, and they still work.

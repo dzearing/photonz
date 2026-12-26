@@ -103,6 +103,9 @@ extension ModelerViewSettings {
         return layout == .one ? seen.first : seen.first { !$0.parallel } ?? (cameras.indices.contains(Self.mainPane) ? cameras[Self.mainPane] : seen.first)
     }
 
+    /// The viewport a model Done has left opens in at the angle it was left.
+    public var leavingPane: Int { layout == .one ? active : Self.mainPane }
+
     /// The camera `pane` starts at on a model it has not looked through:
     /// its view, framing the model's box (`bounds`), or the starting camera
     /// turned to its view on an empty model.

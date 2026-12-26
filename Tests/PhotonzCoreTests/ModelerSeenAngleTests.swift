@@ -60,6 +60,19 @@ struct ModelerSeenAngleTests {
         return Double(both) / Double(max(either, 1))
     }
 
+    /// The six sides of a box whose corners land at `points` (`corners`'
+    /// order), front, back, right, left, top, bottom, each as a share of the outline; a side seen from behind is 0.
+    static func sides(_ points: [CGPoint]) -> [Double] {
+        func area(_ p: [CGPoint]) -> Double {
+            p.indices.reduce(0) { $0 + Double(p[$1].x * p[($1 + 1) % p.count].y - p[($1 + 1) % p.count].x * p[$1].y) / 2 }
+        }
+        // Corner number: 4 for x high, 2 for y high, 1 for z high. Each side
+        // goes round clockwise as it is seen from outside (y runs down).
+        let quads = [[1, 3, 7, 5], [4, 6, 2, 0], [5, 7, 6, 4], [0, 2, 3, 1], [3, 2, 6, 7], [0, 1, 5, 4]]
+        let whole = abs(area(SolidPlacement.hull(points)))
+        return quads.map { max(0, area($0.map { points[$0] })) / whole }
+    }
+
     static func seen(_ camera: ModelerCamera, _ bounds: (Vec3, Vec3) = bounds) -> [CGPoint] {
         corners(bounds).compactMap { camera.project($0, in: CGSize(width: 1015, height: 780)) }
     }
@@ -72,6 +85,8 @@ struct ModelerSeenAngleTests {
         camera(0.6, 0.45), camera(-0.8, 0.3), camera(2.5, 0.5), camera(-2.6, -0.4), camera(.pi / 2, 0.4), camera(.pi, 0.2),
         camera(0, 0.6), camera(1.5, 0.05), camera(0.6, 1.5), camera(0.7, -1.2),
         camera(0.6, 0.45, target: Vec3(1.5, 0, 1)), camera(-0.5, 0.35, target: Vec3(-2, 2, 0), distance: 12),
+        // The second look's.
+        camera(0.152, 0.61), camera(2.496, 0.37),
         camera(0.6, 0.45, distance: 16), camera(0.6, 0.45, parallel: true), camera(0, .pi / 2, parallel: true),
     ])
     func outline(_ camera: ModelerCamera) throws {
@@ -81,20 +96,21 @@ struct ModelerSeenAngleTests {
             #expect(turned)
             let drawn = try #require(doc.drawnSolidPoints(of: id))
             let share = Self.overlap(Self.seen(camera), drawn)
-            // Orbited in a flat view it has no perspective, and the canvas
-            // does: the angle is the same and the far side a little smaller.
-            let bar = camera.parallel && camera.pitch < 1 ? 0.9 : 0.95
-            #expect(share >= bar, "\(share)")
+            #expect(share >= 0.99, "\(share)")
+            // Every side as much of the picture as it was.
+            for (was, now) in zip(Self.sides(Self.seen(camera)), Self.sides(drawn)) {
+                #expect(abs(was - now) < 0.01, "\(was) \(now)")
+            }
             // The same corner of the box in the same place, so the same side
             // is toward the person and up is up.
             let from = Self.seen(camera), box = try #require(SolidPlacement.bounds(from)), now = try #require(SolidPlacement.bounds(drawn))
-            // A flat view's far corners come nearer the middle in perspective.
-            let near = camera.parallel ? 0.25 : 0.12
+            let near = 0.01
             for (a, b) in zip(from, drawn) {
                 #expect(abs((a.x - box.midX) / box.width - (b.x - now.midX) / now.width) < near)
                 #expect(abs((a.y - box.midY) / box.height - (b.y - now.midY) / now.height) < near)
             }
-            #expect(CGRect(origin: .zero, size: Self.canvas).contains(now))
+            #expect(CGRect(origin: .zero, size: Self.canvas).insetBy(dx: -0.01, dy: -0.01).contains(now))
+            #expect(abs(doc.layer(id: id)?.flatTurnDegrees ?? 180) <= 90.01, "never stood on its head to get there")
         }
     }
 
@@ -106,12 +122,90 @@ struct ModelerSeenAngleTests {
     }
 
     @Test("Seen square on from the front nothing turns")
-    func front() {
+    func front() throws {
         var (doc, id) = Self.document()
-        let was = doc
-        let turned = doc.standAsSeen(id, from: Self.camera(0, 0, parallel: true), bounds: Self.bounds)
-        #expect(!turned)
-        #expect(doc == was)
+        let was = try #require(doc.layer(id: id))
+        doc.standAsSeen(id, from: Self.camera(0, 0, parallel: true), bounds: Self.bounds)
+        let layer = try #require(doc.layer(id: id))
+        #expect(layer.turn3D == nil && layer.transform.isIdentity && layer.frame == was.frame)
+        #expect(try #require(doc.drawnSolidBox(of: id)).insetBy(dx: -0.01, dy: -0.01).contains(was.frame), "flat, it fills its box")
+    }
+
+    @Test("An angle Done gave follows the next look; one chosen by hand, or keyed, does not")
+    func again() throws {
+        var (doc, id) = Self.document()
+        doc.standAsSeen(id, from: Self.camera(0.6, 0.45), bounds: Self.bounds)
+        let first = doc
+        // In again and out without turning it: nothing moves.
+        let same = doc.standAsSeen(id, from: Self.camera(0.6, 0.45), bounds: Self.bounds, isNew: false)
+        #expect(!same && doc == first)
+        // Turned to the back, and put to Parallel.
+        for camera in [Self.camera(2.6, 0.3), Self.camera(2.6, 0.3, parallel: true)] {
+            let turned = doc.standAsSeen(id, from: camera, bounds: Self.bounds, isNew: false)
+            #expect(turned)
+            #expect(Self.overlap(Self.seen(camera), try #require(doc.drawnSolidPoints(of: id))) >= 0.99)
+        }
+        // Slid half off the picture on purpose, it stays there.
+        doc.updateLayer(id: id) { $0.frame.origin.x = -200 }
+        doc.standAsSeen(id, from: Self.camera(-0.5, 0.3), bounds: Self.bounds, isNew: false)
+        #expect(doc.layer(id: id)?.frame.origin.x == -200)
+        // By hand, and by a key.
+        for change: (inout Layer) -> Void in [
+            { $0.turn3D?.rotationY += 10 }, { $0.transform.rotation += 0.2 }, { $0.turn3D = nil },
+            { $0.motions = [LayerMotion(property: .rotationY, from: .number(0), to: .number(90), timing: MotionTiming(startMS: 0, durationMS: 900))] },
+        ] {
+            var chosen = first
+            chosen.updateLayer(id: id, change)
+            let was = chosen
+            let turned = chosen.standAsSeen(id, from: Self.camera(2.6, 0.3), bounds: Self.bounds, isNew: false)
+            #expect(!turned && chosen == was)
+        }
+        // One this look did not begin, and Done never left, was put as it is.
+        var (other, placed) = Self.document()
+        let untouched = other
+        let turned = other.standAsSeen(placed, from: Self.camera(2.6, 0.3), bounds: Self.bounds, isNew: false)
+        #expect(!turned && other == untouched)
+        #expect(first.layer(id: id)?.model?.seenThrough?.camera == Self.camera(0.6, 0.45), "a copy of it opens there")
+    }
+
+    @Test("Slid about the picture or made bigger it shows the same sides")
+    func slides() throws {
+        var (doc, id) = Self.document()
+        doc.standAsSeen(id, from: Self.camera(0.6, 0.45), bounds: Self.bounds)
+        let was = Self.sides(try #require(doc.drawnSolidPoints(of: id)))
+        for move in [CGRect(x: 0, y: 0, width: 400, height: 250), CGRect(x: 800, y: 550, width: 200, height: 125)] {
+            doc.updateLayer(id: id) { $0.frame = move }
+            for (a, b) in zip(was, Self.sides(try #require(doc.drawnSolidPoints(of: id)))) { #expect(abs(a - b) < 1e-6) }
+        }
+        // The document's own camera sliding past still turns it a little.
+        doc.camera = SceneCamera(x: 300)
+        let passed = Self.sides(try #require(doc.drawnSolidPoints(of: id)))
+        #expect(zip(was, passed).contains { abs($0 - $1) > 0.01 })
+    }
+
+    @Test("Partly out of sight, it is looked at straight on from the same side")
+    func outOfSight() throws {
+        for camera in [Self.camera(2.92, 0.53, target: Vec3(-3.6, 0.8, -1.2)), Self.camera(0.6, 0.45, target: Vec3(0, 6, 0))] {
+            var (doc, id) = Self.document()
+            doc.standAsSeen(id, from: camera, bounds: Self.bounds)
+            let lens = try #require(doc.layer(id: id)?.model?.seenThrough)
+            #expect(lens.eye.x == 0 && lens.eye.y == 0)
+            // The sides that faced the eye are the ones that show.
+            let middle = (Self.bounds.0 + Self.bounds.1) * 0.5, away = camera.eye - middle, half = (Self.bounds.1 - Self.bounds.0) * 0.5
+            let faces = [away.z > half.z, away.z < -half.z, away.x > half.x, away.x < -half.x, away.y > half.y, away.y < -half.y]
+            #expect(Self.sides(try #require(doc.drawnSolidPoints(of: id))).map { $0 > 0.001 } == faces)
+        }
+    }
+
+    @Test("Left from inside it, or from right up against it, the whole of it is shown from outside")
+    func inside() throws {
+        for camera in [Self.camera(0.6, 0.2, distance: 0.5), Self.camera(0.6, 0.45, target: Vec3(2, 2.5, 1.5), distance: 0.4)] {
+            var (doc, id) = Self.document()
+            doc.standAsSeen(id, from: camera, bounds: Self.bounds)
+            let points = try #require(doc.drawnSolidPoints(of: id)), box = try #require(SolidPlacement.bounds(points))
+            #expect(points.count == 8 && CGRect(origin: .zero, size: Self.canvas).insetBy(dx: -0.01, dy: -0.01).contains(box))
+            #expect(Self.sides(points).filter { $0 > 0.05 }.count >= 2, "\(Self.sides(points))")
+        }
     }
 
     @Test("Turned, a model too big for the picture comes in whole", arguments: [true, false])
@@ -123,7 +217,7 @@ struct ModelerSeenAngleTests {
             #expect(turned)
             if !reads { SolidOutlineBook.shared.keep(Self.outline(long), for: try #require(doc.layer(id: id)?.model?.asset.id)) }
             let box = try #require(doc.drawnSolidBox(of: id))
-            #expect(CGRect(origin: .zero, size: Self.canvas).contains(box), "\(box)")
+            #expect(CGRect(origin: .zero, size: Self.canvas).insetBy(dx: -0.01, dy: -0.01).contains(box), "\(box)")
             #expect(max(box.width / 1200, box.height / 800) > 0.5, "not shrunk to nothing: \(box)")
         }
     }

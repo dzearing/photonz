@@ -1,0 +1,28 @@
+{
+  "id": "turning-a-modelled-solid-by-hand-after-done-spin",
+  "title": "Turning a modelled solid by hand after Done spins it upright, the way you drag",
+  "goal": "After pressing Done on a model seen from the side, dragging its turn arc on the canvas tumbles it round a slanted line and tags it with a turn like 78 degrees that nobody made. It should spin the way the arc is dragged, from how it stands now.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 177.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T17:09:42.166Z",
+  "updated": "2026-12-26T17:09:42.169Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen on 2026-12-26 with /tmp walk again.json: Done at yaw 1.48 pitch 0.45, then set_layer swing 60 on it; picture queue/audits/2026-12-26-done-keeps-the-view-6-by-hand-sc.png reads 468 x 523, 78 degrees. Cause: the angle Done gives is stored as tip, swing AND the flat turn (ModelerSeenAngle), and near a side view the flat turn is large, so later turns happen in a rolled frame. Idea: keep Done s angle as a base turn beside ModelContent.seenThrough and leave the layer turn3D and transform for the person; LitStage solids then need the base turn too. That would also retire Shot.roll, layPlacesFlat and chosenFlatTurnDegrees.",
+  "acceptance": [
+    "Reproduce first: a box seen from its right side and a little above, Done, then the green arc dragged; a filmed before and after",
+    "From the front, the side and behind, a drag on the green arc turns the model about an upright line on the screen and the red arc about a level one, whatever angle Done left it at",
+    "The size tag shows only the turn a person gave it",
+    "A model at rest still looks as Done left it (ModelSeenAngleRenderTests stay green), under a real light and Sun and Sky too"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T17:09:42.168Z",
+      "note": "created (runner)"
+    }
+  ]
+}

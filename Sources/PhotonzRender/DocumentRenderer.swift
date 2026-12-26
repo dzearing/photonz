@@ -672,7 +672,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                             space: SpacePlacement?) -> (image: CIImage, detail: CGFloat, room: CGFloat)? {
         guard let data = store.modelData(for: model.asset) else { return nil }
         ModelRenderer.shared.readOutline(of: model, store: store)
-        var view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        var view = ModelView(projection: projection ?? document.projection, layer: layer, box: frame)
         // Just the room the model needs the way it is turned and as deep as
         // it is, so none of it is ever cut off (`SolidPlacement.swift`).
         let solid = PosedSolid(layer, box: frame)
@@ -692,6 +692,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: screens)
         shot.border = seen.border
+        shot.roll = layer.flatTurnDegrees
         shot.nearest = solid?.nearest
         shot.worn = model.worn
         // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
@@ -724,7 +725,7 @@ public final class DocumentRenderer: @unchecked Sendable {
             if let model = child.model {
                 ModelRenderer.shared.readOutline(of: model, store: store)
                 let frame = child.frame.offsetBy(dx: inner.x, dy: inner.y)
-                let view = ModelView(projection: projection, depth: child.turn3D?.depth ?? 0)
+                let view = ModelView(projection: projection, layer: child, box: frame)
                 let room = PosedSolid(child, box: frame)?.room(past: frame, view) ?? child.modelRoom
                 box = frame.insetBy(dx: -room, dy: -room)
             } else if child.isGroup {
@@ -2648,7 +2649,7 @@ public final class DocumentRenderer: @unchecked Sendable {
             return render(document, store: store, only: id, scale: scale)?.cropping(to:
                 CGRect(x: box.minX * scale, y: box.minY * scale, width: box.width * scale, height: box.height * scale).integral)
         }
-        let view = ModelView(projection: document.projection, depth: layer.turn3D?.depth ?? 0)
+        let view = ModelView(projection: document.projection, layer: layer, box: frame)
         let room = PosedSolid(layer, box: frame)?.room(past: frame, view) ?? layer.modelRoom
         let reach = frame.insetBy(dx: -room, dy: -room), canvas = CGRect(origin: .zero, size: document.canvasSize)
         guard canvas.contains(frame), reach.width >= 1, reach.height >= 1 else { return nil }

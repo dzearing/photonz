@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-26: a model on the canvas keeps the lens it was seen through (go loop)
+
+- Sent back by the second look and reworked. Done now keeps the eye as well as the angle (`ModelLens`, `ModelContent.seenThrough`), so the canvas shows the same sides in the same proportions, Parallel stays parallel, and sliding or resizing the model no longer changes which sides show.
+- Every Done follows the view until somebody turns the model on the canvas or keys its turn. An agent's model that Done never left keeps its angle.
+- A modelled solid's top no longer burns to white on a white page: it is read back at true colour under less light, and the light stays put when the layer is turned flat.
+- Outline match on window pictures: 91.0%, 78.6% and 84.0% (Parallel) before; 99.5%, 99.4% and 99.1% now. Starting view, out of 255: page 255, top 208, front 163, right 134.
+- Perf: no new pass on the composite path; a model's view is a few sums more.
+- Next: `turning-a-modelled-solid-by-hand-after-done-spin`.
+- Audit: `queue/audits/2026-12-26-done-keeps-the-view.json`.
+
 ## 2026-12-26: a picked model always has Light (go loop)
 
 - Picking a 3D model shows Light in its panel whether a light is on or not. It used to appear only once Sun and Sky was on, so there was nowhere to turn it on from the picture. Off, it is one switch; on, Kind offers Sun and Sky for a solid modelled here.

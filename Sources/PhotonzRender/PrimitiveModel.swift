@@ -13,6 +13,10 @@ import SceneKit
 
 public enum PrimitiveModel {
 
+    /// The kind of file a solid drawn and push-pulled here is written as
+    /// (`make(_:colorHex:)` on a body says why).
+    static let modelledExtension = "scn"
+
     /// A solid's file, ready to keep: its bytes, its kind, the surfaces it
     /// names and how wide it is for its height.
     public struct Made: Sendable {
@@ -67,7 +71,7 @@ public enum PrimitiveModel {
     /// view. SceneKit lights a two-sided face's back from the side it is
     /// seen, as the modelling view does.
     public static func make(_ body: ModelerBody, colorHex: String) -> Made? {
-        make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: "scn", twoSided: true)
+        make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: modelledExtension, twoSided: true)
     }
 
     /// The name of the node a part's faces are drawn in, in a model file
@@ -110,7 +114,7 @@ public enum PrimitiveModel {
         }
         guard let data = write(scene) else { return nil }
         let e = whole.extent
-        return Made(data: data, fileExtension: "scn", materials: whole.surfaceNames,
+        return Made(data: data, fileExtension: modelledExtension, materials: whole.surfaceNames,
                     aspect: e.y > 1e-6 ? CGFloat(e.x / e.y) : 1)
     }
 
@@ -122,7 +126,7 @@ public enum PrimitiveModel {
         let node = SCNNode()
         node.name = "Solid"
         scene.rootNode.addChildNode(node)
-        return write(scene).map { Made(data: $0, fileExtension: "scn", materials: [], aspect: 1) }
+        return write(scene).map { Made(data: $0, fileExtension: modelledExtension, materials: [], aspect: 1) }
     }
 
     private static func write(_ scene: SCNScene) -> Data? {

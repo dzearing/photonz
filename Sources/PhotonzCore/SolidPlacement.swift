@@ -179,12 +179,7 @@ public struct PosedSolid: Sendable {
     }
 
     public init?(_ outline: SolidOutline, posed: [UUID: ModelerPartPose] = [:], box: CGRect, pose: ModelPose) {
-        let e = outline.extent
-        let widest = max(e.x, e.y, e.z)
-        guard widest > 0, widest.isFinite, box.width > 0, box.height > 0 else { return nil }
-        // As the renderer fits it: as big as its front goes in the box.
-        let fit = min(Double(box.width) / max(e.x, widest * 1e-6), Double(box.height) / max(e.y, widest * 1e-6))
-        guard fit.isFinite else { return nil }
+        guard let fit = Self.fit(outline.extent, in: box) else { return nil }
         let tip = -pose.rotationX * .pi / 180, swing = pose.rotationY * .pi / 180
         let ct = cos(tip), st = sin(tip), cs = cos(swing), ss = sin(swing)
         let mx = Double(box.midX), my = Double(box.midY)
@@ -200,6 +195,15 @@ public struct PosedSolid: Sendable {
             return out
         }
         nearest = near
+    }
+
+    /// How many points of the document a metre of a model `extent` big is in
+    /// `box`, as the renderer fits it: as big as its front goes in.
+    static func fit(_ e: Vec3, in box: CGRect) -> Double? {
+        let widest = max(e.x, e.y, e.z)
+        guard widest > 0, widest.isFinite, box.width > 0, box.height > 0 else { return nil }
+        let fit = min(Double(box.width) / max(e.x, widest * 1e-6), Double(box.height) / max(e.y, widest * 1e-6))
+        return fit.isFinite ? fit : nil
     }
 
     /// Where the points land on the box's plane, seen from `view`, stood back
@@ -227,15 +231,18 @@ extension ModelView {
     /// How much further the eye stands from the model's plane than its
     /// nearest point, at the least.
     static let standoff = 1.6
+    /// The same for an eye the model was really seen from (`ModelLens`): it
+    /// was in front of all of it, so it only has to stay so.
+    static let ownStandoff = 1.05
 
     /// This view with the eye far enough back that a model reaching `nearest`
     /// points toward it is in front of it, all of it. A deep model scaled up
     /// used to grow through the eye, and what passed it was not drawn. Where
     /// the model is comfortably in front of the eye nothing changes.
     public func clear(of nearest: Double) -> ModelView {
-        guard let distance = eyeDistance, nearest.isFinite, distance < nearest * Self.standoff else { return self }
+        guard let distance = eyeDistance, nearest.isFinite, distance < nearest * standoff else { return self }
         var view = self
-        view.eyeDistance = nearest * Self.standoff
+        view.eyeDistance = nearest * standoff
         return view
     }
 }
@@ -296,11 +303,12 @@ extension PhotonzDocument {
         guard let layer = layer(id: id), let outline = layer.model?.outline,
               let origin = parentOrigin(of: id) else { return nil }
         if let lit = litSolidPoints(of: layer, outline: outline) { return lit }
-        guard let solid = PosedSolid(layer, box: layer.frame.offsetBy(dx: origin.x, dy: origin.y)) else { return nil }
+        let stands = layer.frame.offsetBy(dx: origin.x, dy: origin.y)
+        guard let solid = PosedSolid(layer, box: stands) else { return nil }
         // Inside a group that draws as one card it is seen through the camera
         // put back where it started, and the card takes the camera's move.
         let seen = isInsideACard(id) ? projection.unmoved : projection
-        let view = ModelView(projection: seen, depth: layer.turn3D?.depth ?? 0)
+        let view = ModelView(projection: seen, layer: layer, box: stands)
         // Under a sun and sky it is a photograph from its own camera, edge to
         // edge in its frame, however the model stands without one.
         let box = solidPhotoBox(of: layer, at: origin)
