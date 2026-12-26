@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 31,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.137Z",
-  "updated": "2026-12-26T21:51:21.432Z",
+  "updated": "2026-12-26T21:51:46.846Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nCause found in code: SculptDesk.init sets mirror = true (Sources/PhotonzCore/SculptDesk.swift ~408) and ModelerBody+Sculpt.swift:151 uses mirror ?? true for a new skeleton. The desk is one per view, not per sculpt; a skeleton keeps its own mirror. Agents: SculptAgent.swift:54 documents x as the unsaid symmetry; either keep it and say why, or change the default and the skill recipe together. Trap: a mirrored skeleton stores one side only, so turning symmetry off must turn the copies into real balls, not drop them. See build-half-get-both-live-mirroring-and-soft-move for the same idea on hard shapes; use one word and one button for both.",
@@ -71,13 +71,17 @@
     {
       "t": "2026-12-26T21:51:21.431Z",
       "note": "Looked at, full size: 2026-12-26-symmetry-8-grab-across-sc.png (a thin clean ridge on the line, no blue), 2026-12-26-symmetry-grab-across-film.png (ten frames of the drag: the bump narrows onto the line and stays while the pointer goes on), and Pull, Grab outward and Grab upward from the line. Chose stopping at the line over merging the two sides because it is what the review asked for first and drags back cleanly. Left rough, below the bar: horns drawn from both sides can still cross at the line; each is a piece of its own, so nothing tears."
+    },
+    {
+      "t": "2026-12-26T21:51:41.041Z",
+      "note": "Fault from the second look fixed in fa8c6f9de: with Symmetry on, Grab and Pull dragged across the line stop there and leave the surface clean, instead of passing through and turning it inside out. New tests fail on the old code (15 issues) and pass now, for 21 pulls and 24 random ones; watched and filmed in the probe at Next defaults; walk modeler-sculpt-by-hand-walk ok; sculpt bench inside its limits; full Scripts/test.sh green. The rest of the task shipped in 8578f0593. GitHub's checks have not finished on either, so CI is not claimed."
     }
   ],
   "started": "2026-12-26T20:55:46.287Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ],
-  "completed": "2026-12-26T20:50:19.497Z",
+  "completed": "2026-12-26T21:51:41.042Z",
   "secondLook": {
     "looks": [
       {
@@ -103,7 +107,7 @@
       }
     ],
     "sentBack": 1,
-    "owed": false,
-    "files": 28
+    "owed": true,
+    "files": 2
   }
 }
