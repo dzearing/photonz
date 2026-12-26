@@ -79,6 +79,7 @@ export function spansFrom(events, { now = Date.now() } = {}) {
       case 'task_blocked':
       case 'task_dropped':
       case 'task_reset':
+      case 'task_set_down':
       case 'runner_failed':
         marks.push({ t, type: 'end', id: e.id });
         break;

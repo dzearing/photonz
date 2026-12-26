@@ -22,6 +22,13 @@
 //                                            status: how a finding folds into a task that already
 //                                            covers it, and where a rough edge goes when it does not
 //                                            earn its own task (queue/bin/follow-up-bar.md)
+//   node queue/bin/queue.mjs ahead [<id>]   whether something the person filed (or a late digest) now
+//                                            stands ahead of the task the loop is on: "yes, ..." with
+//                                            what to do, or "no, ...". A runner asks after every commit
+//                                            and at least once an hour
+//   node queue/bin/queue.mjs set-down <id> "<where it stopped, what is next>"
+//                                            hand the task back because ahead said yes. It is pending
+//                                            again and the pass is not counted; refused when ahead says no
 //   node queue/bin/queue.mjs walks <id> [<walk> ... | --none]
 //                                            the scripted walks this task owns, so the walk check's
 //                                            failing list says so instead of guessing it from the
@@ -106,6 +113,14 @@ const [cmd, ...args] = process.argv.slice(2);
 const pid = process.env.GO_LOOP_PID ? Number(process.env.GO_LOOP_PID) : null;
 const out = (v) => console.log(typeof v === 'string' ? v : JSON.stringify(v, null, 2));
 
+// A runner that never asks still hears it: its own notes answer, on stderr, when
+// something the person filed is ahead. Only inside the loop (GO_LOOP_PID), so
+// the intake window logging onto a task is not told to put anything down.
+const sayIfAhead = () => {
+  if (!pid) return;
+  try { const a = q.whatIsAhead(); if (a.ahead) console.error(`\nAHEAD OF YOU: ${a.line}`); } catch { /* a note must never fail over this */ }
+};
+
 // A new task is born, and the queue is told which open tasks already talk about
 // the same thing. This is the follow-up bar's fold-first rule made visible at
 // the moment it matters (queue/bin/follow-up-bar.md): it warns, it never
@@ -172,6 +187,7 @@ try {
       break;
     case 'note':
       q.writeStatus({ note: args.join(' ') });
+      sayIfAhead();
       break;
     // With only an id this READS: people type `status <id>` meaning "show me
     // this task", and on 2026-09-23 that wiped a finished task's status.
@@ -214,6 +230,15 @@ try {
     }
     case 'log':
       out(q.noteTask(args[0], args.slice(1).join(' ')).id);
+      sayIfAhead();
+      break;
+    case 'ahead': {
+      const a = q.whatIsAhead(args[0] || null);
+      out(`${a.ahead ? 'yes' : 'no'}, ${a.line}`);
+      break;
+    }
+    case 'set-down':
+      out(q.setDown(args[0], args.slice(1).join(' ')).id);
       break;
     // Ownership of a failing walk, said rather than guessed. The walk check reads
     // title, goal, notes and acceptance for walk names when a task has not

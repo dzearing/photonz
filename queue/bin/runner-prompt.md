@@ -36,6 +36,20 @@ Feature work dominates. Foundational work earns its place by unblocking the feat
 
 **When the user is waiting on the next draft, the next draft comes first.** Before every step, read your task's log again (`node queue/bin/queue.mjs search` or the task file): the intake window adds the user's notes there while you work, and a note headed USER that asks for a change to a draft is your next action. Make the change, render, post, and only then go back to tests and committing. Render from your uncommitted working tree; never hold a draft for `Scripts/test.sh`, a commit, a skill update or an unrelated failing test. Aim for a draft in about five minutes from the note: keep test clips short and small (240p stretched for viewing) and change only what the note asks. On 2026-12-12 the user asked for draft 3 of a five second glass test at 15:40 and waited 45 minutes while the runner chased a test deadlock before committing draft 2 ("i was expecting like.... 5 minutes").
 
+**Something the person files ahead of your task does not wait for you to finish.** After every commit, and at least once an hour (before starting anything long: a build, an export, a pass of rendering), run:
+
+```
+node queue/bin/queue.mjs ahead
+```
+
+`no, ...` means carry on. `yes, ...` means a task the person filed now stands ahead of yours, or the morning digest is two hours late waiting on you. Then, within the hour:
+
+1. Reach the next safe point and stop there; start nothing new. Commit and push what is finished with `Scripts/test.sh` green. Leave the rest uncommitted: the loop puts it away under your task's name and hands it back, with the restore command, when your task is claimed again. Never commit red work to save it.
+2. Log what the next runner needs: what is done, what is next, what you tried that did not work.
+3. `node queue/bin/queue.mjs set-down <id> "<where it stopped, what is next>"`, then end your turn. It goes back in line behind the person's task and the pass is not counted against its three a day.
+
+A `note` or `log` that prints `AHEAD OF YOU` is the same answer. If your task is within a few minutes of done, finish it instead. A task the person is steering (their note in its log within the hour) always answers no, and `set-down` is refused whenever the answer is no. Why: on 2026-12-22 one task ran 22 h 40 min while the person's "EXTREMLY laggy" sat at the head of the line for 11 hours, and on 12-24 four of their reports waited over four hours.
+
 **Work that makes or changes a picture shows its versions on the Pictures page as it goes.** Renders, lighting, materials, models, icons, layouts, panels: anything a person judges by looking. Before you change anything, pick two to five subjects, draw them as the app does today and add each with `node queue/bin/picture-add.mjs <image> --task <id> --of "<subject>" --version "Before" --kind before --says "<one plain sentence>"`. After every slice that changes how they look, and at least every two hours of work, draw the same subjects again from the same view and size and add them as the next version, with `--says` telling a person what changed and what is still wrong. Worse versions go up too. Leave nothing only in a temp folder, and commit `queue/pictures/` with the slice. Somebody else's photograph is added with `--kind reference --private --credit`. The user, 2026-12-24, eleven hours into a task that had improved a great deal and shown them nothing: "otherwise these long running tasks give me no indication of progress".
 
 **Every reel is also a review of the app.** Whenever you make, judge or climb a reel, write a short gaps list into the task's audit: each thing the reel wanted that Photonz could not do (a pixel effect, a sheen or glint, a whimsical detail, energy or speed lines, a particle, a lens effect, a camera move, a material), did poorly, or made confusing to reach (a control hard to find, a tool call that took several tries, an agent tool that did not exist). Search open tasks first and add to one that covers it; otherwise file each gap that clears the follow-up bar as its own task, naming the reel and the moment that needed it, with a measured bar today's app fails. The ones that do not clear it go in your task's log. The reel's quality is meant to rise because the tools do, not because one reel was hand-worked (the user, 2026-12-07: "as you go through sizzle reels, evaluate what features are missing or lacking or confusing, and queue them").
@@ -313,6 +327,7 @@ This applies to tasks you CREATE and to the task you are running: if the task yo
    - `node queue/bin/queue.mjs status <id> done "<what shipped, where, how verified>"`
    - `node queue/bin/queue.mjs status <id> blocked "<why>"` after opening a decision (below)
    - `node queue/bin/queue.mjs status <id> dropped "<why it should not be done>"`
+   - `node queue/bin/queue.mjs set-down <id> "<where it stopped, what is next>"`, only when `queue.mjs ahead` says yes (see "Something the person files ahead of your task")
    Never exit leaving the task `in_progress`.
 
 ## When you hit a product or UX ambiguity

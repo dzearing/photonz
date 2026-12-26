@@ -53,6 +53,7 @@ a task says otherwise.
 | `bin/decision-drill.mjs` | Answers decision cards in a throwaway queue and asserts that a declined answer retires its task, an approving one requeues it, an answer that lands while the runner is still working is applied rather than overwritten by a late `blocked`, and a card taken down without an answer leaves the queue without ever looking answered or starting the work it was holding up. Run it after touching decisions. |
 | `bin/decision-gate-drill.mjs` | The gate on new cards (`decisionRefusal`): at most three wait on the user at once, and `queue.mjs decision` refuses a card with no marked picture under `queue/audits/`. Set on 2026-10-19 after 38 cards piled up that the user could not follow |
 | `bin/hold-drill.mjs` | Holds a task the way the intake window does and asserts `guard` leaves it in progress without a failure while still resetting a runner's task, `next` never claims it, a hold named after the loop or on a task a live runner is on is refused, and `release` or a finishing `status` hands it back so `next` can claim it. Run it after touching `holdTask`, `guardStuck` or `readyTasks`. |
+| `bin/ahead-drill.mjs` | Replays 2026-12-22 19:56 (the person files a task at seq 1 while one at 10.5 is held) and asserts `queue.mjs ahead` turns to yes for it and for a digest two hours late, and stays no for a task the loop filed, one behind in line, one that cannot be claimed, or a task the person is steering. Then runs the real loop with a stand-in runner: the person's task is claimed next, the half-written file is put away and given back, and no failure or pass is counted. In CI. Run it after touching `whatIsAhead`, `setDown`, `readyTasks` or `passesToday`. |
 | `bin/state-poll-drill.mjs` | Holds the dashboard's four-second poll small: a task on the poll is a LIST row and never carries its log, notes, goal or checklist; the list itself only rides along for the Tasks tab; one task's whole record and search both come from their own endpoints. Run it after touching `aggregateState`, `taskRow`, `readTaskDetail` or `searchTasks`. |
 
 ## Task lifecycle
@@ -71,6 +72,15 @@ never claims it, and the dashboard row says who has it. It is handed back with
 `queue.mjs release <id>` (to `pending`) or any `status` other than
 `in_progress`. Before this, `guard` reset the intake window's task one second
 after it was taken (2026-10-01). `bin/hold-drill.mjs` is the drill.
+
+**A long task is set down when the person files something ahead of it.** The
+runner asks `queue.mjs ahead` after every commit and at least once an hour (its
+own `note` and `log` say so too). On a yes it commits what is green, runs
+`queue.mjs set-down <id> "<where it stopped>"` and ends its turn: the task is
+`pending` again, its uncommitted files are stashed under its name, and the pass
+does not count toward three a day. A task with the person's own note in its log
+within the hour is left alone. A digest more than two hours late counts as
+ahead. `bin/ahead-drill.mjs` is the drill.
 
 A runner that dies mid-task is a **failure**, not a free retry. On 2026-08-23 a
 spend limit killed every runner instantly and the loop claimed, failed, reset,

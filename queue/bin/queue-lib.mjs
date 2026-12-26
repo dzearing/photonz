@@ -944,8 +944,9 @@ export function passesToday(t, at = new Date()) {
     // the user's word to put the reels first, and the cap then kept that task
     // waiting for tomorrow while lower tasks ran.
     const end = log.findIndex((x, j) => j > i && x && x.note === 'claimed by go loop');
+    // Nor is one its runner set down for something of the person's (setDown).
     const stopped = log.slice(i + 1, end === -1 ? undefined : end)
-      .some((x) => x && /^Runner stopped by a person/.test(x.note || ''));
+      .some((x) => x && (/^Runner stopped by a person/.test(x.note || '') || SET_DOWN.test(x.note || '')));
     return !refused && !stopped;
   }).length;
 }
@@ -955,13 +956,17 @@ export function cappedForToday(t, at = new Date()) {
     : null;
 }
 
+// The order the loop claims in: priority, then seq, then oldest first.
+const inLine = (a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority)
+  || (a.seq ?? Infinity) - (b.seq ?? Infinity) || (a.created || '').localeCompare(b.created || '');
+
 export function readyTasks(tasks = readAllTasks()) {
   const doneIds = new Set(tasks.filter((t) => t.status === 'done').map((t) => t.id));
   // `!t.heldBy` is belt and braces: a held task is in_progress, but a hand edit
   // to pending that kept the holder must still not hand it to the loop.
   const ready = tasks.filter((t) => t.status === 'pending' && !t.heldBy && (t.deps || []).every((d) => doneIds.has(d))
     && !waitingForScreen(t) && !cappedForToday(t));
-  ready.sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || (a.seq ?? Infinity) - (b.seq ?? Infinity) || (a.created || '').localeCompare(b.created || ''));
+  ready.sort(inLine);
   return ready;
 }
 
@@ -969,7 +974,6 @@ export function readyTasks(tasks = readAllTasks()) {
 export function claimNext(pid = null) {
   const ready = readyTasks();
   if (!ready.length) return null;
-  ready.sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) || (a.seq ?? Infinity) - (b.seq ?? Infinity) || (a.created || '').localeCompare(b.created || ''));
   const t = ready[0];
   t.status = 'in_progress';
   t.started = now();
@@ -981,6 +985,70 @@ export function claimNext(pid = null) {
   saveTask(t);
   appendEvent('task_started', { id: t.id, title: t.title, priority: t.priority });
   writeStatus({ state: 'running', task: { id: t.id, title: t.title, priority: t.priority, file: t.file }, note: 'working', pid });
+  return t;
+}
+
+// ---- something the person filed is ahead -------------------------------------
+// The loop looks at the queue only between tasks, and on 2026-12-22 one task
+// ran for 22 h 40 min: the person's "EXTREMLY laggy", put at the head of the
+// line at 19:56, waited 11 hours with nobody on it, and so did the 5am digest.
+// So a runner asks (queue.mjs ahead, after every commit and at least hourly;
+// its own notes tell it too), and when the answer is yes it lands or leaves what
+// it has and sets its task down (queue.mjs set-down). The loop puts uncommitted
+// files away under the task's name and gives them back when it is claimed again.
+export const STEERING_MS = 3600 * 1000;
+export const DIGEST_LATE_HOURS = 2;   // a task about to end is not stopped for the digest
+// The person's words on a task, as the intake window and the notes box write
+// them. A runner's own "The user's note is fixed" or "USER NOTE answered" is not.
+const PERSON_NOTE = /^(?:THE )?USER\b(?!['’-])(?! NOTES? (?:answer|fixed|met|done|carried))|^(?:The )?[Uu]ser,? \d{4}-/;
+const SET_DOWN = /^Set down for /;
+
+// Today's digest, when it is late and only because this task has been held
+// since before it was due. A task claimed after that is not what it waits on.
+function digestWaitsOn(held, at) {
+  const due = new Date(at);
+  due.setHours(Number(process.env.PHOTONZ_DIGEST_HOUR || 5), 0, 0, 0);
+  const pad = (n) => String(n).padStart(2, '0');
+  const file = `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}.md`;
+  return new Date(held.started || at) < due && at - due >= DIGEST_LATE_HOURS * 3600 * 1000 && !existsSync(join(DIGESTS, file));
+}
+
+// Whether the task a runner holds should be set down now, and for what.
+// { ahead, by: <task id> | 'digest' | null, line } with line for the runner.
+export function whatIsAhead(id = null, at = new Date()) {
+  const no = (line) => ({ ahead: false, by: null, line });
+  const heldId = id || (readStatus().task || {}).id;
+  if (!heldId) return no('no task is held by the loop');
+  const tasks = readAllTasks();
+  const held = tasks.find((t) => t.id === heldId);
+  if (!held) throw new Error(`no task ${heldId}`);
+  if (held.status !== 'in_progress' || held.heldBy) return no(`${held.id} is not in a loop runner's hands`);
+  // A task whose three passes were spent when this one was claimed came back by
+  // the clock at midnight, not by anything the person did.
+  const theirs = readyTasks(tasks).find((t) => inLine(t, held) < 0 && userAskedFor(t)
+    && !(held.started && cappedForToday(t, new Date(held.started))));
+  const digest = !theirs && digestWaitsOn(held, at);
+  if (!theirs && !digest) return no(`nothing the person filed is ahead of ${held.id}; carry on`);
+  const steered = (held.log || []).some((e) => e && PERSON_NOTE.test(e.note || '') && at - new Date(e.t) < STEERING_MS && new Date(e.t) <= at);
+  if (steered) return no(`${theirs ? theirs.id : 'the daily digest'} is waiting, but the person is steering ${held.id} (their note in its log is under an hour old); carry on`);
+  const what = theirs ? `the person filed "${theirs.title}" (${theirs.id}) and it is ahead of ${held.id}`
+    : `today's digest is late, waiting on ${held.id}`;
+  return { ahead: true, by: theirs ? theirs.id : 'digest',
+    line: `${what}. Within the hour: commit what is finished and green, leave the rest uncommitted (the loop keeps it for this task), then run: node queue/bin/queue.mjs set-down ${held.id} "<where it stopped, what is next>" and end your turn.` };
+}
+
+// Hand a held task back because something of the person's is ahead of it. Only
+// then: anywhere else it would be a way round the three passes a day, which a
+// pass that ends here does not spend.
+export function setDown(id, where = '', at = new Date()) {
+  if (!id || !String(where).trim()) throw new Error('usage: queue.mjs set-down <id> "<where it stopped, what is next>"');
+  const { ahead, by, line } = whatIsAhead(id, at);
+  if (!ahead) throw new Error(`Not set down: ${line}`);
+  const t = findTask(id);
+  t.status = 'pending';
+  appendLog(t, `Set down for ${by === 'digest' ? 'the daily digest' : by}: ${String(where).trim()}`);
+  saveTask(t);
+  appendEvent('task_set_down', { id, for: by });
   return t;
 }
 
@@ -1806,7 +1874,9 @@ export function recordLeftovers({ task = null, kind = 'task', label = '', title 
       // A task that ENDED FINE and still left files changed is a different
       // story from one that ran out of turn: nobody will claim it again, so
       // nobody is coming back for them. Say which happened.
-      const how = outcome === 'ok'
+      const how = outcome === 'ok' && t.status === 'pending'
+        ? `was handed back with ${files.length} file(s) still changed`
+        : outcome === 'ok'
         ? `finished, but left ${files.length} file(s) changed and uncommitted`
         : `ran out of turn with ${files.length} file(s) still changed`;
       appendLog(t, rec.state === 'stashed'

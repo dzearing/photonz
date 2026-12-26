@@ -239,6 +239,12 @@ jobs:
       - name: A finished feature gets a second pair of eyes
         run: node queue/bin/second-look-drill.mjs
 
+      # A report the person files is not left behind a task that runs all day.
+      # This replays the evening it waited 11 hours, and runs the real loop with
+      # a stand-in runner (no app, no agent).
+      - name: Something the person files ahead of a long task is worked on next
+        run: node queue/bin/ahead-drill.mjs
+
       # --release, not the bare default. The default variant is the DEV bundle,
       # which meant this step built "dist/Photonz Dev.app" while the upload
       # below asked for dist/Photonz.app and quietly got nothing.

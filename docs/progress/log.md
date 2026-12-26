@@ -25471,3 +25471,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - The reported tear was already fixed by `ModelerSoftenRunOut.swift` (the Make Sharp task). Checked by pointer in the app at the size Round starts at (0.184) and at 0.1, both ends; no app code changed.
 - Added `oneEdge` in `ModelerRunOutTests.swift`: round and bevel, both corner arrangements, nine sizes up to the largest and one past it. It fails on the code before that fix.
 - A size past the largest is held to it, as everywhere in Round, not refused.
+
+## 2026-12-26: a report filed ahead of a long task is not left waiting (go loop)
+- `queue.mjs ahead` says whether a ready task the person filed, or a digest two hours late, stands ahead of the task the loop holds. `queue.mjs set-down` hands that task back; it is refused when the answer is no and spends none of the three passes a day.
+- The runner prompt asks after every commit and hourly. A runner that forgets is told by its own `note` and `log`.
+- Chose the runner stopping at a safe point over the loop killing it: a kill lands mid-edit and loses what the runner knew.
+- Chose two hours' grace for the digest over stopping at 5: most tasks end by themselves within it.
+- Only tasks filed with `source: user` (or audit feedback) count, so the intake window must keep setting it.
+- `queue/bin/ahead-drill.mjs` replays 2026-12-22 and runs the real loop; it is in CI.
