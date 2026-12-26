@@ -23,7 +23,7 @@
   "Outline match with the view, measured on pictures of the window: 99.1% from the starting view, 98.8% from behind, 98.9% with four viewports. Before: 83.8% and 87.4%.",
   "A three-quarter view set to Parallel matches to about 91 to 93%, under the 95% asked for: the canvas always draws with perspective.",
   "With a light and a floor in the picture the model turns to the same side but stands upright on the floor, not tipped toward you.",
-  "Under Sun and Sky the picture is a photograph from its own camera, so Done changes nothing there."
+  "Under Sun and Sky the picture is a photograph from its own camera, so Done changes nothing there (2026-12-26-done-keeps-the-view-9-sky-sc.png)."
  ],
  "before": "2026-12-26-done-keeps-the-view-0-before-sc.png"
 }

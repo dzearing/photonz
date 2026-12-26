@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:22:49.758Z",
-  "updated": "2026-12-26T13:28:25.457Z",
+  "updated": "2026-12-26T13:57:39.602Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day, at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-workflow.json --no-build -> rc 0; 4-hole-sc.png against 8-done-sc.png. Kept: queue/manager/shots/2026-12-24-the-same-model-before-done.jpg and queue/manager/shots/2026-12-24-done-shows-a-flat-rectangle.jpg (a 474 x 296 cream rectangle, Surface: Face9).\n\nTaken out of a-modelled-solid-looks-the-same-in-the-modelling, where it was one line of seven at seq 210; matching the light and materials stays there. The Face9 name was logged as rough on part 1 on 2026-12-13 and has now been seen again. Traps: a layer's turn is the thing people key in videos, so never overwrite a set one; the modelling view is in perspective and the canvas may not be, so pick what keeps the outline closest and log it.",
@@ -59,7 +59,20 @@
     {
       "t": "2026-12-26T13:28:25.456Z",
       "note": "Measured on window pictures: before 83.8% (start view) and 87.4% (behind); now 99.1%, 98.8% and 98.9% (four up). Parallel three-quarter views reach 91 to 93% because the canvas has perspective; left as is, not worth a task."
+    },
+    {
+      "t": "2026-12-26T13:57:39.414Z",
+      "note": "Selection box under Sun and Sky fixed on the way: it followed the turned model (1667 x 1520 on a 1200 x 800 picture), now it is the photograph's edges. Eleven modelling walks pass on the final build; modeler-surfaces-by-hand-walk fails at step 99 as it did before this change (00:20 today), owned by the-check-that-a-picked-edge-stays-on-the-model."
+    },
+    {
+      "t": "2026-12-26T13:57:39.601Z",
+      "note": "owns these walks: modeler-first-solid-walk, modeler-house-walk, modeler-room-through-a-day-walk"
     }
   ],
-  "started": "2026-12-26T12:31:52.321Z"
+  "started": "2026-12-26T12:31:52.321Z",
+  "walks": [
+    "modeler-first-solid-walk",
+    "modeler-house-walk",
+    "modeler-room-through-a-day-walk"
+  ]
 }
