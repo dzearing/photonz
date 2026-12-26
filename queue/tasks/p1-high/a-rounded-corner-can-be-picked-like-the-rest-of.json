@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 75,
-  "status": "done",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.120Z",
-  "updated": "2026-12-26T06:47:40.394Z",
+  "updated": "2026-12-26T07:07:49.429Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, each seen twice. Pictures: queue/audits/2026-12-25-second-look-today-loop-skips-curve.jpg, -round-face-picks-neighbour.jpg, -no-dots-on-curve.jpg. Box 2.5 x 1 x 1.25 m, one upright edge rounded by 0.386 m.",
@@ -39,15 +39,66 @@
     {
       "t": "2026-12-26T06:47:29.347Z",
       "note": "Loops run along a round's or bevel's curve and close, counted and measured (5 edges, 6.834 m on the box in the goal; 7 edges with two rounds and a bevel). Faces on: the rounded surface picks and fills. Points on: each end of the curve has a dot that picks. Also fixed: a step's edge was drawn short of a round running into its wall. In Sources/PhotonzCore/ModelerSeenPicking.swift and ModelerSoften.swift, commit 8c9443272. Verified: Scripts/test.sh green here, clicked by pointer in the probe at Next defaults, nine modelling walks pass. Not claimed: GitHub's checks, main was already red. Rough: rounding a loop past a bigger round leaves a crooked corner, on soften-any-edge-in-one-step."
+    },
+    {
+      "t": "2026-12-26T07:07:49.378Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. After the loop round a rounded corner is rounded, everything it made stays picked except the piece at each rounded corner, which is left as a pale hole in the blue. The panel also still counts the picked rounds as edges. Expected: The new corner piece is picked together with the rounds beside it, as one band round the loop. To see it: Round one or more upright edges, double click the top curve, press Round. The same happens when dragging the loop with Bevel. Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-2.jpg"
+    },
+    {
+      "t": "2026-12-26T07:07:49.428Z",
+      "note": "SENT BACK by a second pair of eyes (round 1 of 2): The curve, its points, the rounded face and the whole loop can now all be picked where they are drawn, but rounding that loop gives a misshapen corner and at small sizes tears the model. 1. Rounding the loop round a rounded corner comes out misshapen at that corner. The two rounds run on to a sharp point on top instead of following the curve, and at a small size the corner patch bulges out over the upright round like a lip, with the picked curve buried inside it. Expected: The round follows the curve at the same width all the way round the loop, with a smooth curved inner edge on top and no lip. To see it: Box 2.75 x 3.75 x 1.75 m, round one upright edge 0.386 m, double click the top curve (5 edges picked), press Round, set Size to 0.1, zoom in on the corner. The sharp point also shows at the default size, 0.214 m (pictures 18 and 31). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-1.jpg 2. When a picked loop runs along rounded corners, the panel shows one corner's shape and size as if it belonged to all four edges, with no sign that they differ. Changing that size cuts the edges that were sharp as well, and turns a rounded corner into a bevel if a bevel was the one shown. Expected: The panel says the edges are mixed, and it is clear before typing that the size will go on every edge in the loop. A corner already round stays round. To see it: Box with one upright edge rounded 0.386 and the next bevelled 0.523. Double click the round's side line so the flat face between them is looped. The panel says Bevel 0.523. Type 0.2: the top and bottom edges are cut and the round becomes a bevel (before 70, after 71). Same on a face between rounds of 0.821 and 0.386, which shows only 0.386 (72, 73). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-3.jpg 3. Rounding the loop with a size well below that of its corners tears the model. The top juts out as a sharp spike over the large rounded corner, and a loose grey flap sticks out behind the bevelled one. The box also grows: 2.75 x 3.75 x 1.75 m becomes 2.835 x 3.861 x 1.795 m. Expected: A small round runs neatly along the loop, inside the box's own outline. If a size cannot be made, the app says so and leaves the model alone. To see it: Box with upright edges rounded 0.386 and 0.821 and a third bevelled 0.523. Double click the top curve (7 edges), press Round, set Size to 0.08. The same at 0.15 (picture 77). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-4.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
     }
   ],
   "started": "2026-12-26T05:31:16.690Z",
   "walks": [],
   "completed": "2026-12-26T06:47:29.348Z",
   "secondLook": {
-    "looks": [],
-    "sentBack": 0,
-    "owed": true,
+    "looks": [
+      {
+        "at": "2026-12-26T07:07:49.377Z",
+        "round": 1,
+        "verdict": "sent_back",
+        "says": "The curve, its points, the rounded face and the whole loop can now all be picked where they are drawn, but rounding that loop gives a misshapen corner and at small sizes tears the model.",
+        "findings": [
+          {
+            "what": "Rounding the loop round a rounded corner comes out misshapen at that corner. The two rounds run on to a sharp point on top instead of following the curve, and at a small size the corner patch bulges out over the upright round like a lip, with the picked curve buried inside it.",
+            "expected": "The round follows the curve at the same width all the way round the loop, with a smooth curved inner edge on top and no lip.",
+            "how": "Box 2.75 x 3.75 x 1.75 m, round one upright edge 0.386 m, double click the top curve (5 edges picked), press Round, set Size to 0.1, zoom in on the corner. The sharp point also shows at the default size, 0.214 m (pictures 18 and 31).",
+            "picture": "2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "After the loop round a rounded corner is rounded, everything it made stays picked except the piece at each rounded corner, which is left as a pale hole in the blue. The panel also still counts the picked rounds as edges.",
+            "expected": "The new corner piece is picked together with the rounds beside it, as one band round the loop.",
+            "how": "Round one or more upright edges, double click the top curve, press Round. The same happens when dragging the loop with Bevel.",
+            "picture": "2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-2.jpg",
+            "kind": "rough"
+          },
+          {
+            "what": "When a picked loop runs along rounded corners, the panel shows one corner's shape and size as if it belonged to all four edges, with no sign that they differ. Changing that size cuts the edges that were sharp as well, and turns a rounded corner into a bevel if a bevel was the one shown.",
+            "expected": "The panel says the edges are mixed, and it is clear before typing that the size will go on every edge in the loop. A corner already round stays round.",
+            "how": "Box with one upright edge rounded 0.386 and the next bevelled 0.523. Double click the round's side line so the flat face between them is looped. The panel says Bevel 0.523. Type 0.2: the top and bottom edges are cut and the round becomes a bevel (before 70, after 71). Same on a face between rounds of 0.821 and 0.386, which shows only 0.386 (72, 73).",
+            "picture": "2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-3.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "Rounding the loop with a size well below that of its corners tears the model. The top juts out as a sharp spike over the large rounded corner, and a loose grey flap sticks out behind the bevelled one. The box also grows: 2.75 x 3.75 x 1.75 m becomes 2.835 x 3.861 x 1.795 m.",
+            "expected": "A small round runs neatly along the loop, inside the box's own outline. If a size cannot be made, the app says so and leaves the model alone.",
+            "how": "Box with upright edges rounded 0.386 and 0.821 and a third bevelled 0.523. Double click the top curve (7 edges), press Round, set Size to 0.08. The same at 0.15 (picture 77).",
+            "picture": "2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-4.jpg",
+            "kind": "wrong"
+          }
+        ],
+        "workedOn": "A 2.75 x 3.75 x 1.75 m box with one upright edge rounded 0.386 m, later with a second rounded 0.821 m and a third bevelled 0.523 m",
+        "moves": "Filmed turning the view with the loop round the rounded face picked. In the frames I stepped through, the blue outline and its dots stayed on the edges, and the parts behind the box showed faintly.",
+        "minutes": 5.8,
+        "tokens": 2372101,
+        "usd": 1.97,
+        "actions": 237
+      }
+    ],
+    "sentBack": 1,
+    "owed": false,
     "files": 21
   }
 }
