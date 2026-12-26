@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.470Z",
-  "updated": "2026-12-26T09:18:48.108Z",
+  "updated": "2026-12-26T09:18:56.101Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, and by four looks at the app from 2026-12-24. Picture: queue/audits/2026-12-25-second-look-today-outward-refused.jpg.",
@@ -53,5 +53,11 @@
     "modeler-offset-walk",
     "modeler-house-walk"
   ],
-  "completed": "2026-12-26T09:18:48.107Z"
+  "completed": "2026-12-26T09:18:48.107Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 6
+  }
 }
