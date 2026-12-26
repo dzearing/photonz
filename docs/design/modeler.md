@@ -780,6 +780,14 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
 * **Make Sharp goes through `makeSharp`**, which puts the model back and says so
   when a round would have to stop part way along an edge (one half of an edge a
   line cut in two).
+* **Make Sharp takes only what is picked** (`ModelerSession+Sharp.swift`,
+  2026-12-26). The piece over a rounded or bevelled corner is there only while the
+  rounds either side of it are, so making one of them sharp takes it too. When it
+  is not picked, Make Sharp, Delete on a round and the right click's Make Sharp
+  change nothing and say "Pick the corner piece too"; a corner piece alone says
+  "Pick an edge beside it too". A round picked only by its corner piece stays round
+  past it. The upright going sharp needs no such pick: the loop then turns a plain
+  corner there. `model_solid` names whole edges and is not asked.
 * **Rounds that run on into each other light as one band** (`surfacesLit`): the
   patch between two picked rounds is lit with them. Edges softened differently
   read "Mixed" (`ModelerSoftMix`), and a change to one value keeps the rest of

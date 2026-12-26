@@ -58,13 +58,15 @@ extension ModelerBody {
             return p + s.edge.d * ((q - p).cross(l.edge.d).dot(n) / s.edge.d.cross(l.edge.d).dot(n))
         }
         // Every place the short one is cut at, and those the long one has
-        // where they are not beside one already: always, where it is flat steps.
+        // where they are not beside one already: always, where it is flat
+        // steps, and nearly always where the short one is, which has no places
+        // of its own between its turns to draw the long one's curve with.
         var places = s.stops.map { t in (t: t, u: l.across(depth: s.depth(t))) }
         for u in l.stops where u > 0 && abs(l.depth(u)) < abs(s.reach) - tol {
             let t = s.across(depth: l.depth(u))
             guard let next = places.firstIndex(where: { $0.t > t }), next > 0 else { continue }
-            let near = min(t - places[next - 1].t, places[next].t - t), gap = places[next].t - places[next - 1].t
-            guard near > (l.isStepped ? 1e-7 : 0.25 * gap) else { continue }
+            let near = min(t - places[next - 1].t, places[next].t - t)
+            guard near > (l.isStepped ? 1e-7 : s.isStepped ? 1e-6 : 0.25 / Double(max(1, s.stops.count - 1))) else { continue }
             places.insert((t, u), at: next)
         }
         var shared3 = places.map { crossing($0.t, $0.u) }

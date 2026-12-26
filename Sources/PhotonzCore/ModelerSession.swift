@@ -1562,6 +1562,8 @@ public struct ModelerSession: Sendable {
     /// Move, Rotate or Scale (`ModelerPartsArrange.swift`) is every face and
     /// edge of it.
     public mutating func pickExactly(_ picks: [ModelerPick]) {
+        // The whole of each, whatever piece of it was picked before.
+        pickedParts = [:]
         self.picks = picks
         cagePick = nil
         skinPick = nil
@@ -1594,12 +1596,13 @@ public struct ModelerSession: Sendable {
         // A cage's parts are numbered afresh once some go, so what is left of
         // the pick would light others in their place.
         deletingCagePick = cagePick != nil
-        return cagePick != nil ? cageDeletion : [.delete(worked)]
+        if cagePick != nil { return cageDeletion }
+        return roundDeleteRefusal == nil ? [.delete(deletable)] : nil
     }
 
     /// Why Delete takes nothing of the pick, in a toast's few words.
     public var deleteRefusal: String {
-        skinPick != nil ? "A surface is made from it" : cagePick != nil ? "That would tear the surface" : "Faces need that corner"
+        skinPick != nil ? "A surface is made from it" : cagePick != nil ? "That would tear the surface" : roundDeleteRefusal ?? "Faces need that corner"
     }
 
     /// The pick a right-click's Delete acts on: the pick as it is when

@@ -17,8 +17,11 @@ extension ModelerController {
         pickedSoftenable.lazy.compactMap { self.session.body.softening(of: $0) }.first
     }
 
-    /// The picked edges softened as `softening` (nil: sharp again).
+    /// The picked edges softened as `softening` (nil: sharp again, or what is
+    /// missing from the pick for that).
     func softenPicked(_ softening: ModelerSoftening?) {
+        if softening == nil, let why = session.sharpRefusal { return say(why) }
+        if softening == nil { clearNotice() }
         guard let steps = session.softenSteps(softening) else { return }
         apply(steps)
     }
@@ -64,8 +67,12 @@ extension ModelerController {
     /// The right-click's Make Sharp on an edge (or the picked edges, when
     /// it is one of them).
     func makeSharp(edge: Int) {
-        let picked = pickedSoftenable
-        apply([.soften(.ids(picked.contains(edge) ? picked : [edge]), nil)])
+        let picked = session.sharpening
+        if picked.refusal != nil || picked.edges.contains(edge) { return softenPicked(nil) }
+        let alone = session.sharpening(of: edge)
+        if let why = alone.refusal { return say(why) }
+        clearNotice()
+        if !alone.edges.isEmpty { apply([.soften(.ids(alone.edges), nil)]) }
     }
 
     /// Option with Bevel in hand: Round or Bevel.

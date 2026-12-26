@@ -599,6 +599,10 @@ extension ModelerSession {
     mutating func settlePicks() {
         var kept: [ModelerPick] = [], parts: ModelerPicking.Parts = [:]
         let drawn = Set(picker.seenLines.map(\.part)).union(picker.soft?.surfacesSeen ?? [])
+        // A corner piece picked along with an edge is not that edge's
+        // neighbour once it is gone.
+        func isCorner(_ part: ModelerSoftPart) -> Bool { if case .corner = part { true } else { part.isEnd } }
+        let besideMore = picks.contains { pickedParts[$0]?.allSatisfy(isCorner) != true }
         for pick in picks {
             var now: ModelerPick? = pick
             switch pick {
@@ -610,7 +614,11 @@ extension ModelerSession {
             case .edge(let id):
                 guard let its = pickedParts[pick] else { break }
                 let left = its.intersection(drawn)
-                if !left.isEmpty { parts[pick] = left } else if its.allSatisfy(\.isEnd), picks.count > 1 { now = nil }
+                if !left.isEmpty {
+                    parts[pick] = left
+                } else if its.allSatisfy(\.isEnd) ? picks.count > 1 : besideMore && its.allSatisfy(isCorner) {
+                    now = nil
+                }
                 _ = id
             case .face: break
             }

@@ -262,8 +262,13 @@ extension ModelerSession {
         reversibleFace.map { [.reverse(.id($0))] }
     }
 
-    /// The picked edges softened as `softening`, or made sharp again.
+    /// The picked edges softened as `softening`, or made sharp again: then
+    /// nil when it would take a piece that is not picked (`sharpRefusal`).
     public func softenSteps(_ softening: ModelerSoftening?) -> [ModelerStep]? {
+        if softening == nil, softMix != nil {
+            let sharp = sharpening
+            return sharp.edges.isEmpty ? nil : [.soften(.ids(sharp.edges), nil)]
+        }
         let edges = bevelEdges(from: worked)
         return edges.isEmpty ? nil : [.soften(.ids(edges), softening)]
     }

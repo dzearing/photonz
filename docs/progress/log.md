@@ -25456,3 +25456,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Chose refusing Make Sharp on one half of a split edge ("The round can't stop there") over what it did: draw the other half sharp while Properties called it round.
 - Gotcha: a core change rebuilds the whole test bundle (5 minutes). A scratch package with symlinks to `Sources/PhotonzCore` and a few test files, without `-O`, rebuilds in 5 seconds; run the real suite at the end.
 - Perf: the 2D composite path is not touched.
+
+## 2026-12-26: Make Sharp changes only the pieces picked (go loop, second round)
+- Sent back: one straight piece made sharp took the corner pieces beside it, a corner piece took both its sides, and a flat cut left a crooked line round a rounded corner.
+- `ModelerSession+Sharp.swift` says which piece is missing ("Pick the corner pieces too", "Pick an edge beside it too") and changes nothing; Delete on a round and the right click ask it too.
+- The crooked line: `softRunOut` thinned the long round's places by the gap between the short one's, and a flat cut has only two. It now keeps nearly all of them.
+- `pickExactly` kept the piece an edge was picked by before; it picks the whole edge now.
+- Chose asking for the missing pieces over ending a round dead with a flat step: the step would be a new kind of corner for every tool to carry.
+- `ModelerSharpPickTests` fails on the old code, and asks after every tool that no unpicked piece goes.
+- Gotcha: a scratch package of PhotonzCore and the Modeler tests without `-O` rebuilds in under a minute; leave out the speed suites.
+- Perf: the 2D composite path is not touched.
