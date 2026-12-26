@@ -1,0 +1,28 @@
+{
+  "id": "the-switch-turns-the-light-off-and-back-on-as-it",
+  "title": "The switch turns the light off and back on as it was: Sun and Sky, with the same place, date, time and weather",
+  "goal": "Switching Light off and on again throws away Sun and Sky. The light comes back as Global, and choosing Sun and Sky again starts from Clear at 3:00 PM instead of the weather and time that were set. The switch turns the light off and back on as it was: Sun and Sky, with the same place, date, time and weather.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 245,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T15:59:27.555Z",
+  "updated": "2026-12-26T15:59:27.558Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on the-last-sun-and-sky-fixes-reach-the-app-menus-o. Picture: queue/audits/2026-12-26-second-look-the-last-sun-and-sky-fixes-reach-the-app-2-1.jpg",
+  "acceptance": [
+    "Seen first as it is: Pick a model in the picture, Light > Kind > Sun and Sky, Weather Overcast, Time 7:30 AM (picture 16). Click the Light switch off, then on: Kind says Global (picture 17). Pick Sun and Sky again: Clear, 3:00 PM (picture 18).",
+    "Then done again the same way: The switch turns the light off and back on as it was: Sun and Sky, with the same place, date, time and weather.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T15:59:27.557Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "the-last-sun-and-sky-fixes-reach-the-app-menus-o"
+}

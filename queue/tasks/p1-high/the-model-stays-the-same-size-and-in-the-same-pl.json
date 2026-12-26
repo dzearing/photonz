@@ -1,0 +1,28 @@
+{
+  "id": "the-model-stays-the-same-size-and-in-the-same-pl",
+  "title": "The model stays the same size and in the same place when its light changes; only the light, shadow and ground…",
+  "goal": "Choosing Sun and Sky moves and enlarges the model in the picture. The box goes from about 427 to 527 points wide and its lowest corner drops from 543 to 697, though only the light was changed. Switching the light off makes it jump back. The model stays the same size and in the same place when its light changes; only the light, shadow and ground around it change.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 247.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T15:59:27.615Z",
+  "updated": "2026-12-26T15:59:27.618Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on the-last-sun-and-sky-fixes-reach-the-app-menus-o. Picture: queue/audits/2026-12-26-second-look-the-last-sun-and-sky-fixes-reach-the-app-2-2.jpg",
+  "acceptance": [
+    "Seen first as it is: Rounded box in the picture with Light on Global (picture 14). Kind > Sun and Sky (picture 18). Compare the box's corners. Same every time, and visible in film 1.",
+    "Then done again the same way: The model stays the same size and in the same place when its light changes; only the light, shadow and ground around it change.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T15:59:27.617Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "the-last-sun-and-sky-fixes-reach-the-app-menus-o"
+}
