@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 80,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T15:13:34.070Z",
-  "updated": "2026-12-25T14:20:44.891Z",
+  "updated": "2026-12-26T12:31:36.631Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced from the record by the digest, 2026-12-23. grep 'running task\\|runner exited' queue/loop.log -> '08:30:01 running task sculpt-a-dragon...' (2026-12-22) then '07:09:43 ... runner exited 0' (2026-12-23): one claim of 22 h 40 min. grep for the ids in queue/history.jsonl -> sculpting-a-two-million-triangle-model-keeps-up created 2026-12-23T03:56:24Z and put at seq 1 by intake, ahead of the dragon at 10.5; brush-size-and-strength-change-with-one-quick-dr 03:56:24Z; the-ground-never-hides-the-part-of-a-model-that 04:04:12Z. The runner let go at 15:09:36Z, so the person's 'EXTREMLY laggy' report waited 11 h 13 min untouched. The same claim also held back the 5am digest until 07:10. The limit of three passes a day (cappedForToday in queue/bin/queue-lib.mjs) was written for a task eating a day (2026-11-02) and does not see this, since it was one pass. The runner prompt already says to read your own task's log before every step; it says nothing about the rest of the queue. Options, not orders: a rule in queue/bin/runner-prompt.md with one command that answers 'is a user task ahead of mine?', asked after each commit; and go-loop.sh leaving a line in the running task's log when that becomes true.",
@@ -40,6 +40,20 @@
     {
       "t": "2026-12-25T14:20:44.890Z",
       "note": "seq 100 -> 80"
+    },
+    {
+      "t": "2026-12-26T12:18:26.431Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T12:31:32.957Z",
+      "note": "Chose the runner stopping at its next safe point over the loop killing it, because a kill lands mid-edit. Chose two hours' grace for a late digest over stopping at 5am, because most tasks end by themselves by then. Left rough: a person's report filed without source user is not recognised as theirs; every report since 2026-12-22 carries it."
+    },
+    {
+      "t": "2026-12-26T12:31:36.629Z",
+      "note": "When you file something ahead of a long task, its runner now stops at the next safe point and hands back within the hour. queue.mjs ahead answers yes or no; set-down hands the task back with where it stopped, its uncommitted files kept and no pass spent. The runner prompt asks after every commit and hourly, and note and log say it unasked. A task you are steering is left alone; a digest two hours late counts as ahead. Verified by queue/bin/ahead-drill.mjs, which replays 2026-12-22 19:56 and runs the real loop with a stand-in runner (now in CI); Scripts/test.sh green. Not yet seen on a live long task."
     }
-  ]
+  ],
+  "started": "2026-12-26T12:18:26.430Z",
+  "completed": "2026-12-26T12:31:36.630Z"
 }
