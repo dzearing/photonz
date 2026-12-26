@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T19:21:55.210Z",
+  "updated": "2026-12-26T19:22:38.787Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T19:21:55.209Z",
-      "note": "... 42 earlier entries elided",
-      "elided": 42
-    },
-    {
-      "t": "2026-12-17T02:38:22.166Z",
-      "note": "Also flaky locally under the full parallel run on 2026-12-16 (material-patterns runner): ModelerFuzzTests slice 5 failed once with tally.refusedWouldBreak 1 (wanted 0) at ModelerFuzzTests.swift:340 during Scripts/test.sh, then passed alone twice (Scripts/test.sh --filter ModelerFuzzTests). Seeded, so the difference is load or timing, not the seed."
+      "t": "2026-12-26T19:22:38.786Z",
+      "note": "... 43 earlier entries elided",
+      "elided": 43
     },
     {
       "t": "2026-12-17T03:03:34.410Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-26T19:21:55.208Z",
       "note": "Seen on 2026-12-26 too: run 51968775364 (commit 926836103), slice 3 of 4 failed at Run tests, with 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' from CoreImage's Metal queue in the last 60 lines of the log. Which test failed was not read."
+    },
+    {
+      "t": "2026-12-26T19:22:38.785Z",
+      "note": "Run 51968775364 read whole: no failed test is recorded in slice 3's log. It stops with tests still running, right after a stretch of graphics out-of-memory errors, and the job ends with exit code 1. The memory errors are the likely cause, not a proven one."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

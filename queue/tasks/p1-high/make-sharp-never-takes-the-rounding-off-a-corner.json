@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:10:06.767Z",
-  "updated": "2026-12-26T19:21:56.843Z",
+  "updated": "2026-12-26T19:22:38.666Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
@@ -92,6 +92,10 @@
     {
       "t": "2026-12-26T19:21:56.841Z",
       "note": "The corner Make Sharp asks for is tinted red as a pick is tinted blue: whole where it curves away, never through the model, its dot on what is seen. The upright alone going straight through is right, its corner is lit with it. Full suite green (20,885 tests), seen in the probe from four sides, in Textured and X-ray, and filmed turning."
+    },
+    {
+      "t": "2026-12-26T19:22:38.665Z",
+      "note": "Correction: the cause of main's red run 51968775364 is not proven. Slice 3's log names no failed test; it stops mid-run after graphics out-of-memory errors, then exit code 1. It is on main-s-ci-goes-green-again-a-glass-test-that-fai."
     }
   ],
   "started": "2026-12-26T18:25:38.111Z",
