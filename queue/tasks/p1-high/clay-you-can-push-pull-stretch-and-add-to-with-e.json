@@ -1,0 +1,39 @@
+{
+  "id": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+  "title": "Clay you can push, pull, stretch and add to, with every tool named for what it does",
+  "goal": "A person starts with a ball of clay or a skeleton of balls and can see at once how to pull it, push it, stretch it, add another lump and blend it in. Most of this can be done today, but it hides behind small unlabelled pictures, a brush list and a Remesh button, so nobody finds it.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 33,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T18:52:54.657Z",
+  "updated": "2026-12-26T18:52:54.805Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nWhat is there (code and pictures of 2026-12-23): Sculpt (K) is one of 18 buttons on the modelling bar. It opens with Balls in hand and an EMPTY model; the only words are the tip \"Drag a ball to grow the next\" (SculptDesk.swift:109), and a first click puts a ball down. Return or Make Skin turns balls into clay. Then the bar is a pointer, balls, Brushes and four unlabelled icons: Clay Layers, Grab, Crease, Smooth (queue/audits/2026-12-23-brushes-1-ready-sc.png). Pull (snake hook), Grab and Inflate exist but sit under Brushes. Pushing in is Option with a raising brush, said nowhere on the bar. A second lump: Insert stands a separate part on the surface that is NOT joined until Remesh (SculptInsert.swift header). Not found: a stretch for a sculpt; check whether the Scale tool acts on one. Blending can use the round union of ModelerField.swift:25 or the ball skin mesher. Update the mock (modeler.html, Sculpting) in the same commit: the user asked for this change. Starts come from the task that makes one New 3D Layer; symmetry from its own task. Keep every brush and its key.",
+  "acceptance": [
+    "Reproduce first by hand in the probe: from an empty model, write down every click and key it takes to get a ball of clay, pull a nose out of it, push in an eye socket, stretch it taller, and add a second lump and join it, and where nothing on screen says how",
+    "Clay puts one ball down ready to sculpt, in one click. Skeleton puts down the first ball and says how to grow the next. Neither starts on an empty screen with no word about what to do",
+    "The bar carries the everyday actions with their names showing, not only icons: Push, Pull, Stretch, Add Clay, Smooth, Symmetry, and Brushes for the rest. No more than eight things on the bar",
+    "Pull: press and drag, and the clay under the pointer comes with it. Push: the same press presses it in. Both do something plainly visible with the first drag at their starting settings, measured as at least a tenth of the ball's width on a 100 point drag",
+    "Stretch: handles on the whole sculpt, and on the part not masked, to make it taller, wider or thinner, one undo",
+    "Add Clay: click or drag on the surface to put down another lump, sized before you let go; it blends into what it touches when you let go, with a control for how soft the join is. No separate part, no Remesh to find. Works away from the surface too, as a new lump that joins when it is moved to touch",
+    "The skeleton can be gone back to and changed until the first brush stroke, and the view says plainly what happens after that",
+    "Pushed, pulled and blended clay stays smooth: no stretched triangles visible in Shaded, detail added where needed, on its own",
+    "A fresh agent working only from pictures of the window finishes the five actions of the first item, with no key list and no code, and says what confused it; the list is fixed and tried again by another",
+    "Films on the Reels page and before and after pictures on the Pictures page, both from real pointer drags",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T18:52:54.659Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-26T18:52:54.804Z",
+      "note": "seq 249.84375 -> 33"
+    }
+  ]
+}

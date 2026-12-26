@@ -1,0 +1,36 @@
+{
+  "id": "symmetry-is-off-until-you-turn-it-on-with-a-butt",
+  "title": "Symmetry is off until you turn it on, with a button you can see, and each sculpt remembers its own",
+  "goal": "When sculpting, what a person does on one side is copied to the other side without them asking, and the only sign is a row called Mirror in the panel. After this a new sculpt has symmetry off, a clear button turns it on, and the model shows a line where the two sides meet.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 31,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T18:52:54.137Z",
+  "updated": "2026-12-26T18:52:54.289Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nCause found in code: SculptDesk.init sets mirror = true (Sources/PhotonzCore/SculptDesk.swift ~408) and ModelerBody+Sculpt.swift:151 uses mirror ?? true for a new skeleton. The desk is one per view, not per sculpt; a skeleton keeps its own mirror. Agents: SculptAgent.swift:54 documents x as the unsaid symmetry; either keep it and say why, or change the default and the skill recipe together. Trap: a mirrored skeleton stores one side only, so turning symmetry off must turn the copies into real balls, not drop them. See build-half-get-both-live-mirroring-and-soft-move for the same idea on hard shapes; use one word and one button for both.",
+  "acceptance": [
+    "Reproduce first with a picture: a new sculpt, one stroke off to one side, and the second one that appears across the middle",
+    "A new sculpt, by balls or by clay, starts with symmetry off. One stroke changes one side only",
+    "A Symmetry button on the sculpting bar, with a tip and a key, turns it on and off; its lit state is plain at a glance. The word is the same on the bar, in the panel and in the menu",
+    "With it on, a faint line round the model shows where the sides meet, and the second brush ring shows on the far side. With it off, neither shows",
+    "It belongs to the sculpt: turned on for one, it stays on for that one after Done, reopening and restarting, and does not change another",
+    "Turning it on over a lopsided sculpt changes nothing until the next stroke; a separate command copies one side onto the other, in one undo",
+    "Sculpts saved before this open looking exactly the same, and their skeletons keep their mirrored balls",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T18:52:54.139Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-26T18:52:54.288Z",
+      "note": "seq 249.84375 -> 31"
+    }
+  ]
+}

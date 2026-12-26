@@ -1,0 +1,36 @@
+{
+  "id": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+  "title": "A human head sculpted by hand from a lump of clay, and everything that got in the way fixed",
+  "goal": "The user cannot picture how anyone would build a human head here. Someone who did not build the tools sculpts one with the pointer alone, from a lump of clay, and each place they get stuck is fixed, until a head is a clear path of steps a person can follow.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 34,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T18:52:54.906Z",
+  "updated": "2026-12-26T18:52:55.063Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
+  "acceptance": [
+    "Reference pictures of a real head (front, side, three quarter) are gathered first and stood behind the work; compared after each stage. Pictures that are not ours stay in the git-ignored private folder",
+    "Done with clicks, drags and keys in the window at Next defaults, never agent sculpting calls, by a fresh agent that did not build the tools",
+    "Stages, each with a picture beside the reference: block out (skull, jaw, neck), big planes, eye sockets and nose, mouth, ears, smoothing",
+    "Every place it stalled, guessed wrong or had to leave the window for an answer is written down with a picture. Each is fixed or filed ahead of new features",
+    "A second fresh agent repeats it on the fixed build, stalls less than half as often, and three judges shown only the pictures say it is a human head without being told",
+    "The stages become a short built-in tutorial, Sculpt a Head, reachable from the sculpting view",
+    "Every stage on the Pictures page as versions, and a sped-up film on the Reels page",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T18:52:54.908Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-26T18:52:55.062Z",
+      "note": "seq 249.84375 -> 34"
+    }
+  ]
+}

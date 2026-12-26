@@ -1,0 +1,37 @@
+{
+  "id": "one-new-3d-layer-in-the-layer-menu-in-place-of-n",
+  "title": "One New 3D Layer in the Layer menu, in place of New Prop, New 3D Shape and Model a Solid",
+  "goal": "Starting something in 3D means choosing between New Prop, New 3D Shape, Model a Solid and more, and the one that sounds right is not the one that lets you build. After this there is one New 3D Layer. It opens the 3D view, where you choose what to start with.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 32,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T18:52:54.403Z",
+  "updated": "2026-12-26T18:52:54.553Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nFound: Sources/Photonz/EditorCommands.swift 2177-2209 holds New Prop (PropKind: pill, tube, ring, sphere, block, painted shapes wearing a Material), New 3D Layer from File, New 3D Shape (SolidKind.menuKinds, nine kinds, not editable by a person afterwards), Model a Solid and New 3D Extrusion. Sphere is offered twice and makes two different things. a-person-can-shape-a-3d-shape-a-plinth-taller-a (p2) asked for the prop/shape split to be made clear: this decides it, that task keeps its shape rows. Its words \"New Prop folded in\" agree. ModelerDoor.swift documents the ways in. The mock (docs/design/mocks/pages/modeler.html, Getting in and out) says Layer > Model a Solid; the user has now asked for something else, so update the mock in the same commit and say so.",
+  "acceptance": [
+    "Write down first, in the audit, every 3D row of the Layer menu today, what each makes, and what a person would expect from its name",
+    "The Layer menu has one New 3D Layer that opens the 3D view on an empty model. New Prop, New 3D Shape and Model a Solid are gone as rows. From File, extrusion, devices and faces are gathered under one 3D submenu or shown only when they can act; the count of 3D rows before and after is in the audit",
+    "An empty 3D view offers clear starts, each a picture and a name: Clay (a ball to sculpt), Skeleton (balls to rough out a figure), Draw (rectangle and push-pull) and Shape (box, sphere, cylinder and the rest). Picking one, or just using a tool, makes them go away",
+    "Nothing is lost: every shape New 3D Shape made can be added from Shape. Shapes the modeller can hold exactly open as editable faces. For the ones it cannot (cloth, curtain) and for the five props (pill, tube, ring, sphere, block), decide where they go, write it down, and keep the ability for agents",
+    "The new layer is called 3D Layer, not Modelled Solid, and the tool bar entry, chip, Layers row and tips use the same words",
+    "Files that already hold props, 3D shapes or modelled solids open and draw exactly as before, with a test",
+    "Agent commands keep working under their old names; the skill, tutorials, and walks that name the old rows are updated in the same commit",
+    "A fresh agent told only \"start a 3D model\" and \"start a lump of clay\", with pictures of the window and no code, picks the right thing first time, five times of five",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T18:52:54.405Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-26T18:52:54.552Z",
+      "note": "seq 249.84375 -> 32"
+    }
+  ]
+}
