@@ -27587,3 +27587,17 @@
 {"t":"2026-12-26T01:08:51.049Z","ev":"task_note","id":"the-modelling-tests-check-that-a-tool-did-the-ri"}
 {"t":"2026-12-26T01:09:10.503Z","ev":"task_walks","id":"the-modelling-tests-check-that-a-tool-did-the-ri","walks":[]}
 {"t":"2026-12-26T01:09:10.608Z","ev":"task_done","id":"the-modelling-tests-check-that-a-tool-did-the-ri","from":"in_progress","note":"Each of the 20 modelling tools in the combination tests is now held to the result a person expects, measured from the model as drawn. Proof: with the Offset fix taken out, the old tests pass and the new ones fail naming Offset on the rounded box. Found and fixed: rounds not sized with their solid (56 pairs of tools), Follow Path sweeping the face as it was before rounding (45), lines and scales refused because of a round elsewhere (21), half a pushed top losing the other half's round (2), a deleted round coming back, a copied face at its old size. Two tasks filed: a stray line beside a round, and the walk film that finds no model (fails 4 of 4; not checked on the older build). Full test run green, 222 s warm against 216 to 224 before. Commit e1f585579; audit 2026-12-25-modelling-tests-check-the-right-answer."}
+{"t":"2026-12-26T01:09:37.869Z","ev":"task_started","id":"every-modelling-tool-is-used-by-hand-start-to-fi","title":"Every modelling tool is used by hand, start to finish, and what feels wrong is fixed before anything new is added","priority":"p1-high"}
+{"t":"2026-12-26T02:36:35.346Z","ev":"task_created","id":"follow-path-shows-the-shape-it-will-make-before","priority":"p1-high","title":"Follow Path shows the shape it will make before you click"}
+{"t":"2026-12-26T02:36:42.596Z","ev":"task_resequenced","id":"follow-path-shows-the-shape-it-will-make-before","from":75,"to":95}
+{"t":"2026-12-26T02:36:42.701Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-26T02:36:42.791Z","ev":"task_note","id":"a-door-a-gable-and-an-overhang-push-through-the"}
+{"t":"2026-12-26T02:36:42.880Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
+{"t":"2026-12-26T02:36:42.970Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T02:59:27.368Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T03:13:41.236Z","ev":"task_walks","id":"every-modelling-tool-is-used-by-hand-start-to-fi","walks":[]}
+{"t":"2026-12-26T03:13:41.320Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T03:13:41.402Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T03:13:41.486Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T03:13:41.568Z","ev":"task_note","id":"every-modelling-tool-is-used-by-hand-start-to-fi"}
+{"t":"2026-12-26T03:14:26.267Z","ev":"task_done","id":"every-modelling-tool-is-used-by-hand-start-to-fi","from":"in_progress","note":"All 18 modelling tools were used by hand on five shapes. A tool that can't do what you ask now says why while you drag, Move lifts a top straight up instead of shearing the box, and Bevel, Move, Rotate and Scale light what they will take before you press. Still open: Follow Path shows nothing before the click, filed as its own task."}

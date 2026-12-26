@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 60,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.472Z",
-  "updated": "2026-12-26T03:13:41.567Z",
+  "updated": "2026-12-26T03:14:26.266Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nThis is the one-off sweep. The standing version is the next task. Search open tasks before filing: tool bar grouping (seq 170 when this was written), snapping, refusals and edge weight already have tasks; fold into them.",
@@ -83,8 +83,13 @@
     {
       "t": "2026-12-26T03:13:41.566Z",
       "note": "Left, below the bar for a task: a black tick a few pixels long beside the edge line where two different rounds meet; hidden back edges draw bright where they pass outside the old shape while scaling. Digest's note of 2026-12-24 on the 18 unnamed pictures belongs to the-modelling-tool-bar-holds-every-tool-in-a-few."
+    },
+    {
+      "t": "2026-12-26T03:14:26.264Z",
+      "note": "All 18 modelling tools were used by hand on five shapes. A tool that can't do what you ask now says why while you drag, Move lifts a top straight up instead of shearing the box, and Bevel, Move, Rotate and Scale light what they will take before you press. Still open: Follow Path shows nothing before the click, filed as its own task."
     }
   ],
   "started": "2026-12-26T01:09:37.866Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-26T03:14:26.265Z"
 }
