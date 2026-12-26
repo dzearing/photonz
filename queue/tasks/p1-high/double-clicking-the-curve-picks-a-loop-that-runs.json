@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.173Z",
-  "updated": "2026-12-26T10:10:46.950Z",
+  "updated": "2026-12-26T10:16:25.986Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-1.jpg",
@@ -46,10 +46,46 @@
     {
       "t": "2026-12-26T10:10:46.948Z",
       "note": "Double clicking the lower curve of a rounded corner picks the loop round the band's lower edge: 5 edges, 10.334 m, from both places on the curve; typing 0.2 then resizes the band and leaves the upright alone. The short curves across the band had the same fault and pick a loop too. In ModelerSeenPicking.swift, commit 709e27866. Verified: the new tests failed before and pass after, Scripts/test.sh green, every curve on every solid in the tool matrix is in a closed loop, clicked by pointer in the probe at Next defaults (audit 2026-12-26-curve-loop)."
+    },
+    {
+      "t": "2026-12-26T10:16:25.984Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. The straight parts of the same lower line pick a different loop from the curve: double clicking the straight part picks the four edges of the side face, while the curve joined to it picks the ring all the way round. Nothing on the screen says which loop will come or offers the other one. Expected: The straight and curved parts of one continuous line pick the same ring, or the panel offers the other loop. To see it: Round a box's upright corners, round the loop round the top, then with Select double click the lower curve (picture 45) and the straight line beside it (picture 47). Same on a box with one rounded corner (pictures 16 and 18). Picture: queue/audits/2026-12-26-second-look-double-clicking-the-curve-picks-a-loop-t-1-1.jpg"
+    },
+    {
+      "t": "2026-12-26T10:16:25.985Z",
+      "note": "Tried by a second pair of eyes, and it works: Double clicking the lower curve of a rounded corner now picks the whole loop running through it, just as the curve above it does, and that loop can be resized, bevelled or made sharp straight away."
     }
   ],
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
   "started": "2026-12-26T09:33:10.003Z",
   "walks": [],
-  "completed": "2026-12-26T10:10:46.949Z"
+  "completed": "2026-12-26T10:10:46.949Z",
+  "secondLook": {
+    "looks": [
+      {
+        "at": "2026-12-26T10:16:25.983Z",
+        "round": 1,
+        "verdict": "works",
+        "says": "Double clicking the lower curve of a rounded corner now picks the whole loop running through it, just as the curve above it does, and that loop can be resized, bevelled or made sharp straight away.",
+        "findings": [
+          {
+            "what": "The straight parts of the same lower line pick a different loop from the curve: double clicking the straight part picks the four edges of the side face, while the curve joined to it picks the ring all the way round. Nothing on the screen says which loop will come or offers the other one.",
+            "expected": "The straight and curved parts of one continuous line pick the same ring, or the panel offers the other loop.",
+            "how": "Round a box's upright corners, round the loop round the top, then with Select double click the lower curve (picture 45) and the straight line beside it (picture 47). Same on a box with one rounded corner (pictures 16 and 18).",
+            "picture": "2026-12-26-second-look-double-clicking-the-curve-picks-a-loop-t-1-1.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "A box with one, then three, upright corners rounded and the loop round the top rounded; also with the bottom loop rounded, the round made larger than the corner, the round turned into a bevel, and the face and round beside the corner divided by a line.",
+        "moves": "Filmed the view turning with the loop picked and stepped through the frames: the blue loop stayed on its edges all the way, with hidden stretches drawn faintly.",
+        "minutes": 5.1,
+        "tokens": 1978797,
+        "usd": 1.65,
+        "actions": 252
+      }
+    ],
+    "sentBack": 0,
+    "owed": false,
+    "files": 1
+  }
 }
