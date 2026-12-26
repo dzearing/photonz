@@ -2586,6 +2586,7 @@ public struct ModelerSession: Sendable {
     public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
         if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
         if case .finish? = step, case .wouldBreak(let words) = error { return finishLabel(words) }
+        if case .soften(_, nil)? = step, case .wouldBreak = error { return "The round can't stop there" }
         if let step, step.isOffset {
             if error == .tooFewCorners { return "No room to offset that far" }
             // Where a round or a bevel begins is where the face seen ends.

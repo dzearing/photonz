@@ -568,5 +568,25 @@
     "task": "double-clicking-the-curve-picks-a-loop-that-runs",
     "made": "2026-12-26T10:09:12.030Z",
     "added": "2026-12-26T10:09:12.094Z"
+  },
+  {
+    "file": "2026-12-26-make-sharp-on-a-rounded-loop-before.jpg",
+    "of": "Make Sharp on a rounded loop",
+    "version": "Before",
+    "says": "The top shoots out past the rounded and the bevelled corner.",
+    "kind": "before",
+    "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+    "made": "2026-12-26T11:14:16.258Z",
+    "added": "2026-12-26T11:14:16.422Z"
+  },
+  {
+    "file": "2026-12-26-make-sharp-on-a-rounded-loop-after.jpg",
+    "of": "Make Sharp on a rounded loop",
+    "version": "After",
+    "says": "One edge is sharp and the top follows both corners.",
+    "kind": "now",
+    "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+    "made": "2026-12-26T11:14:16.266Z",
+    "added": "2026-12-26T11:14:16.527Z"
   }
 ]

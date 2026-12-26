@@ -599,7 +599,7 @@ extension ModelerBody {
                 ids = softenableEdges()
             }
             guard let softening else {
-                unsoften(ids)
+                try makeSharp(ids)
                 return last ?? -1
             }
             if case .near = choice, let problem = ids.compactMap({ softenProblem($0) }).first {
@@ -704,6 +704,7 @@ extension ModelerBody {
             if case .reverse = step { return "\(subject) was not turned over: \(why). Only an open surface (a face on the ground) turns over." }
             if case .finish = step { return "\(why.prefix(1).uppercased() + why.dropFirst()). Nothing was done." }
             if case .skin = step { return "\(why.prefix(1).uppercased() + why.dropFirst()). Nothing was done." }
+            if case .soften(_, nil) = step { return "the edges were not made sharp: \(why). Nothing was done." }
             if case .soften = step { return "the edges were not softened: \(why). Nothing was done." }
             return "that would leave the solid broken (\(why)), so nothing was done."
         case .noSuchEdge:

@@ -306,6 +306,21 @@ extension ModelerBody {
         }
     }
 
+    /// Makes `edgeIDs` sharp again, what they meet running out beside them.
+    /// Throws, changing nothing, when that would tear a model that is whole.
+    public mutating func makeSharp(_ edgeIDs: [Int]) throws {
+        let saved = self
+        unsoften(edgeIDs)
+        guard softenings != saved.softenings, softenings != nil else { return }
+        let built = softened(detail: .coarse)
+        if built.dropped.isEmpty, isWhole(built), Self.folds(built) == 0 { return }
+        // It was no better before: this is not what tore it.
+        let was = saved.softened(detail: .coarse)
+        if !was.dropped.isEmpty || !saved.isWhole(was) || Self.folds(was) > 0 { return }
+        self = saved
+        throw ModelerError.wouldBreak("a round or bevel that runs on from it cannot stop there")
+    }
+
     /// Makes `edgeIDs` sharp again.
     public mutating func unsoften(_ edgeIDs: [Int]) {
         for id in edgeIDs { softenings?[id] = nil }
@@ -1053,33 +1068,74 @@ extension ModelerBody {
             out.turns[v] = turn.edges
         }
 
+        // Corners where the third edge is sharp: each round cut off where the
+        // other has taken the corner, the bigger ending on the flat face.
+        var runOuts: [Int: SoftRunOut] = [:]
+        var cuts: [Int: [Int: [Double]]] = [:]   // edge -> vertex -> where across its end's points are
+        for (v, fan) in fans where fan.closed && fan.corners.count == 3 {
+            let meeting = fan.corners.compactMap { soft[$0.edgeOut] }.sorted { $0.id < $1.id }
+            guard meeting.count == 2,
+                  let run = softRunOut(meeting[0], meeting[1], at: v, corners: Dictionary(fan.corners.map { ($0.face, $0.point) }) { a, _ in a },
+                                       tolerance: tol * 100),
+                  let flat = fan.corners.first(where: { $0.face == run.face }) else { continue }
+            runOuts[v] = run
+            for (id, end) in [(run.short, run.shortEnd), (run.long, run.longEnd)] {
+                ends[id]?[v] = end.points
+                cuts[id, default: [:]][v] = end.across
+            }
+            // The flat face turns where the short one stops, and its sharp
+            // edge starts where the long one meets it.
+            cornerPoint[ckey(flat)] = run.tip
+            if let i = fan.corners.firstIndex(where: { $0.face == run.face }) { fans[v]?.corners[i].point = run.tip }
+            // Gone as deep as each other, both stop at the sharp edge.
+            guard !run.rim.isEmpty else { continue }
+            turnRims[ckey(flat)] = flat.edgeIn == run.short ? run.rim : run.rim.reversed()
+            if run.isCurved { out.curvedCorners.insert(ckey(flat)) }
+        }
+
         // 3. The strips.
         // Where one whose radius changes meets its left and right face,
         // between its ends.
         var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
         for g in soft.values.sorted(by: { $0.id < $1.id }) {
             guard let e0 = ends[g.id]?[g.start], let e1 = ends[g.id]?[g.end] else { continue }
-            for (k, u) in g.params.enumerated() where (e1[k] - e0[k]).dot(g.d) < -tol * 100 {
-                _ = u
-                out.sound = false
-            }
             let us = g.params
+            let c0 = cuts[g.id]?[g.start] ?? us, c1 = cuts[g.id]?[g.end] ?? us
+            if !Self.runsForward(g, (e0, c0), (e1, c1), tol * 100) { out.sound = false }
+            if cuts[g.id] != nil, g.along == nil {
+                Self.fillStrip(&out.triangles, .round(edge: g.id, face: g.left), (e0, c0), (e1, c1)) { second, k, a, b in
+                    guard g.shape == .bevel else { return g.normal(second ? c1[k] : c0[k]) }
+                    let n = Double(g.segments)
+                    return g.normal(((((a + b) / 2) * n).rounded(.down) + 0.5) / n)
+                }
+                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.left), [e0[0], e1[0]]))
+                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.right), [e0[e0.count - 1], e1[e1.count - 1]]))
+                continue
+            }
             if let places = stations(g, from: e0, to: e1, detail), g.shape == .round {
                 // The radius changes along it: a section at each place.
                 let l = (g.b - g.a).length
                 var rows: [[(Vec3, Vec3)]] = []
-                func end(_ e: [Vec3]) -> [(Vec3, Vec3)] {
-                    us.indices.map { (e[$0], g.place(us[$0], along: min(max((e[$0] - g.a).dot(g.d) / l, 0), 1)).n) }
+                func end(_ e: [Vec3], _ across: [Double]) -> [(Vec3, Vec3)] {
+                    e.indices.map { (e[$0], g.place(across[$0], along: min(max((e[$0] - g.a).dot(g.d) / l, 0), 1)).n) }
                 }
-                rows = [end(e0)] + places.map { t in let row = g.row(t); return us.map { g.place($0, row) } } + [end(e1)]
+                rows = [end(e0, c0)] + places.map { t in let row = g.row(t); return us.map { g.place($0, row) } } + [end(e1, c1)]
+                let across = [c0] + places.map { _ in us } + [c1]
                 let owner = ModelerSoftened.Owner.round(edge: g.id, face: g.left)
-                for (x, y) in zip(rows, rows.dropFirst()) { for k in 0..<(us.count - 1) {
-                    Self.addOriented(&out.triangles, owner, x[k], y[k], y[k + 1])
-                    Self.addOriented(&out.triangles, owner, x[k], y[k + 1], x[k + 1])
-                } }
+                for r in rows.indices.dropLast() {
+                    let (x, y) = (rows[r], rows[r + 1])
+                    guard across[r] == us, across[r + 1] == us else {
+                        Self.fillStrip(&out.triangles, owner, (x.map(\.0), across[r]), (y.map(\.0), across[r + 1])) { second, k, _, _ in second ? y[k].1 : x[k].1 }
+                        continue
+                    }
+                    for k in 0..<(us.count - 1) {
+                        Self.addOriented(&out.triangles, owner, x[k], y[k], y[k + 1])
+                        Self.addOriented(&out.triangles, owner, x[k], y[k + 1], x[k + 1])
+                    }
+                }
                 between[g.id] = (rows.dropFirst().dropLast().map { $0[0].0 }, rows.dropFirst().dropLast().map { $0[us.count - 1].0 })
                 out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.left), rows.map { $0[0].0 }))
-                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.right), rows.map { $0[us.count - 1].0 }))
+                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.right), rows.map { $0[$0.count - 1].0 }))
                 continue
             }
             for k in 0..<(us.count - 1) {
@@ -1111,6 +1167,7 @@ extension ModelerBody {
                 Self.fillTurn(&out.triangles, turn, vertex: v)
                 continue
             }
+            if runOuts[v] != nil { continue }
             let cs = fan.corners
             let pv = position(v)
             guard fan.closed else {
@@ -1259,6 +1316,11 @@ extension ModelerBody {
         for g in soft.values.sorted(by: { $0.id < $1.id }) {
             for v in [g.start, g.end] {
                 guard let fan = fans[v], fan.closed, let e = ends[g.id]?[v] else { continue }
+                if let run = runOuts[v] {
+                    let end = g.id == run.short ? run.shortEnd : run.longEnd
+                    if end.curve.count > 1 { out.pieces.append(ModelerSoftLine(.end(edge: g.id, vertex: v), end.curve, middle: end.middle)) }
+                    continue
+                }
                 out.pieces.append(ModelerSoftLine(.end(edge: g.id, vertex: v), e, middle: endMiddles[g.id]?[v]))
             }
         }

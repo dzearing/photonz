@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 79.375,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.232Z",
-  "updated": "2026-12-26T08:27:50.235Z",
+  "updated": "2026-12-26T11:16:29.369Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
@@ -22,7 +22,29 @@
     {
       "t": "2026-12-26T08:27:50.234Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-26T10:16:32.821Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T11:14:16.618Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-26T11:16:29.185Z",
+      "note": "Reproduced as written in the probe: the top juts out past the 0.7 round and the 0.523 bevel, no message. ModelerRunOutTests failed with 329 issues on the old code and passes now. Repeated on a probe built from the final code: all ten pictures right."
+    },
+    {
+      "t": "2026-12-26T11:16:29.281Z",
+      "note": "Chose a straight run out over a round that shrinks away round the corner because a round keeps its size everywhere. Chose refusing Make Sharp on half of a split edge over drawing the other half sharp because Properties went on calling that half round."
+    },
+    {
+      "t": "2026-12-26T11:16:29.368Z",
+      "note": "ModelerRefusalTests expected the edge below two unlike rounds to reach the smaller one, which pinned the overhang; it now stops at the bigger. Rough: a rounded edge beside a rounded inside corner still uses the old blended corner. No model-eval brief: no tool or recipe changed."
     }
   ],
-  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
+  "started": "2026-12-26T10:16:32.820Z",
+  "walks": []
 }

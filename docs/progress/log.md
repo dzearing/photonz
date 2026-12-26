@@ -25448,3 +25448,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Chose the band's far edge over the corner piece's outline, because it is what the curve above does: run on round the box.
 - Gotcha: `Scripts/probe-app.sh` has no `--help`; any argument builds the release probe (12 minutes here).
 - Perf: the 2D composite path is not touched.
+
+## 2026-12-26: Make Sharp on one piece of a rounded loop leaves the top following its corners (go loop)
+- Fixed: the top jutted out past the rounded and the bevelled corner. Now the round beside the sharp edge runs straight on until the bigger corner cuts it off, and the top follows that corner. Rounding one edge beside a rounded or bevelled upright is the same corner and is fixed with it.
+- `ModelerSoftenRunOut.swift` holds the corner, `makeSharp` the refusal, `ModelerRunOutTests.swift` the tests: every pair of kinds, 200 random plans, and Make Sharp before and after every tool.
+- Chose a straight run out over letting the small round shrink away round the corner: a round keeps its size everywhere, and two rounds of one size still meet in the mitre they always did.
+- Chose refusing Make Sharp on one half of a split edge ("The round can't stop there") over what it did: draw the other half sharp while Properties called it round.
+- Gotcha: a core change rebuilds the whole test bundle (5 minutes). A scratch package with symlinks to `Sources/PhotonzCore` and a few test files, without `-O`, rebuilds in 5 seconds; run the real suite at the end.
+- Perf: the 2D composite path is not touched.

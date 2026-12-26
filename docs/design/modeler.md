@@ -769,6 +769,17 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
   that changes along its edge, which are blended and may crease. A patch never
   stands outside an outside corner (`swells`), and `soften` refuses a size that
   would leave the drawn solid open.
+* **A round runs out where the next edge is sharp** (`ModelerSoftenRunOut.swift`,
+  2026-12-26). Two softened edges and a sharp one at a corner: each is cut straight
+  along its own edge, and they end on the curve where both are as deep below the
+  face they share. The shallower stops there; the deeper runs on to the flat face
+  and leaves its own curve in it, so a top follows a rounded or bevelled upright
+  past the end of a smaller round. The two ends of a strip can then be cut at
+  different places across it (`SoftEnd.across`, `fillStrip`). One filling and one
+  cutting corner side by side (an inside corner) still use the blended patch.
+* **Make Sharp goes through `makeSharp`**, which puts the model back and says so
+  when a round would have to stop part way along an edge (one half of an edge a
+  line cut in two).
 * **Rounds that run on into each other light as one band** (`surfacesLit`): the
   patch between two picked rounds is lit with them. Edges softened differently
   read "Mixed" (`ModelerSoftMix`), and a change to one value keeps the rest of

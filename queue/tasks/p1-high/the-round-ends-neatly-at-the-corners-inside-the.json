@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.287Z",
-  "updated": "2026-12-26T08:27:50.290Z",
+  "updated": "2026-12-26T11:16:29.454Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-3.jpg",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-26T08:27:50.289Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-26T11:16:29.453Z",
+      "note": "The same corner, fixed with that-one-edge-goes-sharp-and-the-top-still-follo (ModelerSoftenRunOut.swift, ModelerRunOutTests). Seen at size 0.1 on this box: queue/audits/2026-12-26-make-sharp-5-one-edge-sc.png. Check the default size too, then close."
     }
   ],
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"

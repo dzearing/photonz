@@ -1,0 +1,25 @@
+{
+ "feature": "Make Sharp keeps the corners",
+ "epic": "modeler-3d",
+ "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+ "summary": "Make one piece of a rounded loop sharp and the top now follows the rounded and the bevelled corner beside it. It used to shoot out past both as sharp points with nothing under them.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view and make a box 1.75 x 3.5 x 1.5 m. Round two upright edges, 0.386 and 0.7, and bevel a third, 0.523. No mock covers this corner.",
+ "switched": {},
+ "try": [
+  { "do": "Double click the top curve, press Round and set Size to 0.08.", "shot": "2026-12-26-make-sharp-1-loop-sc.png" },
+  { "do": "Press 3 for faces and click the long round on the right.", "shot": "2026-12-26-make-sharp-2-picked-sc.png" },
+  { "do": "Press Make Sharp. The top follows the rounded corner and the bevel.", "shot": "2026-12-26-make-sharp-3-sharp-sc.png" },
+  { "do": "Undo, turn to the bevel, click the round piece above it and press Make Sharp.", "shot": "2026-12-26-make-sharp-4-bevel-sc.png" },
+  { "do": "Undo back to the plain box, press 2 for edges, click the long top edge and round it 0.1. It ends neatly at both corners.", "shot": "2026-12-26-make-sharp-5-one-edge-sc.png" },
+  { "do": "On a new box, round one top edge 0.3 and draw a line across the top to it. Pick one half of the round and press Make Sharp. It says The round can't stop there and nothing changes.", "shot": "2026-12-26-make-sharp-6-refused-sc.png" }
+ ],
+ "evaluate": [
+  "Does the small round end where you expect as it reaches the big corner?",
+  "Is The round can't stop there clear the first time you read it?"
+ ],
+ "rough": [
+  "In an L shape, a rounded top edge beside a rounded inside corner still ends in an older, softer blend that comes to a point on the top.",
+  "A round cannot stop part way along an edge, so half of a split edge cannot be made sharp by itself."
+ ],
+ "before": "2026-12-26-make-sharp-0-before-sc.png"
+}

@@ -507,6 +507,8 @@ struct ModelerRefusalTests {
 
     // MARK: Lines
 
+    /// Up to where the bigger round has cut the wall away: until 2026-12-26 it
+    /// was drawn on up to the smaller, out past the bigger round.
     @Test("Where rounds of two sizes meet, the edge below them is drawn all the way up", arguments: [
         (0.3, 0.676), (0.4, 0.2), (0.3, 0.3),
     ])
@@ -516,7 +518,7 @@ struct ModelerRefusalTests {
         try body.soften([try #require(body.edge(nearest: Vec3(2, 2, 1), within: 1e-6))], ModelerSoftening(.round, size: right))
         let upright = try #require(body.edge(nearest: Vec3(2, 0.5, 2), within: 1e-6))
         let line = try #require(body.softened(detail: .standard).pieces.first { $0.part == .edge(upright) }).points
-        #expect(abs((line.map(\.y).max() ?? 0) - (2 - min(front, right))) < 1e-9)
+        #expect(abs((line.map(\.y).max() ?? 0) - (2 - max(front, right))) < 1e-9)
         #expect(line.allSatisfy { abs($0.x - 2) < 1e-9 && abs($0.z - 2) < 1e-9 })
     }
 }
