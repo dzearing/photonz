@@ -200,6 +200,12 @@ starts a new one, whose layer is made by the first step.
   (offset, snapping, tape, sizes) uses the second, `seenSides` in
   `ModelerSeenFace.swift`, as lines and true arcs. A stroke that ends on it is
   carried on under the round to the sharp edge, when that closes something.
+  Follow Path carries that outline too, and a copied face is the face seen.
+* **The right answer.** `Combo.problems` says a result is sound;
+  `ComboExpected.verdict` (`Tests/PhotonzCoreTests/ModelerExpected.swift`) says
+  it is what was asked for, per tool, from the triangles drawn before and
+  after (`ComboSeen`) and never from the tool's own code. The combination
+  matrix and the random runs ask both after every step.
 * **In the view:** Line (L) clicks corners on a face or the ground, snapping to
   the first corner (closing makes a face), to corners and edges lying in the
   plane (within 0.01 rad of the eye), or the grid; a run that divides a face

@@ -58,7 +58,7 @@ circle (a pill) wants `largest` read first. A radius that
 changes along the edge: `"radii": [[0, r], [0.5, r2], [1, r]]` in place of
 `size`, 0 and 1 its ends; `"meet": "curvature"` leaves each face with no kink
 in a reflection. Straight edges between flat faces only:
-a circle's rim and a sweep's edges are refused, in words.
+a circle's rim and a sweep's edges are refused.
 
 ## Hollow shells
 
@@ -83,10 +83,11 @@ thickness: `offset` a face inward and `pushPull` what is inside it.
 `{"move": face, "by": [x, y, z]}`, `{"rotate": face, "center": [...],
 "angle": deg, "axis": [0, 1, 0]}`, `{"scale": face, "center": [...],
 "factor": n or [x, y, z]}`: what the face joins stretches to follow and the
-solid stays closed. `"edges"` and `"corners"` (ids) move those too; `"whole":
-true` moves the whole solid joined to the face. `"copies": n` leaves the
+solid stays closed. `"edges"` and `"corners"` (ids) move too; `"whole":
+true` moves the whole solid joined to the face; one `factor` sizes its
+rounds too, three do not. `"copies": n` leaves the
 original and makes n more, each one motion further on (a row of openings:
-draw and cut one, then `move` its faces with `copies`); `"between": n`
+cut one, then `move` its faces with `copies`); `"between": n`
 divides the motion into n copies, the last at its end. `{"reverse": face}`
 turns an open surface over (a closed solid's faces already face out).
 
@@ -94,8 +95,7 @@ turns an open surface over (a closed solid's faces already face out).
 
 Stand the outline with a `polygon` on `air` where it belongs and pull it the
 length it runs. A piece that would only touch the body along an edge (a roof
-on the top of thin walls) is refused for now: start it 1 mm clear of the
-walls. Keep it in the same `layer`.
+on thin walls) is refused for now: start it 1 mm clear. Keep it in the same `layer`.
 
 ## Check it
 

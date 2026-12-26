@@ -1,0 +1,27 @@
+{
+  "id": "the-check-that-a-picked-edge-stays-on-the-model",
+  "title": "The check that a picked edge stays on the model while it turns can see the model again",
+  "goal": "The modelling walk ends by filming the view as it turns and measuring how far the picked edge drifts from the model. The film now finds no model in it, so the walk fails without measuring anything. The window itself looks right.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 127.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T01:03:11.070Z",
+  "updated": "2026-12-26T01:03:11.073Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen 2026-12-25 while finishing the-modelling-tests-check-that-a-tool-did-the-ri, four runs out of four. Command: Scripts/playtest.sh Scripts/playtest/modeler-surfaces-by-hand-walk.json --no-build. Output: 'step 99 (modelerGesture): scroll for 0.8 s ... filmed 89 frames, the model matched to 0.0% at worst: picks never seen, so not measured; cube never seen, so not measured: PICKS DRIFT FROM THE MODEL'. The walk's own window photo just before (14-glued-sc.png) shows the green model with the picked round in blue. ModelerGlueTrack.model returns nil when a frame has no green, so look first at what ModelerGlueFilm's stream delivers (Sources/Photonz/Playtest/ModelerGlueFilm.swift). NOT checked: whether the build before that task fails too. That task changed only PhotonzCore editing code (soften, delete, transform, follow face), none of which runs while the view turns.",
+  "acceptance": [
+    "Scripts/playtest.sh Scripts/playtest/modeler-surfaces-by-hand-walk.json passes three times in a row and prints a drift in points for picks and cube",
+    "The cause is written down: the app, the film, or the Mac it ran on",
+    "If the film cannot see the model the walk says so, instead of PICKS DRIFT FROM THE MODEL"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T01:03:11.072Z",
+      "note": "created (manual)"
+    }
+  ]
+}

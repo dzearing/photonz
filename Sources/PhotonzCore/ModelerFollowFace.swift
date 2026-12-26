@@ -297,7 +297,7 @@ extension ModelerBody {
             rawLoops = [(line.start, line.segments + back.segments)]
         } else {
             guard let face = faces[faceID] else { throw ModelerError.notAFlatFace }
-            rawLoops = face.loops.map { segments(of: $0) }
+            rawLoops = seenSegments(of: faceID, face)
         }
         let n = plane.normal
         let side = n.anyPerpendicular
@@ -461,7 +461,7 @@ extension ModelerBody {
         } else {
             guard let face = faces[faceID], case .plane(let p) = face.surface else { throw ModelerError.notAFlatFace }
             plane = p
-            rawLoops = face.loops.map { segments(of: $0) }
+            rawLoops = seenSegments(of: faceID, face)
         }
         let d0 = frame.along, up = frame.up, across = frame.across, origin = frame.origin
         // Stand it square: the smallest turn taking its normal along the
@@ -509,6 +509,35 @@ extension ModelerBody {
         }
         guard let outline = loops.first else { throw ModelerError.tooFewCorners }
         return (ModelerProfile(outline: outline, holes: Array(loops.dropFirst())), stood)
+    }
+
+    /// A flat face's loops as they are seen, cut back where its edges are
+    /// rounded or bevelled, as `segments(of:)` gives them: what a person
+    /// carries along a path is the face they see, not the one before the
+    /// rounding.
+    func seenSegments(of faceID: Int, _ face: Face) -> [(start: Vec3, segments: [ModelerPathSegment])] {
+        guard softenings?.isEmpty == false, face.loops.joined().contains(where: { c in
+            // Any soft edge meeting its corners cuts it back.
+            edges[c.edge].map { e in softenings?.keys.contains { id in
+                edges[id].map { [$0.start, $0.end].contains(e.start) || [$0.start, $0.end].contains(e.end) } ?? false
+            } ?? false } ?? false
+        }) else { return face.loops.map { segments(of: $0) } }
+        let soft = seenSoft()
+        return face.loops.indices.map { k in
+            guard let (found, plane) = seenSides(faceID, hole: k, soft: soft), let first = found.first, let last = found.last else {
+                return segments(of: face.loops[k])
+            }
+            func at(_ q: (Double, Double)) -> Vec3 { plane.point(q.0, q.1) }
+            // `seenSides` walks a hole the way it walks an outline; its loop
+            // goes the other way round.
+            let back = k > 0
+            let segs = (back ? found.reversed() : found).flatMap { side -> [ModelerPathSegment] in
+                func p(_ t: Double) -> Vec3 { at(side.curve.point(at: back ? 1 - t : t)) }
+                guard case .arc = side.curve else { return [.line(to: p(1))] }
+                return side.curve.isClosed ? [.arc(through: p(0.25), to: p(0.5)), .arc(through: p(0.75), to: p(1))] : [.arc(through: p(0.5), to: p(1))]
+            }
+            return (at(back ? last.end : first.start), segs)
+        }
     }
 
     /// A loop of edges as true curves, walked the way the loop goes: where

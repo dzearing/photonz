@@ -161,6 +161,7 @@ extension ModelerBody {
             moved.curve = .arc(centre: motion.apply(c), axis: motion.facing(axis), radius: r * k)
             edges[id] = moved
         }
+        sizeRounds(moving, motion)
         // Faces: whole ones go with their corners, stretched ones are refit.
         for (fid, face) in faces {
             var corners = Set<Int>()
@@ -202,6 +203,21 @@ extension ModelerBody {
                 }
             }
             faces[fid] = f
+        }
+    }
+
+    /// Grown or shrunk evenly, a solid keeps its shape, so the rounds and
+    /// bevels on it grow with it: those whose two faces are sized whole.
+    /// Stretched one way they keep their size, as a true round has one radius.
+    private mutating func sizeRounds(_ moving: Set<Int>, _ motion: ModelerMotion) {
+        guard case .scale(_, let f) = motion, abs(f.x - f.y) < 1e-12, abs(f.y - f.z) < 1e-12,
+              let map = softenings, !map.isEmpty else { return }
+        let uses = edgeUses()
+        for (id, s) in map {
+            guard let beside = uses[id], beside.allSatisfy({ u in
+                (faces[u.face]?.loops ?? []).joined().allSatisfy { moving.contains(start(of: $0)) }
+            }) else { continue }
+            softenings?[id] = s.sized(by: f.x)
         }
     }
 
@@ -336,6 +352,10 @@ extension ModelerBody {
         }
         for c in outer {
             guard case .line? = edges[c.edge]?.curve else { throw ModelerError.cannotCopy }
+        }
+        // As it is seen: its rounded edges are not part of it.
+        if softenings?.isEmpty == false, let sides = seenSides(fid)?.sides, sides.allSatisfy({ if case .line = $0.curve { true } else { false } }) {
+            return (.polygon(sides.map { plane.point($0.start.0, $0.start.1) }), plane)
         }
         return (.polygon(outer.map { position(start(of: $0)) }), plane)
     }

@@ -89,6 +89,14 @@ public struct ModelerSoftening: Hashable, Codable, Sendable {
         return with(ts.sorted().map { ModelerRadius(at: min(max(($0 - lo) / (hi - lo), 0), 1), radius: ModelerRadius.read(built, at: $0)) })
     }
 
+    /// The same round on a solid `k` times the size.
+    func sized(by k: Double) -> ModelerSoftening {
+        var out = self
+        out.size *= k
+        out.radii = radii.map { $0.map { ModelerRadius(at: $0.at, radius: $0.radius * k) } }
+        return out
+    }
+
     /// The same round on its edge walked the other way.
     var turned: ModelerSoftening {
         radiiBuilt.map { with($0.reversed().map { ModelerRadius(at: 1 - $0.at, radius: $0.radius) }) } ?? self
@@ -349,17 +357,29 @@ extension ModelerBody {
     /// triangles closed, with no edge left open or walked twice.
     /// A body that is open itself (a face deleted, a sheet on the ground) is
     /// whole when it is drawn open only there.
+    ///
+    /// Each piece is judged on its own: a face closed against an edge, or two
+    /// solids side by side, touch along a line that both draw.
     func isWhole(_ built: ModelerSoftened) -> Bool {
         guard built.isSound else { return false }
-        let sound = ModelerMeshSoundness(triangles: built.triangles.map(\.p), size: max(boundsSize(), 1e-6))
-        guard sound.tangledEdges == 0 else { return false }
-        return sound.openEdges == 0 || isOpenOnlyAtRims(built)
+        let pieces = components(), size = max(boundsSize(), 1e-6)
+        var groups = [built.triangles.map(\.p)]
+        if pieces.count > 1 {
+            var piece: [Int: Int] = [:]
+            for (k, c) in pieces.enumerated() { for f in c.faces { piece[f] = k } }
+            groups = Dictionary(grouping: built.triangles) { piece[$0.owner.face] ?? -1 }.values.map { $0.map(\.p) }
+        }
+        return groups.allSatisfy { triangles in
+            let sound = ModelerMeshSoundness(triangles: triangles, size: size)
+            guard sound.tangledEdges == 0 else { return false }
+            return sound.openEdges == 0 || isOpenOnlyAtRims(triangles)
+        }
     }
 
     /// Whether every gap in a softened body as drawn is where the body is
     /// open: along an edge only one face walks, or round the end of a round
     /// that runs out at one.
-    func isOpenOnlyAtRims(_ built: ModelerSoftened) -> Bool {
+    func isOpenOnlyAtRims(_ triangles: [(Vec3, Vec3, Vec3)]) -> Bool {
         let uses = edgeUses()
         let rims = edges.keys.filter { uses[$0]?.count == 1 }
         guard !rims.isEmpty else { return false }
@@ -373,7 +393,7 @@ extension ModelerBody {
             for v in [e.start, e.end] where rimCorners.contains(v) { ends.append((position(v), softReach(id) * 1.01)) }
         }
         let near = max(1e-6, boundsSize() * 1e-3)
-        return ModelerSoftMesh.gaps(built.triangles.map(\.p)).allSatisfy { a, b in
+        return ModelerSoftMesh.gaps(triangles).allSatisfy { a, b in
             let m = (a + b) * 0.5
             if ends.contains(where: { (m - $0.at).length <= $0.reach }) { return true }
             return runs.contains { run in

@@ -18,6 +18,8 @@ struct ModelerCombinationTests {
         var then: String
         var outcome: String
         var words: [String]
+        /// Why what it should have done could not be worked out.
+        var unasked: String?
     }
 
     /// `first` on the top face of `start`, then each tool on the face it
@@ -29,9 +31,9 @@ struct ModelerCombinationTests {
         guard let first = Combo.step(a, on: Combo.defaultFace(b), in: b, rng: &none) else {
             return [Cell(start: start.rawValue, first: a.rawValue, then: "-", outcome: "refused", words: ["no flat face to aim at"])]
         }
-        var made: Int?
-        let r1 = Combo.run(first, on: &b, made: &made)
-        cells.append(Cell(start: start.rawValue, first: a.rawValue, then: "-", outcome: r1.word, words: words(r1)))
+        var made: Int?, seen: ComboSeen?, unasked: String?
+        let r1 = Combo.run(first, on: &b, made: &made, seen: &seen, unasked: &unasked)
+        cells.append(Cell(start: start.rawValue, first: a.rawValue, then: "-", outcome: r1.word, words: words(r1), unasked: unasked))
         guard r1 == .works else { return cells }
         let target = made.flatMap { ComboFace(b, $0) != nil ? $0 : nil } ?? Combo.defaultFace(b)
         for c in ComboTool.allCases {
@@ -41,8 +43,9 @@ struct ModelerCombinationTests {
                 cells.append(Cell(start: start.rawValue, first: a.rawValue, then: c.rawValue, outcome: "refused", words: ["no flat face to aim at"]))
                 continue
             }
-            let r2 = Combo.run(second, on: &b2)
-            cells.append(Cell(start: start.rawValue, first: a.rawValue, then: c.rawValue, outcome: r2.word, words: words(r2)))
+            var made2: Int?, seen2 = seen, unasked2: String?
+            let r2 = Combo.run(second, on: &b2, made: &made2, seen: &seen2, unasked: &unasked2)
+            cells.append(Cell(start: start.rawValue, first: a.rawValue, then: c.rawValue, outcome: r2.word, words: words(r2), unasked: unasked2))
         }
         return cells
     }
@@ -60,7 +63,7 @@ struct ModelerCombinationTests {
         }
     }
 
-    /// One row per case, run side by side: a row for each of 4 starts by each
+    /// One row per case, run side by side: a row for each start by each
     /// tool, each cell checked in full (picking and snapping too).
     @Test("The matrix: each tool then each other tool, on each kind of solid", arguments: rows.indices)
     func everyPair(_ k: Int) throws {
@@ -72,6 +75,9 @@ struct ModelerCombinationTests {
             try enc.encode(cells).write(to: URL(fileURLWithPath: dir).appendingPathComponent("matrix-\(start.rawValue)-\(tool.rawValue).json"))
         }
         #expect(!cells.isEmpty)
+        // Every answer is held against what a person expects. Only a panel cut
+        // along a fold has none: the gap there is not measured square across.
+        for c in cells { if let why = c.unasked, why != "the cut runs along a fold" { Issue.record("\(c.start): \(c.first) then \(c.then) was not judged: \(why)") } }
         for c in cells where c.outcome == "wrong" {
             Issue.record("\(c.start): \(c.first) then \(c.then): \(c.words.joined(separator: "; "))")
         }
@@ -190,7 +196,30 @@ struct ModelerCombinationTests {
         return f.problems.allSatisfy { $0.hasSuffix("open edges (a gap)") }
     }
 
-    static func isKnown(_ f: Failure) -> Bool { isKnownCornerFold(f) || isKnownSheetOverlap(f) || isKnownRimNotch(f) }
+    /// A line drawn within a hair of an edge that is there: one that ends
+    /// under the end of a round leaves a line in the air when its sheet moves
+    /// off, and one along a cylinder's rim a torn patch. Owned by
+    /// a-very-small-line-drawn-close-to-a-rounded-edge. Only a failure that is
+    /// nothing but that, with such a line among its steps.
+    static func isKnownHairline(_ f: Failure) -> Bool {
+        guard f.problems.allSatisfy({ $0.contains("floats off the model") || $0.hasSuffix("tangled edges") }), var b = try? f.start.body() else { return false }
+        var close = false
+        for step in f.steps {
+            if case .line(_, let p) = step {
+                let runs = b.edges.keys.map { b.points(ofEdge: $0) }
+                close = close || p.contains { q in
+                    runs.contains { run in
+                        let d = zip(run, run.dropFirst()).map { Combo.segGap(q, $0, $1) }.min() ?? .infinity
+                        return d > 1e-6 && d < 4e-3
+                    }
+                }
+            }
+            _ = try? b.run([step])
+        }
+        return close
+    }
+
+    static func isKnown(_ f: Failure) -> Bool { isKnownCornerFold(f) || isKnownSheetOverlap(f) || isKnownRimNotch(f) || isKnownHairline(f) }
 
     /// 1,008 runs in sixteen slices of 63, run side by side.
     @Test("Random runs of two to six steps leave every body sound", arguments: 0..<16)
@@ -254,11 +283,41 @@ struct ModelerCombinationTests {
         }
     }
 
+    @Test("Known: a sliver drawn at a round's end and moved off leaves a line in the air (a-very-small-line-drawn-close-to-a-rounded-edge)")
+    func aSliverMovedOffARoundsEndIsKnown() throws {
+        var b = try ComboStart.oneRound.body()
+        try b.run([.line(.id(23), points: [Vec3(2, 2, 1.8), Vec3(2, 2.04548181992155, 1.8568398247767386), Vec3(2, 1.9966610736833148, 1.8363926104824293)])])
+        let before = b
+        let step = ModelerStep.transform([.face(40)], .move(Vec3(0.25, 0, 0)))
+        try b.run([step])
+        withKnownIssue("an edge under the end of a round stays drawn") {
+            #expect(Combo.problems(b, before: before, step: step).isEmpty)
+        }
+    }
+
+    @Test("Known: a line a hair from a hollowed cylinder's rim tears the face (a-very-small-line-drawn-close-to-a-rounded-edge)")
+    func aLineBesideARimIsKnown() throws {
+        var b = try ComboStart.cylinder.body()
+        for step: ModelerStep in [.pushPull(.id(3), by: 0.8, newFace: true), .finish(.shell(open: [.id(8)], thickness: 0.03)),
+                                   .offset(.id(8), by: -0.0023322586763195197, round: true, radius: 0.038870977938658666)] { try b.run([step]) }
+        let before = b
+        let step = ModelerStep.line(.id(26), points: [Vec3(1.6598675313179987, 0, 1.3968309981746512), Vec3(1.6856039991774634, 0, 1.4077020748785698)])
+        try b.run([step])
+        withKnownIssue("a face cut a third of a millimetre from its rim is drawn torn") {
+            #expect(Combo.problems(b, before: before, step: step, picking: false).isEmpty)
+        }
+    }
+
     // MARK: What the matrix and the runs found, kept
 
     /// Each failing run found, shrunk to its fewest steps, with the fix that
     /// made it pass.
     static let regressions: [(name: String, start: ComboStart, steps: [ModelerStep])] = [
+        // A sheet that only touches a solid read as a tear in its rounds, and
+        // the triangle was refused for a round on the far side of the box.
+        ("A triangle closed against the edge farthest from a round", .oneRound, [
+            .line(.id(24), points: [Vec3(0, 0.5, 0), Vec3(-0.5, 1, 0), Vec3(0, 1.5, 0)]),
+        ]),
         // A face beside a straight side lost the corner a line put on that
         // side (the triangulator dropped points in a straight line): a crack.
         ("A line across a rectangle drawn on a face", .box, [

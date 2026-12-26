@@ -25383,3 +25383,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A moment written as a bar is now set in the same document whose music was counted.
 - `node Scripts/agent-own-document-drill.mjs` (8 s, on the probe): 8 failures on the build before, all 14 checks pass now.
 - Gotcha: the test runner and the release probe build share `.build`'s lock, so running both at once only makes one wait. Gotcha: the skill is within 3 bytes of its size limit; the next addition has to cut something.
+
+## 2026-12-25: the modelling tests check the right answer, not only a sound one (go loop)
+- `ModelerExpected.swift` (tests) works out what each of the 20 tools should have done from the drawn triangles (`ComboSeen`), and the matrix and random runs ask it after every step. `ModelerExpectedTests` proves each check bites, that what is shown lands, and that Properties reads what is drawn.
+- Proof: the Offset fix taken out passes yesterday's matrix and fails today's with 51 cells, all Offset.
+- App fixes it led to: an even scale sizes rounds; Follow Path and a copied face use the face as seen; half a top pushed up keeps the other half's round; a deleted round stays gone; a sheet that only touches a rounded solid is no longer refused (`isWhole` judges each piece alone).
+- A new modelling tool needs four things: `ComboTool`, `ComboExpected.verdict`, a case in `ModelerExpectedTests.off`, and `shown` when it has a preview.
+- Chose rounds scale only when a solid is sized evenly, because a true round has one radius.
+- Next: a-very-small-line-drawn-close-to-a-rounded-edge, and the glue film in `modeler-surfaces-by-hand-walk` that finds no model.
+- Full run 222 s warm (216 to 224 before).

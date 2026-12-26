@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T15:57:38.192Z",
-  "updated": "2026-12-25T14:20:44.649Z",
+  "updated": "2026-12-26T01:08:51.048Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"I'm wondering how this could hve been caught without me testing things. I also see when i rotate, that the \"rounded\" corner selection renders faster than the rest of the model, so there's this weird visible lag. Maybe we should really focus on quality and reliability and perf before adding more features. many things feel weird, half baked, not thought out well\"\n\nConfirmed by reading: ComboTool has .offset and ComboStart has .roundedBox (Tests/PhotonzCoreTests/ModelerCombination.swift:19 and 25), so this very case is in the matrix. Combo.problems asks only whether the result is sound, closed, not empty, with every round drawn and picking and snapping consistent. An offset measured from the hidden sharp edge passes all of that.\n\nRun after offset-drawing-and-sizes-follow-the-face-you-see so its fix can be taken out to prove the checks. Update the combination rule in queue/bin/runner-prompt.md to match what is built.",
@@ -43,6 +43,19 @@
     {
       "t": "2026-12-25T14:20:44.648Z",
       "note": "seq 70 -> 50"
+    },
+    {
+      "t": "2026-12-25T23:39:50.762Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T00:05:30.481Z",
+      "note": "Answer key built (ModelerSeenModel.swift reads only drawn triangles, ModelerExpected.swift one expected result per tool) and run over the matrix with three new starts (one round, one bevel, two roundings). First run: 109 of about 1,700 cells wrong in 5 s, 46 of them Follow Path sweeping a rounded face from the hidden sharp outline. Fixed: Follow Path takes the face as seen; a solid sized evenly keeps its shape, rounds and all; a copied face is the face seen."
+    },
+    {
+      "t": "2026-12-26T01:08:51.047Z",
+      "note": "left rough: rounding every edge of a solid can make them all smaller than asked because of one short edge; a face whose visible corners are arcs is still copied with its square outline; Follow Path along a rounded face's outline follows the edge before rounding; a changing round reads 1.3 to 2.6 mm off after its edge is cut. Chose rounds scale only when a solid is sized evenly over stretching them, because a true round has one radius."
     }
-  ]
+  ],
+  "started": "2026-12-25T23:39:50.761Z"
 }

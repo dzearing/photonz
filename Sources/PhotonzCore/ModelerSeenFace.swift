@@ -180,21 +180,30 @@ extension ModelerBody {
     /// only whether a round already there still fits what is there now.
     func softRoom(_ edge: Int, together: Set<Int> = [], fitting: Bool = false) -> Double {
         guard let e = edges[edge] else { return 0 }
-        let a = position(e.start), d = (position(e.end) - a).normalized
+        let a = position(e.start), d = (position(e.end) - a).normalized, length = (position(e.end) - a).length
         let uses = edgeUses()
         let most = fitting ? 1.0 : 0.98
         var room = Double.infinity
         for u in uses[edge] ?? [] {
             guard let f = faces[u.face], case .plane(let plane) = f.surface else { continue }
+            // Into the face from the edge; past the edge the other way (a wall
+            // that rises beyond its end) nothing is in the way.
+            let into = u.forward ? plane.normal.cross(d) : d.cross(plane.normal)
+            /// Whether an edge runs across from this one, not beyond its end.
+            func isAcross(_ id: Int) -> Bool {
+                guard let o = edges[id], case .line = o.curve else { return true }
+                let s = (position(o.start) - a).dot(d), t = (position(o.end) - a).dot(d)
+                return max(s, t) > 1e-6 && min(s, t) < length - 1e-6
+            }
             for (li, loop) in f.loops.enumerated() {
                 for (ci, c) in loop.enumerated() {
                     let before = loop[(ci + loop.count - 1) % loop.count]
                     for (k, p) in samples(of: c, detail: .coarse).dropLast().enumerated() {
                         let off = p - a, across = off - d * off.dot(d), far = across.length
-                        guard far > 1e-9 else { continue }
+                        guard far > 1e-9, across.dot(into) > 0 else { continue }
                         let way = across / far
                         var taken = 0.0, half = false
-                        for near in k == 0 ? [before, c] : [c] where near.edge != edge {
+                        for near in k == 0 ? [before, c] : [c] where near.edge != edge && isAcross(near.edge) {
                             // How squarely it faces the edge being softened.
                             var facing = 1.0
                             if case .line? = edges[near.edge]?.curve {

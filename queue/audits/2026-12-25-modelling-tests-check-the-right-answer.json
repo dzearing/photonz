@@ -1,0 +1,151 @@
+{
+  "feature": "The modelling tests check that a tool did the right thing",
+  "epic": "modeler-3d",
+  "task": "the-modelling-tests-check-that-a-tool-did-the-ri",
+  "summary": "The modelling tests used to ask only whether a model was still sound. They now also ask whether each tool did what a person expects, by measuring the model as it is drawn. The first proof: with the Offset fix taken out, yesterday's tests pass and today's fail and name Offset on the rounded box. The new checks found wrong answers in Scale, Follow Path, Push Pull, Line, Delete and Copy, and those are fixed.",
+  "setup": "Nothing to turn on. Model a 2 m box and round its top front edge by 300 mm.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Press Space, triple-click the box to pick all of it, press S, type 0.5 and press Return. The rounded edge gets half as big with the box. It used to stay 300 mm."
+    },
+    {
+      "do": "Undo with Command Z. Pick Follow Path on the tool bar, draw a line straight out from the front face, and sweep the front face along it. The new block starts at the edge you can see, below the round.",
+      "shot": "2026-12-25-right-answer-follow-path-sc.png"
+    },
+    {
+      "do": "Undo. Press L and draw a triangle outward from the bottom back edge of the side, starting and ending on that edge. It closes into a face. It used to be refused because of the round on the far side of the box."
+    },
+    {
+      "do": "On a fresh rounded box, press L and draw a line across the top from back to front. Press P and pull one half up. The other half keeps its round."
+    },
+    {
+      "do": "Click a rounded edge and press Delete. The round is gone and does not come back when you change something beside it."
+    }
+  ],
+  "evaluate": [
+    "Does a rounded box sized down still look like the same box?",
+    "Does the swept block start exactly at the edge you see?",
+    "Is any tool still doing something other than what you asked, with no message saying why?",
+    "Should a round also stretch when you size a box in one direction only? Today it keeps its size."
+  ],
+  "proof": {
+    "about": "The Offset fix taken out of the code, the same steps run by both sets of tests.",
+    "columns": [
+      "Tests",
+      "Result"
+    ],
+    "rows": [
+      [
+        "Yesterday's matrix and 1,008 random runs",
+        "all pass: 80 rows of 80"
+      ],
+      [
+        "Today's",
+        "fails, 51 cells wrong, every one naming Offset, 13 of them on the rounded box: 'the copy comes to 200.0 mm from the edge seen, asked for 400.0 mm'"
+      ]
+    ]
+  },
+  "wrongAnswers": {
+    "about": "Today's checks run on the code as it was this morning: 1,960 pairs of tools on seven starting shapes, then random runs and the tests made for single tools.",
+    "columns": [
+      "Tool",
+      "Wrong before",
+      "What it did",
+      "Now"
+    ],
+    "rows": [
+      [
+        "Scale",
+        "56 pairs",
+        "rounds and bevels kept their size when the whole solid was sized",
+        "fixed"
+      ],
+      [
+        "Follow Path",
+        "45 pairs",
+        "swept the face as it was before rounding",
+        "fixed"
+      ],
+      [
+        "Line",
+        "19 pairs",
+        "a triangle closed against an edge was refused because of a round elsewhere",
+        "fixed"
+      ],
+      [
+        "Scale",
+        "2 pairs",
+        "refused for the same reason",
+        "fixed"
+      ],
+      [
+        "Push Pull",
+        "2 pairs",
+        "pulling half a top up took the round off the other half",
+        "fixed"
+      ],
+      [
+        "Delete",
+        "random runs",
+        "a deleted round came back when it ran straight on into another",
+        "fixed"
+      ],
+      [
+        "Copy",
+        "its own test",
+        "a copied face had the size it had before rounding",
+        "fixed"
+      ],
+      [
+        "Line",
+        "random runs, 1 in 500",
+        "a sliver drawn at the end of a round, or a hair from a cylinder's rim, leaves a stray line or a torn patch",
+        "filed: a-very-small-line-drawn-close-to-a-rounded-edge"
+      ],
+      [
+        "Round",
+        "wide random runs",
+        "rounding a solid with a face missing can tear it",
+        "added to soften-any-edge-in-one-step-bevel-or-round-one-e"
+      ],
+      [
+        "The other 14 tools in the matrix",
+        "0",
+        "",
+        ""
+      ]
+    ]
+  },
+  "checks": [
+    "Every tool in the matrix has an expected result measured from the drawn triangles, and each one turns down the same step made a little off (20 of 20).",
+    "What is shown before a tool lands is what lands, dragged and typed: 9 tools on 6 starting shapes.",
+    "The sizes in Properties match the drawn faces and edges on every starting shape, and match sizes worked out by hand on six of the seven.",
+    "New starting shapes: one edge rounded, one edge bevelled, two different roundings."
+  ],
+  "testTime": {
+    "columns": [
+      "Full test run, build warm",
+      "Seconds"
+    ],
+    "rows": [
+      [
+        "Before",
+        "216 to 224"
+      ],
+      [
+        "After",
+        "222"
+      ]
+    ]
+  },
+  "rough": [
+    "Panel cuts along a fold are not judged: 5 pairs of 14.",
+    "With four times as many random runs (4,000), five still fail: three are the filed stray line, one the torn rounding, one a push that takes a round off and says why.",
+    "Rounding every edge of a solid can make them all smaller than asked because of one short edge.",
+    "A face with rounded visible corners is still copied with its square outline.",
+    "Follow Path along the outline of a rounded face still follows the edge before rounding.",
+    "The modelling walk that films a turn fails: its film finds no model. The window looks right. Not checked on the build before this one. Filed.",
+    "Only Follow Path was photographed in the app. The other fixes are proved by tests."
+  ]
+}

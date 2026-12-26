@@ -110,11 +110,12 @@ extension ModelerBody {
 
         // A picked round goes sharp and its edge stays, unless every face
         // beside it goes.
-        var done = ModelerDeleted()
+        var done = ModelerDeleted(), sharpAt: [Vec3] = []
         for e in pickedEdges.subtracting(sharp).sorted() where !sides(e).allSatisfy(going.contains) {
             unsoften([e])
             pickedEdges.remove(e)
             done.madeSharp.append(e)
+            sharpAt.append(middle(of: Coedge(edge: e, forward: true)).point)
         }
         // The line a round face closes along goes only with its face.
         seams = seams.filter { !sides($0).allSatisfy(going.contains) }
@@ -161,6 +162,18 @@ extension ModelerBody {
         looseEdges = loose.isEmpty ? nil : loose
         removeUnused()
         tidy()
+        // Tidying joins an edge made sharp to one straight on from it and
+        // rounds the whole of it again: no round stops part way along an
+        // edge, so the one beside it goes too.
+        for p in sharpAt {
+            for (id, s) in softenings ?? [:] {
+                guard let e = edges[id], Self.distance(from: p, toSegment: position(e.start), position(e.end)) < Self.tolerance * 10 else { continue }
+                unsoften([id])
+                if !done.madeSharp.contains(id) {
+                    done.droppedRounds.append(ModelerDroppedRound(edge: id, softening: s, why: "it ran on from the one deleted", label: "deleted"))
+                }
+            }
+        }
         return done
     }
 

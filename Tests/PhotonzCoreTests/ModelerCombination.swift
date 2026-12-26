@@ -23,14 +23,28 @@ enum ComboTool: String, CaseIterable, Sendable {
 /// What a combination starts from.
 enum ComboStart: String, CaseIterable, Sendable {
     case box, cylinder, roundedBox, blend
+    /// Only the front's top edge soft: the face beside it is as wide as it was
+    /// and not as tall, which is where the user found Offset wrong.
+    case oneRound, oneBevel
+    /// The same edge rounded 0.3 and the one across the top 0.1.
+    case twoRounds
 
     func body() throws -> ModelerBody {
         var b = ModelerBody()
         switch self {
-        case .box, .roundedBox:
+        case .box, .roundedBox, .oneRound, .oneBevel, .twoRounds:
             let f = try b.draw(.polygon([Vec3(0, 0, 0), Vec3(2, 0, 0), Vec3(2, 0, 2), Vec3(0, 0, 2)]), on: .plane(.ground))
             _ = try b.pushPull(f, by: 2)
-            if self == .roundedBox { try b.soften(b.softenableEdges(), ModelerSoftening(.round, size: 0.2)) }
+            func top(_ z: Double) -> [Int] { b.edge(nearest: Vec3(1, 2, z), within: 1e-6).map { [$0] } ?? [] }
+            switch self {
+            case .roundedBox: try b.soften(b.softenableEdges(), ModelerSoftening(.round, size: 0.2))
+            case .oneRound: try b.soften(top(2), ModelerSoftening(.round, size: 0.2))
+            case .oneBevel: try b.soften(top(2), ModelerSoftening(.bevel, size: 0.2))
+            case .twoRounds:
+                try b.soften(top(2), ModelerSoftening(.round, size: 0.3))
+                try b.soften(top(0), ModelerSoftening(.round, size: 0.1))
+            default: break
+            }
         case .cylinder:
             let f = try b.draw(.circle(centre: Vec3(1, 0, 1), radius: 0.8), on: .plane(.ground))
             _ = try b.pushPull(f, by: 1.5)
@@ -314,6 +328,12 @@ enum Combo {
     /// Everything wrong with a body after a step landed, in words; empty
     /// when it is sound. `before` is the body the step ran on.
     static func problems(_ b: ModelerBody, before: ModelerBody, step: ModelerStep, picking: Bool = true) -> [String] {
+        var seen: ComboSeen?
+        return problems(b, before: before, step: step, picking: picking, drawn: &seen)
+    }
+
+    /// `problems`, handing back the model as it was drawn to find them.
+    static func problems(_ b: ModelerBody, before: ModelerBody, step: ModelerStep, picking: Bool, drawn: inout ComboSeen?) -> [String] {
         var out = b.check().map { "check: " + $0 }
         // Never empty, unless the step was an erase.
         let empty = b.faces.isEmpty && (b.sweeps ?? [:]).isEmpty && (b.cages ?? [:]).isEmpty
@@ -377,9 +397,11 @@ enum Combo {
             tris = solid.map { $0.p }
             pieces = solid.map { pieceOf[$0.owner.face] ?? -1 }
             normals = solid.map { $0.n.0 + $0.n.1 + $0.n.2 }
+            drawn = ComboSeen(b, detail: detail, soft: s)
         } else {
             let t = session?.picker.triangles ?? b.triangles(detail: detail)
             seen = t.map { ($0.a, $0.b, $0.c) }
+            drawn = ComboSeen(b, detail: detail, triangles: t)
             let solid = t.filter { !sheets.contains($0.face) }
             tris = solid.map { ($0.a, $0.b, $0.c) }
             pieces = solid.map { pieceOf[$0.face] ?? -1 }
@@ -402,10 +424,12 @@ enum Combo {
         if openEdges > 0, !(opened && Self.gapsAreRims(b, tris, soft, detail)) { out.append("the drawn model has \(openEdges) open edges (a gap)") }
         if tangledEdges > 0 { out.append("the drawn model has \(tangledEdges) tangled edges") }
         var specks = 0, insideOut = 0
+        // A small round is drawn in small pieces.
+        let speck = min(size * 1e-4, (b.softenings?.values.map(\.size).min() ?? .infinity) * 0.02)
         for (k, t) in tris.enumerated() {
             let g = (t.1 - t.0).cross(t.2 - t.0)
             if g.dot(normals[k]) < 0 { insideOut += 1 }
-            if max((t.1 - t.0).length, (t.2 - t.1).length, (t.0 - t.2).length) < size * 1e-4 { specks += 1 }
+            if max((t.1 - t.0).length, (t.2 - t.1).length, (t.0 - t.2).length) < speck { specks += 1 }
         }
         if insideOut > 0 { out.append("\(insideOut) drawn triangles face inward") }
         if specks > 0 { out.append("\(specks) specks (slivers under 1e-4 of the model)") }
@@ -448,7 +472,7 @@ enum Combo {
     /// Whether every gap in the model as drawn is where a face is missing.
     static func gapsAreRims(_ b: ModelerBody, _ tris: [(Vec3, Vec3, Vec3)], _ soft: ModelerSoftened?,
                             _ detail: ModelerDetail) -> Bool {
-        if let soft { return b.isOpenOnlyAtRims(soft) }
+        if let soft { return b.isOpenOnlyAtRims(soft.triangles.map(\.p)) }
         let uses = b.edgeUses()
         let rims = b.edges.keys.filter { uses[$0]?.count == 1 }.map { b.samples(of: $0, detail: detail) }
         return ModelerSoftMesh.gaps(tris).allSatisfy { p, q in
@@ -561,7 +585,7 @@ enum Combo {
             // missing beside it can have every face at its end look its way.
             let along = (line.points[k + 1] - line.points[k]).normalized
             let bare = b.wires.contains(edge) || isRim(edge, of: b)
-            if bare {
+            if bare || outward.length > 1e-9 {
                 outward = outward - along * outward.dot(along)
                 if outward.length <= 1e-6 {
                     let up = abs(along.y) < 0.9 ? Vec3(0, 1, 0) : Vec3(0, 0, 1)
@@ -632,6 +656,15 @@ enum Combo {
 
     /// `run`, also saying which face the step made or moved.
     static func run(_ step: ModelerStep, on b: inout ModelerBody, made: inout Int?, picking: Bool = true) -> ComboOutcome {
+        var seen: ComboSeen?, unasked: String?
+        return run(step, on: &b, made: &made, seen: &seen, unasked: &unasked, picking: picking)
+    }
+
+    /// `run`, with the model as it is drawn now in `seen` (read here when it
+    /// is nil), left as it is drawn after; and why, when what the step should
+    /// have done could not be worked out.
+    static func run(_ step: ModelerStep, on b: inout ModelerBody, made: inout Int?, seen: inout ComboSeen?,
+                    unasked: inout String?, picking: Bool = true) -> ComboOutcome {
         let before = b
         do {
             made = try b.run([step]).last
@@ -642,8 +675,19 @@ enum Combo {
             if b != before { return .wrong(["a refused step changed the body: \(error)"]) }
             return .refused("\(error)")
         }
-        let p = problems(b, before: before, step: step, picking: picking)
-        return p.isEmpty ? .works : .wrong(p)
+        let was = seen ?? ComboSeen(before, detail: picking ? .standard : .coarse)
+        var now: ComboSeen?
+        let p = problems(b, before: before, step: step, picking: picking, drawn: &now)
+        seen = now
+        guard p.isEmpty, let now else { return p.isEmpty ? .works : .wrong(p) }
+        // Sound: is it what was asked for?
+        switch ComboExpected.verdict(step, before: was, after: now, made: made) {
+        case .right: return .works
+        case .wrong(let words): return .wrong(words.map { "expected: " + $0 })
+        case .unasked(let why):
+            unasked = why
+            return .works
+        }
     }
 
     /// Runs `steps` from `start`; the first step that lands wrong, with the
