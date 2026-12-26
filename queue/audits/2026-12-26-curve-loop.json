@@ -1,0 +1,23 @@
+{
+ "feature": "Double click any curve of a rounded corner to pick its loop",
+ "epic": "modeler-3d",
+ "task": "double-clicking-the-curve-picks-a-loop-that-runs",
+ "summary": "Double clicking the lower curve of a rounded corner now picks the loop that runs through it, all the way round the band. Every other curve at a corner picks a loop too, where some used to pick only themselves.",
+ "setup": "Photonz Dev, release Next, no switch changed. In the modelling view make a box about 1.75 x 3.5 x 1.5 m, round one upright edge 0.386, double click the top edge, press Round and set Size to 0.1. Then click empty space and press 2 for edges.",
+ "switched": {},
+ "try": [
+  { "do": "Double click the lower curve of the rounded corner. The loop round the band's lower edge is picked, 5 edges.", "shot": "2026-12-26-curve-loop-1-lower-sc.png" },
+  { "do": "Double click the curve just above it. The loop round the top is picked.", "shot": "2026-12-26-curve-loop-2-upper-sc.png" },
+  { "do": "Double click the short curve across the band, left of the corner. The loop runs down the corner and round the side.", "shot": "2026-12-26-curve-loop-3-short-sc.png" },
+  { "do": "Double click the lower curve again, type 0.2 in Size and press Return. The band grows and the corner keeps its own round.", "shot": "2026-12-26-curve-loop-4-sized-sc.png" }
+ ],
+ "evaluate": [
+  "Is the lower loop the one you expected from the lower curve?",
+  "Is the loop from the short curve useful, or would you expect just the outline of the corner piece?"
+ ],
+ "rough": [
+  "Double clicking a straight line of the band's lower edge still picks the loop round the wall under it, as before. Only the curve picks the band's edge.",
+  "The app has no mock for which loop a double click picks here, so the choice of loop is mine."
+ ],
+ "before": "2026-12-26-curve-loop-0-before-sc.png"
+}

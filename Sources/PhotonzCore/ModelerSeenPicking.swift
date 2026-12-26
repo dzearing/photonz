@@ -227,11 +227,11 @@ extension ModelerPicker {
 
     /// The end curves at the corners `at` that lead from `a` to `b`, fewest
     /// first; none when the two are one point, or nothing leads there.
-    private func bridge(_ at: Set<Int>, from a: Vec3, to b: Vec3) -> [ModelerSoftPart] {
+    private func bridge(_ at: Set<Int>, from a: Vec3, to b: Vec3, without: Set<ModelerSoftPart> = []) -> [ModelerSoftPart] {
         func same(_ p: Vec3, _ q: Vec3) -> Bool { (p - q).length < Self.samePoint }
         guard !same(a, b) else { return [] }
         let curves = seenLines.compactMap { line -> (part: ModelerSoftPart, a: Vec3, b: Vec3)? in
-            guard let v = line.part.corner, at.contains(v), let ends = line.ends else { return nil }
+            guard let v = line.part.corner, at.contains(v), !without.contains(line.part), let ends = line.ends else { return nil }
             return (line.part, ends.0, ends.1)
         }
         var reached: [(at: Vec3, by: [ModelerSoftPart])] = [(a, [])]
@@ -268,7 +268,14 @@ extension ModelerPicker {
             // An edge between faces cut back by different amounts runs on to
             // the nearer cut, past where the next line begins.
             if lies(a, on: next) || lies(b, on: line) { continue }
-            out += bridge(between, from: a, to: b)
+            // Two rounds that run on into each other do so past the curves
+            // they are cut across at, when there is a way past.
+            var cuts: Set<ModelerSoftPart> = []
+            if case .side(let e, _) = line.part, case .side(let f, _) = next.part {
+                cuts = Set(between.flatMap { [.end(edge: e, vertex: $0), .end(edge: f, vertex: $0)] })
+            }
+            let past = bridge(between, from: a, to: b, without: cuts)
+            out += past.isEmpty ? bridge(between, from: a, to: b) : past
         }
         return out
     }
@@ -276,12 +283,21 @@ extension ModelerPicker {
     /// The lines `face` is outlined with, loop by loop, its outer first: its
     /// edges, the sides of the rounds beside it, and the curves the rounds
     /// ending on it leave.
-    public func seenOutline(of face: Int) -> [[ModelerSoftPart]] {
+    public func seenOutline(of face: Int) -> [[ModelerSoftPart]] { outline(of: face) { _ in face } }
+
+    /// The far edge of the band of rounds round `face`, loop by loop: where
+    /// each round meets the face on its other side, and the curves between.
+    private func bandEdge(round face: Int) -> [[ModelerSoftPart]] {
+        outline(of: face) { edge in ModelerPicking.faces(of: edge, in: body).first { $0 != face } ?? face }
+    }
+
+    /// The lines along `face`'s loops, a round's on the side `side` says.
+    private func outline(of face: Int, side: (Int) -> Int) -> [[ModelerSoftPart]] {
         (body.faces[face]?.loops ?? []).map { loop in
             var lines: [ModelerSoftLine] = [], corners: [Set<Int>] = [], before: Set<Int> = []
             for c in loop {
                 let from = body.start(of: c), to = body.start(of: c.reversed)
-                guard let line = line(.side(edge: c.edge, face: face)) ?? line(.edge(c.edge)) else {
+                guard let line = line(.side(edge: c.edge, face: side(c.edge))) ?? line(.edge(c.edge)) else {
                     // Its rounds took all of it: what is either side meets here.
                     if corners.isEmpty { before.formUnion([from, to]) } else { corners[corners.count - 1].formUnion([from, to]) }
                     continue
@@ -305,6 +321,21 @@ extension ModelerPicker {
             }
         case .round, .corner: return []
         }
+    }
+
+    /// The loop through a curve that lies between rounds and outlines no flat
+    /// face. The curve a round ends on where the two beside it run on round it
+    /// is part of their band's far edge; any other is part of the outline of
+    /// the patch at its corner, or of the round it ends.
+    private func curveLoop(_ part: ModelerSoftPart) -> [ModelerSoftPart]? {
+        guard let v = part.corner, let edge = part.edge, let ends = line(part)?.ends else { return nil }
+        let beside = ModelerPicking.faces(of: edge, in: body)
+        for id in body.faces.keys.sorted() where !beside.contains(id) && ModelerPicking.vertices(of: id, in: body).contains(v) {
+            if let ring = bandEdge(round: id).first(where: { $0.contains(part) }) { return ring }
+        }
+        let patch = bridge([v], from: ends.0, to: ends.1, without: [part])
+        if !patch.isEmpty { return [part] + patch }
+        return roundLines[edge].flatMap { $0.contains(part) && $0.count > 1 ? $0 : nil }
     }
 
     /// The loop a drawn line runs in, as `ModelerPicking.loop` finds it on a
@@ -341,7 +372,7 @@ extension ModelerPicker {
         }
         let round = faces(outlinedBy: part)
         guard let id = face.flatMap({ round.contains($0) ? $0 : nil }) ?? round.first,
-              let ring = seenOutline(of: id).first(where: { $0.contains(part) }) else { return [part] }
+              let ring = seenOutline(of: id).first(where: { $0.contains(part) }) else { return curveLoop(part) ?? [part] }
         return ring
     }
 

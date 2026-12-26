@@ -742,6 +742,10 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
   (`ModelerPick.roundPoint`). Double click runs the loop along the curve a round
   leaves in a face (`seenLoop`, `seenOutline`), and with faces on a round is a
   face. Box, triple click, 1, 2 and 3 work on the same drawn things.
+  A curve between two rounds outlines no flat face (`curveLoop`, 2026-12-26): it
+  picks the far edge of the band that runs round it, else the outline of the
+  patch at its corner, else of the round it ends. `Combo.unpicked` holds that
+  every curve drawn is in a closed loop.
 * **A loop runs along a round without asking it to change** (`worked`): a round
   picked only by its end curve, with other things, is lit, counted and measured,
   but Round, Offset, Move and Delete act on the rest. Picked alone it is that

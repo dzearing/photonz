@@ -548,5 +548,25 @@
     "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
     "made": "2026-12-26T08:14:24.610Z",
     "added": "2026-12-26T08:14:25.024Z"
+  },
+  {
+    "file": "2026-12-26-double-clicking-the-lower-curve-of-a-rounded-corne-before.jpg",
+    "of": "Double clicking the lower curve of a rounded corner",
+    "version": "Before",
+    "says": "Double clicking the lower curve picks only that curve.",
+    "kind": "before",
+    "task": "double-clicking-the-curve-picks-a-loop-that-runs",
+    "made": "2026-12-26T10:09:11.890Z",
+    "added": "2026-12-26T10:09:11.972Z"
+  },
+  {
+    "file": "2026-12-26-double-clicking-the-lower-curve-of-a-rounded-corne-now.jpg",
+    "of": "Double clicking the lower curve of a rounded corner",
+    "version": "Now",
+    "says": "Double clicking the lower curve picks the loop all the way round the band.",
+    "kind": "now",
+    "task": "double-clicking-the-curve-picks-a-loop-that-runs",
+    "made": "2026-12-26T10:09:12.030Z",
+    "added": "2026-12-26T10:09:12.094Z"
   }
 ]

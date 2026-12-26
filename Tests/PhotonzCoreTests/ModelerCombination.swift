@@ -340,7 +340,8 @@ enum Combo {
     }
 
     /// What a softened model draws and cannot pick: a line's end that is no
-    /// point, or a face whose loop has a gap in it.
+    /// point, a face whose loop has a gap in it, or a curve no loop runs
+    /// through.
     static func unpicked(_ picker: ModelerPicker) -> [String] {
         var out: [String] = []
         for line in picker.seenLines where line.part.isRoundLine {
@@ -366,6 +367,10 @@ enum Combo {
                 }
                 if gap { out.append("the loop round face \(face) has a gap") }
             }
+        }
+        for part in picker.seenLines.map(\.part) where part.isEnd {
+            let loop = picker.seenLoop(from: part, near: nil)
+            if !loop.contains(part) || !ModelerCurveLoopTests.rings(loop, picker) { out.append("no closed loop through \(part): \(loop)") }
         }
         return out
     }

@@ -25441,3 +25441,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `ComboExpected.outset` judges an outward copy, which the matrix did not before.
 - Gotcha: `session.offsetGround` is remembered for one drag; `replaceBody` clears it, or a frame just landed is missed.
 - Perf: the 2D composite path is not touched.
+
+## 2026-12-26: every curve of a rounded corner picks a loop (go loop)
+- Double clicking the lower curve of a rounded corner, once the loop round it is rounded, picks the loop round the band's far edge. It picked only itself because it outlines no flat face. The short curves across the band had the same fault.
+- `curveLoop` and `bandEdge` in `ModelerSeenPicking.swift`; tests in `ModelerCurveLoopTests.swift`, and the tool matrix now asks it of every curve on every solid.
+- Chose the band's far edge over the corner piece's outline, because it is what the curve above does: run on round the box.
+- Gotcha: `Scripts/probe-app.sh` has no `--help`; any argument builds the release probe (12 minutes here).
+- Perf: the 2D composite path is not touched.
