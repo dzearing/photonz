@@ -33,6 +33,18 @@ struct DaylightDocumentTests {
         #expect(doc == before)
     }
 
+    @Test("The model under the sky says its time of day; a picture beside it does not")
+    func saysItsTime() {
+        var (doc, id) = Self.document()
+        let photo = Layer(name: "Photo", content: .image(ImageRef(pixelSize: CGSize(width: 4, height: 4))),
+                          frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        doc.layers.append(photo)
+        #expect(!doc.showsDaylight(on: id))
+        doc.setDaylight(on: true)
+        #expect(doc.showsDaylight(on: id))
+        #expect(!doc.showsDaylight(on: photo.id))
+    }
+
     @Test("Built on under the sky, its picture stays the whole canvas and only its own box grows")
     func builtOn() throws {
         var model = ModelContent(asset: ModelRef(fileExtension: "usdz"))

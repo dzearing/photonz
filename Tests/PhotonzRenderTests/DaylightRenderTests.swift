@@ -94,6 +94,30 @@ struct DaylightRenderTests {
         #expect(abs(ev - LitPhoto.ev(scale: LitPhoto.scale(metered: light))) < 0.5, "EV \(ev)")
     }
 
+    // MARK: Leaving the Mac free
+
+    /// A pass goes to the graphics chip in strips, so the rest of the Mac
+    /// draws between them, and the picture is the very same one.
+    @Test func aPassInStripsIsTheSamePicture() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 320, height: 180), scene = Self.room(13, lamp: 800)
+        lt.stripMS = .infinity
+        let whole = try Self.take(scene, samples: 16, size: size, with: lt)
+        #expect(lt.mostStrips == 1)
+        lt.stripMS = 0
+        let cut = try Self.take(scene, samples: 16, size: size, with: lt)
+        #expect(lt.mostStrips > 8)
+        #expect(whole.image.dataProvider?.data == cut.image.dataProvider?.data)
+    }
+
+    /// Strips are cut by how long the last ones took, never thinner than one
+    /// row of thread groups and never taller than the picture.
+    @Test func stripsAreCutByTime() {
+        #expect(LightTransport.stripRows(of: 800, groupHeight: 8, msPerRow: 1, stripMS: 24) == 24)
+        #expect(LightTransport.stripRows(of: 800, groupHeight: 8, msPerRow: 0.001, stripMS: 24) == 800)
+        #expect(LightTransport.stripRows(of: 800, groupHeight: 8, msPerRow: 100, stripMS: 24) == 8)
+    }
+
     // MARK: The camera
 
     @Test func aRoomIsNeverJustUnderexposed() throws {

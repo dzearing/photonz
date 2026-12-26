@@ -331,6 +331,9 @@ struct VideoExportDialog: View {
                 }
                 return
             }
+            // Under the sun and sky a stretch of it takes minutes to draw: the
+            // sheet keeps to the budget it quotes.
+            guard editor.document?.hasDaylight != true else { weigh.stop(); return }
             weigh.measure(format: format, quality: quality, size: size, codec: codec) { [editor] onProgress in
                 try await editor.weighVideo(quality: quality, size: size, codec: codec, captions: captions,
                                             range: range, onProgress: onProgress)

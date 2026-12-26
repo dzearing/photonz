@@ -2303,9 +2303,12 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   constant float4 *sparkLights [[buffer(5)]],
                   device const float *guideWays [[buffer(6)]],
                   constant uint4 &aim [[buffer(7)]],
-                  device const float4 *glowTris [[buffer(8)]]
+                  device const float4 *glowTris [[buffer(8)]],
+                  constant uint &firstRow [[buffer(9)]]
                   MESH_KERNEL,
-                  uint2 gid [[thread_position_in_grid]]) {
+                  uint2 cell [[thread_position_in_grid]]) {
+    // A pass comes in strips of rows (`stripRows`).
+    uint2 gid = cell + uint2(0, firstRow);
     uint W = u.counts.z, H = u.counts.w;
     if (gid.x >= W || gid.y >= H) return;
     float far = u.background.w;

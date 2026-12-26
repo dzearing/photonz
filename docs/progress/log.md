@@ -25489,3 +25489,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Chose two hours' grace for the digest over stopping at 5: most tasks end by themselves within it.
 - Only tasks filed with `source: user` (or audit feedback) count, so the intake window must keep setting it.
 - `queue/bin/ahead-drill.mjs` replays 2026-12-22 and runs the real loop; it is in CI.
+
+## 2026-12-26: the last Sun and Sky fixes land (go loop)
+- A traced pass goes to the graphics chip in strips of about 100 ms (`LightTransport.stripRows`), so menus and windows draw while a daylit view sharpens. The picture is the same to the byte.
+- Exporting a video under the sun and sky writes it once instead of drawing stretches first to weigh it: a one second film took 194 s against 367. The Export sheet keeps to its budget there.
+- A picked model under the sun and sky shows Light in its panel (`showsDaylight(on:)`); it was only there with the canvas picked.
+- Chose 100 ms strips over 24: 24 made a furnished room 31 percent slower to trace, 100 makes it 7.
+- Gotcha: the menu walk passes 5 of 5 with and without the strips on a quiet Mac. Judge menus with the chip busy.
+- Perf: the 2D composite path is not touched.
+- Next: realism stays on its own task, last in line.

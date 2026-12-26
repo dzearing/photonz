@@ -1494,6 +1494,11 @@ struct InspectorPanel: View {
             set.insert(.camera)
             set.insert(.light)
         }
+        // A model standing under the sun and sky carries its time of day and
+        // exposure with it, where a person looks for them once it is picked.
+        if let picked = editorState.selectedLayerID, let document = editorState.document, document.showsDaylight(on: picked) {
+            set.insert(.light)
+        }
         // The picked shapes' own settings: thickness, corners, an arrow's head
         // and caption — for EVERYTHING picked, like the rows above. Present
         // whenever the picked shapes share at least one setting, so two arrows

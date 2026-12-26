@@ -1295,8 +1295,28 @@ public final class LightTransport {
         return true
     }
 
-    /// Asked before each pass; true stops the frame there, with nothing made.
+    /// Asked before each strip of a pass; true stops the frame there, with
+    /// nothing made.
     public var givesUp: (@Sendable () -> Bool)?
+
+    /// How long one strip of a pass may keep the graphics chip, about. A
+    /// whole pass of a room at the size of a window is over a second in one
+    /// piece, and until it ends nothing else on the Mac can draw: menus
+    /// opened a second late now and then. Every cut costs a little, because
+    /// the chip runs dry at the end of each strip: a furnished room took 7
+    /// percent longer to trace in strips of 100 ms and 31 percent longer in
+    /// strips of 24 (2026-12-25), so they are no shorter than they need be.
+    var stripMS = 100.0
+    /// The most strips a pass of the last frame went in.
+    private(set) var mostStrips = 0
+
+    /// How many rows a strip has: as many as fit its time, in whole thread
+    /// groups.
+    static func stripRows(of height: Int, groupHeight: Int, msPerRow: Double, stripMS: Double) -> Int {
+        let fit = stripMS / max(msPerRow, 1e-6)
+        guard fit < Double(height) else { return height }
+        return min(max(Int(fit) / groupHeight, 1) * groupHeight, height)
+    }
 
     /// Renders `scene` at `size` pixels. `pictures` are the images solids
     /// name for their front faces. Nil when the graphics chip cannot; then
@@ -1889,56 +1909,82 @@ public final class LightTransport {
         }
         let passes = max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1) / max(quality.samplesPerPass, 1))
         // Each pass after the first traces into `pass` and is folded into
-        // the running average in `accum`, one command buffer per pass.
+        // the running average in `accum`.
+        // A pass is cut into strips of rows, a command buffer each, by how
+        // long the rows before took; two are in flight at a time, so the chip
+        // never waits and whatever else wants to draw gets in between.
+        let (whole, per) = groups(trace, W, H)
+        var msPerRow = Double(W * max(quality.samplesPerPass, 1)) / 4_000
+        mostStrips = 0
         for p in 0..<passes {
-            // Nobody is waiting for it any more: the view moved on.
-            if givesUp?() == true { return nil }
-            guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
             uniforms.extra.y = UInt32(p * max(quality.samplesPerPass, 1))
-            enc.setComputePipelineState(trace)
-            enc.setTexture(p == 0 ? accum : pass, index: 0)
-            enc.setTexture(world?.atlas ?? blank, index: 11)
-            enc.setTexture(p == 0 ? bounced : bouncedPass, index: 12)
-            enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
-            enc.setTexture(p == 0 ? normals : normalsPass, index: 14)
-            enc.setTexture(p == 0 ? shone : shonePass, index: 15)
-            enc.setTexture(p == 0 ? frost : frostPass, index: 17)
-            enc.setTexture(frostIds, index: 18)
-            enc.setTexture(photoAtlas?.texture ?? blank, index: 19)
-            enc.setTexture(p == 0 ? moments : momentsPass, index: 20)
-            enc.setTexture(p == 0 ? guide : guidePass, index: 21)
-            bindMeshes(enc)
-            enc.setTexture(depth, index: 1)
-            enc.setTextures(picArray, range: 2..<6)
-            enc.setTextures(fieldArray, range: 6..<11)
-            enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
-            enc.setBuffer(solidBuf, offset: 0, index: 1)
-            enc.setBuffer(lightBuf, offset: 0, index: 2)
-            enc.setBuffer(natureBuf, offset: 0, index: 3)
-            enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
-            enc.setBuffer(envTables, offset: 0, index: 4)
-            enc.setBuffer(sparkLightBuf, offset: 0, index: 5)
-            enc.setBuffer(guideWays, offset: 0, index: 6)
-            enc.setBytes(&aim, length: MemoryLayout<SIMD4<UInt32>>.stride, index: 7)
-            enc.setBuffer(glowBuf, offset: 0, index: 8)
-            let (g, per) = groups(trace, W, H)
-            enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
-            enc.endEncoding()
-            if p > 0 {
-                addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(normals, from: normalsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(frost, from: frostPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(moments, from: momentsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
-                addInto(guide, from: guidePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+            var flying: [(MTLCommandBuffer, Int)] = [], from = 0, strips = 0
+            func land(_ most: Int) -> Bool {
+                while flying.count > most {
+                    let (cb, rows) = flying.removeFirst()
+                    cb.waitUntilCompleted()
+                    if dropped(cb) { return false }
+                    timed("trace", cb)
+                    let took = max(cb.gpuEndTime - cb.gpuStartTime, 0) * 1000 / Double(max(rows, 1))
+                    msPerRow = msPerRow * 0.5 + took * 0.5
+                }
+                return true
             }
-            beforeEachPass?()
-            cb.commit()
-            cb.waitUntilCompleted()
-            if dropped(cb) { return nil }
-            timed("trace", cb)
+            while from < H {
+                // Nobody is waiting for it any more: the view moved on.
+                if givesUp?() == true { _ = land(0); return nil }
+                guard let cb = queue.makeCommandBuffer(), let enc = cb.makeComputeCommandEncoder() else { return nil }
+                let rows = Self.stripRows(of: H - from, groupHeight: per.height, msPerRow: msPerRow, stripMS: stripMS)
+                var first = UInt32(from)
+                enc.setComputePipelineState(trace)
+                enc.setTexture(p == 0 ? accum : pass, index: 0)
+                enc.setTexture(world?.atlas ?? blank, index: 11)
+                enc.setTexture(p == 0 ? bounced : bouncedPass, index: 12)
+                enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
+                enc.setTexture(p == 0 ? normals : normalsPass, index: 14)
+                enc.setTexture(p == 0 ? shone : shonePass, index: 15)
+                enc.setTexture(p == 0 ? frost : frostPass, index: 17)
+                enc.setTexture(frostIds, index: 18)
+                enc.setTexture(photoAtlas?.texture ?? blank, index: 19)
+                enc.setTexture(p == 0 ? moments : momentsPass, index: 20)
+                enc.setTexture(p == 0 ? guide : guidePass, index: 21)
+                bindMeshes(enc)
+                enc.setTexture(depth, index: 1)
+                enc.setTextures(picArray, range: 2..<6)
+                enc.setTextures(fieldArray, range: 6..<11)
+                enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
+                enc.setBuffer(solidBuf, offset: 0, index: 1)
+                enc.setBuffer(lightBuf, offset: 0, index: 2)
+                enc.setBuffer(natureBuf, offset: 0, index: 3)
+                enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
+                enc.setBuffer(envTables, offset: 0, index: 4)
+                enc.setBuffer(sparkLightBuf, offset: 0, index: 5)
+                enc.setBuffer(guideWays, offset: 0, index: 6)
+                enc.setBytes(&aim, length: MemoryLayout<SIMD4<UInt32>>.stride, index: 7)
+                enc.setBuffer(glowBuf, offset: 0, index: 8)
+                enc.setBytes(&first, length: 4, index: 9)
+                enc.dispatchThreadgroups(MTLSize(width: whole.width, height: (rows + per.height - 1) / per.height, depth: 1),
+                                         threadsPerThreadgroup: per)
+                enc.endEncoding()
+                from += rows
+                strips += 1
+                if from >= H, p > 0 {
+                    addInto(accum, from: pass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(bounced, from: bouncedPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(normals, from: normalsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(frost, from: frostPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(moments, from: momentsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                    addInto(guide, from: guidePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                }
+                beforeEachPass?()
+                cb.commit()
+                flying.append((cb, rows))
+                if !land(1) { return nil }
+            }
+            if !land(0) { return nil }
+            mostStrips = max(mostStrips, strips)
         }
 
         // What follows the trace goes in three command buffers, one a stage,

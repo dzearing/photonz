@@ -485,12 +485,13 @@ extension EditorState {
             let drawn: DocumentMovieWriter.Pictures = throughPictures ? .images(frames) : .drawnInto { ms, buffer in
                 await pictures.draw(atMS: ms, into: buffer)
             }
-            // A set under a real light takes about a second a frame: it is
+            // A set under a real light takes about a second a frame, a model
+            // under the sun and sky several: either is
             // written once and weighed as it lands, never weighed first by
             // drawing stretches of it (`DocumentMovieWriter.write`).
             try await DocumentMovieWriter.write(plan: plan, mix: mix, soundURLs: soundURLs,
                                                 to: url, pictures: drawn,
-                                                slowPictures: document.light?.real != nil,
+                                                slowPictures: document.light?.isTraced == true,
                                                 onProgress: onProgress)
         } else {
             try await DocumentMovieWriter.writeAnimated(plan: plan, format: format, to: url,
