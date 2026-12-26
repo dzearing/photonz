@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.470Z",
-  "updated": "2026-12-26T09:18:56.101Z",
+  "updated": "2026-12-26T09:33:03.669Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, and by four looks at the app from 2026-12-24. Picture: queue/audits/2026-12-25-second-look-today-outward-refused.jpg.",
@@ -46,6 +46,14 @@
     {
       "t": "2026-12-26T09:18:48.106Z",
       "note": "Offset outward from a solid's own face draws nothing and says No face there to draw on, dragged and typed. A shape drawn on a face still gets its frame as shown; past the face or onto a round it says It must stay inside the face, into another shape It would cross another shape. Full suite green; seen in the probe on a plain box, a box with a round and a shape on a wall. Audit 2026-12-26-offset-only-shows-what-it-will-make."
+    },
+    {
+      "t": "2026-12-26T09:33:03.667Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. The line that says why an outline will not land is white on a see-through pale grey pill, so over a light model it is faint. It is the only sign of the refusal, and it sits at the bottom of the window, away from the pointer. Expected: The reason stands out as clearly over a pale model as it does over the dark background. To see it: Zoom in until the solid fills the bottom of the view, take Offset, click a face and type 3. Compare with the same message over the empty dark background. Picture: queue/audits/2026-12-26-second-look-offset-never-shows-an-outline-it-will-no-1-1.jpg"
+    },
+    {
+      "t": "2026-12-26T09:33:03.668Z",
+      "note": "Tried by a second pair of eyes, and it works: Offset now keeps its word: every outward outline I saw drawn and then accepted landed where it was shown, and where it cannot land no outline is drawn and a short reason appears before the click, though that reason is a little faint over a pale model."
     }
   ],
   "started": "2026-12-26T08:27:55.148Z",
@@ -55,9 +63,31 @@
   ],
   "completed": "2026-12-26T09:18:48.107Z",
   "secondLook": {
-    "looks": [],
+    "looks": [
+      {
+        "at": "2026-12-26T09:33:03.666Z",
+        "round": 1,
+        "verdict": "works",
+        "says": "Offset now keeps its word: every outward outline I saw drawn and then accepted landed where it was shown, and where it cannot land no outline is drawn and a short reason appears before the click, though that reason is a little faint over a pale model.",
+        "findings": [
+          {
+            "what": "The line that says why an outline will not land is white on a see-through pale grey pill, so over a light model it is faint. It is the only sign of the refusal, and it sits at the bottom of the window, away from the pointer.",
+            "expected": "The reason stands out as clearly over a pale model as it does over the dark background.",
+            "how": "Zoom in until the solid fills the bottom of the view, take Offset, click a face and type 3. Compare with the same message over the empty dark background.",
+            "picture": "2026-12-26-second-look-offset-never-shows-an-outline-it-will-no-1-1.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "A slab with a raised block with one rounded edge and rings drawn on its top; also a slab with a round pocket inside several rings, a slab split by a line, and a bare flat sheet",
+        "moves": "I filmed the pointer going outward from a circle on a slab, past the slab's edge and back. The outline and label followed the pointer. Past the edge the outline went and the reason came up, and coming back the outline returned as the reason faded.",
+        "minutes": 7.3,
+        "tokens": 2837477,
+        "usd": 2.2,
+        "actions": 498
+      }
+    ],
     "sentBack": 0,
-    "owed": true,
+    "owed": false,
     "files": 6
   }
 }
