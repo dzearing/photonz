@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 75,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.120Z",
-  "updated": "2026-12-26T08:18:30.235Z",
+  "updated": "2026-12-26T08:20:32.935Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, each seen twice. Pictures: queue/audits/2026-12-25-second-look-today-loop-skips-curve.jpg, -round-face-picks-neighbour.jpg, -no-dots-on-curve.jpg. Box 2.5 x 1 x 1.25 m, one upright edge rounded by 0.386 m.",
@@ -75,11 +75,15 @@
     {
       "t": "2026-12-26T08:18:30.234Z",
       "note": "Walks: 37 of 40 modeler walks passed. modeler-bevel-walk expected the old label Edge on a clicked round; updated to Face and it passes. modeler-surfaces-by-hand-walk step 99 is already filed (the-check-that-a-picked-edge-stays-on-the-model). modeler-panel-shows-the-pick-walk is retired and looks for the Shows row, which now sits inside the folded Finish section; not touched here."
+    },
+    {
+      "t": "2026-12-26T08:20:32.933Z",
+      "note": "All four second-look faults fixed and seen in the app (commit db59e0d41). Rounding a loop past a rounded corner follows the curve at one width and stays inside the box, also past unlike corners at 0.08 and 0.15; the corner is picked with the band; unlike edges read Mixed and keep their shape when sized. In ModelerSoftenTurn.swift and ModelerSoftMix.swift. Verified by the full test suite, 11 new tests, and four pointer walks with window pictures. Left on soften-any-edge-in-one-step-bevel-or-round-one-e: round beside bevel past a third of the box, a small bevel between two unlike rounds, one top edge alone beside a rounded upright."
     }
   ],
   "started": "2026-12-26T07:07:55.978Z",
   "walks": [],
-  "completed": "2026-12-26T06:47:29.348Z",
+  "completed": "2026-12-26T08:20:32.934Z",
   "secondLook": {
     "looks": [
       {
