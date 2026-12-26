@@ -4,12 +4,12 @@
   "goal": "Drawing a circle or rectangle that runs over a face edge sometimes refuses with a broken solid, depending only on the order the kernel happens to walk its tables, so the same drawing lands one time and fails the next. Make it land every time, and the random modelling test that catches it pass every run.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:24:47.964Z",
-  "updated": "2026-12-25T14:20:45.048Z",
+  "updated": "2026-12-26T14:10:07.937Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced on unchanged main (c3f91275e) on 2026-12-17 by the runner of edges-that-close-an-area-make-a-face-sketchup-st: `for i in 1..8; Scripts/test.sh --filter ModelerFuzzTests` failed 3 of 8: slice 2 `shape across face 71 failed: wouldBreak(\"face 71 has a loop that crosses itself\")` (twice), slice 6 `shape across face 43 failed: wouldBreak(\"edge 46 is an arc whose corner is off its circle\")`. Other runs also showed slice 7 `shape across face 128 failed: wouldBreak(\"the lines cross over each other\")`. The fuzz seeds are fixed but Dictionary order is per process, so the same slice differs run to run (ModelerFuzzTests.swift says so at line ~341). Path: ModelerBody.draw(on: .face) -> outsideFace -> imprintOutline -> imprintUnchecked (ModelerImprint.swift). To reproduce one deterministically, iterate faces/edges sorted in the fuzz or log the op list (tally.replays only records wouldBreak/volume misses, not facesThatFailed: add those).",
@@ -107,6 +107,10 @@
     {
       "t": "2026-12-25T14:20:45.047Z",
       "note": "seq 120 -> 100"
+    },
+    {
+      "t": "2026-12-26T14:10:07.936Z",
+      "note": "seq 100 -> 50"
     }
   ]
 }

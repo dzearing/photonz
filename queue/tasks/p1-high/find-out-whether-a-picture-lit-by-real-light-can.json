@@ -4,12 +4,12 @@
   "goal": "Five different checks of real light pictures have each failed once in a busy full test run with the light wildly wrong, then passed alone. If the renderer can hand back an unfinished picture under load, a person exporting a lit scene while the Mac is busy could get a wrong frame and no warning. Find out which it is, the tests or the renderer, and fix it if it is the renderer.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 450,
+  "seq": 420,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T15:13:34.219Z",
-  "updated": "2026-12-25T20:48:58.311Z",
+  "updated": "2026-12-26T14:10:11.162Z",
   "deps": [],
   "blockedBy": [],
   "notes": "NOT REPRODUCED on purpose by anyone yet; an open question. Sightings, all from the log of main-s-ci-goes-green-again-a-glass-test-that-fai, all in full local runs, each passing alone after: SolidGlowRenderTests theGlowLightsTheHazeInFrontOfIt (2026-12-22, 0.0 light where over 0.005 is wanted); RealLightSetTests aSoftRimsShadowFadesOverThreeTimesTheWidth (2026-12-22, .11 against .91 alone); RealLightFadeTests aPartIsSeenThroughInProportionUnderEveryLight, spot (2026-12-22, off by 1.82); RealLightDocumentTests lightPassesThroughWhereAPieceIsClear (2026-12-22 23:50, load near 80, .155 where over .8 is wanted); SolidGlowRenderTests aPanesLightIsCountedOnceWhetherSampledOrMetByABounce (2026-12-23, 4.7 and 7.1 times off). A lead from the dragon run, 2026-12-23 13:07Z: two mesh tests failed only beside a new suite because both drew with one shared renderer still making its shaders. The test side of this (green runs) stays on the CI task; this one owns whether a person can be handed a wrong picture. Related: a-gif-or-heic-export-on-a-busy-mac-never-loses-a.",
@@ -56,6 +56,10 @@
     {
       "t": "2026-12-25T20:48:58.310Z",
       "note": "Another way a real light picture could come out wrong, fixed in 70e2cc40f: a tracer whose shaders for solids failed to be made once drew every later picture without its solids and said nothing. It now tries again and gives up out loud."
+    },
+    {
+      "t": "2026-12-26T14:10:11.161Z",
+      "note": "seq 450 -> 420"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Tape Measure: click an edge where Midpoint shows, move in, type a distance. A small cross is left instead of a guide line. The same edge clicked a little further along gives the line. Nothing on the screen says which you will get. A line should come from anywhere along an edge.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 128.75,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T05:01:25.555Z",
-  "updated": "2026-12-26T05:01:25.558Z",
+  "updated": "2026-12-26T14:10:39.081Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reported by six of seven looks a second pair of eyes took on 2026-12-25, today's app included. SketchUp lays the line.",
@@ -21,6 +21,14 @@
     {
       "t": "2026-12-26T05:01:25.557Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-26T14:10:13.633Z",
+      "note": "seq 128.75 -> 160"
+    },
+    {
+      "t": "2026-12-26T14:10:39.080Z",
+      "note": "seq 160 -> 40"
     }
   ]
 }

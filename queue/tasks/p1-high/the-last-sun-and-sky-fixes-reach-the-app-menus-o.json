@@ -4,22 +4,22 @@
   "goal": "The run that built Sun and Sky was cut off by the usage limit with its last fixes finished but not saved to the app. Menus still wait while a daylit view sharpens, exporting a daylit video still draws half of it twice, and picking a model still does not show the Light settings its own write-up tells you to try. Put those fixes in.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 30,
-  "status": "blocked",
+  "seq": 10,
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.487Z",
-  "updated": "2026-12-25T22:53:55.760Z",
+  "updated": "2026-12-26T14:10:07.574Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "From git stash 0aa10635a0db, checked by the digest 2026-12-24: git apply --check passes on 3eb00ab35. What the runner had seen before it was cut off (queue/loop.log, before 12:05): the picture is byte for byte the same, graphics passes went from about 950 ms in one piece to strips of about 24 ms (LightTransport.stripRows), the walk passed 5 of 5 on the release build, and the full tests had one failure, a stopwatch on blueprints in the orbit view that this does not touch; it was running those again when it stopped. The audit queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json is on disk but not committed, and already describes these fixes as done.",
+  "notes": "START HERE, 2026-12-26: use the newer set aside work, git stash 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f (2026-12-25 14:53), not 0aa10635a0db. It is the same fixes with strips of 100 ms in place of 24, because 24 ms strips made a furnished room 31 percent slower to trace and 100 ms ones 7. Its files under Sources, Tests and docs apply cleanly to today's main (git diff 8f2eba97^1 8f2eba97 -- Sources Tests docs | git apply); leave its queue files out. Measured by that run: a one second daylit film exported in 194 s against 367, the menu walk 5 of 5, none of 20 menus late under load, and the full tests passed at 14:29. LEFT: retake the audit's timeline picture (it does not show Light, though its step says it does), run the full tests once more on today's main, commit. Its working files are in /tmp/sunfix if they are still there. The menu walk passes 5 of 5 without the fix too, so judge menus by /tmp/sunfix/loaded.sh or the like.\n\nFrom git stash 0aa10635a0db, checked by the digest 2026-12-24: git apply --check passes on 3eb00ab35. What the runner had seen before it was cut off (queue/loop.log, before 12:05): the picture is byte for byte the same, graphics passes went from about 950 ms in one piece to strips of about 24 ms (LightTransport.stripRows), the walk passed 5 of 5 on the release build, and the full tests had one failure, a stopwatch on blueprints in the orbit view that this does not touch; it was running those again when it stopped. The audit queue/audits/2026-12-24-sun-and-sky-by-place-and-time.json is on disk but not committed, and already describes these fixes as done.",
   "acceptance": [
-    "The set aside changes are on main (git stash apply 0aa10635a0db824d352df92f9d77e18129695b6d, 10 files), with Scripts/test.sh green",
+    "The set aside changes are on main (git stash 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f, its 9 files under Sources, Tests and docs), with Scripts/test.sh green",
     "On a release build of the probe, a dropdown opened while the Rendered view sharpens opens in 5 of 5 runs; it was 2 of 4 before the fix",
     "A picked model in a video under Sun and Sky shows Light in its panel, photographed at Next defaults",
     "A daylit video export draws each frame once: the time before and after on one short film",
     "The sun and sky audit, its pictures and its entries on the Pictures page are committed; every step in the audit works on what is on main",
-    "The leftover record is cleared with queue/bin/leftovers.mjs clear, naming the commit. The realism work stays on sun-and-sky-by-place-date-and-time-realistic-day and is not started here",
+    "Both leftover records of this work (2026-12-24T20-05 and 2026-12-25T22-53) are cleared with queue/bin/leftovers.mjs clear, naming the commit. The realism work stays on sun-and-sky-by-place-date-and-time-realistic-day and is not started here",
     "Anything left rough is filed only if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
   ],
   "log": [
@@ -66,15 +66,23 @@
     {
       "t": "2026-12-25T22:53:55.759Z",
       "note": "ran out of turn with 9 file(s) still changed: Sources/Photonz/EditorState+VideoExport.swift, Sources/Photonz/InspectorPanel.swift, Sources/Photonz/VideoExportDialog.swift, Sources/PhotonzCore/DaylightDocument.swift, Sources/PhotonzRender/LightTransport.swift, Sources/PhotonzRender/LightTransportShaders.swift, Tests/PhotonzCoreTests/DaylightDocumentTests.swift, Tests/PhotonzRenderTests/DaylightRenderTests.swift, docs/design/rendering.md. Put aside so the next task started clean; restore with `git stash apply 8f2eba978dbae06f5d1daa42a364bd0ffcd6be8f` before carrying on."
+    },
+    {
+      "t": "2026-12-26T14:10:06.515Z",
+      "note": "digest 2026-12-26: handed back. It was parked for three runner failures, and all three were the connection to the agent service timing out, not the work. The third run had finished and checked the fixes; only the audit picture and the commit were left."
+    },
+    {
+      "t": "2026-12-26T14:10:07.573Z",
+      "note": "seq 30 -> 10"
     }
   ],
   "started": "2026-12-25T21:39:52.527Z",
-  "failures": 3,
+  "failures": 0,
   "lastError": {
     "at": "2026-12-25T22:53:54.723Z",
     "exit": 1,
     "message": "API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
   },
-  "parked": true,
-  "parkReason": "parked after 3 runner failures in a row; last error: API Error: No response from API (waited 5m, then 10m on the retry). If a proxy or gateway on your network holds responses until they complete, raise API_TIMEOUT_MS or CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS to wait longer."
+  "parked": false,
+  "parkReason": ""
 }

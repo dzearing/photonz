@@ -1,0 +1,33 @@
+{
+  "id": "make-sharp-never-takes-the-rounding-off-a-corner",
+  "title": "Make Sharp never takes the rounding off a corner you did not pick, whatever the sizes",
+  "goal": "Round the top of a box whose upright corner is rounded a little less, pick just the front piece of that round and press Make Sharp: the corner beside it loses its round too, and nothing says so. It should change only what is picked, or say what else to pick and leave the model alone, as it already does when the top round is the smaller one.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 30,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:10:06.767Z",
+  "updated": "2026-12-26T14:10:07.746Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
+  "acceptance": [
+    "Seen first as it is: the command in the notes, round and bevel, with the pictures",
+    "Make Sharp on the front piece, the right piece, a corner piece, or a corner piece with one side, changes only the faces picked or changes nothing and says why. Checked for a top size smaller than, equal to and bigger than the upright's, for a round and a bevel, by comparing every face that was not picked before and after",
+    "When it asks for another piece, that piece lights up on the model, so somebody who follows the message gets there; picking the wrong corner no longer gives the same words back with nothing marked",
+    "The tests fail on today's app and pass after; Delete on a round and the right click follow the same rule",
+    "Audit under queue/audits/ with steps at Next defaults; anything left rough goes in this task's log, or is filed if it clears the follow-up bar (queue/bin/follow-up-bar.md)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:10:06.769Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-26T14:10:07.745Z",
+      "note": "seq 295 -> 30"
+    }
+  ]
+}

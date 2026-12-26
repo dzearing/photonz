@@ -4,12 +4,12 @@
   "goal": "When a person clicks the 3D Model button, or double clicks a model to step in, the picture sits frozen for about a third of a second before the modelling view starts to appear. It is the main thing that keeps the click from feeling instant. The view should start answering within one frame and finish its entrance smoothly.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 210,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T13:20:21.645Z",
-  "updated": "2026-12-25T14:20:45.911Z",
+  "updated": "2026-12-26T14:10:08.887Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured by someone-who-has-never-used-photonz-finds-3d-mode (audit queue/audits/2026-12-15-modeler-door.json, rough item 2; numbers in queue/audits/2026-12-15-modeler-door-swap-sets.json, script queue/audits/2026-12-15-modeler-door-swap-measure.py): filmed at 120 frames a second, the modelling view takes about 0.35 s to open after the click and the picture holds still meanwhile; the tool swap that follows takes 0.16 s. The runner put it down to building the 3D view itself plus a 50 ms reveal, and said the cost predates the door. Leads: build or keep a warm 3D view ahead of the first click (on hover over the button, or once a model exists in the document), and give its memory back when modelling is not in use (objectives principle: light on memory).",
@@ -52,6 +52,10 @@
     {
       "t": "2026-12-25T14:20:45.910Z",
       "note": "seq 251 -> 210"
+    },
+    {
+      "t": "2026-12-26T14:10:08.886Z",
+      "note": "seq 210 -> 160"
     }
   ]
 }

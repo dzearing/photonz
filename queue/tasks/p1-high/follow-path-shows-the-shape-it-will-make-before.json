@@ -4,12 +4,12 @@
   "goal": "With Follow Path in hand, the shape it would make is drawn on the model as the pointer passes over a path or an edge, the way every other modelling tool shows its result. Today nothing is drawn until the click, so a click on the wrong edge lands a large twisted solid over the model, and a click that cannot work only says That would break the solid afterwards.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 95,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T02:36:35.342Z",
-  "updated": "2026-12-26T02:36:42.595Z",
+  "updated": "2026-12-26T14:10:07.848Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by hand on 2026-12-25 (every-modelling-tool-is-used-by-hand-start-to-fi, audit 2026-12-25-every-modelling-tool-by-hand.json, picture 2026-12-25-by-hand-follow-path-surprise-sc.png). Reproduce in the probe with keys and clicks: make a 2 x 2 x 1.5 m box, draw a rectangle over the back half of its top and push it up 0.6; press U, click the front face, then click the right edge of the raised block (1, 2.1, -0.5). Observed: nothing is drawn while pointing at the edge, then the click lands a solid 2 m wide lying across the block. On a plain box, a rounded one and one with a hole the same clicks say only That would break the solid, after the click. A small circle with an upright path from its middle works and undoes in one step on a box. Code: followClick in ModelerSession+Path.swift hands back a step and sets no preview; followRefusal already answers for drawn paths on hover (followRefused). A trial run per pointer move costs a whole sweep, so work it out once per path pointed at and off the main thread when big, as typed sizes do (ModelerController+Typed.swift).",
@@ -19,7 +19,8 @@
     "Pointing at a path it would refuse says why while the pointer is there, not after the click, in the words the refusals use now (ModelerSession+Refusal.swift)",
     "Pointing at an edge that lies away from the shape shows where the result would go, so nobody lands a big overlapping solid by surprise",
     "The preview keeps up with the pointer on a long path (the coarse cut a dragged sweep already uses), measured",
-    "Tried by hand on a box, a rounded box, a cylinder, a stepped box and a box with a hole, with a film of the pointer passing over the paths"
+    "Tried by hand on a box, a rounded box, a cylinder, a stepped box and a box with a hole, with a film of the pointer passing over the paths",
+    "The line that gives a tool's reason reads as clearly over a pale model filling the view as over the dark background: contrast of at least 4.5 to 1 measured on window pictures of both. Today's fails over the pale model"
   ],
   "log": [
     {
@@ -29,6 +30,18 @@
     {
       "t": "2026-12-26T02:36:42.594Z",
       "note": "seq 75 -> 95"
+    },
+    {
+      "t": "2026-12-26T14:10:06.852Z",
+      "note": "digest 2026-12-26: seen on today's build. A 2 x 2 x 1.5 m box, U, click the front, point at the top right edge: nothing is drawn and no edge lights. Click it: That would break the solid, only then. A walk with move and click steps in model space showed it in 10 seconds."
+    },
+    {
+      "t": "2026-12-26T14:10:06.942Z",
+      "note": "digest 2026-12-26: from the second look at Offset: the line that gives a refusal is white on see-through grey and faint over a pale model (queue/audits/2026-12-26-second-look-offset-never-shows-an-outline-it-will-no-1-1.jpg). It is the same line this task will use for every path it refuses, so make it readable here."
+    },
+    {
+      "t": "2026-12-26T14:10:07.847Z",
+      "note": "seq 95 -> 40"
     }
   ]
 }

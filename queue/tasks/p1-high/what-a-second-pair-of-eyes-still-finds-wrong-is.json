@@ -1,0 +1,32 @@
+{
+  "id": "what-a-second-pair-of-eyes-still-finds-wrong-is",
+  "title": "What a second pair of eyes still finds wrong is always left on the queue",
+  "goal": "When a feature is sent back twice, what is still wrong becomes new tasks. But if the feature was itself such a task, what is left is only written into the log of a finished task, where nobody looks. On December 26 a real fault in Make Sharp was dropped that way and only the daily digest caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 260,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:10:07.261Z",
+  "updated": "2026-12-26T14:10:09.743Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "REPRODUCED from the record: queue/history.jsonl 2026-12-26T12:08:30Z second_look that-one-edge-goes-sharp-and-the-top-still-follo, verdict sent_back, round 2, no \"filed\"; its log line ends \"Not filed: 1. ... 4.\" The digest repeated the fault and filed make-sharp-never-takes-the-rounding-off-a-corner by hand. The rule is in recordSecondLook, queue/bin/queue-lib.mjs: `if (!t.fromSecondLook)`, and `over` for what goes past MOST_FILED = 3. It is there to stop a chain that never ends, so keep that: one task for all that is left is enough.",
+  "acceptance": [
+    "Seen first in queue/bin/second-look-drill.mjs: a task that came from a second look, sent back twice, leaves nothing on the queue today",
+    "After: what is left becomes one open task that names every fault with its picture and steps, or is added to an open task that already covers it. More than three left over is kept the same way",
+    "A chain cannot run away: the drill shows the third generation adds to that one task and files no more",
+    "Each finding marked rough still only goes in the log"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:10:07.263Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-26T14:10:09.742Z",
+      "note": "seq 4160 -> 260"
+    }
+  ]
+}

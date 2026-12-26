@@ -4,12 +4,12 @@
   "goal": "Two rare leftovers the modelling tests found. A tiny triangle drawn at the end of a rounded edge and then moved away leaves a short line hanging in the air where the corner used to be. A line about 26 mm long drawn a third of a millimetre from the edge of a hollowed cylinder's rim leaves the solid with a torn patch. Either the model stays clean, or the tool says why it will not draw there.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 125,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T00:17:48.343Z",
-  "updated": "2026-12-26T00:36:48.431Z",
+  "updated": "2026-12-26T14:10:38.908Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the answer checks of the-modelling-tests-check-that-a-tool-did-the-ri (random runs, slices 13 and 7). Neither is new: the second has no rounds in it at all. Reproduce: Scripts/test.sh --filter ModelerCombinationTests, which reports both as known issues; take the withKnownIssue lines away to see them fail with: 'a edge(30) line floats off the model at (2.000, 2.000, 1.838); a corner floats off the model at (2.000, 2.000, 1.838); a endpoint snap floats off the model at (2.000, 2.000, 1.838)' and 'the drawn model has 22 tangled edges'. First case: the edge left lies wholly under the end of the round, so nothing can click it, and it stays on the side's outline after the sliver sheet moves off.",
@@ -27,6 +27,14 @@
     {
       "t": "2026-12-26T00:36:48.430Z",
       "note": "also with bigger triangles, about 30 to 100 mm, closed against the curved end of a round and then erased, or the solid turned: PHOTONZ_MODELER_RUNS=250 Scripts/test.sh --filter ModelerCombinationTests shows three (starts oneRound and twoRounds, a line then erase / rotate, 'line floats off the model'). In the same wide run two others are not this task: a push that takes a round off and says why reads as a changed face, and rounding a solid with a face deleted tears (logged on soften-any-edge-in-one-step-bevel-or-round-one-e)."
+    },
+    {
+      "t": "2026-12-26T14:10:13.455Z",
+      "note": "seq 125 -> 140"
+    },
+    {
+      "t": "2026-12-26T14:10:38.907Z",
+      "note": "seq 140 -> 20"
     }
   ]
 }

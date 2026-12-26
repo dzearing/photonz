@@ -1,15 +1,15 @@
 {
   "id": "main-s-ci-goes-green-again-a-glass-test-that-fai",
   "title": "Main's checks finish green on GitHub",
-  "goal": "GitHub's checks have not finished green since 2026-12-14, so the last release could only go out with its tests skipped, and the next one would too. Once the test run is quick again, fix the few tests that still fail there and get three green runs in a row.",
+  "goal": "GitHub checks every change to Photonz, but a run still fails now and then for reasons of GitHub's own machines, and on a busy day each push cancels the run before it, so hours can pass with nothing checked. A red mark should mean a real fault, and every stretch of work should get one finished check.",
   "epic": "unmanned-loop",
   "priority": "p3-low",
-  "seq": 20,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T05:31:46.560Z",
+  "updated": "2026-12-26T14:10:17.966Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -24,7 +24,8 @@
     "LitStageFloorStandTests solidWordsStandTheFloorAtTheirOwnFoot (line 128) passes on the runner; it failed in three finished runs in a row on 2026-12-21 (50761227123, 50807528396, 50817675788)",
     "BusyVideoSizeTests passes on the runner and in ten full runs here, or says what tolerance a busy Mac needs and why (folded from find-out-why-a-busy-mp4-export-test-misses-its-w)",
     "The one blank caption preview of 2026-12-04 is explained if it is ever seen again; not worth chasing on its own (folded from the-caption-preview-s-word-is-found-by-the-legib)",
-    "A release goes out with its tests run, not skipped"
+    "A release goes out with its tests run, not skipped",
+    "A busy day still gets checked: a push no longer throws away a run that is well under way, so some run of main finishes at least every three hours while code is landing"
   ],
   "log": [
     {
@@ -108,17 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T05:31:46.559Z",
-      "note": "... 38 earlier entries elided",
-      "elided": 38
-    },
-    {
-      "t": "2026-12-16T18:10:32.488Z",
-      "note": "Run 49844137574 (commit 1a295c9b1) slice 3: LightTransportPerfTests aPreviewFrameAt1080pStaysInsideItsBudget (452s) and aLitGlassExportFrameAt720pStaysInsideItsBudget fail, plus NaturalMaterialRenderTests.everyMaterialDrawsOnTheBall: LightTransport.render returned nil on the runner (IOServiceMatchingfailed for AppleM2ScalerParavirtDriver just before). Seen by the bevel runner, 2026-12-16."
-    },
-    {
-      "t": "2026-12-16T22:06:13.456Z",
-      "note": "Run 49879202103 (commit 9a99873a6): slices 2 and 3 both ended '##[error]The action Run tests has timed out after 30 minutes' (slice 2 at 19:37:34Z, slice 3 at 19:38:43Z); last tests seen were long ones (Gradient Word flows 568 s on slice 3). Also seen locally 2026-12-16: AlignmentRedragPerfTests failed once in the full Scripts/test.sh stopwatch phase and passed alone (p95 33.4 ms vs 60 ms budget)."
+      "t": "2026-12-26T14:10:17.965Z",
+      "note": "... 40 earlier entries elided",
+      "elided": 40
     },
     {
       "t": "2026-12-16T23:20:05.217Z",
@@ -507,6 +500,14 @@
     {
       "t": "2026-12-26T05:31:46.558Z",
       "note": "Red again on 2026-12-25, run 51888948865 (215939dbf): slice 2 failed only on aSceneWithNoGlassThrowsNoPhotons, 'LightTransportStageTests.swift:27:22: Expectation failed: LightTransport() → nil' (the tracer could not be made on GitHub's chip), after 553 s. Slice 3 also stopped at Run tests. Not the modeler."
+    },
+    {
+      "t": "2026-12-26T14:10:07.342Z",
+      "note": "digest 2026-12-26: last finished run is green (51911280232, 8c9443272, 06:47Z). The seven runs after it were each cancelled by the next push (ci.yml, cancel-in-progress), so five changes to the modelling view have had no finished check on GitHub; the newest run, 51957734660, was going as this was written. Finished runs since the first green: 5 green, 4 red, each red a fault of GitHub's graphics chip or video encoder."
+    },
+    {
+      "t": "2026-12-26T14:10:17.964Z",
+      "note": "seq 20 -> 30"
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

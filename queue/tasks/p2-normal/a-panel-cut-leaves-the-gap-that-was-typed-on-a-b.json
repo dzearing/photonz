@@ -4,12 +4,12 @@
   "goal": "Cut a panel out of a body and the gap between the pieces is the width you typed. On an upright body whose outline has one small rounded corner, the check measures 45 mm where 30 mm was asked for. Find out whether a person sees a wider gap, and make it the width asked for.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 129.375,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T07:55:44.777Z",
-  "updated": "2026-12-26T07:55:44.780Z",
+  "updated": "2026-12-26T14:10:39.168Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-26 by the combination matrix while adding a new starting solid; not caused by that work. Reproduced with no rounded loop at all: box standing on a 1.7 m square (0.15 to 1.85), 2 m tall, one upright edge at (1.85, y, 1.85) softened round 0.25; Combo.step(.followPath) on its top face, then Combo.step(.cutPanel) (gap 0.03, roll 0.005). Output: wrong([\"expected: the gap is 45.3 mm between the surfaces, asked for 30.0 mm and rolled 5.0 mm\"]). The same with a 1.8 m square and round 0.25, a 2 m square with 0.25 or 0.4, and a 1.7 m square left sharp all read works. ModelerExpected.swift `cut` does the measuring.",
@@ -21,6 +21,14 @@
     {
       "t": "2026-12-26T07:55:44.779Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-26T14:10:13.719Z",
+      "note": "seq 129.375 -> 170"
+    },
+    {
+      "t": "2026-12-26T14:10:39.167Z",
+      "note": "seq 170 -> 50"
     }
   ]
 }

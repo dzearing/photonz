@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 4130,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-25T15:15:10.870Z",
-  "updated": "2026-12-25T15:15:10.873Z",
+  "updated": "2026-12-26T14:10:06.203Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Came back after: find-out-whether-exporting-a-picture-with-groups\nReport: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-25-062439.ips\nException: EXC_BAD_ACCESS SIGBUS\nMessages: \nStack (app frames):\nstatic RenderDiff.markChanges(from:to:origin:into:) (RenderDiff.swift:103)\nstatic RenderDiff.dirtyRegion(from:to:) (RenderDiff.swift:148)\nDocumentRenderer.renderInteractiveFrame(_:store:contentScale:colorSpace:inPassing:moving:) (DocumentRenderer.swift:1513)\nRenderScheduler.drain() (RenderScheduler.swift:155)\nclosure #1 in closure #1 in RenderScheduler.submit(_:store:stamp:contentScale:colorSpace:tag:inPassing:moving:) (RenderScheduler.swift:110)",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-25T15:15:10.872Z",
       "note": "created (crash-watch)"
+    },
+    {
+      "t": "2026-12-26T14:10:06.202Z",
+      "note": "Not a new crash. The report is from 06:24 on 2026-12-25, made while the groups crash was being reproduced on the unfixed app; the fix landed at 07:14 (88821cfee). Checked by the digest 2026-12-26 on the current build: node queue/audits/2026-12-25-deep-groups-crash-repro.mjs reaches 12 deep, with \"video 8\" reaches 8, no crash and no new report. It quit at 8 and 6 before."
     }
   ]
 }

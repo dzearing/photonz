@@ -1,0 +1,36 @@
+{
+  "id": "cutting-into-a-rounded-edge-or-resizing-a-mixed",
+  "title": "Cutting into a rounded edge, or resizing a mixed corner, leaves the other rounds whole",
+  "goal": "Two faults seen by hand on rounded boxes. Pushing a notch into a rounded edge can take the round off the rest of the box, with a message that the edges are too short when they are metres long. And giving one size to a loop that holds a round and a bevel can leave a small lip sticking out under the bevel.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 10,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:10:07.058Z",
+  "updated": "2026-12-26T14:10:38.821Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Moved here from the log of soften-any-edge-in-one-step-bevel-or-round-one-e, which is new work and waits behind the bug fixes. Each was seen twice by a second pair of eyes; neither has been repeated since the corners were rebuilt on 2026-12-26 (db59e0d41, bed9602f6), so see them first.\n(1) Notch: queue/audits/2026-12-25-second-look-today-notch-wipes-rounds.jpg, message Dropped 2 rounds: too short. The digest tried once on 2026-12-26 through model_solid: a 2 x 2 x 1.5 box, top loop rounded 0.2, a 0.5 x 0.3 rectangle on the front touching the round, pushed in 0.5. No Dropped message came back; the answer lists only flat faces, so it does not say whether the rounds stayed. Not settled.\n(2) Lip: box 1.75 x 3.5 x 1.5 m, neighbouring uprights rounded 0.386 and bevelled 0.523; with edges on, double click the round's side line so the panel says Mixed, type 0.3 in Size of All 4, look at the bottom of the bevel. Picture queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-4.jpg.\nAlready gone, checked by the digest 2026-12-26: the third round at a corner making the box bigger. A 2.75 x 2 x 1.5 box keeps those sizes with 0.3 all round and with 0.2, 0.3 and 0.4.",
+  "acceptance": [
+    "Each is seen first on today's app, by hand or by a walk, with a picture; one that is gone is written down as gone, with the picture that shows it",
+    "A notch pushed into a rounded edge leaves every round it does not touch exactly as it was, and the message, if there is one, is true",
+    "One size on a mixed loop leaves nothing outside the flat faces of the bevel or the box, measured",
+    "A test for each that was real fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:10:07.060Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-26T14:10:13.368Z",
+      "note": "seq 129.6875 -> 130"
+    },
+    {
+      "t": "2026-12-26T14:10:38.820Z",
+      "note": "seq 130 -> 10"
+    }
+  ]
+}

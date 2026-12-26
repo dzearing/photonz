@@ -4,12 +4,12 @@
   "goal": "Four tasks were filed on December 20 and 21 under objectives called modeling and music, which are not in the tree. The queue took them without a word, treated modelling work as if it did not serve the focus, and put it last in line, and the objectives view cannot count it. A wrong name should be refused on the spot with the closest real ones.",
   "epic": "unmanned-loop",
   "priority": "p2-normal",
-  "seq": 580,
+  "seq": 630,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-21T16:53:26.584Z",
-  "updated": "2026-12-25T14:20:54.210Z",
+  "updated": "2026-12-26T14:10:17.766Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by triage 2026-12-21: node queue/bin/queue.mjs addjson with epic music and --dry-run answers \"This is what would be: ... epic music\" with no complaint and seq at the end. draftTask in queue/bin/queue-lib.mjs passes epic straight through; servesFocus() then answers false for an unknown id. The four: find-out-whether-meta-s-deformer (music), and the three modelling window tasks of 2026-12-20 (modeling), first given seq 4120 to 4140 and moved by hand. All four corrected by this triage.",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-25T14:20:54.209Z",
       "note": "seq 850 -> 580"
+    },
+    {
+      "t": "2026-12-26T14:10:17.765Z",
+      "note": "seq 580 -> 630"
     }
   ]
 }

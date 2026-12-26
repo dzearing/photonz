@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:54:03.571Z",
-  "updated": "2026-12-26T11:16:29.540Z",
+  "updated": "2026-12-26T14:10:07.154Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i would also like to round/chamfer any edge easily. this is super common - i have an edge and i just don't want it to be hard, i want it to be soft. Maybe later i make a connecting edge soft too. I need the flexibility to do that - one edge or multiple edges at a time.\" then \"bevel i mean\", \"bevel or round\". Name it Bevel in the UI with Round and Bevel as its two shapes (Blender's word; SketchUp needs a plug-in for this). Part 2 (a-3d-modeler-part-2-shape-tools-that-stay-editab, seq 230) already lists 'Round over or chamfer chosen edges with a typed radius and segment count'; this task takes that item. Sources/PhotonzCore/ModelerField.swift:11 has a fillet for field (signed distance) solids, which is a different kind of solid from the edited mesh; do not assume it applies to picked edges. Not confirmed by a walk that no per-edge softening exists today. Traps: offsetting each edge on its own leaves gaps or overlaps at corners (solve corners as one patch); softening later must rebuild from the stored edge list, not bevel already beveled geometry, or sizes drift and edits cannot be undone cleanly. User, 2026-12-15, adding: \"let's say that i have 2 planes connecting at an edge with an angle, like a rooftop. at the line which connects them, I would like to round (soften) this edge easily. Maybe just a little, maybe a lot. This is easily configurable like how our other transform tools work.\" Trap: open sheets have no solid inside, so a solid-only bevel that relies on the inside to orient the round will fail on them; orient the round by the faces' facing, and a two sided sheet rounds on the side the angle closes on.",
@@ -174,6 +174,10 @@
     {
       "t": "2026-12-26T11:16:29.539Z",
       "note": "One top edge alone beside a rounded or bevelled upright now ends neatly (that-one-edge-goes-sharp-and-the-top-still-follo). Still left: a rounded edge beside a rounded inside corner."
+    },
+    {
+      "t": "2026-12-26T14:10:07.153Z",
+      "note": "digest 2026-12-26: the faults of 2026-12-25 numbered (1), and the lip of 2026-12-26, moved to cutting-into-a-rounded-edge-or-resizing-a-mixed so they do not wait behind new work. (2), the third round making the box bigger, is gone on today's build. (5), the cylinder rim, stays here."
     }
   ],
   "started": "2026-12-16T18:10:07.066Z",

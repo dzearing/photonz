@@ -1,0 +1,33 @@
+{
+  "id": "a-dropped-connection-never-parks-a-task-as-if-it",
+  "title": "A dropped connection never parks a task as if its work had failed",
+  "goal": "On December 25 the connection to the agent service timed out three times in a row. The loop counted each one against the task it was on and set that task aside as broken, so finished Sun and Sky fixes sat out of reach for 15 hours. A dropped connection should cost a wait, not the task.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 250,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:10:07.212Z",
+  "updated": "2026-12-26T14:10:09.658Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "REPRODUCED from the record: grep -n \"No response from API\" queue/loop.log -> 13:21:58, 13:37:52 and 14:53:59 on 2026-12-25, then \"parked the-last-sun-and-sky-fixes-reach-the-app-menus-o after repeated runner failures\". queue-lib.mjs ENVIRONMENT_SIGNATURES knows sign-in and spend limit only; \"API Error: No response from API\", connection resets and 5xx answers fall through to the per task count (MAX_TASK_FAILURES = 3). Nothing else failed that day, so the rule that blames the environment when several tasks fail never came in.",
+  "acceptance": [
+    "Seen first with a drill: a stand-in runner that ends three times with the line from the log parks its task today",
+    "A run that ends on a lost connection, a timeout from the service or a 5xx answer hands its task back uncharged and waits longer each time; the dashboard says the connection is the trouble",
+    "A task that fails for its own reasons three times is still parked, and a runner that only quotes such an error in its work is not taken for one",
+    "Work the cut off run left is handed back to the next run of the same task, as now",
+    "The drill runs with the others in GitHub's checks; the finding goes in the audit or this log"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:10:07.214Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-26T14:10:09.657Z",
+      "note": "seq 4150 -> 250"
+    }
+  ]
+}

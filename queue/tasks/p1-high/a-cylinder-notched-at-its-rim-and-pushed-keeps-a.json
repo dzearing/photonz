@@ -4,12 +4,12 @@
   "goal": "Cutting a notch into the rim of a cylinder and pushing its end in leaves a hairline crack down the curved side. The side should stay closed.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 550,
+  "seq": 520,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T08:55:57.996Z",
-  "updated": "2026-12-25T14:20:48.650Z",
+  "updated": "2026-12-26T14:10:12.032Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the random combination runs, 2026-12-19. Draw two lines at the rim of a cylinder bottom so a notch is left, then push the bottom in 0.3 m as a new face: the curved side is cut into strips (ModelerTessellate.cylinderTriangles) whose rim corners the faces beside it do not have, so the drawn model has a hairline crack. Repro kept as a known issue in ModelerCombinationTests.aNotchedRimIsKnown. Idea: lay strip corners on the outline on its own straight chords, then ModelerSoftMesh.fixTJunctions over the whole body.",
@@ -41,6 +41,10 @@
     {
       "t": "2026-12-25T14:20:48.649Z",
       "note": "seq 700 -> 550"
+    },
+    {
+      "t": "2026-12-26T14:10:12.031Z",
+      "note": "seq 550 -> 520"
     }
   ]
 }
