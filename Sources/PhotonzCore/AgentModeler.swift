@@ -413,8 +413,11 @@ extension ModelerBody {
         let was = before.softenings?.isEmpty == false ? before.softened(detail: detail) : nil
         let newlyDropped = built.dropped.filter { map[$0] != nil && !(was?.dropped.contains($0) ?? false) }
         if newlyDropped.isEmpty, isWhole(built) && (!changes || isWhole(softened(detail: .coarse))) || was.map({ !before.isWhole($0) }) == true { return }
-        throw ModelerError.wouldBreak("it runs onto a rounded edge; draw it clear of the round, or take the round off first")
+        throw ModelerError.wouldBreak(Self.ontoARound)
     }
+
+    /// Why a shape that runs onto a round's or a bevel's strip is refused.
+    static let ontoARound = "it runs onto a rounded edge; draw it clear of the round, or take the round off first"
 
     func face(_ choice: ModelerFaceChoice, last: Int?) throws -> Int {
         switch choice {
@@ -674,6 +677,14 @@ extension ModelerBody {
             return "the shape's corners do not lie flat on \(subject)."
         case .outsideFace:
             return "the shape or line lies outside \(subject), or a line on it never reaches from edge to edge, so nothing was cut."
+        case .cannotOffset(let stop):
+            switch stop {
+            case .noFaceThere:
+                if case .offsetHole = step { return "there is nothing inside a hole of \(subject) to draw on; offset it outward, by a distance above 0." }
+                return "\(subject) is a side of a solid, with no face round it to draw on; offset it inward, by a distance below 0."
+            case .runsOff: return "the copy of \(subject)'s outline reaches the edge of the face it is drawn on, or runs off it; offset it by less."
+            case .crosses: return "the copy of \(subject)'s outline meets another shape or a hole on the same face; offset it by less."
+            }
         case .noSuchFace:
             if case .followPath = step { return "there is no \(subject); the last answer lists the body's sweeps." }
             if case .followFace(_, .loop, _, _, _, _, _) = step { return "there is no face with that id to follow round; the last answer lists the body's faces." }

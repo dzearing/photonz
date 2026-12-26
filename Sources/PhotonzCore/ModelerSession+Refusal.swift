@@ -76,14 +76,30 @@ extension ModelerSession {
     /// What there is to say when the kernel gives no reason.
     public static let cannot = "Can't do that here"
 
-    /// Offset as it is drawn: whether it would land. A big model is left to
-    /// Return, as a size typed is (`facesWorkedInTheKey`).
-    mutating func noteOffsetRefusal(_ face: Int, by d: Double, round: Bool) {
+    /// Offset as it is drawn: whether it would land. On a big model only
+    /// where the copy would lie is looked at, which is quick; the rest is
+    /// left to Return, as a size typed is (`facesWorkedAtOnce`).
+    mutating func noteOffsetRefusal(_ face: Int, by d: Double, round: Bool, outline: [Vec3]?) {
         refusal = nil
-        guard abs(d) > ModelerBody.tolerance * 100, body.faces.count <= Self.facesWorkedInTheKey else { return }
+        guard abs(d) > ModelerBody.tolerance * 100 else { return }
         let radius = round ? cornerRadius : nil
-        refusal = refusalWords([offsetHole > 0 ? .offsetHole(.id(face), hole: offsetHole, by: d, round: round, radius: radius)
-            : .offset(.id(face), by: d, round: round, radius: radius)])
+        let step = offsetHole > 0 ? ModelerStep.offsetHole(.id(face), hole: offsetHole, by: d, round: round, radius: radius)
+            : .offset(.id(face), by: d, round: round, radius: radius)
+        guard body.faces.count > facesWorkedAtOnce else {
+            refusal = refusalWords([step])
+            return
+        }
+        guard let outline, let first = outline.first else {
+            refusal = Self.label(for: .tooFewCorners, of: step)
+            return
+        }
+        guard d > 0 else { return }
+        if offsetGround?.face != face || offsetGround?.hole != offsetHole {
+            offsetGround = (face, offsetHole, body.offsetGround(face, hole: offsetHole))
+        }
+        guard let ground = offsetGround?.ground else { return }
+        let ring = outline.count > 1 && outline.last == first ? Array(outline.dropLast()) : outline
+        refusal = body.offsetStop(ring, on: ground, soft: picker.soft).map { Self.label(for: .cannotOffset($0), of: step) }
     }
 
     // MARK: A press that started nothing

@@ -350,7 +350,8 @@ struct ModelerSessionTests {
     func refusalsAreShort() {
         let errors: [ModelerError] = [.tooFewCorners, .notFlat, .outsideFace, .noSuchFace, .notAFlatFace,
                                       .zeroDistance, .blocked(at: 1), .wouldCut(at: 1), .wouldBreak("x"),
-                                      .noSuchEdge, .wouldOpen]
+                                      .noSuchEdge, .wouldOpen,
+                                      .cannotOffset(.noFaceThere), .cannotOffset(.runsOff), .cannotOffset(.crosses)]
         for error in errors {
             let words = ModelerSession.label(for: error)
             #expect(!words.isEmpty && words.count <= 30 && !words.hasSuffix("."))

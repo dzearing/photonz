@@ -1,0 +1,46 @@
+{
+ "feature": "Offset only shows an outline it will make",
+ "epic": "modeler-3d",
+ "task": "offset-never-shows-an-outline-it-will-not-make-o",
+ "summary": "Offset no longer draws an outline it is going to throw away. Move outside a solid's own face and nothing is drawn, and the reason shows while you drag or type. Around a shape drawn on a face, the frame still lands exactly as shown.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view, make a box about 2 m on each side and round its top front edge.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Press F, click the top and move out past its edge. No outline, and it says No face there to draw on.",
+   "shot": "2026-12-26-offset-outward-1-top-sc.png"
+  },
+  {
+   "do": "Still outside, type 0.4. It says the same.",
+   "shot": "2026-12-26-offset-outward-2-typed-sc.png"
+  },
+  {
+   "do": "Press Escape and do the same on the top beside the rounded edge.",
+   "shot": "2026-12-26-offset-outward-3-beside-round-sc.png"
+  },
+  {
+   "do": "Press R and draw a small rectangle on the front. Press F, click it and move out a little. The frame shows.",
+   "shot": "2026-12-26-offset-outward-4-fits-sc.png"
+  },
+  {
+   "do": "Type 0.25 and press Return. The frame lands that wide.",
+   "shot": "2026-12-26-offset-outward-5-landed-sc.png"
+  },
+  {
+   "do": "Click the rectangle again and move out onto the round. No outline, and it says It must stay inside the face.",
+   "shot": "2026-12-26-offset-outward-6-past-the-face-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Is the reason clear the first time you read it?",
+  "When the outline goes away at the edge, do you know why, or does it feel like the tool stopped?",
+  "Would you rather Offset made a loose ring round a solid's top, as SketchUp does?"
+ ],
+ "rough": [
+  "SketchUp does let you offset outward from a solid's top, which is how people start roof eaves there. Here the ring could not share the solid's edges, so moving or rounding the box would leave it behind. Overhangs are task a-door-a-gable-and-an-overhang-push-through-the.",
+  "A frame that would reach the face's edge exactly is refused too; it needs some face left all round it.",
+  "The Distance box still follows the pointer when nothing can be drawn there.",
+  "The reason sits over the tool bar, away from the pointer, as every other tool's does."
+ ],
+ "before": "2026-12-26-offset-outward-0-before-sc.png"
+}

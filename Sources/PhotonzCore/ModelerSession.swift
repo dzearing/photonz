@@ -1209,6 +1209,9 @@ public struct ModelerSession: Sendable {
     /// Which loop the offset under way copies: 0 the face's outline, else
     /// that hole of it (a picked loop round a hole).
     public internal(set) var offsetHole = 0
+    /// What lies round the loop being copied outward, found once for each
+    /// (a big model has many faces to look through).
+    var offsetGround: (face: Int, hole: Int, ground: ModelerBody.OffsetGround)?
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
     public internal(set) var picks: [ModelerPick] = [] {
@@ -1276,6 +1279,7 @@ public struct ModelerSession: Sendable {
 
     /// The body after a step landed (or an undo), kept from now on.
     public mutating func replaceBody(_ body: ModelerBody) {
+        offsetGround = nil
         // The pick follows what it was across the edit: a push can make a
         // stretched edge again under a new number (`ModelerPickFacts.following`).
         var kept: [ModelerPick] = []
@@ -1704,6 +1708,7 @@ public struct ModelerSession: Sendable {
         holdsSize = false
         waits = false
         offsetCorner = nil
+        offsetGround = nil
         lineCarriesOn = nil
         lineBase = nil
         airPlane = nil
@@ -1741,6 +1746,9 @@ public struct ModelerSession: Sendable {
             return takesArrayCount && !typed.isEmpty ? typed : nil
         }
         if !typed.isEmpty { return typedMost.map { "\(typed) · \(units.words($0)) max" } ?? typed }
+        // Nothing is drawn of a copy that will not be made, so nothing says
+        // how far out it is.
+        if case .offset = draft, refusal != nil { return nil }
         let words = draft.readout(units)
         if case .pull = draft, pullIsHeld { return words + " max" }
         return words.isEmpty ? nil : words
@@ -2213,6 +2221,7 @@ public struct ModelerSession: Sendable {
             // Round a hole only outward: into the hole is nothing to draw on.
             if offsetHole > 0 { d = max(d, 0) }
             drawOffset(face: face, plane: plane, by: d, round: round, to: p)
+            if refusal != nil { inference = nil }
         case .protractor(let plane, let centre, let base, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let p = plane.project(ray.point(at: t))
@@ -2516,7 +2525,7 @@ public struct ModelerSession: Sendable {
                 : [.offset(face, by: d, round: round, radius: radius)]
         }
         if case .pull(_, _, _, let d) = draft { lastPull = d }
-        if case .offset(_, _, let d, _, _, _) = draft { lastOffset = d }
+        if case .offset(_, _, let d, _, _, _) = draft, refusal == nil { lastOffset = d }
         if case .soften(_, let s?)? = steps.first { lastBevel = s }
         return steps
     }
@@ -2577,7 +2586,11 @@ public struct ModelerSession: Sendable {
     public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
         if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
         if case .finish? = step, case .wouldBreak(let words) = error { return finishLabel(words) }
-        if step?.isOffset == true, [.tooFewCorners, .outsideFace].contains(error) { return "No room to offset that far" }
+        if let step, step.isOffset {
+            if error == .tooFewCorners { return "No room to offset that far" }
+            // Where a round or a bevel begins is where the face seen ends.
+            if step.offsetsOutward, error == .wouldBreak(ModelerBody.ontoARound) { return label(for: .cannotOffset(.runsOff)) }
+        }
         return label(for: error)
     }
 
@@ -2605,6 +2618,12 @@ public struct ModelerSession: Sendable {
             case .start: "Path must leave the start face"
             case .end: "Path must leave the end face"
             case .middle: "Path must leave a middle face"
+            }
+        case .cannotOffset(let stop):
+            switch stop {
+            case .noFaceThere: "No face there to draw on"
+            case .runsOff: "It must stay inside the face"
+            case .crosses: "It would cross another shape"
             }
         }
     }

@@ -248,6 +248,18 @@ public enum ModelerError: Error, Hashable, Sendable {
     /// solid would lie flat in it: which shape, the one at its start, its
     /// end, or one it passes in the middle.
     case pathAlongFace(ModelerPathEnd)
+    /// An outline copied outward (or into a hole) has nothing to be drawn on.
+    case cannotOffset(ModelerOffsetStop)
+}
+
+/// What stops an outline copied a distance from a face or a hole.
+public enum ModelerOffsetStop: String, Hashable, Sendable {
+    /// No face lies there at all: round a solid's own face, inside a hole.
+    case noFaceThere
+    /// The face it is drawn on ends first, or just there.
+    case runsOff
+    /// It meets another shape or a hole on that face.
+    case crosses
 }
 
 /// Which of a blend's shapes: the one the path starts on, the one it ends

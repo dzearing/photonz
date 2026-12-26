@@ -37,9 +37,9 @@ read `recipes/modeling.md` first.
 - Pushing a shape drawn on a face in by EXACTLY the solid's thickness there
   cuts a hole right through; less leaves a pocket.
 - `{"offset": face, "distance": -t}` copies the face's outline t inside it (a
-  new inset face, `"last"`), positive outside, measured as seen. Corners are
-  sharp; `"round": true` rounds them to t, `"radius": r` to r (too big is
-  cut to fit: read `held`). `"hole": n` copies the nth hole outward (a
+  new inset face, `"last"`), positive outside (not off a solid), measured as
+  seen. `"round": true` rounds its corners to t, `"radius": r` to r (cut to
+  fit: read `held`). `"hole": n` copies the nth hole outward (a
   frame round an opening).
 
 ## Soft edges: round or bevel

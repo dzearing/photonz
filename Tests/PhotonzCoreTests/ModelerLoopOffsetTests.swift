@@ -39,7 +39,7 @@ struct ModelerLoopOffsetTests {
     func intoTheHoleIsRefused() throws {
         var (body, top) = try Self.holed()
         let before = body
-        #expect(throws: ModelerError.outsideFace) { try body.offset(top, hole: 1, by: -0.1) }
+        #expect(throws: ModelerError.cannotOffset(.noFaceThere)) { try body.offset(top, hole: 1, by: -0.1) }
         #expect(body == before)
     }
 

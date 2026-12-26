@@ -104,6 +104,20 @@ struct ModelerExpectedTests {
         #expect(ComboExpected.verdict(step, before: ComboSeen(body), after: ComboSeen(now), made: made) == .right)
     }
 
+    @Test("An offset outward from a shape on a face is a frame as wide as asked, and one 10 mm off is turned down", arguments: flatStarts, [false, true])
+    func offsetOutward(_ start: ComboStart, _ round: Bool) throws {
+        var body = try start.body()
+        let (top, y) = try ModelerRefusalTests.top(start, body)
+        let shape = try #require(try body.run([.draw(.rectangle(center: Vec3(1, y, 1), width: 0.4, height: 0.3), on: .id(top))]).last)
+        for made in [0.2, 0.21] {
+            var now = body
+            let id = try now.run([.offset(.id(shape), by: made, round: round)]).last
+            let verdict = ComboExpected.verdict(.offset(.id(shape), by: 0.2, round: round), before: ComboSeen(body), after: ComboSeen(now), made: id)
+            #expect((verdict == .right) == (made == 0.2), "\(verdict)")
+            #expect(Combo.problems(now, before: body, step: .offset(.id(shape), by: made, round: round), picking: false).isEmpty)
+        }
+    }
+
     // MARK: What is shown is what lands
 
     static let shown: [ModelerTool] = [.pushPull, .offset, .rectangle, .circle, .line, .bevel, .move, .rotate, .scale]

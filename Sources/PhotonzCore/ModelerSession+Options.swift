@@ -117,13 +117,14 @@ extension ModelerSession {
         drawOffset(face: face, plane: plane, by: d, round: roundsCorners, to: to)
     }
 
-    /// The copy being drawn, `d` from the outline.
+    /// The copy being drawn, `d` from the outline: nothing, and the reason,
+    /// where it could not be made.
     mutating func drawOffset(face: Int, plane: ModelerPlane, by d: Double, round: Bool, to: Vec3) {
         let copy = body.offsetCopy(face, hole: offsetHole, by: offsetHole > 0 ? max(d, 0) : d, round: round, radius: cornerRadius,
                                    soft: picker.soft)
+        noteOffsetRefusal(face, by: d, round: round, outline: copy?.outline)
         offsetCorner = copy?.corner
-        draft = .offset(face: face, plane: plane, distance: d, round: round, outline: copy?.outline ?? [], to: to)
-        noteOffsetRefusal(face, by: d, round: round)
+        draft = .offset(face: face, plane: plane, distance: d, round: round, outline: refusal == nil ? copy?.outline ?? [] : [], to: to)
     }
 
     // MARK: Bevel

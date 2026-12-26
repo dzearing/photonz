@@ -25433,3 +25433,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Left, on `soften-any-edge-in-one-step-bevel-or-round-one-e`: round beside bevel past a third of the box, a small bevel between two unlike rounds, and one top edge alone beside a rounded upright.
 - Filed: `a-panel-cut-leaves-the-gap-that-was-typed-on-a-b`, an older fault the new start turned up.
 - Gotcha: `playtest-all.sh --no-build modeler` runs 40 walks, over ten minutes. Name the walks.
+
+## 2026-12-26: Offset never shows an outline it will not make (go loop)
+- Outward from a solid's own face draws nothing and says "No face there to draw on". Off the face it is drawn on (or onto a round) it says "It must stay inside the face", into another shape "It would cross another shape".
+- `ModelerError.cannotOffset(ModelerOffsetStop)` carries the reason; `ModelerBody.offsetGround` and `offsetStop` (`ModelerOffset.swift`) find it. On models over 1,000 faces the drag asks only those two: 0.2 to 0.4 ms at 2,400 faces.
+- Chose refusing over a loose ring round the solid: it could not share the solid's edges, so moving or rounding the solid would leave it behind.
+- `ComboExpected.outset` judges an outward copy, which the matrix did not before.
+- Gotcha: `session.offsetGround` is remembered for one drag; `replaceBody` clears it, or a frame just landed is missed.
+- Perf: the 2D composite path is not touched.

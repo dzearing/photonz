@@ -74,7 +74,7 @@ struct ModelerOffsetTests {
         var body = try Self.block()
         let top = try #require(Self.top(body))
         let before = body
-        #expect(throws: ModelerError.outsideFace) { try body.offset(top, by: 0.1) }
+        #expect(throws: ModelerError.cannotOffset(.noFaceThere)) { try body.offset(top, by: 0.1) }
         #expect(body == before)
     }
 
@@ -234,7 +234,7 @@ struct ModelerOffsetTests {
         #expect(s.draft == nil)
     }
 
-    @Test("Moved outside, the copy goes out")
+    @Test("Moved outside a solid's face, the distance follows and nothing is drawn or labelled: there is no face there")
     func outward() throws {
         var s = try Self.session()
         let r = Self.ray(0, 0)
@@ -248,7 +248,8 @@ struct ModelerOffsetTests {
             return
         }
         #expect(abs(d - 0.25) < 1e-9)
-        #expect(s.readout == "0.25 m out")
+        #expect(s.draft?.outline.isEmpty == true && s.readout == nil)
+        #expect(s.refusal == "No face there to draw on")
     }
 
     @Test("Round corners toggles, carries into the step and redraws the copy under way")

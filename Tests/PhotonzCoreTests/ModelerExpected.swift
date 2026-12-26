@@ -190,7 +190,7 @@ enum ComboExpected {
     /// everything further in than that. `corner` is the radius its corners
     /// were asked for, nil sharp.
     static func offset(_ f: Int, _ d: Double, _ corner: Double?, _ a: ComboSeen, _ b: ComboSeen, _ made: Int?) -> ComboVerdict {
-        guard d < 0 else { return .unasked("outward") }
+        guard d < 0 else { return outset(f, d, a, b, made) }
         guard let host = a.faces[f], let outline = host.rims().first else { return .unasked("no face") }
         guard let made, made != f, let copy = b.faces[made], let ring = copy.rims().first else { return .wrong(["there is no copy"]) }
         let far = -d, tol = 2 * a.tol
@@ -232,6 +232,29 @@ enum ComboExpected {
         if let corner { out += corners(ring, outline, far, corner, tol) }
         if asked == 0, corner == nil { return .unasked("no side long enough") }
         return say(out + others([f], a, b))
+    }
+
+    /// Outward, a frame round the face, its outside an even distance from
+    /// every edge the face shows and its inside those edges.
+    static func outset(_ f: Int, _ d: Double, _ a: ComboSeen, _ b: ComboSeen, _ made: Int?) -> ComboVerdict {
+        guard let face = a.faces[f], let outline = face.rims().first else { return .unasked("no face") }
+        guard let made, made != f, let frame = b.faces[made], let ring = frame.rims().first else { return .wrong(["there is no copy"]) }
+        let tol = 2 * a.tol, n = face.normal
+        var out: [String] = []
+        if let least = comboAlong(ring).map({ ComboSeen.gap($0, [outline]) }).min(), abs(least - d) > tol {
+            out.append("the copy comes to \(mm(least)) from the edge seen, asked for \(mm(d))")
+        }
+        for i in outline.indices {
+            let p = outline[i], q = outline[(i + 1) % outline.count]
+            guard (q - p).length > 4 * a.tol else { continue }
+            let m = (p + q) / 2 - n.cross((q - p).normalized) * d
+            guard abs(ComboSeen.gap(m, [outline]) - d) < 1e-7 else { continue }
+            if ComboSeen.gap(m, [ring]) > 1.5 * tol { out.append("beside the edge at \(Combo.fmt((p + q) / 2)) the copy is \(mm(ComboSeen.gap(m, [ring]))) out of place") }
+        }
+        if frame.rims().count < 2 || !frame.rims().dropFirst().contains(where: { stray(comboAlong($0), [outline]) < tol }) {
+            out.append("the frame does not close on the face")
+        }
+        return say(out + others(Set(a.flats(through: outline[0], facing: n)).subtracting([f]), a, b))
     }
 
     /// The corners of an outline: where it turns more than a curve drawn in

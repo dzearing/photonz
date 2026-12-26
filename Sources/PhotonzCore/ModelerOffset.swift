@@ -8,7 +8,8 @@ import Foundation
 // face it sits in (a rectangle drawn on a wall), or as a free frame round a
 // lone face on the ground. A face of a solid has nothing outside it in its own
 // plane to draw on, so outward there is refused rather than leaving lines
-// hanging in the air (SketchUp would; our solids stay sound).
+// hanging in the air (SketchUp would; our solids stay sound), and the reason
+// names what stops it (`ModelerOffsetStop`).
 //
 // The outline copied is the one the face shows, cut back where its edges are
 // rounded or bevelled (`ModelerBody.seenSides`): never where its edges were
@@ -20,8 +21,9 @@ extension ModelerBody {
     /// inside it (negative), corners sharp or `round`ed. Inward returns the
     /// inset face; outward the ring between the copy and the face. Nothing
     /// changes when it cannot be done: `tooFewCorners` when it is so far in
-    /// the outline folds over, `outsideFace` when it runs off the face it is
-    /// drawn on (or out of a face of a solid).
+    /// the outline folds over, `cannotOffset` when it runs off the face it is
+    /// drawn on, meets another shape there, or has no face to be drawn on (out
+    /// of a face of a solid).
     ///
     /// With `hole` (1 for the face's first hole, and so on) it is that hole's
     /// outline that is copied, outward only (away from the hole, into the
@@ -113,38 +115,100 @@ extension ModelerBody {
             // Round a hole: outward, on this face; into the hole there is
             // nothing to draw on.
             guard let (ring, _) = seenSides(faceID, hole: hole) else { throw ModelerError.noSuchFace }
-            guard distance > 0 else { throw ModelerError.outsideFace }
+            guard distance > 0 else { throw ModelerError.cannotOffset(.noFaceThere) }
             let path = try OffsetPath(ring, plane: plane, by: distance, round: round, radius: radius)
             let samples = path.samples(detail: .coarse)
-            return try place(build(path), outline: samples, in: faceID)
+            return try placeCopy(build(path), outline: samples, in: faceID)
         }
         guard let (sides, _) = seenSides(faceID) else { throw ModelerError.notAFlatFace }
         let path = try OffsetPath(sides, plane: plane, by: distance, round: round, radius: radius)
         let samples = path.samples(detail: .coarse)
         if distance < 0 {
-            let loop = build(path)
-            return try place(loop, outline: samples, in: faceID)
+            return try placeCopy(build(path), outline: samples, in: faceID)
         }
         // Outward: on the face this one is an island in, else round a lone face.
-        let edgeSet = Set(outer.map(\.edge))
-        var host: Int?
+        let ground = offsetGround(faceID)
+        switch ground {
+        case .face(let host):
+            return try placeCopy(build(path), outline: samples, in: host)
+        case .loose:
+            return addFace(.plane(plane), [build(path), outer.reversed().map(\.reversed)])
+        case .beside, .nothing:
+            throw ModelerError.cannotOffset(offsetStop(samples, on: ground) ?? .runsOff)
+        }
+    }
+
+    /// `place`, saying what stopped the copy.
+    private mutating func placeCopy(_ loop: [Coedge], outline: [Vec3], in host: Int) throws -> Int {
+        do {
+            return try place(loop, outline: outline, in: host)
+        } catch ModelerError.outsideFace {
+            throw ModelerError.cannotOffset(offsetStop(outline, on: .face(host)) ?? .runsOff)
+        }
+    }
+
+    // MARK: What a copy is drawn on
+
+    /// What lies round a face, for its outline to be copied outward onto.
+    enum OffsetGround: Hashable, Sendable {
+        /// The face it was drawn on, all the way round.
+        case face(Int)
+        /// Nothing, and it is no part of a solid: the copy is a free frame.
+        case loose
+        /// Flat with it along some of its sides only (these faces and
+        /// itself): a door down to the wall's edge, half of a split top.
+        case beside([Int])
+        /// Nothing in its plane: a face of a solid.
+        case nothing
+    }
+
+    func offsetGround(_ faceID: Int, hole: Int = 0) -> OffsetGround {
+        if hole > 0 { return .face(faceID) }
+        guard let f = faces[faceID], case .plane(let plane) = f.surface, let outer = f.loops.first else { return .nothing }
+        let own = Set(outer.map(\.edge))
         var shared = false
-        for (fid, other) in faces where fid != faceID {
-            for (li, l) in other.loops.enumerated() where l.contains(where: { edgeSet.contains($0.edge) }) {
+        var flat: [Int] = []
+        for (id, other) in faces where id != faceID {
+            for (i, l) in other.loops.enumerated() where l.contains(where: { own.contains($0.edge) }) {
                 shared = true
-                if li > 0, Set(l.map(\.edge)) == edgeSet, case .plane(let p)? = faces[fid]?.surface,
-                   p.coincidence(with: plane), p.normal.dot(plane.normal) > 0 {
-                    host = fid
-                }
+                guard case .plane(let p) = other.surface, p.coincidence(with: plane), p.normal.dot(plane.normal) > 0 else { continue }
+                if i > 0, Set(l.map(\.edge)) == own { return .face(id) }
+                if !flat.contains(id) { flat.append(id) }
             }
         }
-        if let host {
-            let loop = build(path)
-            return try place(loop, outline: samples, in: host)
+        return !shared ? .loose : flat.isEmpty ? .nothing : .beside(flat.sorted() + [faceID])
+    }
+
+    /// What stops a copy with this outline on `ground`; nil when it lies clear
+    /// on it. With `soft`, the face ends where its rounds and bevels begin,
+    /// as it is seen.
+    func offsetStop(_ outline: [Vec3], on ground: OffsetGround, soft: ModelerSoftened? = nil) -> ModelerOffsetStop? {
+        switch ground {
+        case .nothing: return .noFaceThere
+        case .loose: return nil
+        case .face(let host):
+            guard case .plane(let plane)? = faces[host]?.surface, let loops = faces[host]?.loops else { return .noFaceThere }
+            let points = outline.map(plane.local)
+            let rings = loops.map { polygon(of: $0, detail: .coarse).map(plane.local) }
+            guard let whole = rings.first else { return .noFaceThere }
+            let seen = soft == nil ? nil : seenSides(host, soft: soft).map { Self.ring($0.sides, detail: .standard) }
+            guard points.allSatisfy({ ModelerTriangulate.contains(whole, $0, strictly: true) }), !ModelerTriangulate.crosses(points, whole),
+                  seen.map({ s in points.allSatisfy { ModelerTriangulate.contains(s, $0, strictly: false) } && !ModelerTriangulate.crosses(points, s) }) ?? true
+            else { return .runsOff }
+            let met = rings.dropFirst().contains { hole in
+                points.contains { ModelerTriangulate.contains(hole, $0, strictly: false) } || ModelerTriangulate.crosses(points, hole)
+            }
+            return met ? .crosses : nil
+        case .beside(let flat):
+            // Never clear of the lines between them.
+            let on: [(plane: ModelerPlane, ring: [ModelerTriangulate.Point])] = flat.compactMap { id in
+                guard case .plane(let p)? = faces[id]?.surface, let l = faces[id]?.loops.first else { return nil }
+                return (p, polygon(of: l, detail: .coarse).map(p.local))
+            }
+            let all = outline.indices.flatMap { i in [outline[i], (outline[i] + outline[(i + 1) % outline.count]) / 2] }
+            let isOn = all.allSatisfy { p in on.contains { ModelerTriangulate.contains($0.ring, $0.plane.local(p), strictly: false) } }
+            return isOn ? .crosses : .runsOff
         }
-        guard !shared else { throw ModelerError.outsideFace }
-        let loop = build(path)
-        return addFace(.plane(plane), [loop, outer.reversed().map(\.reversed)])
     }
 
     /// The vertices and edges of an offset path, as a loop.
@@ -170,6 +234,14 @@ extension ModelerStep {
     var isOffset: Bool {
         switch self {
         case .offset, .offsetHole: true
+        default: false
+        }
+    }
+
+    /// An outline copied outside a face, or round a hole.
+    var offsetsOutward: Bool {
+        switch self {
+        case .offset(_, let d, _, _), .offsetHole(_, _, let d, _, _): d > 0
         default: false
         }
     }

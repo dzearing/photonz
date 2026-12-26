@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 77.5,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.470Z",
-  "updated": "2026-12-26T04:49:04.479Z",
+  "updated": "2026-12-26T08:32:19.164Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, and by four looks at the app from 2026-12-24. Picture: queue/audits/2026-12-25-second-look-today-outward-refused.jpg.",
@@ -22,6 +22,15 @@
     {
       "t": "2026-12-26T04:49:04.478Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-26T08:27:55.149Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T08:32:19.163Z",
+      "note": "Reproduced in the session: outward 0.4 on the top of a box, a cylinder and every rounded or bevelled box draws a full outline (grey since 215939dbf) and reads '0.4 m out', then is refused as 'No room to offset that far'. On a shape drawn on a wall: the same words when it runs off the face, and 'That would break the solid' when it runs onto a round. Chose refusing outward on a solid's face over landing a loose ring there because the ring could not share the solid's edges, so moving or rounding the solid would leave it behind."
     }
-  ]
+  ],
+  "started": "2026-12-26T08:27:55.148Z"
 }
