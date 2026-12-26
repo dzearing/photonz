@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 79.375,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.232Z",
-  "updated": "2026-12-26T11:16:29.369Z",
+  "updated": "2026-12-26T11:17:32.127Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
@@ -42,9 +42,14 @@
     {
       "t": "2026-12-26T11:16:29.368Z",
       "note": "ModelerRefusalTests expected the edge below two unlike rounds to reach the smaller one, which pinned the overhang; it now stops at the bigger. Rough: a rounded edge beside a rounded inside corner still uses the old blended corner. No model-eval brief: no tool or recipe changed."
+    },
+    {
+      "t": "2026-12-26T11:17:32.113Z",
+      "note": "Make Sharp on one piece of a rounded loop leaves the top following the rounded and bevelled corners; half of a split edge is refused with The round can't stop there (ModelerSoftenRunOut.swift, makeSharp in ModelerSoften.swift). Seen before and after in the probe, pictures in queue/audits/2026-12-26-make-sharp-*; ModelerRunOutTests fails on the old code; whole Scripts/test.sh green. Left: a rounded edge beside a rounded inside corner keeps the old blend."
     }
   ],
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
   "started": "2026-12-26T10:16:32.820Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-26T11:17:32.126Z"
 }
