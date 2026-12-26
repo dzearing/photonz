@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:10:06.767Z",
-  "updated": "2026-12-26T19:22:58.531Z",
+  "updated": "2026-12-26T19:30:55.964Z",
   "deps": [],
   "blockedBy": [],
   "notes": "REPRODUCED by the digest 2026-12-26 on the current build (Make Sharp code as of 4e57555e9).\nCommand: node queue/audits/2026-12-26-make-sharp-takes-the-corner-repro.mjs -> 1-front-picked-sc.png shows one face picked and the corner band beside it; 2-front-sharp-sc.png shows the front sharp, the corner band gone and no message. The same with \"bevel\". Both side by side: queue/audits/2026-12-26-make-sharp-takes-the-corner.png (top row whole, then picked, then after).\nThe condition: the top size (0.4) is bigger than the upright's (0.25). With 0.184 against 0.483 the same pick is refused with Pick the corner piece too, which is right, and is the only case the tests hold (ModelerSharpPickTests).\nLeft after two rounds of a second pair of eyes on that-one-edge-goes-sharp-and-the-top-still-follo, which saw it four ways, twice each (pictures 2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1 to 2-4.jpg). Code: ModelerSession+Sharp.swift, ModelerSoftenRunOut.swift.",
@@ -96,6 +96,14 @@
     {
       "t": "2026-12-26T19:22:38.665Z",
       "note": "Correction: the cause of main's red run 51968775364 is not proven. Slice 3's log names no failed test; it stops mid-run after graphics out-of-memory errors, then exit code 1. It is on main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-26T19:30:55.962Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. When a pick takes the corner piece along with it, the corner is tinted blue but gets no blue outline of its own, and the panel does not count it: it says Face, or 2 faces with three pieces blue. Make Sharp then removes the corner too, while the same upright under a smaller top round asks for the corner first. Expected: The outline and the count in the panel include every piece that will change, so the tint is not the only sign. To see it: Box, round the front right upright 0.314, round the top 0.5. Pick the upright alone, or the front and right top rounds together, and look at the corner and the panel. Press Make Sharp. Picture: queue/audits/2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--2-1.jpg"
+    },
+    {
+      "t": "2026-12-26T19:30:55.963Z",
+      "note": "Tried by a second pair of eyes, and it works: Make Sharp now leaves the model alone and clearly marks in red which corner to pick, whatever sizes I tried, and the torn red mark is gone."
     }
   ],
   "started": "2026-12-26T18:25:38.111Z",
@@ -129,10 +137,31 @@
         "tokens": 2374519,
         "usd": 1.74,
         "actions": 332
+      },
+      {
+        "at": "2026-12-26T19:30:55.961Z",
+        "round": 2,
+        "verdict": "works",
+        "says": "Make Sharp now leaves the model alone and clearly marks in red which corner to pick, whatever sizes I tried, and the torn red mark is gone.",
+        "findings": [
+          {
+            "what": "When a pick takes the corner piece along with it, the corner is tinted blue but gets no blue outline of its own, and the panel does not count it: it says Face, or 2 faces with three pieces blue. Make Sharp then removes the corner too, while the same upright under a smaller top round asks for the corner first.",
+            "expected": "The outline and the count in the panel include every piece that will change, so the tint is not the only sign.",
+            "how": "Box, round the front right upright 0.314, round the top 0.5. Pick the upright alone, or the front and right top rounds together, and look at the corner and the panel. Press Make Sharp.",
+            "picture": "2026-12-26-second-look-make-sharp-never-takes-the-rounding-off--2-1.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "A box with one or both front uprights rounded and the top then rounded or bevelled at a larger, equal or smaller size, and the same box again after one Make Sharp.",
+        "moves": "Filmed the view turning with the red mark showing, on the equal sizes box. In the twelve frames I looked at, spread over the turn, the red area, its dot and the blue pick stayed on their pieces with no tearing.",
+        "minutes": 7.7,
+        "tokens": 2921641,
+        "usd": 2.03,
+        "actions": 372
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 6
   }
 }
