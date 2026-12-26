@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.137Z",
-  "updated": "2026-12-26T20:50:19.498Z",
+  "updated": "2026-12-26T20:50:28.748Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nCause found in code: SculptDesk.init sets mirror = true (Sources/PhotonzCore/SculptDesk.swift ~408) and ModelerBody+Sculpt.swift:151 uses mirror ?? true for a new skeleton. The desk is one per view, not per sculpt; a skeleton keeps its own mirror. Agents: SculptAgent.swift:54 documents x as the unsaid symmetry; either keep it and say why, or change the default and the skill recipe together. Trap: a mirrored skeleton stores one side only, so turning symmetry off must turn the copies into real balls, not drop them. See build-half-get-both-live-mirroring-and-soft-move for the same idea on hard shapes; use one word and one button for both.",
@@ -61,5 +61,11 @@
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ],
-  "completed": "2026-12-26T20:50:19.497Z"
+  "completed": "2026-12-26T20:50:19.497Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 28
+  }
 }
