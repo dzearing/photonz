@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.232Z",
-  "updated": "2026-12-26T11:17:32.127Z",
+  "updated": "2026-12-26T11:17:44.314Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
@@ -51,5 +51,11 @@
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
   "started": "2026-12-26T10:16:32.820Z",
   "walks": [],
-  "completed": "2026-12-26T11:17:32.126Z"
+  "completed": "2026-12-26T11:17:32.126Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 4
+  }
 }
