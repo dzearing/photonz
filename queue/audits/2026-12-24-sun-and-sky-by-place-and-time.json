@@ -7,6 +7,10 @@
  "switched": {},
  "try": [
   {
+   "do": "Click any modelled solid in the picture. Light is in the panel, under Model. Set Kind to Sun and Sky.",
+   "shot": "2026-12-24-sun-and-sky-6-light-on-a-solid-sc.png"
+  },
+  {
    "do": "Pick a modelled room and choose Layer > Model a Solid. Press Space to let go of the tool, then turn on Sun and Sky in the panel. Set Place, Date and Time; turn North until the sun comes in at the window.",
    "shot": "2026-12-24-sun-and-sky-1-golden-hour-sc.png"
   },
@@ -107,6 +111,8 @@
   "note": "Before this work it was also 0 of 20. What gave the renders away changed: now it is mostly missing wear, clutter and lens blur. On light alone, one judge would have been sure on 2 of 10. Both doubted that one of the photographs was a photograph."
  },
  "choices": [
+  "Every picked 3D model shows Light, on or off. Before, it appeared only once the sun was already on.",
+  "Switching Light off, or picking another Kind, puts the model back in its box. Before, the switch left it blown up past the canvas and Global did nothing.",
   "Fixed on the way: menus open while the view sharpens (none of 20 late with the graphics chip busy), and a video under the sun and sky is drawn once: a one second film took 194 s where it took 367.",
   "The camera leaves a moonlit room dark by about two stops more than a meter would. Lifted all the way it looked like noon.",
   "Large pictures use fewer samples a point, because the finished picture looks the same and takes 95 s where it took 153 s.",
@@ -128,6 +134,7 @@
   "Would you miss focus blur first, or clouds?"
  ],
  "rough": [
+  "In a small window, Exposure, White and Look sit below the fold of the panel: scroll it, or fold Appearance.",
   "Beside real photographs the renders are still picked out every time. The task stays open for that.",
   "No focus blur, and no maker's light files.",
   "Small pale specks along thin ledges and curtain edges, seen when you zoom far in.",

@@ -668,5 +668,25 @@
     "task": "pressing-done-leaves-the-model-on-the-canvas-the",
     "made": "2026-12-26T13:25:21.484Z",
     "added": "2026-12-26T13:28:24.925Z"
+  },
+  {
+    "file": "2026-12-26-light-switched-off-after-sun-and-sky-before.jpg",
+    "of": "Light switched off after Sun and Sky",
+    "version": "Before",
+    "says": "The box is left blown up far past the picture.",
+    "kind": "before",
+    "task": "the-last-sun-and-sky-fixes-reach-the-app-menus-o",
+    "made": "2026-12-26T15:21:28.447Z",
+    "added": "2026-12-26T15:46:47.883Z"
+  },
+  {
+    "file": "2026-12-26-light-switched-off-after-sun-and-sky-now.jpg",
+    "of": "Light switched off after Sun and Sky",
+    "version": "Now",
+    "says": "The box goes back to its own size and place, and Light stays in the panel under Model.",
+    "kind": "step",
+    "task": "the-last-sun-and-sky-fixes-reach-the-app-menus-o",
+    "made": "2026-12-26T15:42:49.247Z",
+    "added": "2026-12-26T15:46:47.981Z"
   }
 ]
