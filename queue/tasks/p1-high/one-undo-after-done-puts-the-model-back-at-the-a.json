@@ -1,0 +1,28 @@
+{
+  "id": "one-undo-after-done-puts-the-model-back-at-the-a",
+  "title": "One Undo after Done puts the model back at the angle it had on the canvas, and leaves the earlier resize alone",
+  "goal": "Undo right after Done does not bring back the angle the model had before. The new angle stays, and Undo quietly reverses an older, unrelated step instead: here the box jumped back to its size before an earlier resize. One Undo after Done puts the model back at the angle it had on the canvas, and leaves the earlier resize alone.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 248.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T17:23:13.910Z",
+  "updated": "2026-12-26T17:23:13.913Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on pressing-done-leaves-the-model-on-the-canvas-the. Picture: queue/audits/2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-1.jpg",
+  "acceptance": [
+    "Seen first as it is: Box with holes on the canvas, resize it smaller by a corner, double-click it, turn it without editing, Done, Command Z. Pictures 18 (after Done) and 19 (after Undo); again in Parallel in 26 and 27.",
+    "Then done again the same way: One Undo after Done puts the model back at the angle it had on the canvas, and leaves the earlier resize alone.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T17:23:13.912Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "pressing-done-leaves-the-model-on-the-canvas-the"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "the-model-sits-on-the-canvas-from-the-side-i-jus",
+  "title": "The model sits on the canvas from the side I just turned it to, or the screen offers to keep the canvas angle…",
+  "goal": "After the model has been rotated once on the canvas, Done ignores any turning done in the modelling view. I turned it to its back and right sides, pressed Done, and the canvas showed the old tilted angle unchanged, with nothing said and no choice offered. The model sits on the canvas from the side I just turned it to, or the screen offers to keep the canvas angle or use the new one.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 249.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T17:23:14.026Z",
+  "updated": "2026-12-26T17:23:14.029Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on pressing-done-leaves-the-model-on-the-canvas-the. Picture: queue/audits/2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-3.jpg",
+  "acceptance": [
+    "Seen first as it is: Draw a box, Done, drag the round rotate handle above it, double-click it, turn it a long way, Done. Pictures 54 and 55, then again 56 and 57. The canvas does not change either time.",
+    "Then done again the same way: The model sits on the canvas from the side I just turned it to, or the screen offers to keep the canvas angle or use the new one.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T17:23:14.028Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "pressing-done-leaves-the-model-on-the-canvas-the"
+}

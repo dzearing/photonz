@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:22:49.758Z",
-  "updated": "2026-12-26T17:10:46.877Z",
+  "updated": "2026-12-26T17:23:14.032Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen by the manager pass 2026-12-24 on the probe built at 11:58 that day, at Next defaults.\n\nRepro: Scripts/playtest.sh queue/manager/shots/2026-12-24-walks/mgr-workflow.json --no-build -> rc 0; 4-hole-sc.png against 8-done-sc.png. Kept: queue/manager/shots/2026-12-24-the-same-model-before-done.jpg and queue/manager/shots/2026-12-24-done-shows-a-flat-rectangle.jpg (a 474 x 296 cream rectangle, Surface: Face9).\n\nTaken out of a-modelled-solid-looks-the-same-in-the-modelling, where it was one line of seven at seq 210; matching the light and materials stays there. The Face9 name was logged as rough on part 1 on 2026-12-13 and has now been seen again. Traps: a layer's turn is the thing people key in videos, so never overwrite a set one; the modelling view is in perspective and the canvas may not be, so pick what keeps the outline closest and log it.",
@@ -122,6 +122,10 @@
     {
       "t": "2026-12-26T17:10:46.876Z",
       "note": "finished, but left 5 file(s) changed and uncommitted: angles.json, parallel.json, second.json, slide.json, third.json. Put aside so the next task started clean; restore with `git stash apply 3c02421d87305f0bca7b8d26483d1d7b6ee1af59` before carrying on."
+    },
+    {
+      "t": "2026-12-26T17:23:14.031Z",
+      "note": "Sent back twice, so it closes with what is left filed as one-undo-after-done-puts-the-model-back-at-the-a, the-model-opens-from-the-side-the-canvas-shows-o, the-model-sits-on-the-canvas-from-the-side-i-jus: Done now keeps your view the first time, but once the model has been rotated on the canvas, turning it in the modelling view is silently ignored, and Undo after Done does not bring the old angle back."
     }
   ],
   "started": "2026-12-26T15:59:38.350Z",
@@ -181,10 +185,45 @@
         "tokens": 1008987,
         "usd": 1.04,
         "actions": 137
+      },
+      {
+        "at": "2026-12-26T17:23:13.850Z",
+        "round": 2,
+        "verdict": "sent_back",
+        "says": "Done now keeps your view the first time, but once the model has been rotated on the canvas, turning it in the modelling view is silently ignored, and Undo after Done does not bring the old angle back.",
+        "findings": [
+          {
+            "what": "Undo right after Done does not bring back the angle the model had before. The new angle stays, and Undo quietly reverses an older, unrelated step instead: here the box jumped back to its size before an earlier resize.",
+            "expected": "One Undo after Done puts the model back at the angle it had on the canvas, and leaves the earlier resize alone.",
+            "how": "Box with holes on the canvas, resize it smaller by a corner, double-click it, turn it without editing, Done, Command Z. Pictures 18 (after Done) and 19 (after Undo); again in Parallel in 26 and 27.",
+            "picture": "2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "Once the model has been turned on the canvas, reopening it shows a different side from the canvas, and pressing Done does not keep the side I was looking at. I shortened the box while seeing its front, top and right, and Done showed another side, tilted and from below, with nothing said.",
+            "expected": "The model opens from the side the canvas shows, or Done leaves it as it was seen in the modelling view. Before and after Done should match, or the screen should say which angle is kept.",
+            "how": "Model on the canvas, press the cube button above it, drag the right handle to swing it. Double-click it (picture 38), Done (picture 39). Again with an edit: push the right face in (picture 40), Done (picture 41).",
+            "picture": "2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-2.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "After the model has been rotated once on the canvas, Done ignores any turning done in the modelling view. I turned it to its back and right sides, pressed Done, and the canvas showed the old tilted angle unchanged, with nothing said and no choice offered.",
+            "expected": "The model sits on the canvas from the side I just turned it to, or the screen offers to keep the canvas angle or use the new one.",
+            "how": "Draw a box, Done, drag the round rotate handle above it, double-click it, turn it a long way, Done. Pictures 54 and 55, then again 56 and 57. The canvas does not change either time.",
+            "picture": "2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-3.jpg",
+            "kind": "wrong"
+          }
+        ],
+        "workedOn": "A box with holes cut through its top and back, resized, moved and rotated on the canvas, and reopened; also a box with a rounded corner",
+        "moves": "I filmed Done from Parallel: it switches straight from the modelling view to the canvas at the right angle, with no wrong angle or jump in the frames I stepped through (picture 30). Nothing else here moves.",
+        "minutes": 5.5,
+        "tokens": 2181584,
+        "usd": 1.67,
+        "actions": 194
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 8
   }
 }
