@@ -4,12 +4,12 @@
   "goal": "While sculpting, everything is pale grey clay under soft light, so shallow marks, creases and bumps are hard to see. Offer a small set of sculpting materials that each reveal shape well, switched in one click, with the best of them there from the start.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 1000,
+  "seq": 33.5,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:14:56.284Z",
-  "updated": "2026-12-25T00:41:16.352Z",
+  "updated": "2026-12-26T18:56:10.335Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"i would lik to addd for soft modeling, i'd love to have multiple materials to work with, maybe grey clay isn't as good as other materials to mold creations. zbrush has this sort of red clay, but i don't know that we need to copy that precisely. i do howeverr think some materials can reveal shadowing better than others.\" So: several materials, chosen for how well they show shape; do not copy ZBrush's red wax as it is.\n\nToday, seen in queue/audits/2026-12-23-brushes-7-light-sc.png: a pale warm grey sculpt on a pale ground in the light window, with the strokes on it hard to make out. The brush pictures in the same window are drawn darker (SculptPicture.clay, Sources/PhotonzCore/SculptPicture.swift:38) and read better than the sculpt does. The viewport's plain shading is a lambert material in the model's colour (ModelerViewport.shadedFaces, Sources/PhotonzRender/ModelerViewport.swift about 616); that the sculpt's own drawing (ModelerSculptDrawing.swift) uses the same was not traced, so check.\n\nIdeas, not decisions: material capture shading (a lit ball looked up by the surface's direction) is what sculpting apps use because it is cheap and the light follows the eye; hollows can be darkened from the surface's own curvature. Any lit ball picture is made by us, never taken from another app. A light that follows the eye alone can hide marks facing the viewer, which is why the full circle test is there. The user asked for this by name, so it is allowed under the quality hold.",
@@ -48,6 +48,14 @@
     {
       "t": "2026-12-25T00:41:16.351Z",
       "note": "THE USER, 2026-12-24: \"fundamental bug fixes should be prioritized before we keep adding more features\". A feature: it waits behind every bug fix in p1-high."
+    },
+    {
+      "t": "2026-12-26T18:56:10.245Z",
+      "note": "seq 1000 -> 33.5"
+    },
+    {
+      "t": "2026-12-26T18:56:10.334Z",
+      "note": "THE USER, 2026-12-26: asked \"Should the new clay materials move up to run with these?\" (the four sculpting tasks), answered \"yes\". It runs after clay-you-can-push-pull-stretch-and-add-to-with-e and before a-human-head-sculpted-by-hand-from-a-lump-of-cla, so the head is sculpted in the new clay. This is the user's exception to bugs before features: digest and manager passes, do not move it back."
     }
   ]
 }
