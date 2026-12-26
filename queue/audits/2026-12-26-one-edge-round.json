@@ -1,0 +1,24 @@
+{
+ "feature": "One rounded edge ends at the corners",
+ "epic": "modeler-3d",
+ "task": "the-round-ends-neatly-at-the-corners-inside-the",
+ "summary": "Round one straight top edge between a rounded and a bevelled corner and it now ends at both, inside the box's outline. The top used to jut out over them like a loose lid.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open the modelling view and make a box 1.75 x 3.5 x 1.5 m. Round two upright edges, 0.7 and 0.386, and bevel a third, 0.523, next to the 0.386 one.",
+ "switched": {},
+ "try": [
+  { "do": "Press 2 for edges and click the long top edge between the 0.386 round and the bevel.", "shot": "2026-12-26-one-edge-round-1-picked-sc.png" },
+  { "do": "Press Round. It starts at 0.184 and ends at both corners.", "shot": "2026-12-26-one-edge-round-2-default-sc.png" },
+  { "do": "Turn to the bevelled corner. Nothing hangs over it.", "shot": "2026-12-26-one-edge-round-3-bevel-end-sc.png" },
+  { "do": "Undo, press Round again and set Size to 0.1.", "shot": "2026-12-26-one-edge-round-4-tenth-sc.png" },
+  { "do": "Turn to the rounded corner. The top follows its curve.", "shot": "2026-12-26-one-edge-round-5-round-end-sc.png" }
+ ],
+ "evaluate": [
+  "Does the round end where you expect at the bevel?",
+  "Does the round end where you expect at the rounded corner?"
+ ],
+ "rough": [
+  "No mock covers this corner.",
+  "A size too big for the edge is held to the largest that fits instead of being refused."
+ ],
+ "before": "2026-12-26-one-edge-round-0-before-sc.png"
+}

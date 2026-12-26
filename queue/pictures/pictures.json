@@ -608,5 +608,25 @@
     "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
     "made": "2026-12-26T12:02:08.224Z",
     "added": "2026-12-26T12:02:27.180Z"
+  },
+  {
+    "file": "2026-12-26-one-top-edge-rounded-at-0-1-before.jpg",
+    "of": "One top edge rounded at 0.1",
+    "version": "Before",
+    "says": "The top juts out over the rounded and the bevelled corner with nothing under it.",
+    "kind": "before",
+    "task": "the-round-ends-neatly-at-the-corners-inside-the",
+    "made": "2026-12-26T12:17:55.328Z",
+    "added": "2026-12-26T12:17:55.530Z"
+  },
+  {
+    "file": "2026-12-26-one-top-edge-rounded-at-0-1-after.jpg",
+    "of": "One top edge rounded at 0.1",
+    "version": "After",
+    "says": "The round ends at both corners and the top follows them.",
+    "kind": "now",
+    "task": "the-round-ends-neatly-at-the-corners-inside-the",
+    "made": "2026-12-26T11:13:34.921Z",
+    "added": "2026-12-26T12:17:55.639Z"
   }
 ]

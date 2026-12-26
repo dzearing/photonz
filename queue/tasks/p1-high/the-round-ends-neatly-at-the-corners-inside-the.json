@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 79.6875,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.287Z",
-  "updated": "2026-12-26T11:16:29.454Z",
+  "updated": "2026-12-26T12:18:02.771Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-3.jpg",
@@ -26,7 +26,25 @@
     {
       "t": "2026-12-26T11:16:29.453Z",
       "note": "The same corner, fixed with that-one-edge-goes-sharp-and-the-top-still-follo (ModelerSoftenRunOut.swift, ModelerRunOutTests). Seen at size 0.1 on this box: queue/audits/2026-12-26-make-sharp-5-one-edge-sc.png. Check the default size too, then close."
+    },
+    {
+      "t": "2026-12-26T12:08:41.357Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T12:17:55.728Z",
+      "note": "Seen first as it is: the build before bed9602f6 shows the reported lid at size 0.1 (queue/audits/2026-12-26-one-edge-round-0-before-sc.png). On today's code the fault is gone: bed9602f6 (Make Sharp task) fixed this corner too. Looked at full size at both ends, at the default size (0.184) and 0.1: the round ends on the corner, nothing hangs over, no message needed."
+    },
+    {
+      "t": "2026-12-26T12:17:55.817Z",
+      "note": "Test: ModelerRunOutTests oneEdge fails on the code before bed9602f6 (58 issues, jutting out 0.24 to 0.31) and passes on today's. Chose holding an oversize round to the largest that fits over refusing it because every Round does that already and says so."
+    },
+    {
+      "t": "2026-12-26T12:18:02.769Z",
+      "note": "One rounded top edge between a rounded and a bevelled corner ends at both, inside the outline. The fault was already gone: bed9602f6 (the Make Sharp task) fixed this corner. Checked in the app by pointer at the default size (0.184) and 0.1, both ends, against a picture of the fault from before that fix. New test oneEdge in ModelerRunOutTests fails on the old code and passes now; full suite green. Audit: 2026-12-26-one-edge-round.json."
     }
   ],
-  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of"
+  "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
+  "started": "2026-12-26T12:08:41.356Z",
+  "completed": "2026-12-26T12:18:02.770Z"
 }

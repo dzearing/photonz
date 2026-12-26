@@ -25466,3 +25466,8 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `ModelerSharpPickTests` fails on the old code, and asks after every tool that no unpicked piece goes.
 - Gotcha: a scratch package of PhotonzCore and the Modeler tests without `-O` rebuilds in under a minute; leave out the speed suites.
 - Perf: the 2D composite path is not touched.
+
+## 2026-12-26: one rounded edge ends at a rounded and a bevelled corner (go loop)
+- The reported tear was already fixed by `ModelerSoftenRunOut.swift` (the Make Sharp task). Checked by pointer in the app at the size Round starts at (0.184) and at 0.1, both ends; no app code changed.
+- Added `oneEdge` in `ModelerRunOutTests.swift`: round and bevel, both corner arrangements, nine sizes up to the largest and one past it. It fails on the code before that fix.
+- A size past the largest is held to it, as everywhere in Round, not refused.

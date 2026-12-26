@@ -92,6 +92,28 @@ struct ModelerRunOutTests {
         #expect(Self.wrong(try Self.sharpened([top[1], top[2]], body)) == [])
     }
 
+    @Test("One straight top edge between a rounded and a bevelled corner, at the size Round gives it and every other: it ends at the corners, and too big is held to the largest that fits",
+          arguments: [0.386, 0.7], ModelerSoftening.Shape.allCases)
+    func oneEdge(corner: Double, shape: ModelerSoftening.Shape) throws {
+        // The edge clicked runs from the round to the bevel.
+        let (body, top, uprights) = try Self.reported([(.round, corner == 0.7 ? 0.386 : 0.7), (.round, corner), (.bevel, 0.523)])
+        let edge = top[1]
+        let most = try #require(body.largestSoftSize(edge, shape: shape, together: [edge]))
+        // A quarter of the most is what the panel's Round starts at.
+        for size in [most * 0.25, 0.1, 0.02, corner - 0.001, corner, corner + 0.001, 0.523, most * 0.75, most * 0.999] where size <= most {
+            var now = body
+            try now.run([.soften(.ids([edge]), ModelerSoftening(shape, size: size))])
+            let said: Comment = "\(shape) \(size) beside \(corner)"
+            #expect(Self.wrong(now) == [], said)
+            #expect(Combo.unpicked(ModelerPicker(now)) == [], said)
+            #expect(uprights.map { now.softening(of: $0) } == uprights.map { body.softening(of: $0) }, said)
+        }
+        var now = body
+        let result = try now.soften([edge], ModelerSoftening(shape, size: most * 3))
+        #expect(result.clamped[edge] == now.softening(of: edge)?.size, "says what it was held to")
+        #expect(Self.wrong(now) == [], "\(shape) held to the largest beside \(corner)")
+    }
+
     @Test("The top's outline runs along the round and the bevel beside the sharp edge")
     func outline() throws {
         var (body, top, _) = try Self.reported()
