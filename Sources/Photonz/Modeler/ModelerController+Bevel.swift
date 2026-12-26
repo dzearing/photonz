@@ -28,17 +28,23 @@ extension ModelerController {
     func softenPicked(shape: ModelerSoftening.Shape) {
         let edges = pickedSoftenable
         guard !edges.isEmpty else { return }
-        var s = pickedSoftening ?? session.lastBevel ?? ModelerSoftening(shape, size: defaultSoftSize(edges, shape))
+        // Some soft already: each keeps its own size.
+        if session.softMix != nil {
+            return changePickedSoftening { s in
+                s.shape = shape
+                if shape == .round { s.segments = nil } else { s.radii = nil }
+            }
+        }
+        var s = session.lastBevel ?? ModelerSoftening(shape, size: defaultSoftSize(edges, shape))
         s.shape = shape
         if shape == .round { s.segments = nil }
         apply([.soften(.ids(edges), s)])
     }
 
-    /// The picked softened edges changed by `edit`.
+    /// The picked edges changed by `edit`, each keeping the rest of its own.
     func changePickedSoftening(_ edit: (inout ModelerSoftening) -> Void) {
-        guard var s = pickedSoftening else { return }
-        edit(&s)
-        softenPicked(s)
+        guard let steps = session.softenSteps(changing: edit) else { return }
+        apply(steps)
     }
 
     func defaultSoftSize(_ edges: [Int], _ shape: ModelerSoftening.Shape) -> Double {

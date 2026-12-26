@@ -41,7 +41,7 @@ public struct ModelerSeen: Hashable, Sendable {
     /// The line `part`, picked.
     init?(line part: ModelerSoftPart) {
         guard let edge = part.edge else { return nil }
-        self.init(.edge(edge), part.isRoundLine ? part : nil)
+        self.init(.edge(edge), part.isRoundLine || part.isEnd ? part : nil)
     }
 
     /// A round's surface, or the patch where rounds meet.
@@ -231,7 +231,7 @@ extension ModelerPicker {
         func same(_ p: Vec3, _ q: Vec3) -> Bool { (p - q).length < Self.samePoint }
         guard !same(a, b) else { return [] }
         let curves = seenLines.compactMap { line -> (part: ModelerSoftPart, a: Vec3, b: Vec3)? in
-            guard case .end(_, let v) = line.part, at.contains(v), let ends = line.ends else { return nil }
+            guard let v = line.part.corner, at.contains(v), let ends = line.ends else { return nil }
             return (line.part, ends.0, ends.1)
         }
         var reached: [(at: Vec3, by: [ModelerSoftPart])] = [(a, [])]
@@ -299,7 +299,7 @@ extension ModelerPicker {
         switch part {
         case .edge(let e): return ModelerPicking.faces(of: e, in: body).sorted()
         case .side(_, let f): return [f]
-        case .end(_, let v):
+        case .end(_, let v), .rim(_, let v):
             return body.faces.keys.sorted().filter { id in
                 ModelerPicking.vertices(of: id, in: body).contains(v) && seenOutline(of: id).contains { $0.contains(part) }
             }
@@ -431,14 +431,31 @@ extension ModelerPicker {
     }
 
     /// A round's surface, or a patch, as it is picked: the patch is every
-    /// round meeting there.
+    /// round meeting there, or the ones that run on round it.
     func surface(_ part: ModelerSoftPart) -> [ModelerSeen] {
         guard case .corner(let v) = part else { return part.edge.map { [ModelerSeen(.edge($0), part)] } ?? [] }
+        if let its = soft?.turns[v] { return its.sorted().map { ModelerSeen(.edge($0), part) } }
         let rounds = seenLines.compactMap { line -> Int? in
             if case .end(let e, v) = line.part { return e }
             return nil
         }
         return Set(rounds).sorted().map { ModelerSeen(.edge($0), part) }
+    }
+
+    /// The rounds and patches picked: each picked itself, and the patch
+    /// between two picked rounds that meet at it, so rounds that run on round
+    /// a corner light as one band.
+    func surfacesLit(_ picks: [ModelerPick], parts: ModelerPicking.Parts) -> Set<ModelerSoftPart> {
+        var out = Set(seen(picks, parts: parts).filter(\.isRoundSurface).compactMap(\.part))
+        guard let soft else { return out }
+        let rounds = Set(out.compactMap { if case .round(let e) = $0 { e } else { nil } })
+        guard !rounds.isEmpty else { return out }
+        for part in soft.surfacesSeen {
+            guard case .corner(let v) = part else { continue }
+            let here = rounds.count { body.touches($0, v) }
+            if here > 1 || soft.turns[v]?.isSubset(of: rounds) == true { out.insert(part) }
+        }
+        return out
     }
 
     // MARK: A box
@@ -488,8 +505,16 @@ extension ModelerPicker {
 }
 
 extension ModelerSoftPart {
-    /// The curve a round ends on.
-    var isEnd: Bool { if case .end = self { true } else { false } }
+    /// A curve at a corner: one a round ends on, or runs on along.
+    var isEnd: Bool { corner != nil }
+
+    /// The corner such a curve is at.
+    var corner: Int? {
+        switch self {
+        case .end(_, let v), .rim(_, let v): v
+        default: nil
+        }
+    }
 }
 
 extension ModelerBody {
@@ -519,10 +544,10 @@ extension ModelerSession {
     public var litSurfaces: Set<String> {
         let shown = preview ?? body
         var out = shown.surfaces(ofFaces: Set(picks.compactMap { if case .face(let id) = $0 { id } else { nil } }))
-        for one in picker.seen(picks, parts: pickedParts) {
-            switch one.part {
-            case .round(let e)?: out.insert("Round\(e)")
-            case .corner(let v)?: out.insert("Corner\(v)")
+        for part in picker.surfacesLit(picks, parts: pickedParts) {
+            switch part {
+            case .round(let e): out.insert("Round\(e)")
+            case .corner(let v): out.insert("Corner\(v)")
             default: break
             }
         }
@@ -559,6 +584,19 @@ extension ModelerSession {
             case .face: break
             }
             if let now, !kept.contains(now) { kept.append(now) }
+        }
+        // The curve that closed a loop past a rounded corner has done its
+        // job once the loop is round itself and its patch closes it.
+        let whole = Set(kept.compactMap { pick -> Int? in
+            guard case .edge(let id) = pick, body.softening(of: id) != nil, parts[pick] == nil else { return nil }
+            return id
+        })
+        kept.removeAll { pick in
+            guard case .edge = pick, let its = parts[pick], !its.isEmpty, its.allSatisfy({ part in
+                part.corner.map { v in whole.count { body.touches($0, v) } > 1 } ?? false
+            }) else { return false }
+            parts[pick] = nil
+            return true
         }
         if kept != picks { picks = kept }
         if parts != pickedParts { pickedParts = parts }

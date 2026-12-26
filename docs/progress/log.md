@@ -25421,3 +25421,15 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: a new document is not the one an agent call lands in; the hand names the newest one.
 - Gotcha: `Scripts/probe-app.sh --help` starts a build.
 
+
+## 2026-12-26: rounding the loop past a rounded corner comes out right (go loop)
+- A second look sent the rounded corner task back with four faults. All four reproduced, fixed and seen in the app.
+- `ModelerSoftenTurn.swift` is the new corner: two rounds run round a bigger third one at one width, or a small third one dies out between two bigger ones. Three alike are still a ball (`fillCorner`). Different kinds side by side, or a radius that changes along the edge, still use the old blended corner.
+- `soften` refuses a result that is not whole, unless the body was not whole before.
+- The corner piece is lit with the rounds beside it (`surfacesLit`), and with edges on the panel counts rounds as rounds.
+- `ModelerSoftMix.swift` is what a pick of unlike edges shows: Mixed, and "Size of All 4". A size goes on every edge, each keeps its shape.
+- The matrix has a new start, `ComboStart.roundedRim`, and its known issue about rounds meeting bevels is now an ordinary test.
+- Chose not to run a model-eval brief: one sentence of the hard surface recipe changed and no tool did.
+- Left, on `soften-any-edge-in-one-step-bevel-or-round-one-e`: round beside bevel past a third of the box, a small bevel between two unlike rounds, and one top edge alone beside a rounded upright.
+- Filed: `a-panel-cut-leaves-the-gap-that-was-typed-on-a-b`, an older fault the new start turned up.
+- Gotcha: `playtest-all.sh --no-build modeler` runs 40 walks, over ten minutes. Name the walks.

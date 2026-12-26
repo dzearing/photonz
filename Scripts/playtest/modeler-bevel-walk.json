@@ -199,7 +199,7 @@
     {
       "do": "expect",
       "field": "Properties Kind",
-      "reads": "Edge"
+      "reads": "Face"
     },
     {
       "do": "expect",

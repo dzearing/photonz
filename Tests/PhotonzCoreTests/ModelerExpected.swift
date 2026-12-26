@@ -517,7 +517,12 @@ enum ComboExpected {
         for id in mine.sorted() where !opened.contains(id) {
             // The faces on the outside as drawn, or their far side when the
             // wall grew outward.
-            guard let was = a.faces[id], let big = was.tris.max(by: { ($0.1 - $0.0).cross($0.2 - $0.0).length < ($1.1 - $1.0).cross($1.2 - $1.0).length }) else { continue }
+            // Away from the face's own edges: beside one the way in runs down
+            // the length of the wall next door.
+            guard let was = a.faces[id] else { continue }
+            let rims = was.rims()
+            let clear = was.tris.filter { ComboSeen.gap(($0.0 + $0.1 + $0.2) * (1.0 / 3), rims) > 1.5 * abs(t) }
+            guard let big = clear.max(by: { ($0.1 - $0.0).cross($0.2 - $0.0).length < ($1.1 - $1.0).cross($1.2 - $1.0).length }) else { continue }
             let n = (big.1 - big.0).cross(big.2 - big.0).normalized, m = (big.0 + big.1 + big.2) * (1.0 / 3)
             // From just off the side that did not move, through the wall.
             guard let thick = b.hit(from: m, along: t > 0 ? -n : n) else { continue }

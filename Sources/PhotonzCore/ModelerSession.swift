@@ -274,14 +274,17 @@ public struct ModelerPicker: Sendable {
     public func line(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle,
                      throughFaces: Bool = false) -> (line: ModelerSoftLine, point: Vec3)? {
         let wall = throughFaces ? .infinity : face(along: ray)?.t ?? .infinity
-        var best: (index: Int, point: Vec3, score: Double)?
+        var best: (index: Int, point: Vec3, score: Double, t: Double)?
         for (k, line) in seenLines.enumerated() where line.part.edge != nil {
             let run = line.points
             for i in 0..<max(0, run.count - 1) {
                 let (t, q, gap) = Self.closest(ray, run[i], run[i + 1])
                 guard t > 1e-6, t <= wall * 1.01 + 1e-6 else { continue }
                 let score = gap / t
-                if score <= angle, score < (best?.score ?? .infinity) { best = (k, q, score) }
+                guard score <= angle else { continue }
+                // Two lines dead in line: the nearer one is the one seen.
+                if let now = best, score > now.score - 1e-9, !(abs(score - now.score) <= 1e-9 && t < now.t - 1e-9) { continue }
+                best = (k, q, score, t)
             }
         }
         return best.map { (seenLines[$0.index], $0.point) }

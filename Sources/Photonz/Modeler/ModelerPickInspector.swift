@@ -251,7 +251,7 @@ struct ModelerPickInspector: View {
             case .pick(.several(let s)):
                 if s.faces > 0 { readOnly("Faces", "\(s.faces)") }
                 if s.edges > 0 {
-                    readOnly("Edges", "\(s.edges)")
+                    readOnly(s.softened?.capitalized ?? "Edges", "\(s.edges)")
                     readOnly("Length", units.words(s.length))
                 }
                 if s.edges > 0 || s.rounds > 0 { softRows(modeler) }
@@ -553,7 +553,7 @@ struct ModelerPickInspector: View {
 
     /// A softened corner has a profile, unless its round changes along it.
     private func hasProfile(_ modeler: ModelerController) -> Bool {
-        modeler.pickedSoftening.map { !($0.shape == .round && $0.radii != nil) } ?? false
+        modeler.session.softMix.map { !$0.isMixed && !($0.first.shape == .round && $0.first.radii != nil) } ?? false
     }
 
     @ViewBuilder
@@ -604,17 +604,18 @@ struct ModelerPickInspector: View {
     /// shows none of it: the Round button starts it.
     @ViewBuilder
     private func softRows(_ modeler: ModelerController) -> some View {
-        if let soft = modeler.pickedSoftening {
+        if let mix = modeler.session.softMix {
+            let soft = mix.first, shape = mix.shape
             VideoKit.DropdownRow(
-                label: "Corner", value: soft.shape.title,
+                label: "Corner", value: shape?.title ?? MixedValue.text,
                 choices: [
                     .item("Sharp", isOn: false) { modeler.softenPicked(nil) },
-                    .item("Round", isOn: soft.shape == .round) { modeler.softenPicked(shape: .round) },
-                    .item("Bevel", isOn: soft.shape == .bevel) { modeler.softenPicked(shape: .bevel) },
+                    .item("Round", isOn: shape == .round) { modeler.softenPicked(shape: .round) },
+                    .item("Bevel", isOn: shape == .bevel) { modeler.softenPicked(shape: .bevel) },
                 ])
-            .panelReadout(soft.shape.title)
+            .panelReadout(shape?.title ?? MixedValue.text)
             .playtestField("Modeler Soften")
-            if soft.shape == .round, let edge = soft.radii {
+            if !mix.isMixed, soft.shape == .round, let edge = soft.radii {
                 radiusRows(edge, matches: soft.matchesBend == true, modeler) { radii, matches in
                     modeler.changePickedSoftening { s in
                         s.size = radii.map(\.radius).max() ?? s.size
@@ -623,20 +624,20 @@ struct ModelerPickInspector: View {
                     }
                 }
             } else {
-                softNumber("Size", Double(soft.size) / modeler.view.units.unit.metres, suffix: modeler.view.units.fieldMark,
+                softNumber(mix.sizeLabel, Double(soft.size) / modeler.view.units.unit.metres, suffix: modeler.view.units.fieldMark,
                            step: modeler.view.units.unit == .metres ? 0.01 : 1,
                            floor: 0.0001 / modeler.view.units.unit.metres, ceiling: nil, whole: false,
-                           shown: modeler.view.units.number(soft.size),
+                           shown: mix.size.map(modeler.view.units.number), field: "Size",
                            read: { modeler.view.units.length($0).map { CGFloat($0 / modeler.view.units.unit.metres) } }) { v in
                     modeler.changePickedSoftening { $0.size = v * modeler.view.units.unit.metres }
                 }
-                if soft.shape == .bevel {
+                if shape == .bevel {
                     softNumber("Steps", Double(soft.segments ?? 1), suffix: nil, step: 1, floor: 1, ceiling: 64, whole: true,
                                shown: "\(soft.segments ?? 1)", read: nil) { v in
                         modeler.changePickedSoftening { $0.segments = Int(v.rounded()) }
                     }
                 }
-                if soft.shape == .round {
+                if shape == .round, mix.size != nil {
                     radiusKind(changing: false) {
                         let r = soft.size
                         modeler.changePickedSoftening { $0.radii = Self.changing(r) }
@@ -753,10 +754,10 @@ struct ModelerPickInspector: View {
     }
 
     private func softNumber(_ label: String, _ value: Double, suffix: String?, step: Double, floor: Double, ceiling: Double?, whole: Bool,
-                            shown: String, read: ((String) -> CGFloat?)?, land: @escaping (Double) -> Void) -> some View {
+                            shown: String?, field: String? = nil, read: ((String) -> CGFloat?)?, land: @escaping (Double) -> Void) -> some View {
         VideoKit.FieldRow(label: label) {
             PanelNumberField(
-                showing: .number(shown),
+                showing: shown.map(NumberBox.Showing.number) ?? .standIn(MixedValue.text),
                 label: label,
                 leading: "",
                 suffix: suffix,
@@ -764,7 +765,7 @@ struct ModelerPickInspector: View {
                 floor: CGFloat(floor),
                 ceiling: ceiling.map { CGFloat($0) },
                 wholeNumbers: whole,
-                playtest: (label, "Modeler"),
+                playtest: (field ?? label, "Modeler"),
                 stepEach: { direction, coarse in
                     var next = value + Double(direction) * step * (coarse ? 10 : 1)
                     next = max(floor, ceiling.map { min($0, next) } ?? next)
@@ -775,13 +776,13 @@ struct ModelerPickInspector: View {
                 read: read,
                 land: { typed in
                     let v = Double(typed)
-                    if v.isFinite, abs(v - value) > 1e-9 { land(v) }
+                    if v.isFinite, shown == nil || abs(v - value) > 1e-9 { land(v) }
                     return nil
                 })
             .frame(maxWidth: .infinity)
         }
-        .panelReadout(shown + (suffix.map { " " + $0 } ?? ""))
-        .playtestField("Modeler \(label)")
+        .panelReadout(shown.map { $0 + (suffix.map { " " + $0 } ?? "") } ?? MixedValue.text)
+        .playtestField("Modeler \(field ?? label)")
     }
 
     /// The model's unit and how finely it reads: SketchUp's Model Info >

@@ -244,16 +244,14 @@ struct ModelerCombinationTests {
         #expect(r.steps > r.runs * 2, "most steps are aimed and run")
     }
 
-    @Test("Known: a round meeting a bevel of another size folds its corner (soften-any-edge-in-one-step-bevel-or-round-one-e)")
-    func insideOutCornersAreKnown() throws {
+    @Test("A bigger round meeting bevels of another size at a corner is drawn right way out")
+    func roundMeetsBevels() throws {
         var b = try ComboStart.box.body()
         try b.run([.soften(.solid(.id(25)), ModelerSoftening(.bevel, size: 0.1))])
         let before = b
         let step = ModelerStep.soften(.face(.id(25)), ModelerSoftening(.round, size: 0.35))
         try b.run([step])
-        withKnownIssue("corner patches fold where a round meets a bevel of another size") {
-            #expect(Combo.problems(b, before: before, step: step, picking: false).isEmpty)
-        }
+        #expect(Combo.problems(b, before: before, step: step, picking: false).isEmpty)
     }
 
     @Test("Known: a box moved onto a sheet closed beside it overlaps it (a-solid-moved-onto-a-flat-sheet-lying-in-one-of)")

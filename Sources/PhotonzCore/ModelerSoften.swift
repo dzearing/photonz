@@ -280,7 +280,9 @@ extension ModelerBody {
         for _ in 0..<8 {
             let built = softened(detail: detail)
             let bad = built.dropped.intersection(good)
-            if built.isSound && bad.isEmpty, !changes || (isWhole(built) && Self.folds(built) <= foldsBefore && isWhole(softened(detail: .coarse))) {
+            // Never one that tears: closed as drawn, unless it was open before.
+            if built.isSound, bad.isEmpty, isWhole(built) || (!changes && !saved.isWhole(saved.softened(detail: detail))),
+               !changes || (Self.folds(built) <= foldsBefore && isWhole(softened(detail: .coarse))) {
                 return ModelerSoftenResult(edges: good, clamped: clamped)
             }
             let shrink = bad.isEmpty ? Set(good) : bad
@@ -444,6 +446,8 @@ extension ModelerBody {
         /// The radius along it as a part of `radius`; nil is one radius.
         var along: [ModelerRadius]? = nil
         var matchesBend = false
+        /// Its pieces were asked for, rather than cut as finely as needed.
+        var isFaceted = false
 
         /// How far back it meets each face `t` along it.
         func setback(_ t: Double) -> Double { along.map { setback * ModelerRadius.read($0, at: t) } ?? setback }
@@ -541,7 +545,7 @@ extension ModelerBody {
         return SoftEdge(id: id, start: e.start, end: e.end, a: a, b: b, d: d, left: lu.face, right: ru.face,
                         nL: pl.normal, nR: pr.normal, wL: wL, wR: wR, theta: theta, setback: setback,
                         radius: radius, weight: weight, segments: n, shape: s.shape, along: s.along,
-                        matchesBend: s.shape == .round && s.matchesBend == true)
+                        matchesBend: s.shape == .round && s.matchesBend == true, isFaceted: s.segments != nil)
     }
 }
 
@@ -558,6 +562,9 @@ public enum ModelerSoftPart: Hashable, Sendable {
     case side(edge: Int, face: Int)
     /// The curve the round along `edge` ends on at corner `vertex`.
     case end(edge: Int, vertex: Int)
+    /// The curve the round along `edge` leaves on a face as it runs on round
+    /// the corner `vertex` into the next.
+    case rim(edge: Int, vertex: Int)
     /// The round (or bevel) strip along `edge`.
     case round(edge: Int)
     /// The patch where softened edges meet at corner `vertex`.
@@ -567,7 +574,7 @@ public enum ModelerSoftPart: Hashable, Sendable {
     /// every softened edge meeting there.
     public var edge: Int? {
         switch self {
-        case .edge(let e), .side(let e, _), .end(let e, _), .round(let e): e
+        case .edge(let e), .side(let e, _), .end(let e, _), .rim(let e, _), .round(let e): e
         case .corner: nil
         }
     }
@@ -663,6 +670,9 @@ public struct ModelerSoftened: Sendable {
     var cornerTakes: [String: [Vec3]] = [:]
     var curvedCorners: Set<String> = []
     var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
+    /// The rounds each corner patch belongs to, where that is not every round
+    /// meeting there: the ones that run on round it.
+    var turns: [Int: Set<Int>] = [:]
     /// Softened edges that were left sharp this time (a corner they meet at
     /// cannot be built yet).
     public var dropped: Set<Int> = []
@@ -834,6 +844,7 @@ extension ModelerBody {
             }
             soft[id] = g
         }
+        Self.matchTurns(&soft)
         // Corners of every face, by vertex.
         var cornersAt: [Int: [SoftCorner]] = [:]
         for (fid, f) in faces {
@@ -870,6 +881,7 @@ extension ModelerBody {
         result.cornerTakes = built.cornerTakes
         result.curvedCorners = built.curvedCorners
         result.between = built.between
+        result.turns = built.turns
         return result
     }
 
@@ -890,6 +902,7 @@ extension ModelerBody {
         var cornerTakes: [String: [Vec3]] = [:]
         var curvedCorners: Set<String> = []
         var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
+        var turns: [Int: Set<Int>] = [:]
         var dropped: Set<Int> = []
         var sound = true
     }
@@ -1012,6 +1025,34 @@ extension ModelerBody {
         }
         if !out.dropped.isEmpty { return out }
 
+        // Corners the rounds run round, each with its curves in place of the
+        // straight cuts above.
+        var turns: [Int: SoftTurn] = [:]
+        var turnRims: [String: [Vec3]] = [:]
+        for (v, fan) in fans where fan.closed && fan.corners.count == 3 {
+            let meeting = fan.corners.compactMap { soft[$0.edgeOut] }.sorted { $0.id < $1.id }
+            guard meeting.count == 3, let turn = softTurn(meeting, at: v, tolerance: tol * 100),
+                  let x = soft[turn.over], let first = turn.rows.first, let last = turn.rows.last,
+                  let flat = fan.corners.first(where: { $0.face == turn.face }) else { continue }
+            turns[v] = turn
+            for (id, run, middle) in [(turn.left, first, turn.middles.left), (turn.right, last, turn.middles.right)] {
+                ends[id]?[v] = soft[id]?.left == turn.face ? run : run.reversed()
+                endMiddles[id]?[v] = middle
+            }
+            ends[x.id]?[v] = turn.rows.compactMap(\.last)
+            endMiddles[x.id]?[v] = turn.middles.over
+            for c in fan.corners where c.face != turn.face { cornerPoint[ckey(c)] = (c.face == x.left ? first : last).last }
+            let rim = turn.rows.compactMap(\.first)
+            if turn.rim(tol * 100) != nil {
+                turnRims[ckey(flat)] = flat.edgeIn == turn.left ? rim : rim.reversed()
+                if x.shape == .round, !x.isFaceted { out.curvedCorners.insert(ckey(flat)) }
+                out.pieces.append(ModelerSoftLine(.rim(edge: min(turn.left, turn.right), vertex: v), rim, middle: turn.middles.face))
+            } else if let p = rim.first {
+                cornerPoint[ckey(flat)] = p
+            }
+            out.turns[v] = turn.edges
+        }
+
         // 3. The strips.
         // Where one whose radius changes meets its left and right face,
         // between its ends.
@@ -1064,8 +1105,12 @@ extension ModelerBody {
 
         // 4. Corners: the curve round each fan; a face whose own corner
         // stayed put takes what is left when it is flat on that face.
-        var cornerTake: [String: [Vec3]] = [:]
+        var cornerTake = turnRims
         for (v, fan) in fans {
+            if let turn = turns[v] {
+                Self.fillTurn(&out.triangles, turn, vertex: v)
+                continue
+            }
             let cs = fan.corners
             let pv = position(v)
             guard fan.closed else {
@@ -1257,6 +1302,24 @@ extension ModelerBody {
         }
     }
 
+    /// Whether a patch rolled round `o` would stand out past the flat faces
+    /// of an outside corner: its rounds differ too much to be one ball.
+    static func swells(_ loop: [(Vec3, Vec3)], round o: Vec3, at pv: Vec3, edges: [SoftEdge]) -> Bool {
+        guard edges.allSatisfy(\.isOutside) else { return false }
+        let radii = loop.map { ($0.0 - o).length }
+        guard let least = radii.min(), let most = radii.max(), let reach = loop.map({ ($0.0 - pv).length }).max(),
+              most - least > 1e-9 * reach else { return false }
+        let mean = radii.reduce(0, +) / Double(radii.count)
+        let dirs = loop.map { ($0.0 - o).normalized }, middle = dirs.reduce(Vec3.zero, +).normalized
+        let normals = edges.flatMap { [$0.nL, $0.nR] }
+        return dirs.indices.contains { i in
+            (1...8).contains { k in
+                let t = Double(k) / 8, p = o + dirs[i].mixed(with: middle, by: t).normalized * (radii[i] * (1 - t) + mean * t)
+                return normals.contains { (p - pv).dot($0) > 1e-6 * reach }
+            }
+        }
+    }
+
     /// Fills the patch left where softened edges meet: flat when it lies
     /// in one plane, flat facets when every edge there is a bevel, and
     /// otherwise rolled round the balls' centres (a true piece of sphere
@@ -1296,6 +1359,12 @@ extension ModelerBody {
             if pts.allSatisfy({ abs(($0 - centroid).dot(pn)) < max(size * 1e-6, 1e-9) }) {
                 let plane = ModelerPlane(origin: centroid, normal: pn)
                 let flatN = -pn
+                // Two rounds whose ends cross on their way in: walked round
+                // from one point, so every side still has its partner.
+                if ModelerTriangulate.crossesItself(pts.map(plane.local)) {
+                    for i in 1..<(n - 1) { emit((pts[0], flatN), (pts[i], flatN), (pts[i + 1], flatN)) }
+                    return
+                }
                 for t in ModelerTriangulate.triangulate(outer: pts.map(plane.local)) {
                     let a = pts[t.0], b = pts[t.1], c = pts[t.2]
                     let g = (b - a).cross(c - a)
@@ -1342,7 +1411,7 @@ extension ModelerBody {
         let rolled = loop.allSatisfy { p, nm in
             let r = p - o
             return r.length > 1e-12 && nm.dot(r.normalized) * sign > 0.3
-        }
+        } && !swells(loop, round: o, at: pv, edges: atV)
         let rings = max(2, min(12, n / 3))
         var grid: [[(Vec3, Vec3)]] = []
         let top: (Vec3, Vec3)
@@ -1425,11 +1494,12 @@ public struct ModelerPickMarks: Sendable {
                 var found = false
                 for piece in parts[pick] ?? [] {
                     switch piece {
-                    case .side, .end: found = draw { $0 == piece } || found
+                    case .side, .end, .rim: found = draw { $0 == piece } || found
                     case .round(let e): found = roundOutline(e) || found
                     case .corner(let v):
                         found = draw { part in
                             if case .end(_, v) = part { return true }
+                            if case .rim(_, v) = part { return true }
                             return false
                         } || found
                     case .edge: break
@@ -1448,6 +1518,15 @@ public struct ModelerPickMarks: Sendable {
             case .vertex(let id): if let v = body.vertices[id] { points.append(v.position) }
             case .roundPoint(let point): if let p = soft?.place(of: point, in: body) { points.append(p) }
             }
+        }
+        // Rounds that run on round a corner are one band, its curve on the
+        // face lit with their sides.
+        let whole = Set(picks.compactMap { pick -> Int? in
+            guard case .edge(let id) = pick, parts[pick]?.contains(.round(edge: id)) ?? true else { return nil }
+            return id
+        })
+        for (v, its) in soft?.turns ?? [:] where its.isSubset(of: whole) {
+            _ = draw { if case .rim(_, v) = $0 { true } else { false } }
         }
     }
 }

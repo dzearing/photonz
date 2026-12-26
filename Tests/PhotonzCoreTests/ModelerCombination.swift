@@ -28,11 +28,14 @@ enum ComboStart: String, CaseIterable, Sendable {
     case oneRound, oneBevel
     /// The same edge rounded 0.3 and the one across the top 0.1.
     case twoRounds
+    /// One upright edge rounded 0.4, then the loop round the top rounded 0.2:
+    /// the small round runs on round the big one.
+    case roundedRim
 
     func body() throws -> ModelerBody {
         var b = ModelerBody()
         switch self {
-        case .box, .roundedBox, .oneRound, .oneBevel, .twoRounds:
+        case .box, .roundedBox, .oneRound, .oneBevel, .twoRounds, .roundedRim:
             let f = try b.draw(.polygon([Vec3(0, 0, 0), Vec3(2, 0, 0), Vec3(2, 0, 2), Vec3(0, 0, 2)]), on: .plane(.ground))
             _ = try b.pushPull(f, by: 2)
             func top(_ z: Double) -> [Int] { b.edge(nearest: Vec3(1, 2, z), within: 1e-6).map { [$0] } ?? [] }
@@ -43,6 +46,10 @@ enum ComboStart: String, CaseIterable, Sendable {
             case .twoRounds:
                 try b.soften(top(2), ModelerSoftening(.round, size: 0.3))
                 try b.soften(top(0), ModelerSoftening(.round, size: 0.1))
+            case .roundedRim:
+                try b.soften(b.edge(nearest: Vec3(2, 1, 2), within: 1e-6).map { [$0] } ?? [], ModelerSoftening(.round, size: 0.4))
+                let rim = [Vec3(1, 2, 2), Vec3(1, 2, 0), Vec3(0, 2, 1), Vec3(2, 2, 1)].compactMap { b.edge(nearest: $0, within: 1e-6) }
+                try b.soften(rim, ModelerSoftening(.round, size: 0.2))
             default: break
             }
         case .cylinder:

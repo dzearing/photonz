@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:54:03.571Z",
-  "updated": "2026-12-26T06:47:23.260Z",
+  "updated": "2026-12-26T07:55:44.928Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i would also like to round/chamfer any edge easily. this is super common - i have an edge and i just don't want it to be hard, i want it to be soft. Maybe later i make a connecting edge soft too. I need the flexibility to do that - one edge or multiple edges at a time.\" then \"bevel i mean\", \"bevel or round\". Name it Bevel in the UI with Round and Bevel as its two shapes (Blender's word; SketchUp needs a plug-in for this). Part 2 (a-3d-modeler-part-2-shape-tools-that-stay-editab, seq 230) already lists 'Round over or chamfer chosen edges with a typed radius and segment count'; this task takes that item. Sources/PhotonzCore/ModelerField.swift:11 has a fillet for field (signed distance) solids, which is a different kind of solid from the edited mesh; do not assume it applies to picked edges. Not confirmed by a walk that no per-edge softening exists today. Traps: offsetting each edge on its own leaves gaps or overlaps at corners (solve corners as one patch); softening later must rebuild from the stored edge list, not bevel already beveled geometry, or sizes drift and edits cannot be undone cleanly. User, 2026-12-15, adding: \"let's say that i have 2 planes connecting at an edge with an angle, like a rooftop. at the line which connects them, I would like to round (soften) this edge easily. Maybe just a little, maybe a lot. This is easily configurable like how our other transform tools work.\" Trap: open sheets have no solid inside, so a solid-only bevel that relies on the inside to orient the round will fail on them; orient the round by the faces' facing, and a two sided sheet rounds on the side the angle closes on.",
@@ -166,6 +166,10 @@
     {
       "t": "2026-12-26T06:47:23.259Z",
       "note": "Seen by hand 2026-12-25: round one upright edge of a 2.5 x 1 x 1.25 m box at 0.386 m, double click a top edge (the loop now runs along the curve), press B, click the loop, type 50mm, Return. The rim does not follow the curve: the top keeps a square corner and a crooked patch joins it to the round, and with a second round and a bevel on other corners the top juts out over them. Pictures: queue/audits/2026-12-25-rounded-corner-picks-7-rough-rim-sc.png. A loop that passes a round leaves that round alone (ModelerSession.worked), so only the meeting corner needs building."
+    },
+    {
+      "t": "2026-12-26T07:55:44.927Z",
+      "note": "Corners rebuilt on 2026-12-26 (ModelerSoftenTurn.swift): two rounds or bevels of one kind now run exactly round a third of any size or kind, or the third dies out between them, on right-angled, slanted and inside corners. The known issue insideOutCornersAreKnown is gone and is an ordinary test. STILL BLENDED, inside the outline but creased: two DIFFERENT kinds beside each other past a third (a round and a bevel of 0.1 on two top edges over an upright rounded 0.386 has 170 triangles facing the wrong way), a small bevelled upright between rounds of 0.6 and 0.25 (244), and a radius that changes along its edge. ONE top edge rounded beside a rounded upright, the next left sharp, runs out in a slanted cut at the upright instead of following it."
     }
   ],
   "started": "2026-12-16T18:10:07.066Z",

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 75,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T04:49:04.120Z",
-  "updated": "2026-12-26T07:07:49.429Z",
+  "updated": "2026-12-26T08:18:30.235Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-25 by the first look a second pair of eyes took at today's app, each seen twice. Pictures: queue/audits/2026-12-25-second-look-today-loop-skips-curve.jpg, -round-face-picks-neighbour.jpg, -no-dots-on-curve.jpg. Box 2.5 x 1 x 1.25 m, one upright edge rounded by 0.386 m.",
@@ -47,9 +47,37 @@
     {
       "t": "2026-12-26T07:07:49.428Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): The curve, its points, the rounded face and the whole loop can now all be picked where they are drawn, but rounding that loop gives a misshapen corner and at small sizes tears the model. 1. Rounding the loop round a rounded corner comes out misshapen at that corner. The two rounds run on to a sharp point on top instead of following the curve, and at a small size the corner patch bulges out over the upright round like a lip, with the picked curve buried inside it. Expected: The round follows the curve at the same width all the way round the loop, with a smooth curved inner edge on top and no lip. To see it: Box 2.75 x 3.75 x 1.75 m, round one upright edge 0.386 m, double click the top curve (5 edges picked), press Round, set Size to 0.1, zoom in on the corner. The sharp point also shows at the default size, 0.214 m (pictures 18 and 31). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-1.jpg 2. When a picked loop runs along rounded corners, the panel shows one corner's shape and size as if it belonged to all four edges, with no sign that they differ. Changing that size cuts the edges that were sharp as well, and turns a rounded corner into a bevel if a bevel was the one shown. Expected: The panel says the edges are mixed, and it is clear before typing that the size will go on every edge in the loop. A corner already round stays round. To see it: Box with one upright edge rounded 0.386 and the next bevelled 0.523. Double click the round's side line so the flat face between them is looped. The panel says Bevel 0.523. Type 0.2: the top and bottom edges are cut and the round becomes a bevel (before 70, after 71). Same on a face between rounds of 0.821 and 0.386, which shows only 0.386 (72, 73). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-3.jpg 3. Rounding the loop with a size well below that of its corners tears the model. The top juts out as a sharp spike over the large rounded corner, and a loose grey flap sticks out behind the bevelled one. The box also grows: 2.75 x 3.75 x 1.75 m becomes 2.835 x 3.861 x 1.795 m. Expected: A small round runs neatly along the loop, inside the box's own outline. If a size cannot be made, the app says so and leaves the model alone. To see it: Box with upright edges rounded 0.386 and 0.821 and a third bevelled 0.523. Double click the top curve (7 edges), press Round, set Size to 0.08. The same at 0.15 (picture 77). Picture: queue/audits/2026-12-25-second-look-a-rounded-corner-can-be-picked-like-the--1-4.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-26T07:07:55.979Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T07:13:02.213Z",
+      "note": "Reproduced faults 1 and 3 in a unit test before changing anything: box 2.75 x 3.75 x 1.75, uprights 0.386 round, 0.821 round, 0.523 bevel, top loop rounded 0.08 measures 2.835 x 3.861 x 1.795 with 1680 inside-out triangles; one round 0.386 with the loop at 0.1 measures 2.771 x 3.771 (the lip)."
+    },
+    {
+      "t": "2026-12-26T08:18:29.891Z",
+      "note": "Finding 1 seen fixed: box 2.75 x 3.75 x 1.75, upright 0.386, loop at 0.1, 0.214 and 0.6. One width all the way round, curved inner edge, no lip or point, box keeps its size. Picture 2026-12-26-loop-round-a-rounded-corner-1-loop-sc.png."
+    },
+    {
+      "t": "2026-12-26T08:18:29.980Z",
+      "note": "Finding 2 seen fixed: the corner is blue with the rounds beside it, after Round and after pulling with Bevel. With edges on the panel reads 4 rounds; with no pick mode it reads 4 faces. Picture ...-3-bevel-tool-sc.png."
+    },
+    {
+      "t": "2026-12-26T08:18:30.065Z",
+      "note": "Finding 3 seen fixed: a loop along a round and a bevel reads Corner Mixed, Size of All 4 Mixed. Typing 0.2 puts it on every edge, the round stays a round and the bevel a bevel. Pictures ...-4-mixed-sc.png and ...-5-mixed-after-sc.png."
+    },
+    {
+      "t": "2026-12-26T08:18:30.150Z",
+      "note": "Finding 4 seen fixed: uprights 0.386 and 0.821 round and 0.523 bevel, loop at 0.08, 0.15 and 0.7. No spike or flap, and unit tests hold the box at 2.75 x 3.75 x 1.75. A result that is not whole is refused. Picture ...-2-three-corners-sc.png."
+    },
+    {
+      "t": "2026-12-26T08:18:30.234Z",
+      "note": "Walks: 37 of 40 modeler walks passed. modeler-bevel-walk expected the old label Edge on a clicked round; updated to Face and it passes. modeler-surfaces-by-hand-walk step 99 is already filed (the-check-that-a-picked-edge-stays-on-the-model). modeler-panel-shows-the-pick-walk is retired and looks for the Shows row, which now sits inside the folded Finish section; not touched here."
     }
   ],
-  "started": "2026-12-26T05:31:16.690Z",
+  "started": "2026-12-26T07:07:55.978Z",
   "walks": [],
   "completed": "2026-12-26T06:47:29.348Z",
   "secondLook": {

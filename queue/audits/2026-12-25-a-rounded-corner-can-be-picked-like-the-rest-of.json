@@ -2,30 +2,72 @@
   "feature": "A rounded corner is picked where it is drawn",
   "epic": "modeler-3d",
   "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
-  "summary": "Rounds and bevels are now picked like everything else on a model. Double click an edge and the loop runs along the curve and closes, with the curve in the count and the length. With faces on, the rounded surface is picked and fills blue. With points on, each end of the curve has a dot. While checking this, one more fault turned up and is fixed: where a rounded edge runs into a step, the line on the step stopped short of the round, so it was missing from the picture and left a gap in the loop.",
+  "summary": "Rounds and bevels are now picked like everything else on a model. Double click an edge and the loop runs along the curve and closes, with the curve in the count and the length. With faces on, the rounded surface is picked and fills blue. With points on, each end of the curve has a dot. A second look then found that rounding that loop came out wrong, and that is fixed too: the new round follows the curve at one width, stays inside the box, and is picked as one band. When the edges you picked differ, Properties says Mixed and says the size goes on all of them.",
   "setup": "Nothing to switch on. In a new picture, draw a box in the modelling view and round one upright edge with Bevel (B).",
   "switched": {},
   "try": [
-    { "do": "Double click a top edge. The loop closes along the curve: 5 edges, 6.834 m.", "shot": "2026-12-25-rounded-corner-picks-1-loop-sc.png" },
-    { "do": "Press 3 for faces and click the rounded surface. It fills blue, and Properties says Face, Round, with its size to change.", "shot": "2026-12-25-rounded-corner-picks-2-surface-sc.png" },
-    { "do": "Press 1 for points and click an end of the curve. It reads End of round, with where it is.", "shot": "2026-12-25-rounded-corner-picks-3-end-sc.png" },
-    { "do": "On a box with two rounds of different sizes and a bevel, double click a top edge. All seven edges are in the loop.", "shot": "2026-12-25-rounded-corner-picks-4-two-rounds-and-a-bevel-sc.png" },
-    { "do": "With faces on, click the bevel, then Shift click a round. Two faces.", "shot": "2026-12-25-rounded-corner-picks-5-bevel-and-round-faces-sc.png" },
-    { "do": "Round an edge that runs into a step, then double click the top. The step's line reaches the round and the loop closes.", "shot": "2026-12-25-rounded-corner-picks-6-step-wall-sc.png" }
+    {
+      "do": "Double click a top edge. The loop closes along the curve: 5 edges, 6.834 m.",
+      "shot": "2026-12-25-rounded-corner-picks-1-loop-sc.png"
+    },
+    {
+      "do": "Press 3 for faces and click the rounded surface. It fills blue, and Properties says Face, Round, with its size to change.",
+      "shot": "2026-12-25-rounded-corner-picks-2-surface-sc.png"
+    },
+    {
+      "do": "Press 1 for points and click an end of the curve. It reads End of round, with where it is.",
+      "shot": "2026-12-25-rounded-corner-picks-3-end-sc.png"
+    },
+    {
+      "do": "On a box with two rounds of different sizes and a bevel, double click a top edge. All seven edges are in the loop.",
+      "shot": "2026-12-25-rounded-corner-picks-4-two-rounds-and-a-bevel-sc.png"
+    },
+    {
+      "do": "With faces on, click the bevel, then Shift click a round. Two faces.",
+      "shot": "2026-12-25-rounded-corner-picks-5-bevel-and-round-faces-sc.png"
+    },
+    {
+      "do": "Round an edge that runs into a step, then double click the top. The step's line reaches the round and the loop closes.",
+      "shot": "2026-12-25-rounded-corner-picks-6-step-wall-sc.png"
+    },
+    {
+      "do": "Round one upright edge to 0.386, double click a top edge, press Round and set Size to 0.1. The round runs round the corner at one width, and the corner is blue with the rest.",
+      "shot": "2026-12-26-loop-round-a-rounded-corner-1-loop-sc.png"
+    },
+    {
+      "do": "Do the same on a box with two rounds of different sizes and a bevel, at 0.08. The box keeps its size and nothing sticks out.",
+      "shot": "2026-12-26-loop-round-a-rounded-corner-2-three-corners-sc.png"
+    },
+    {
+      "do": "Press 2 for edges, pick the loop and pull it with Bevel (B). It is the same shape while you pull, and Properties counts 4 rounds.",
+      "shot": "2026-12-26-loop-round-a-rounded-corner-3-bevel-tool-sc.png"
+    },
+    {
+      "do": "Pick a loop that runs along a round and a bevel. Corner and Size both say Mixed, and the size is labelled Size of All 4.",
+      "shot": "2026-12-26-loop-round-a-rounded-corner-4-mixed-sc.png"
+    },
+    {
+      "do": "Type 0.2 there. Every edge gets 0.2, the round stays a round and the bevel stays a bevel.",
+      "shot": "2026-12-26-loop-round-a-rounded-corner-5-mixed-after-sc.png"
+    }
   ],
   "evaluate": [
     "Does the loop take what you expected it to take?",
     "Is it clear that the blue rounded surface is one thing, and that you can still change its size?",
     "Does End of round tell you enough about the point you picked?",
-    "With only edges on, clicking the rounded surface picks the whole round as one edge. Is that what you want there?"
+    "With only edges on, clicking the rounded surface picks the whole round as one edge. Is that what you want there?",
+    "Does the new round look right where it goes past the corner, at small and large sizes?",
+    "Is Size of All 4 clear enough before you type?"
   ],
   "choices": [
     "Rounding, moving or offsetting a loop leaves the round it passes along at its own size. Pick the round's surface to change it.",
     "An end of a round can be picked and read, not typed or moved, because the round's size decides where it is.",
-    "With nothing picked, the model's face count includes its rounds, so it matches what can be picked."
+    "With nothing picked, the model's face count includes its rounds, so it matches what can be picked.",
+    "A size typed over a mixed pick goes on every edge in it, the sharp ones too, and each keeps its own shape. A sharp edge becomes a round.",
+    "The corner piece is lit with the rounds beside it but not counted, so a loop with one rounded corner reads 4 rounds."
   ],
   "rough": [
-    "Round a loop that passes a bigger round and the new rim does not follow the curve: the top keeps a square corner that juts over it (2026-12-25-rounded-corner-picks-7-rough-rim-sc.png). Picking is right; the shape is not. It belongs to the open edge rounding task (Soften any edge in one step), and the pictures are on it.",
-    "Pick a round and a bevel together and Properties shows the bevel's shape and size for both, not that they differ."
+    "A round and a bevel on neighbouring top edges, past about a third of the box, still leave a creased corner. So does a small bevelled upright between two bigger rounds of different sizes. Both are on the open task soften-any-edge-in-one-step-bevel-or-round-one-e.",
+    "One top edge rounded on its own beside a rounded upright ends in a slanted cut, not a smooth run out. Same task."
   ]
 }

@@ -231,6 +231,8 @@ struct ModelerExpectedTests {
             .oneRound: [.front: (2, 1.8, 3.6), .top: (2, 1.8, 3.6), .right: (2, 2, 4 - 0.04 * k), .back: square, .bottom: square],
             .oneBevel: [.front: (2, 1.8, 3.6), .top: (2, 1.8, 3.6), .right: (2, 2, 3.98), .back: square, .bottom: square],
             .twoRounds: [.front: (2, 1.7, 3.4), .top: (2, 1.6, 3.2), .left: (2, 2, 4 - 0.1 * k), .back: (2, 1.9, 3.8)],
+            .roundedRim: [.front: (1.6, 1.8, 2.88), .right: (1.6, 1.8, 2.88), .back: (2, 1.8, 3.6), .top: (1.6, 1.6, 2.56 - 0.04 * k),
+                          .bottom: (2, 2, 4 - 0.16 * k)],
         ]
     }()
 

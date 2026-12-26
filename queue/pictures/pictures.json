@@ -508,5 +508,45 @@
     "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
     "made": "2026-12-26T06:46:46.142Z",
     "added": "2026-12-26T06:46:47.228Z"
+  },
+  {
+    "file": "2026-12-26-a-loop-rounded-past-a-rounded-corner-before.jpg",
+    "of": "A loop rounded past a rounded corner",
+    "version": "Before",
+    "says": "The two rounds ran on to a sharp point, and the corner bulged out over the upright round.",
+    "kind": "before",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T07:07:49.327Z",
+    "added": "2026-12-26T08:14:24.729Z"
+  },
+  {
+    "file": "2026-12-26-a-loop-rounded-past-a-rounded-corner-now.jpg",
+    "of": "A loop rounded past a rounded corner",
+    "version": "Now",
+    "says": "The round follows the curve at one width, and the whole band is picked.",
+    "kind": "now",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T08:14:24.607Z",
+    "added": "2026-12-26T08:14:24.857Z"
+  },
+  {
+    "file": "2026-12-26-a-small-round-past-three-different-corners-before.jpg",
+    "of": "A small round past three different corners",
+    "version": "Before",
+    "says": "The top stuck out as a spike, a flap hung loose, and the box grew.",
+    "kind": "before",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T07:07:49.328Z",
+    "added": "2026-12-26T08:14:24.913Z"
+  },
+  {
+    "file": "2026-12-26-a-small-round-past-three-different-corners-now.jpg",
+    "of": "A small round past three different corners",
+    "version": "Now",
+    "says": "The round runs neatly past two rounds and a bevel, and the box keeps its size.",
+    "kind": "now",
+    "task": "a-rounded-corner-can-be-picked-like-the-rest-of",
+    "made": "2026-12-26T08:14:24.610Z",
+    "added": "2026-12-26T08:14:25.024Z"
   }
 ]

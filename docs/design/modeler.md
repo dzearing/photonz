@@ -755,6 +755,20 @@ said nothing. `ModelerSession+Refusal.swift` holds the answer.
 * **At a corner of two different rounds** the sharp edge is trimmed to the nearer
   cut (`ModelerSoften`), so no part of its line goes missing. A few pixels of the
   bigger round's end curve still show beside it.
+* **A round runs on round a corner that is itself round** (`ModelerSoftenTurn.swift`,
+  2026-12-25). Where three softened edges meet, two of them run round the third
+  when it is bigger, is a bevel, or bends the other way (a ring at one width,
+  mitred past a bevel, the face keeping a curved corner: `.rim`), or the third runs
+  up between two bigger ones and dies out. Worked out exactly, as a ball rolled
+  along the edges leaves it. Three alike are still one ball (`fillCorner`), and so
+  is anything else: two kinds of softening side by side past a third, or a radius
+  that changes along its edge, which are blended and may crease. A patch never
+  stands outside an outside corner (`swells`), and `soften` refuses a size that
+  would leave the drawn solid open.
+* **Rounds that run on into each other light as one band** (`surfacesLit`): the
+  patch between two picked rounds is lit with them. Edges softened differently
+  read "Mixed" (`ModelerSoftMix`), and a change to one value keeps the rest of
+  each edge's own.
 
 ## Not yet (in order)
 

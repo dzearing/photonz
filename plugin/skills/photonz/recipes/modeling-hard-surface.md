@@ -49,8 +49,8 @@ of each point (a radius r); `"shape": "bevel"` cuts it flat instead, `size`
 then how far the cut runs back along each face, `"segments": n` its flat
 steps. `{"soften": {"face": id}}` takes every edge of a face, `{"solid": id}`
 every edge of its solid, `"all"` the body's. Soften an edge again to change
-it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
-on their own. A face's `size` and `center` read as seen;
+it; `"shape": "sharp"` takes it off. Corners blend; a rim's round
+follows a rounded upright. A face's `size` and `center` read as seen;
 draw up to that edge. Split and pushPull keep rounds; a shape ending
 on one is refused. `softened` lists each
 edge with `size` and `largest` (a size past it was clamped): a full half

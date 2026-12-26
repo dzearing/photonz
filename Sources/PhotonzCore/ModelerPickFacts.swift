@@ -110,6 +110,9 @@ public enum ModelerPickFacts {
         /// How many of the faces are rounds, bevels and the patches where
         /// they meet.
         public var rounds = 0
+        /// What every edge picked is when they are all softened and picked
+        /// whole: "rounds", "bevels", or "softened edges" for some of each.
+        public var softened: String?
     }
 
     public enum Facts: Hashable, Sendable {
@@ -225,7 +228,7 @@ public enum ModelerPickFacts {
     /// "4 edges", "1 face, 4 edges".
     public static func countText(_ facts: SeveralFacts) -> String {
         func n(_ k: Int, _ one: String, _ many: String) -> String? { k == 0 ? nil : "\(k) \(k == 1 ? one : many)" }
-        return [n(facts.faces, "face", "faces"), n(facts.edges, "edge", "edges"), n(facts.vertices, "point", "points")]
+        return [n(facts.faces, "face", "faces"), facts.softened.map { "\(facts.edges) \($0)" } ?? n(facts.edges, "edge", "edges"), n(facts.vertices, "point", "points")]
             .compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -242,7 +245,16 @@ public enum ModelerPickFacts {
     /// stands for.
     static func several(_ seen: [ModelerSeen], in picker: ModelerPicker, mode: ModelerPickKind? = nil) -> SeveralFacts {
         var out = SeveralFacts(vertices: 0, edges: 0, faces: 0, length: 0), patches: Set<Int> = []
+        var whole: [ModelerSoftening.Shape] = []
         for one in seen {
+            if case (.edge(let id), .round?) = (one.pick, one.part), mode == .edge, let its = picker.body.softening(of: id) {
+                // The round from the middle of one end curve to the other's.
+                let middles = picker.seenLines.filter { if case .end(id, _) = $0.part { true } else { false } }.map(\.middle)
+                out.edges += 1
+                out.length += middles.count == 2 ? (middles[1] - middles[0]).length : 0
+                whole.append(its.shape)
+                continue
+            }
             switch (one.pick, one.part) {
             case (.face, _): out.faces += 1
             case (.edge, .round?) where mode != .edge: out.rounds += 1
@@ -256,6 +268,9 @@ public enum ModelerPickFacts {
         }
         out.rounds += patches.count
         out.faces += out.rounds
+        if let first = whole.first, whole.count == out.edges, out.edges > 1 {
+            out.softened = whole.allSatisfy { $0 == first } ? "\(first.rawValue)s" : "softened edges"
+        }
         return out
     }
 
@@ -487,6 +502,9 @@ extension ModelerPickFacts {
         case .end:
             guard let line = lines.first(where: { $0.part == part }), let (a, b) = line.ends else { break }
             return .edge(EdgeFacts(id: id, name: "End of \(word)", length: line.length, start: a, end: b, isStraight: false))
+        case .rim:
+            guard let line = lines.first(where: { $0.part == part }), let (a, b) = line.ends else { break }
+            return .edge(EdgeFacts(id: id, name: "Edge of \(word)", length: line.length, start: a, end: b, isStraight: false))
         case .round, .corner:
             // The round from the middle of one end curve to the other's.
             let middles = lines.filter { if case .end(id, _) = $0.part { return true } else { return false } }.map(\.middle)
