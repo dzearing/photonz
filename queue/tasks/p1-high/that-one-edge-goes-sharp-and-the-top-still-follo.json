@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.232Z",
-  "updated": "2026-12-26T12:03:26.886Z",
+  "updated": "2026-12-26T12:08:30.882Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
@@ -76,6 +76,10 @@
     {
       "t": "2026-12-26T12:02:47.751Z",
       "note": "Make Sharp changes only the pieces picked, and names the piece still to pick when a corner piece would go too (ModelerSession+Sharp.swift); a flat cut leaves a smooth curve round a rounded corner. Seen in the probe before and after, audit 2026-12-26-make-sharp-picks-only; ModelerSharpPickTests fails on the old code; whole suite green."
+    },
+    {
+      "t": "2026-12-26T12:08:30.881Z",
+      "note": "Sent back twice, so it closes with what is left written here: The top no longer tears and the curve stays smooth, but Make Sharp still quietly removes the rounded corner next to the piece you picked, and when it does refuse it doesn't say which corner it needs. Not filed: 1. Make Sharp still removes rounding from a corner that was not picked. With the right side and the bevelled corner picked (2 faces), it also takes away the rounded corner's band at the other end. The model goes from 14 faces to 11 and no message appears. Expected: Only the two picked pieces go sharp, or the app says the rounded corner has to be picked too and leaves the model alone, as it does when the right side is picked by itself. To see it: Box, round the front upright edge, bevel the right one, double-click the top edge, Round. Click the bevelled corner's band, Shift-click the long right side (picture 25, 2 faces), Make Sharp (picture 26), then look at the rounded corner from the front (picture 27, 11 faces; before, picture 14). Done twice, same result. Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1.jpg 2. The message \"Pick the corner piece too\" does not say which corner. After picking the rounded corner as told, Make Sharp gives the same words again although a corner piece is plainly picked. It seems to mean the bevelled corner at the far end, which is almost hidden in this view, and nothing marks it. Expected: The app points out the piece it still needs, by highlighting it or saying the other corner, so following the message gets a person there. To see it: On the same rounded top, pick the long right side, Make Sharp (picture 13). Shift-click the rounded corner in front, Make Sharp: same message, nothing changes (picture 15). It came up again with an edge of the far corner added (picture 17). Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-2.jpg 3. The first fault from the earlier test is still there on the front side. Make Sharp on the front straight piece alone also removes the rounded corner's band, which was not picked. The model goes from 14 faces to 12 and no message appears. Expected: Only the front piece goes sharp, or the app says to pick the corner piece too and leaves the model alone, as it does for the right side. To see it: Box, round the front upright edge, bevel the right one, double-click the top edge, Round. Click only the front straight piece (picture 32, one face picked), Make Sharp, click away (picture 33, 12 faces, corner band gone). Done twice, same result (also picture 30). Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-3.jpg 4. With a flat bevel round the top, Make Sharp on the long right side alone also removes the rounded corner's piece and the bevelled corner's piece, though neither was picked. The model goes from 14 faces to 11 with no message. On a round loop the same pick is refused with \"Pick the corner piece too\". Expected: Both corner pieces stay, or the app asks for them and leaves the model alone, the same way for a flat bevel as for a round. To see it: Same box, double-click the top edge, Round, set Corner to Bevel (picture 41, 14 faces). Click only the long right side, Make Sharp, click away (picture 42, 11 faces). Done twice, same result (also picture 36). Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-4.jpg"
     }
   ],
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
@@ -125,10 +129,52 @@
         "tokens": 1796284,
         "usd": 1.49,
         "actions": 219
+      },
+      {
+        "at": "2026-12-26T12:08:30.880Z",
+        "round": 2,
+        "verdict": "sent_back",
+        "says": "The top no longer tears and the curve stays smooth, but Make Sharp still quietly removes the rounded corner next to the piece you picked, and when it does refuse it doesn't say which corner it needs.",
+        "findings": [
+          {
+            "what": "Make Sharp still removes rounding from a corner that was not picked. With the right side and the bevelled corner picked (2 faces), it also takes away the rounded corner's band at the other end. The model goes from 14 faces to 11 and no message appears.",
+            "expected": "Only the two picked pieces go sharp, or the app says the rounded corner has to be picked too and leaves the model alone, as it does when the right side is picked by itself.",
+            "how": "Box, round the front upright edge, bevel the right one, double-click the top edge, Round. Click the bevelled corner's band, Shift-click the long right side (picture 25, 2 faces), Make Sharp (picture 26), then look at the rounded corner from the front (picture 27, 11 faces; before, picture 14). Done twice, same result.",
+            "picture": "2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "The message \"Pick the corner piece too\" does not say which corner. After picking the rounded corner as told, Make Sharp gives the same words again although a corner piece is plainly picked. It seems to mean the bevelled corner at the far end, which is almost hidden in this view, and nothing marks it.",
+            "expected": "The app points out the piece it still needs, by highlighting it or saying the other corner, so following the message gets a person there.",
+            "how": "On the same rounded top, pick the long right side, Make Sharp (picture 13). Shift-click the rounded corner in front, Make Sharp: same message, nothing changes (picture 15). It came up again with an edge of the far corner added (picture 17).",
+            "picture": "2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-2.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "The first fault from the earlier test is still there on the front side. Make Sharp on the front straight piece alone also removes the rounded corner's band, which was not picked. The model goes from 14 faces to 12 and no message appears.",
+            "expected": "Only the front piece goes sharp, or the app says to pick the corner piece too and leaves the model alone, as it does for the right side.",
+            "how": "Box, round the front upright edge, bevel the right one, double-click the top edge, Round. Click only the front straight piece (picture 32, one face picked), Make Sharp, click away (picture 33, 12 faces, corner band gone). Done twice, same result (also picture 30).",
+            "picture": "2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-3.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "With a flat bevel round the top, Make Sharp on the long right side alone also removes the rounded corner's piece and the bevelled corner's piece, though neither was picked. The model goes from 14 faces to 11 with no message. On a round loop the same pick is refused with \"Pick the corner piece too\".",
+            "expected": "Both corner pieces stay, or the app asks for them and leaves the model alone, the same way for a flat bevel as for a round.",
+            "how": "Same box, double-click the top edge, Round, set Corner to Bevel (picture 41, 14 faces). Click only the long right side, Make Sharp, click away (picture 42, 11 faces). Done twice, same result (also picture 36).",
+            "picture": "2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-2-4.jpg",
+            "kind": "wrong"
+          }
+        ],
+        "workedOn": "A box with one rounded and one bevelled upright edge and its whole top loop rounded, then the same box with the loop set to a flat bevel.",
+        "moves": "I filmed nothing: Make Sharp changes the model in one step and has no drag or playback. I judged it from still pictures before and after, some of them close up.",
+        "minutes": 4.8,
+        "tokens": 1638333,
+        "usd": 1.37,
+        "actions": 185
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 6
   }
 }
