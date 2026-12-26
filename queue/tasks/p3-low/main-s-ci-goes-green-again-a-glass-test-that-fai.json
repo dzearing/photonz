@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T21:39:31.542Z",
+  "updated": "2026-12-26T21:59:45.223Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T21:39:31.541Z",
-      "note": "... 44 earlier entries elided",
-      "elided": 44
-    },
-    {
-      "t": "2026-12-17T04:17:52.674Z",
-      "note": "Run 49944652218 (bf2669d24, slice 3/3): LightTransportPerfTests.aPreviewFrameAt1080pStaysInsideItsBudget failed after 400.119 s at LightTransportPerfTests.swift:30 (a real-light preview frame on the runner, before the material-pattern commits landed). Later runs on main were cancelled by newer pushes, so nothing green or red since."
+      "t": "2026-12-26T21:59:45.222Z",
+      "note": "... 45 earlier entries elided",
+      "elided": 45
     },
     {
       "t": "2026-12-17T05:38:38.805Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-26T21:39:31.540Z",
       "note": "Red again, a different way: run 51996434736 (99166dc01, a queue-only commit), slice 4 only. One test failed, 'Its export keeps the colours a sRGB file can hold' (RecordingFileWriterTests.swift:340), with 3 issues: the exported frame read a flat grey (200, 200, 200) where red (255, 0, 0), green (0, 255, 1) and (45, 29, 65) were expected. It took 82.9 s. No 'Insufficient Memory' line anywhere in this log, so it is not the graphics memory fault of 51968775364. Cause not found. Command: gh run view 51996434736 --log-failed | grep ✘. Seen while running symmetry-is-off-until-you-turn-it-on-with-a-butt, which touches no video code."
+    },
+    {
+      "t": "2026-12-26T21:59:45.221Z",
+      "note": "Run 51996434736 (commit 99166dc01, 2026-12-26) red on slice 4 of 4: 'Its export keeps the colours a sRGB file can hold' RecordingFileWriterTests.swift:340, exported frame read (200,200,200) for red, green and dark alike, 3 issues. 52014782981 ;52013959195 ;52013943986 cancelled;52013944028 ;"
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

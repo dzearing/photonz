@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 32,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.403Z",
-  "updated": "2026-12-26T23:16:31.807Z",
+  "updated": "2026-12-26T23:57:22.212Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nFound: Sources/Photonz/EditorCommands.swift 2177-2209 holds New Prop (PropKind: pill, tube, ring, sphere, block, painted shapes wearing a Material), New 3D Layer from File, New 3D Shape (SolidKind.menuKinds, nine kinds, not editable by a person afterwards), Model a Solid and New 3D Extrusion. Sphere is offered twice and makes two different things. a-person-can-shape-a-3d-shape-a-plinth-taller-a (p2) asked for the prop/shape split to be made clear: this decides it, that task keeps its shape rows. Its words \"New Prop folded in\" agree. ModelerDoor.swift documents the ways in. The mock (docs/design/mocks/pages/modeler.html, Getting in and out) says Layer > Model a Solid; the user has now asked for something else, so update the mock in the same commit and say so.",
@@ -48,7 +48,28 @@
     {
       "t": "2026-12-26T23:16:31.806Z",
       "note": "Fresh agents shown only the Layer menu, with no hint: 'start a 3D model' 5 of 5 New 3D Layer, but 'start a lump of clay' 1 of 5, the rest opened the 3D submenu. Chose the name 3D Tools for it over 3D (1 of 5), More 3D (0 of 5) and Selected Layer in 3D (5 of 5, but From File is not about the selected layer): 3D Tools got 5 of 5."
+    },
+    {
+      "t": "2026-12-26T23:57:15.374Z",
+      "note": "owns these walks: modeler-door-walk, modeler-sculpt-by-hand-walk, new-3d-shape-walk, props-lit-as-solids-walk"
+    },
+    {
+      "t": "2026-12-26T23:57:15.565Z",
+      "note": "Landed in 8e6f424a0. The Layer menu has 2 rows about 3D where it had 11: New 3D Layer, and 3D Tools. An empty 3D view offers Clay, Skeleton, Draw and Shape; Shape holds all eleven old shapes. Older files open, draw and save the same (OlderThreeDFilesTests). Fresh agents shown only pictures: 5 of 5 for 'start a 3D model' and 5 of 5 for 'start a lump of clay', at the menu and in the view; clay was 1 of 5 until the submenu was renamed from 3D to 3D Tools. Full tests green; the pawn brief passes. Left: picking and moving a Sphere or Cone by hand is on a-swept-moulding-is-a-solid-like-any-other-pick. Found and filed: a UI design's tool bar hangs off its window (a-new-ui-design-s-tool-bar-stays-inside-its-wind), so design-mode-tool-strip-walk fails until that lands."
     }
   ],
-  "started": "2026-12-26T21:59:17.791Z"
+  "started": "2026-12-26T21:59:17.791Z",
+  "walks": [
+    "modeler-door-walk",
+    "modeler-sculpt-by-hand-walk",
+    "new-3d-shape-walk",
+    "props-lit-as-solids-walk"
+  ],
+  "completed": "2026-12-26T23:57:15.566Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 27
+  }
 }
