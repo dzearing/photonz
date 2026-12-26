@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-26: Symmetry is off until you turn it on (go loop)
+
+- Symmetry moved out of the sculpting desk and into the sculpt (`ModelerSculpt.symmetry`, `.middle`, `SculptSymmetry.swift`, `SculptMiddle.swift`). It is about the sculpt's own middle, which moves and turns with it. Files from before read the skeleton's `mirror`, so they open as they were.
+- Turning it on or off never moves a point. Balls that stand across pair up; one that does not is marked `alone`.
+- The line where the sides meet is in the sculpt's own fragment shader. Gotcha: a material may already have a fragment modifier with functions and arguments (Textured does); add to its arguments and after its body, or SceneKit draws nothing.
+- Gotcha: a ray that runs exactly along a mesh edge can miss the surface by rounding (`SculptRayCast.Ray.meets`). It was so before; tests now aim off the edges.
+- A new core sculpt file must compile in `Scripts/perf/sculpt-bench.sh`, which leaves out what names the modelling body.
+- The bear brief measured the first sculpt it found, a nose; it measures the biggest now.
+- Next: hard shapes get the same word, button and line in `build-half-get-both-live-mirroring-and-soft-move`.
+
 ## 2026-12-26: Make Sharp takes only what is lit (go loop)
 
 - Make Sharp on one piece of a round took the corner piece beside it whenever the top round was as big as the upright's or bigger. The check only knew corner pieces a loop runs round; now it makes the model sharp, sees which corner pieces went, and asks for any that is not lit (`ModelerSession+Sharp.swift`).
