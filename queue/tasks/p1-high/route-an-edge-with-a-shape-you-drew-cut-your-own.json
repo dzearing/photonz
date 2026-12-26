@@ -1,0 +1,37 @@
+{
+  "id": "route-an-edge-with-a-shape-you-drew-cut-your-own",
+  "title": "Route an edge with a shape you drew: cut your own profile along one edge, or all the way round",
+  "goal": "A person draws a router profile on the end of a board, with straight lines and curves, and runs it along the edge to cut that shape away, the way a router does. It can follow one edge or go round every corner, and a profile they like can be kept and put on any other edge in one click, beside Round and Bevel.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 1005,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-26T14:44:38.795Z",
+  "updated": "2026-12-26T14:44:38.951Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-26: \"one thing i often did in sketchup - I made some rect, then on a corner, i went to the side of one edge, drew a rect on its cover, then used bezier and ruler guides to build some kind of router profile. Once i made it, i'd erase the extra edge lines, then extrude that corner down the edge to 'route' the edge. This is different than our simplctive 'make corner soft' feature. How would we apply a custom bevel like that\".\n\nTRIED on PhotonzCore at de57b6005, engine only, not by hand in the app (script: queue/audits/2026-12-26-route-an-edge-kernel-try.swift.txt). 0.6 x 0.4 x 0.1 m board, volume 0.024:\n(1) A straight-line profile across the end's corner divides the face correctly. pushPull it -0.599 cuts exactly the right volume; -0.6 and beyond is refused, 'runs into other geometry after 0.6'. That bug belongs to a-door-a-gable-and-an-overhang-push-through-the; do not fix it twice.\n(2) followFace of that corner piece round the top's loop, or along the edge by a path, LANDS but ADDS a separate sweep lying inside the board: volume goes UP to 0.02584 (0.02459 for one edge), the board is not cut, body.check() reports no problem. No cut exists: grep found no subtract for B-rep solids, only for field solids (ModelerField.swift:27). \n(3) A Pen curve from edge to edge leaves the face whole: it is kept in body.paths, not imprinted. A closed Pen shape cannot be push-pulled (a-closed-curved-shape-drawn-with-the-pen-can-be, p2). Reason given there: ModelerCurve edges are only lines and arcs, so a cubic edge kind is needed. Share that work.\n(4) A circle centred on the corner does divide the end face, giving a true quarter circle (a cove).\n\nNOT checked: the steps by hand in the view, guides from the Tape Measure as snaps for the Pen, what the Eraser does to a Pen curve.\n\nSuggested shape, not proven: a routed edge is a softening with a custom section (ModelerSoftening in ModelerSoften.swift has shape round or bevel), which would keep it editable and reuse its corner work; Follow Path on a solid's own face would then make the same thing. Related: soften-any-edge-in-one-step-bevel-or-round-one-e, follow-path-shows-the-shape-it-will-make-before (the preview), a-swept-or-blended-shape-takes-the-basic-tools-d.\n\nThis is a feature, so it waits behind the bug fixes (the user, 2026-12-24).",
+  "acceptance": [
+    "Reproduce first, by hand in the probe with pictures: the user's own steps on a 0.6 x 0.4 x 0.1 m board (rectangle on its end at the corner, a curve drawn inside it, extra lines erased, the corner run along the edge), noting each place it stops",
+    "A curve drawn with the Pen on a face, from edge to edge or from line to line, divides the face like a line does, and stays a true curve. Erasing the helper lines leaves the profile",
+    "Follow Path CUTS when the profile lies on the solid: the corner piece followed along one edge, or round the top face, takes that shape away. A profile standing outside the solid still adds, as today. The preview shows which before the click",
+    "Measured: on the board, the volume drops by profile area times length on one edge within 0.1 percent; all round the top, corners meet in clean mitres; the result is one watertight solid of ordinary faces that can be drawn on, pushed and offset, with no sweep left lying inside it",
+    "Without drawing on the end at all: pick one or more edges, choose Bevel, and beside Round and Bevel choose a profile from pictures: a small set of classic router shapes (cove, ogee, bead, stepped) and the person's own saved ones. Size by dragging or typing, flip it either way round, one undo",
+    "A drawn profile can be saved with a name from where it was drawn, is there in every model after a restart, and stays editable on the edge afterwards: change its size, swap the profile, or take it off",
+    "Works on inside corners, a round table top's rim and an edge beside an already rounded one, or is refused in plain words before the click",
+    "An agent can do both through model_solid, and the Photonz skill's recipe teaches it in the same commit",
+    "Pictures page: the board before, one edge routed, and all four edges routed, under real light. Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-26T14:44:38.797Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-26T14:44:38.950Z",
+      "note": "seq 245 -> 1005"
+    }
+  ]
+}
