@@ -588,5 +588,25 @@
     "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
     "made": "2026-12-26T11:14:16.266Z",
     "added": "2026-12-26T11:14:16.527Z"
+  },
+  {
+    "file": "2026-12-26-flat-cut-at-a-rounded-corner-before.jpg",
+    "of": "Flat cut at a rounded corner",
+    "version": "Before",
+    "says": "The line round the corner is about four straight bits.",
+    "kind": "before",
+    "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+    "made": "2026-12-26T11:44:43.293Z",
+    "added": "2026-12-26T12:02:27.044Z"
+  },
+  {
+    "file": "2026-12-26-flat-cut-at-a-rounded-corner-smooth.jpg",
+    "of": "Flat cut at a rounded corner",
+    "version": "Smooth",
+    "says": "The line round the corner is one smooth curve.",
+    "kind": "step",
+    "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+    "made": "2026-12-26T12:02:08.224Z",
+    "added": "2026-12-26T12:02:27.180Z"
   }
 ]

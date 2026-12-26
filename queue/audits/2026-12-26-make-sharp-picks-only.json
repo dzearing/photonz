@@ -1,0 +1,24 @@
+{
+ "feature": "Make Sharp changes only what is picked",
+ "epic": "modeler-3d",
+ "task": "that-one-edge-goes-sharp-and-the-top-still-follo",
+ "summary": "Make Sharp on one piece of a rounded loop no longer takes the corner pieces beside it without a word. It names the piece you still need to pick and leaves the model alone.",
+ "setup": "Photonz Dev, release Next, no switch changed. In the modelling view make a box 2.75 x 2 x 1.5 m. Round the front right upright 0.483, bevel the back right one 0.4, then double click the top edge and round the loop 0.184. No mock covers this.",
+ "switched": {},
+ "try": [
+  { "do": "Press 3 for faces, click the long round on the right and press Make Sharp. It says Pick the corner pieces too, and nothing changes.", "shot": "2026-12-26-make-sharp-picks-1-side-sc.png" },
+  { "do": "Click only the piece over the rounded corner and press Make Sharp. It says Pick an edge beside it too, and nothing changes.", "shot": "2026-12-26-make-sharp-picks-2-corner-sc.png" },
+  { "do": "Pick the right round, then Shift click both corner pieces.", "shot": "2026-12-26-make-sharp-picks-3-all-sc.png" },
+  { "do": "Press Make Sharp. The right edge goes sharp and stays picked, and the front and back keep their rounds.", "shot": "2026-12-26-make-sharp-picks-4-sharp-sc.png" },
+  { "do": "Undo, pick the whole loop and set Corner to Bevel. Pick the front piece and the rounded corner piece and press Make Sharp. The line round the corner is a smooth curve.", "shot": "2026-12-26-make-sharp-picks-5-bevel-sc.png" }
+ ],
+ "evaluate": [
+  "Is it clear what to click when it says Pick the corner pieces too?",
+  "Would you rather it took the corner pieces for you?"
+ ],
+ "rough": [
+  "One straight piece cannot go sharp while its corner pieces stay round: a round cannot stop dead beside a sharp edge.",
+  "An agent that names an edge by its place still gets the whole edge made sharp, corner pieces included."
+ ],
+ "before": "2026-12-26-make-sharp-picks-0-before-sc.png"
+}

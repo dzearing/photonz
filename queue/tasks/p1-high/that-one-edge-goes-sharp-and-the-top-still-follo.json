@@ -1,22 +1,24 @@
 {
   "id": "that-one-edge-goes-sharp-and-the-top-still-follo",
   "title": "That one edge goes sharp and the top still follows the rounded and bevelled corners",
-  "goal": "Make Sharp on one piece of a rounded loop tears the model. The flat top shoots out past the rounded corner and past the bevelled corner as sharp overhanging points, with nothing under them. No message appears. That one edge goes sharp and the top still follows the rounded and bevelled corners. If it cannot be done, the app says so and leaves the model alone.",
+  "goal": "Make Sharp on one piece of a rounded loop used to tear the model: the flat top shot out past the rounded and bevelled corners. Now the top follows its corners, and Make Sharp changes only the pieces that are picked. When a corner piece has to go too, the app says to pick it and leaves the model alone.",
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 79.375,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T08:27:50.232Z",
-  "updated": "2026-12-26T11:23:11.027Z",
+  "updated": "2026-12-26T12:02:47.753Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on a-rounded-corner-can-be-picked-like-the-rest-of. Picture: queue/audits/2026-12-26-second-look-a-rounded-corner-can-be-picked-like-the--2-2.jpg",
   "acceptance": [
     "Seen first as it is: Box 1.75 x 3.5 x 1.5 m, upright edges rounded 0.386 and 0.7, a third bevelled 0.523. Double click the top curve (7 edges), Round, Size 0.08. With faces on click the long round on the right, press Make Sharp (picture 42). The same tear comes from the round piece above the bevel (picture 39).",
     "Then done again the same way: That one edge goes sharp and the top still follows the rounded and bevelled corners. If it cannot be done, the app says so and leaves the model alone.",
-    "A test fails on today's app and passes after"
+    "A test fails on today's app and passes after",
+    "Make Sharp never takes a piece that is not picked: it says which piece to pick too, and changes nothing",
+    "A flat cut ending at a rounded corner leaves a smooth curve there"
   ],
   "log": [
     {
@@ -54,12 +56,32 @@
     {
       "t": "2026-12-26T11:23:11.026Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): The top no longer tears or overhangs, but Make Sharp on one piece of a rounded loop also strips the rounding from neighbouring pieces nobody picked, without a word. 1. Make Sharp on one straight piece of a rounded top loop also removes the rounding from the neighbouring corner pieces that were not picked. On the right piece, both the rounded corner's band and the bevelled corner's band vanish (the model goes from 14 faces to 11), and no message says so. Expected: Only the picked edge goes sharp and the rounded and bevelled corners keep their rounding, or the app says it cannot do that and leaves the model alone. To see it: Box, round one upright edge, bevel the next one, double-click the top edge to pick the loop, press Round. Pick only the straight piece between the two corners and press Make Sharp. Compare picture 23 (before) with picture 26 (after). The front piece does the same to the rounded corner, picture 24. Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-1-1.jpg 2. Make Sharp on the small curved corner piece alone sharpens the two long straight sides next to it as well. Afterwards those two unpicked sides are highlighted, and the corner that was picked is not. Nothing explains it. Expected: Only the picked corner piece goes sharp and stays the picked thing, or a message says it cannot be done and the model is left alone. To see it: On the same rounded top loop, click only the band over the rounded corner (picture 27, panel says 1 face) and press Make Sharp (picture 28, panel says 2 edges, 3.219 m). Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-1-2.jpg 3. When the top loop is a flat bevel instead of a round, Make Sharp on the piece beside the rounded corner leaves a crooked line round that corner. The smooth curve turns into about four straight bits with visible kinks. Expected: The cut runs round the rounded corner as a smooth curve, as it did before Make Sharp. To see it: Box with one rounded and one bevelled upright edge. Round the top loop, set Corner to Bevel, pick the straight piece between the two corners, press Make Sharp, move in on the rounded corner. Compare picture 49 (before) with picture 48 (after); seen again in picture 50. Picture: queue/audits/2026-12-26-second-look-that-one-edge-goes-sharp-and-the-top-sti-1-3.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-26T11:23:15.630Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-26T11:28:16.634Z",
+      "note": "Round 2: all three faults seen in the probe first (/tmp/sharp2). Chose saying which pieces to pick too over stopping a round dead beside a sharp edge with a flat step, because the step is a new kind of corner every tool would have to carry; Make Sharp now changes only what is picked, or nothing."
+    },
+    {
+      "t": "2026-12-26T12:02:47.568Z",
+      "note": "Fault 1 (straight piece took the corner pieces): fixed, it says Pick the corner pieces too and changes nothing; with them picked only that edge goes sharp and stays picked. Fault 2 (corner piece took both sides) and the 0.7 m loop squaring the upright: fixed, Pick an edge beside it too. Fault 3 (crooked line on a flat cut): fixed, the furthest it strays off the corner's circle went from 11.8 mm to under 0.52 mm. Delete on a round and the right click follow the same rule."
+    },
+    {
+      "t": "2026-12-26T12:02:47.653Z",
+      "note": "Looked at the five audit pictures: both messages show with the model unchanged, all three pieces lit, the one edge sharp and still picked, and the smooth curve. ModelerSharpPickTests fails on the old code and passes now; whole Scripts/test.sh green. Goal reworded to say what Make Sharp now does. Left rough: an agent naming an edge by place still gets the whole edge sharp, corner pieces included; that is what model_solid says it does."
+    },
+    {
+      "t": "2026-12-26T12:02:47.751Z",
+      "note": "Make Sharp changes only the pieces picked, and names the piece still to pick when a corner piece would go too (ModelerSession+Sharp.swift); a flat cut leaves a smooth curve round a rounded corner. Seen in the probe before and after, audit 2026-12-26-make-sharp-picks-only; ModelerSharpPickTests fails on the old code; whole suite green."
     }
   ],
   "fromSecondLook": "a-rounded-corner-can-be-picked-like-the-rest-of",
-  "started": "2026-12-26T10:16:32.820Z",
+  "started": "2026-12-26T11:23:15.629Z",
   "walks": [],
-  "completed": "2026-12-26T11:17:32.126Z",
+  "completed": "2026-12-26T12:02:47.752Z",
   "secondLook": {
     "looks": [
       {
