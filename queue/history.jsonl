@@ -28218,3 +28218,14 @@
 {"t":"2026-12-27T18:47:31.354Z","ev":"task_created","id":"the-mouth-is-drawn-on-whole-smooth-clay-exactly","priority":"p1-high","title":"The mouth is drawn on whole, smooth clay, exactly as it is when you have not left sculpting"}
 {"t":"2026-12-27T18:47:31.409Z","ev":"task_created","id":"the-guide-starts-again-on-fresh-clay-or-it-says","priority":"p1-high","title":"The guide starts again on fresh clay, or it says that it is already open elsewhere and offers to go there"}
 {"t":"2026-12-27T18:47:31.412Z","ev":"second_look","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","verdict":"sent_back","round":2,"says":"The guide's card now stays clear of the jaw and neck, but pressing Escape drops it onto the face, and coming back to sculpting after that can tear the clay apart on the next stroke.","minutes":7.1,"tokens":3475230,"usd":2.3,"filed":["the-card-stays-clear-of-the-clay-and-either-esca","the-mouth-is-drawn-on-whole-smooth-clay-exactly","the-guide-starts-again-on-fresh-clay-or-it-says"]}
+{"t":"2026-12-27T18:47:38.507Z","ev":"task_started","id":"clay-takes-the-shape-in-the-reference-pictures-o","title":"Clay takes the shape in the reference pictures: outlines and landmarks are measured off them and the clay is fitted to match","priority":"p1-high"}
+{"t":"2026-12-27T19:02:45.906Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T22:05:49.408Z","ev":"task_created","id":"brush-size-and-strength-are-sliders-you-can-grab","priority":"p1-high","title":"Brush size and strength are sliders you can grab, and going back to the brush you just had is one press"}
+{"t":"2026-12-27T22:05:49.591Z","ev":"task_created","id":"a-brush-that-hardens-soft-clay-into-flat-planes","priority":"p1-high","title":"A brush that hardens soft clay into flat planes with crisp edges, without digging in or puffing out"}
+{"t":"2026-12-27T22:05:49.770Z","ev":"task_resequenced","id":"a-brush-that-hardens-soft-clay-into-flat-planes","from":349.6875,"to":22}
+{"t":"2026-12-27T22:05:49.887Z","ev":"task_resequenced","id":"brush-size-and-strength-are-sliders-you-can-grab","from":349.375,"to":24}
+{"t":"2026-12-27T22:42:50.087Z","ev":"pause_requested"}
+{"t":"2026-12-27T22:42:50.274Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T22:58:08.815Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T22:58:08.950Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T22:58:09.130Z","ev":"task_set_down","id":"clay-takes-the-shape-in-the-reference-pictures-o","for":"pause"}

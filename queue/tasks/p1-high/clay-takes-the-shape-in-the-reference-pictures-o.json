@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.557Z",
-  "updated": "2026-12-27T17:30:30.874Z",
+  "updated": "2026-12-27T22:58:16.314Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27, on being shown the fourth head (a-human-head-sculpted-by-hand-from-a-lump-of-cla): \"that isn't even close to the reference. I'd really like to hill climb a skill for modeling the head far more quickly with higher quality than what we're looking at. that is super embarrassing and not even close to the existing model. I almost wonder if we can use some kind of inference on the ref image to pinpoint landmarks or something. the proportions are wrong, the lips are the wrong shape, the ear make no sense. I've seen a human build out a realistic believable head in zbrush far more accurately and faster than this reel. We should be faster than a manual human clicking buttons.\"\n\nTRIED by the intake window 2026-12-27: VNDetectFaceLandmarksRequest, 76 points (lm.swift and lm.png in the baseline folder). Front: good on eyes, nose, lips and jaw. Three quarter: usable, far side weak. Pure side: BAD, brow and nose points float off the face in front of it, while still claiming a confidence of 0.79, so confidence does not filter it. It marks no ears and nothing above the brow. 12 to 17 ms a picture after a 600 ms first run.\n\nWARNING from the same try: the detector also finds a tidy face on our bad head, with features only about 10 to 20 pixels from the reference's on a 1000 pixel picture. So landmarks alone will NOT see what is wrong with it: a detector pulls towards a normal face, and the shape BETWEEN the points is the failure. Outlines, shading or surface direction, and per-area scores have to carry the weight.\n\nSUSPECTED route, not tried: silhouettes and landmarks from all views drive a smooth deformation of the clay coarse to fine, then shading or a depth or surface-direction model adds the forms inside the outline. The runner is free to find better; look up current methods first. A person's app control for this is not asked for here: agent tool first (SculptAgent.swift, AgentBlueprint.swift, ModelerBlueprint.swift).\n\nRULES that bind: nothing Ask or the skill makes comes from stored subjects (objectives.json), so no parametric head model or base head mesh. No outside program to install. Reference scan: baseline folder ref/head.obj and lps.glb; its origin and licence were not checked by the intake window, so keep it private until they are.",
@@ -43,6 +43,37 @@
     {
       "t": "2026-12-27T17:30:30.873Z",
       "note": "seq 35 -> 20"
+    },
+    {
+      "t": "2026-12-27T18:47:38.495Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-27T19:02:45.904Z",
+      "note": "Baseline head's real geometry recovered by replaying its recorded run (411,904 triangles, one step of 1181 differed): queue/reels/private/2026-12-27-head-baseline/baseline.photonz. Models: MoGe-2 is non-commercial, out; Lotus normal G v1.1 (Apache-2.0) read surface direction to 17.8 degrees mean over 5 heads and 5 others, 14.4 after a general rim correction. First fit prototype (/tmp/clay): 2.5 s from three pictures, outline 99.7/99.9, direction 7.9/7.0/7.0 degrees front/side/corner where the baseline head is 17.9/11.7/14.0."
+    },
+    {
+      "t": "2026-12-27T22:42:50.272Z",
+      "note": "USER, 2026-12-27: \"can we wrap up the current work and pause\". Finish the step in hand, commit and push what is green, and set this task down with where it stopped. Start nothing new. The loop stops after this turn."
+    },
+    {
+      "t": "2026-12-27T22:58:08.813Z",
+      "note": "Measured in the app 2026-12-27 (its own score, outline %/direction off in degrees; front, side, corner): head from nothing 99.1/6.8 99.7/6.8 99.5/7.1 in 22.5 s with the model's start, landmarks 0.7% off on average. hayes 99.4/8.6 99.6/11.9 99.2/10.6; waterston 99.1/10.4 99.4/6.9 99.0/8.1; marble 99.3/6.6 99.6/7.5 99.4/6.8; lincoln 99.2/6.4 99.6/12.8 99.3/7.1; cat 98.8/11.7 99.1/10.4 98.2/10.9; hand 96.7/9.9 97.6/12.1 95.9/15.3; vase 99.1/7.2 98.8/14.7 98.6/8.4; shoe 97.0/10.9 95.5/19.8 94.0/16.4; duck 99.3/17.7 99.1/13.5 98.7/12.2; 18 to 24 s each. Against the scan itself, same crop, measured outside the app on an earlier build today (baseline, then ours): front 93.4/17.9 to 99.1/7.2, side 96.5/11.7 to 99.9/5.5, corner 94.5/14.0 to 98.6/6.0. Surface distance 4.69 mm to 1.45 mm, on a still earlier build. Planted faults 15 of 16 right (miss: brow worn away). Model 8.5 GB at most, gone 63 s after last use."
+    },
+    {
+      "t": "2026-12-27T22:58:08.948Z",
+      "note": "The morning's baseline head, scored in the app, FAILS with outline 96.8/97.0/94.3: left ear 3.6, right ear 2.9, nose 2.6, left eye 2.2, lips 2.2, right eye 1.8, cheeks 1.7. Its landmarks read 1.1% off in the app but 2.4% off measured by hand against the scan: look at why. Its millimetres read large because that model is 3.4 m tall. Chose MLX in the picture tools already there over torch or Core ML; chose working the angle out over trusting the one said; chose one tool with a score mode over two tools. Rough: a faint crease from crown to ear, a sharp fleck above the ear, ears still the worst area (1.6), the duck comes out jagged behind its head and its beak is wrong, shoe loops and fingers melt, a side no picture shows is a guess. A large download that is stopped starts over from nothing: search the queue before filing."
+    },
+    {
+      "t": "2026-12-27T22:58:09.128Z",
+      "note": "Set down for the pause the person asked for: Stopped at the user's word. The tool, the score and Settings > 3D are built, green and pushed. What is left, in order: docs/design/clay-from-pictures.md (ClayMatchTests names it, it is not written) with a pointer from modeler.md and agent-mcp.md; a model-eval brief for matching pictures and one run of it; before and after pictures on the Pictures page (none added yet; the head scan's licence is not checked, so its pictures stay private); the audit with a real screenshot and try path; closed-surface check of the other nine in the app (only checked outside it); naming the walks. Everything to measure with is in queue/reels/private/2026-12-27-clay-harness (lps-app.mjs, ten.mjs and base-app.mjs drive the probe, judged.py plants the faults; paths inside say /tmp/clay). Start the probe with probe-app.sh --no-build after a quick build."
     }
-  ]
+  ],
+  "started": "2026-12-27T18:47:38.494Z",
+  "secondLook": {
+    "looks": [],
+    "sentBack": 0,
+    "owed": true,
+    "files": 21
+  }
 }
