@@ -25553,3 +25553,7 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: a fresh agent's prompt must not name the row it is being asked to find. The first round did, and scored better than it should.
 - Perf: the 2D composite path is not touched.
 - Next: clay you can push, pull and stretch by tools named for what they do. Moving a Sphere or Cone by hand waits on the swept moulding task.
+
+## 2026-12-26: A 3D layer opens again on the tools it was left with
+
+Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its balls (`ModelerDoor.sculpting`, kept as `ModelerModelViews.desk`); New 3D Layer inside the 3D view swaps in place without a flash; a second layer is 3D Layer 2. Next: the loop's next modeler fix.
