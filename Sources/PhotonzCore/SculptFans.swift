@@ -97,6 +97,12 @@ struct SculptFans {
     }
 }
 
+/// Every point's normal as a plain pointer, for the pieces of one read shared
+/// out over the cores. Good only inside the call that hands it out.
+struct SculptFacing: @unchecked Sendable {
+    let each: UnsafeBufferPointer<SIMD3<Float>>
+}
+
 /// The open mesh as plain pointers, for the pieces of one read shared out over
 /// the cores. Good only inside `SculptEditMesh.reading`.
 struct SculptReader: @unchecked Sendable {
@@ -132,24 +138,26 @@ struct SculptReader: @unchecked Sendable {
         return l > 0 ? n / l : SIMD3(0, 1, 0)
     }
 
-    /// How the surface bends at `p`, whose normal is `n`: the mean of how
-    /// tight a circle each edge from it lies on, one over metres. Over 0 where
-    /// it stands out, under 0 in a hollow; of the surface itself, so it is the
-    /// same from anywhere. A longer edge counts for more: a short one says
-    /// little but the grain of the triangles.
+    /// How the surface bends at `p`: how far its normal turns along each edge
+    /// from it, one over metres. Over 0 where it stands out, under 0 in a
+    /// hollow; of the surface itself, so it is the same from anywhere. Read
+    /// off the normals (`facing`, every point's) and not off where the points
+    /// stand: a brush finer than the clay splits its triangles where they are
+    /// flat, a hundredth of a millimetre off the round, and by their places
+    /// each such point was a pit or a pimple nobody could see otherwise.
     @inline(__always)
-    func bend(at p: Int, _ n: SIMD3<Float>) -> Float {
-        let here = positions[p]
-        var rise: Float = 0, run: Float = 0
+    func bend(at p: Int, _ facing: UnsafeBufferPointer<SIMD3<Float>>) -> Float {
+        let here = positions[p], n = facing[p]
+        var turn: Float = 0, run: Float = 0
         for k in range(p) {
             let tri = corners(k)
             for c in 0..<3 where Int(tri[c]) != p {
                 let d = here - positions[Int(tri[c])]
-                rise += sculptDot(n, d)
+                turn += sculptDot(n - facing[Int(tri[c])], d)
                 run += sculptDot(d, d)
             }
         }
-        return run > 0 ? 2 * rise / run : 0
+        return run > 0 ? turn / run : 0
     }
 
     /// As `SculptEditMesh.neighbourMean`.

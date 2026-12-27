@@ -64,20 +64,71 @@ struct SculptClayTests {
         #expect(abs(try Self.bend(Self.sheet { _, _ in 0 }, near: .zero)) < 1e-4)
     }
 
-    @Test("What a brush hands out bends as the whole sculpt says it does")
+    @Test("What a brush hands out, move by move, bends as the whole sculpt says it does")
     func live() throws {
+        let live = try SculptLiveTests.live()
+        var kept: [UInt32: Float] = [:]
+        for p in live.everything().points { kept[p.index] = p.bend }
+        try live.begin(SculptStroke(brush: .draw, path: [], radius: 0.06, strength: 1, symmetry: []), at: Vec3(0, 0.3, 0.2))
+        var bent: Float = 0
+        for x in [0.02, 0.05, 0.08] {
+            _ = live.move(to: Vec3(x, 0.3, 0.19))
+            for p in live.takeChanges().points {
+                kept[p.index] = p.bend
+                bent = max(bent, abs(p.bend - 5))
+            }
+        }
+        // Every point, those no change named too.
+        for p in live.everything().points {
+            let same = try #require(kept[p.index])
+            #expect(abs(p.bend - same) < 1e-3 * max(1, abs(p.bend)))
+        }
+        #expect(bent > 3, "the stroke bent nothing")
+    }
+
+    @Test("Asked for a change first, before anything whole, a brush's points bend as they do")
+    func changeFirst() throws {
         let live = try SculptLiveTests.live()
         try live.begin(SculptStroke(brush: .draw, path: [], radius: 0.06, strength: 1, symmetry: []), at: Vec3(0, 0.3, 0.2))
         _ = live.move(to: Vec3(0.05, 0.3, 0.193))
         let change = live.takeChanges()
-        #expect(!change.points.isEmpty)
         var whole: [UInt32: Float] = [:]
         for p in live.everything().points { whole[p.index] = p.bend }
-        for p in change.points {
-            let same = try #require(whole[p.index])
-            #expect(abs(p.bend - same) < 0.01 * max(1, abs(same)))
+        #expect(!change.points.isEmpty)
+        for p in change.points { #expect(abs(p.bend - (whole[p.index] ?? 1e9)) < 1e-3 * max(1, abs(p.bend))) }
+    }
+
+    /// A ball with a crease drawn across its front by a brush three times finer
+    /// than the ball, so big triangles are split into small ones round it.
+    static func creased() throws -> SculptMesh {
+        let live = SculptLive(try SculptMesh.ball(at: .zero, radius: 0.1, detail: 0.004), detail: 0.0012)
+        func at(_ t: Double) -> Vec3 { Vec3(sin(t) * 0.1, 0, cos(t) * 0.1) }
+        try live.begin(SculptStroke(brush: .crease, path: [], radius: 0.014, strength: 1, symmetry: []), at: at(-0.4))
+        for k in 1...20 { _ = live.move(to: at(-0.4 + Double(k) * 0.04)) }
+        try live.end()
+        return live.mesh
+    }
+
+    @Test("Beside a crease the clay is as smooth as it was: the triangles a brush splits do not show")
+    func noGrain() throws {
+        let mesh = try Self.creased()
+        var worst: Float = 0, sum: Float = 0, count: Float = 0, deepest: Float = 0
+        for p in mesh.drawn {
+            let marks = SculptClay.Look.bent(p.bend * 0.5)
+            let along = atan2(p.position.x, p.position.z)
+            let beside = max(abs(p.position.y), max(abs(along) - 0.4, 0) * 0.1)
+            if beside > 0.0145 {
+                worst = max(worst, max(marks.hollow, marks.ridge))
+                sum += marks.hollow + marks.ridge
+                count += 1
+            } else { deepest = max(deepest, marks.hollow) }
         }
-        #expect(change.points.contains { abs($0.bend - 5) > 3 }, "the stroke bent nothing")
+        print("[clay] grain beside a crease: worst \(worst), mean \(sum / count); in it \(deepest)")
+        // Read off where the points stand it was 0.65, and pits showed at
+        // the crease's ends. A tenth, at one point, does not show.
+        #expect(worst < 0.15)
+        #expect(sum / count < 0.001)
+        #expect(deepest > 0.5)
     }
 
     @Test("The mesh a model is drawn from bends as the sculpt does")

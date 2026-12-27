@@ -214,10 +214,12 @@ public struct SculptMesh: Sendable {
     public var drawn: [SculptChange.Point] {
         let fans = SculptFans(points: positions.count, triangles: triangles)
         return SculptReader.reading(positions, triangles, fans) { r in
-            sculptMap(positions.count, least: 4_096) { p in
-                let normal = r.normal(at: p)
-                return .init(index: UInt32(p), position: r.positions[p], normal: normal, mask: mask?[p] ?? 0, hard: r.isHard(p, normal),
-                             region: region?[p] ?? 0, bend: r.bend(at: p, normal))
+            sculptMap(positions.count, least: 4_096) { r.normal(at: $0) }.withUnsafeBufferPointer { facing in
+                let facing = SculptFacing(each: facing)
+                return sculptMap(positions.count, least: 4_096) { p in
+                    .init(index: UInt32(p), position: r.positions[p], normal: facing.each[p], mask: mask?[p] ?? 0,
+                          hard: r.isHard(p, facing.each[p]), region: region?[p] ?? 0, bend: r.bend(at: p, facing.each))
+                }
             }
         }
     }

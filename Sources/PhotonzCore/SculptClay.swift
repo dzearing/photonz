@@ -238,19 +238,20 @@ public enum SculptClay: String, CaseIterable, Codable, Sendable, Hashable {
 /// How a surface bends at each of its corners, as `SculptChange.Point.bend`
 /// has it, from its triangles alone.
 struct SculptBends {
-    private var rise: [Float], run: [Float]
+    private var turn: [Float], run: [Float]
 
-    init(count: Int) { (rise, run) = ([Float](repeating: 0, count: count), [Float](repeating: 0, count: count)) }
+    init(count: Int) { (turn, run) = ([Float](repeating: 0, count: count), [Float](repeating: 0, count: count)) }
 
     mutating func add(_ corners: (Int, Int, Int), _ positions: [SIMD3<Float>], _ normals: [SIMD3<Float>]) {
         for (a, b) in [(corners.0, corners.1), (corners.1, corners.2), (corners.2, corners.0)] {
             let d = positions[a] - positions[b], far = sculptDot(d, d)
-            rise[a] += sculptDot(normals[a], d)
-            rise[b] -= sculptDot(normals[b], d)
+            let turned = sculptDot(normals[a] - normals[b], d)
+            turn[a] += turned
+            turn[b] += turned
             run[a] += far
             run[b] += far
         }
     }
 
-    var each: [Float] { zip(rise, run).map { $1 > 0 ? 2 * $0 / $1 : 0 } }
+    var each: [Float] { zip(turn, run).map { $1 > 0 ? $0 / $1 : 0 } }
 }

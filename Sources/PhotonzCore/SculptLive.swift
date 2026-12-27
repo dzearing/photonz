@@ -95,6 +95,9 @@ public final class SculptLive {
     private var unseen: [Bool]?
     /// The clumps read again since the last change was handed out.
     private var touched: [Int] = []
+    /// Every point's normal as last handed out: how a point bends is read off
+    /// those of the points round it, most of which no change has reached.
+    private var facing: [SIMD3<Float>] = []
     public let detail: Double
     private var run: SculptBrushRun?
     /// Where the last dab was laid, and where the pointer was last.
@@ -324,19 +327,29 @@ public final class SculptLive {
             let tri = edit.triangles[t]
             for c in 0..<3 where !edit.deadPoint[Int(tri[c])] && isTurned.mark(Int(tri[c])) { turned.append(Int(tri[c])) }
         }
-        return change(edit, points: edit.withRing(turned), triangles: log.triangles)
+        // Those a ring further out bend otherwise, their neighbours' having
+        // turned.
+        return change(edit, points: edit.withRing(edit.withRing(turned)), triangles: log.triangles)
     }
 
     private func change(_ edit: SculptEditMesh, points: [Int], triangles: [Int]) -> SculptChange {
         var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count, placeCount: clumps.placeCount)
         let points = points.filter { !edit.deadPoint[$0] }
         let mask = edit.mask, region = edit.region
-        out.points = edit.reading { r in
-            sculptMap(points.count) { i in
-                let p = points[i], normal = r.normal(at: p)
-                return .init(index: UInt32(p), position: r.positions[p], normal: normal,
-                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal), region: region.isEmpty ? 0 : region[p],
-                             bend: r.bend(at: p, normal))
+        // Nothing was handed out before: every point's is wanted once.
+        let turned = facing.isEmpty ? Array(edit.positions.indices) : points
+        let now = edit.reading { r in sculptMap(turned.count) { r.normal(at: turned[$0]) } }
+        facing += repeatElement(.zero, count: max(edit.positions.count - facing.count, 0))
+        for (i, p) in turned.enumerated() { facing[p] = now[i] }
+        out.points = facing.withUnsafeBufferPointer { facing in
+            let facing = SculptFacing(each: facing)
+            return edit.reading { r in
+                sculptMap(points.count) { i in
+                    let p = points[i], normal = facing.each[p]
+                    return .init(index: UInt32(p), position: r.positions[p], normal: normal,
+                                 mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal), region: region.isEmpty ? 0 : region[p],
+                                 bend: r.bend(at: p, facing.each))
+                }
             }
         }
         let mark = edit.scratch.near

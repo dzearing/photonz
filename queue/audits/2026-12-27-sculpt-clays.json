@@ -78,36 +78,36 @@
       0.3
     ],
     "Umber": [
-      9.9,
-      7.4,
-      2.7
+      9.8,
+      7.2,
+      2.5
     ],
     "Slate": [
-      7.5,
-      6.5,
-      2.4
+      7.4,
+      6.4,
+      2.3
     ],
     "Bronze": [
-      12.3,
+      12.2,
       9.4,
       1.8
     ],
     "Onyx": [
-      12.0,
+      11.9,
       11.5,
-      2.2
+      2.1
     ],
     "Chalk": [
-      7.4,
-      5.8,
-      2.6
-    ],
-    "Dusk": [
-      7.3,
-      6.7,
+      7.1,
+      5.5,
       2.5
     ],
-    "speed": "On 327,680 triangles, moving the brush took 0.13 ms before and 0.12 ms after; a frame 1.14 ms and 1.19 ms. Changing clay takes 0.02 ms, and under 4 ms the first time."
+    "Dusk": [
+      7.1,
+      6.5,
+      2.4
+    ],
+    "speed": "On 327,680 triangles, moving the brush took 0.13 ms before and 0.13 ms after; a frame 1.14 ms and 1.20 ms. Changing clay takes 0.05 ms, and under 4 ms the first time."
   },
   "rough": [
     "Bronze and Onyx change a lot as the view turns, because their shine is fixed to your eye. That is what shows dents, but it can make a flat side look bent.",
@@ -119,6 +119,7 @@
   ],
   "freshEyes": {
     "how": "Two agents who did not know what was being tested looked for 48 small marks (dents, bumps and creases) on four shapes, each seeing half the shapes in Umber and half in the old grey.",
-    "first": "In Umber they found 47 of 48 and marked nothing that was not there. In the old grey they found 39 of 48 and marked 3 that were not there."
+    "first": "In Umber they found 47 of 48 and marked nothing that was not there. In the old grey they found 39 of 48 and marked 3 that were not there.",
+    "second": "A third agent, given only the Photonz skill and a brief to sculpt a sea creature, looked at it in Umber and Chalk nine times and passed every check. Its close-ups showed dark specks at the ends of a crease. They came from the way the clay read the surface, not from the sculpt, and are gone. The two agents above saw the clay before that fix."
   }
 }
