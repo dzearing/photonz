@@ -120,6 +120,20 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
     /// a step may only ring it after a step that waited for
     /// `TutorialTrigger.originalOpened`.
     public static let originalDone = TutorialAnchor("originalDone")
+    /// The 3D view a sculpt is worked in, between its header and its bar. A
+    /// surface, like the canvas it stands in place of.
+    public static let clayView = TutorialAnchor("clayView")
+    /// The cube in the corner of the 3D view that turns it.
+    public static let viewCube = TutorialAnchor("viewCube")
+    /// Symmetry, on the clay's bar.
+    public static let claySymmetry = TutorialAnchor("claySymmetry")
+    /// Brushes, on the clay's bar: every brush that has no button there.
+    public static let clayBrushes = TutorialAnchor("clayBrushes")
+
+    /// One of the tools on the clay's bar by name (`SculptTool.bar`).
+    public static func clay(_ tool: SculptTool) -> TutorialAnchor {
+        TutorialAnchor(Prefix.clay + tool.rawValue)
+    }
 
     /// One tool's button in the floating tool bar. Named off the tool, so the
     /// button's words and its tooltip can change freely.
@@ -244,6 +258,7 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
         static let video = "video."
         static let startHere = "start."
         static let dialog = "dialog."
+        static let clay = "clay."
     }
 
     private func part(after prefix: String) -> String? {
@@ -267,6 +282,7 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
         if name == Self.toolBar.name || name == Self.moreTools.name { return .pill }
         // A small prominent button, which the system draws as a capsule.
         if name == Self.originalDone.name { return .pill }
+        if name == Self.claySymmetry.name || name == Self.clayBrushes.name || part(after: Prefix.clay) != nil { return .pill }
         if part(after: Prefix.tool) != nil || part(after: Prefix.toolGroup) != nil {
             return .pill
         }
@@ -349,7 +365,9 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
     /// This is the PROMISE. That the app keeps it in a live window is checked
     /// separately, by a walk that drives the real editor.
     public static var all: [TutorialAnchor] {
-        [canvas, toolBar, moreTools, panel, titleBar, timingStrip, timelineTracks, originalDone]
+        [canvas, toolBar, moreTools, panel, titleBar, timingStrip, timelineTracks, originalDone,
+         clayView, viewCube, claySymmetry, clayBrushes]
+            + SculptTool.bar.map(clay)
             + Tool.allCases.map(tool)
             + ToolGroup.allCases.map(toolGroup)
             + knownPanelSections.map(panelSection)
@@ -472,6 +490,18 @@ public enum TutorialTrigger: Hashable, Codable, Sendable {
     case captionsAdded
     /// Somebody corrected the words of a caption the machine wrote.
     case captionRetyped
+
+    // What the sculpting guide waits for.
+
+    /// The person took up this tool on the clay's bar, by button or key.
+    case clayToolTaken(SculptTool)
+    /// Symmetry is on for the clay being worked.
+    case claySymmetryOn
+    /// The person did something to the clay with this tool, and it landed.
+    case clayWorked(SculptTool)
+    /// The 3D view looks at the clay from here, by the cube, the header, a key
+    /// or a turn that ends there.
+    case claySeen(ModelerStandardView)
 }
 
 /// A number in the app a guide can wait for.
@@ -615,6 +645,7 @@ public enum TutorialTrack: String, CaseIterable, Codable, Hashable, Sendable {
     /// Drawing an icon: the frame it is really used at, the Pen, reshaping what
     /// you drew, and a clean SVG out the other end.
     case icons
+    case sculpting
     case video
 
     /// What the menu and the hub window call this track.
@@ -627,6 +658,7 @@ public enum TutorialTrack: String, CaseIterable, Codable, Hashable, Sendable {
         case .buildingUI: "Building UI"
         case .components: "Components"
         case .icons: "Icons"
+        case .sculpting: "Sculpting"
         case .video: "Video"
         }
     }
@@ -641,6 +673,7 @@ public enum TutorialTrack: String, CaseIterable, Codable, Hashable, Sendable {
         case .buildingUI: "Frames, grids and layout that behave like real screens."
         case .components: "Build a piece once, reuse it, and override just the bits that differ."
         case .icons: "Draw an icon at the size it will really be used, and hand it over as an SVG."
+        case .sculpting: "Push, pull and add clay until a ball of it is something."
         case .video: "Cut a recording down, lay a title and a transition over it, and send it on."
         }
     }
@@ -704,6 +737,8 @@ public enum TutorialSample: String, Codable, Hashable, Sendable {
     /// IS has you draw one, so it must not arrive with one already drawn, and
     /// it must not be the empty WINDOW either: that has no canvas to draw on.
     case blankPage
+    /// A new 3D layer with one ball of clay in it, open to be sculpted.
+    case ballOfClay
     /// A screen with three cards on it, dropped in by hand at slightly
     /// different spacings. The guide that hands the spacing over to the screen
     /// needs contents that were placed by eye, because the whole lesson is
@@ -829,7 +864,7 @@ public enum TutorialSample: String, Codable, Hashable, Sendable {
         // Every Building UI sample is live for the same reason the component
         // ones are: a screen is made of layers, and you cannot group, stack,
         // pad or align pixels.
-        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes: false
+        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes, .ballOfClay: false
         // A colour you can give a name to is a colour on a LAYER. Flatten this
         // one and every guide in the styles track has nothing to pick.
         case .stylesScreen: false
@@ -981,6 +1016,7 @@ public enum TutorialCatalog {
         TutorialGuides.putATransitionOnACut,
         TutorialGuides.captionsFromTheSpeech,
         TutorialGuides.exportTheVideo,
+        TutorialGuides.sculptAHead,
         // The small recording window's two guides, offered only where that
         // window is still what a recording opens in.
     ]
@@ -1093,7 +1129,12 @@ public struct TutorialRun: Hashable, Sendable {
     /// True while this step is waiting on a VALUE the document holds rather
     /// than on something that happened. Such a step is moved on by reading the
     /// setting, so the caller keeps asking instead of listening.
-    public var waitsOnAValue: Bool { step.advance.trigger?.watchedValue != nil }
+    public var waitsOnAValue: Bool {
+        // Where the 3D view stands is asked the same way: it is turned by a
+        // drag, a key or the cube, and there is where it ends, not how.
+        if case .claySeen? = step.advance.trigger { return true }
+        return step.advance.trigger?.watchedValue != nil
+    }
 
     /// Something happened in the editor. Returns true when it is the thing this
     /// step was waiting for, so the caller advances.
@@ -1103,7 +1144,7 @@ public struct TutorialRun: Hashable, Sendable {
     /// point in as it is at the far end, so letting one through would be the
     /// framework claiming you did something you did not.
     public func isSatisfied(by event: TutorialTrigger) -> Bool {
-        guard let trigger = step.advance.trigger, trigger.watchedValue == nil else { return false }
+        guard let trigger = step.advance.trigger, !waitsOnAValue else { return false }
         return trigger == event
     }
 }

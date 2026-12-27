@@ -67,6 +67,8 @@ public final class SculptWorker: @unchecked Sendable {
     private var aside = Vec3.zero
     /// It took hold of the middle of a sculpt worked on both sides, and keeps
     /// to it: two copies side by side would leave a cleft between them.
+    /// Or it took hold of a sculpt from the side, right through: it is carried
+    /// up, down, forward and back, and never across.
     private var onMiddle: SculptMiddle?
     private var forward = Vec3(0, 0, -1)
     private var radius = 0.0
@@ -95,8 +97,9 @@ public final class SculptWorker: @unchecked Sendable {
     /// Puts the brush down where `ray` meets the sculpt. `line` is how long
     /// a line it is towed on; `forward` which way the eye looks; `way` where
     /// one that drags carries the clay;
-    /// `outline` how near its outline takes hold of that, metres.
-    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, way: SculptCarry.Way = .across, outline: Double = 0, line: Double, pressure: Double) {
+    /// `outline` how near its outline takes hold of that, metres; `beside` how
+    /// far off the clay a stroke may start and still be on it.
+    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, way: SculptCarry.Way = .across, outline: Double = 0, beside reach: Double = 0, line: Double, pressure: Double) {
         let number = lock.withLock {
             self.stroke += 1
             return self.stroke
@@ -104,14 +107,34 @@ public final class SculptWorker: @unchecked Sendable {
         queue.async { [self] in
             laying = number
             guard let live else { return }
-            guard var hit = live.hit(ray) else {
+            var stroke = stroke, ray = ray
+            aside = .zero
+            var hit: SculptHit
+            if let on = live.hit(ray) { hit = on } else if let edge = SculptOutline.beside(ray, reach: max(outline, reach), cast: { live.hit($0) }) {
+                (hit, aside) = edge
+                ray = ModelerRay(origin: ray.origin + aside, direction: ray.direction)
+                // A brush that marks what is under it follows the pointer in;
+                // only one that takes hold keeps its distance.
+                if outline == 0 { aside = .zero }
+            } else {
                 report(.nothing(generation: generation))
                 return
             }
-            aside = .zero
-            if let edge = SculptOutline.near(hit, along: ray, reach: outline, cast: { live.hit($0) }) { (hit, aside) = edge }
+            let beside = aside
+            if let edge = SculptOutline.near(hit, along: ray, reach: outline, cast: { live.hit($0) }) { (hit, aside) = (edge.hit, beside + edge.by) }
             onMiddle = nil
-            if outline > 0, let middle = SculptMiddle.all(stroke.symmetry, middle: stroke.middle).first {
+            let middle = SculptMiddle.all(stroke.symmetry, middle: stroke.middle).first
+            if let middle, abs(ray.direction.dot(middle.normal)) > SculptOutline.side {
+                let off = middle.distance(hit.point)
+                if stroke.brush == .grab, way == .across {
+                    if SculptOutline.takesMiddle(ray, middle, radius: stroke.radius, cast: { live.hit($0) }) {
+                        stroke.isThrough = true
+                        onMiddle = SculptMiddle(normal: middle.normal, offset: middle.offset + off)
+                    }
+                } else if aside != .zero, abs(off) < stroke.radius * 0.35 {
+                    (hit.point, onMiddle) = (middle.onto(hit.point), middle)
+                }
+            } else if outline > 0, let middle {
                 let off = middle.distance(hit.point), to = aside - middle.normal * off
                 if abs(off) < stroke.radius * 0.35, let on = live.hit(ModelerRay(origin: ray.origin + to, direction: ray.direction)),
                    abs(middle.distance(on.point)) < stroke.radius * 0.1 { (hit, aside, onMiddle) = (on, to, middle) }

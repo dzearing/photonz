@@ -907,6 +907,10 @@ final class ModelerSceneNSView: SCNView {
     private var boxing = false
     /// Where a drag moving the picked blueprint last was.
     private var movingBlueprintFrom: CGPoint?
+    /// The corner a drag sizes the picked blueprint by, and it as it was.
+    private var sizingBlueprint: (corner: Int, was: ModelerBlueprint)?
+    /// Where a press beside the clay went down.
+    private var pressedOff: CGPoint?
     private var tracking: NSTrackingArea?
     /// The Sculpt tool has the left button.
     private var isSculpting = false
@@ -984,6 +988,9 @@ final class ModelerSceneNSView: SCNView {
         // Keys reach the view through the window's key router, ahead of any
         // key equivalent (`TimelineKeyRouter`).
         if let window, let editor { TimelineKeyRouter.register(editor, in: window) }
+        // A window that opens straight into 3D (the head guide's) has no flat
+        // canvas to size it when it lands, and stood at the smallest it goes.
+        if let window { editor?.canvasDidMoveToWindow(window) }
         NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
         if let window {
             NotificationCenter.default.addObserver(self, selector: #selector(windowLostKey), name: NSWindow.didResignKeyNotification, object: window)
@@ -1059,12 +1066,12 @@ final class ModelerSceneNSView: SCNView {
             lens.usesOrthographicProjection = camera.parallel
             lens.orthographicScale = camera.halfHeightAtTarget
             lens.categoryBitMask = categories
-            node.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
-            // The camera's own up, so a view straight down (Top, Bottom) keeps
-            // the back at the top of the view.
-            let up = camera.up
-            node.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
-                          up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
+            // The camera's own axes, so a view straight down (Top, Bottom) keeps
+            // the back at the top of the view. Not `simdLook`: asked for an
+            // exact half turn, Back, it faces the wrong way as soon as the
+            // target is off the middle, and the view came up empty.
+            func axis(_ v: Vec3, _ w: Float) -> SIMD4<Float> { SIMD4(Float(v.x), Float(v.y), Float(v.z), w) }
+            node.simdTransform = simd_float4x4(axis(camera.right, 0), axis(camera.up, 0), axis(camera.forward * -1, 0), axis(camera.eye, 1))
         }
     }
 
@@ -1126,7 +1133,9 @@ final class ModelerSceneNSView: SCNView {
     override func mouseMoved(with event: NSEvent) {
         controller.pointer(in: pane)
         controller.pointerMovesOn(at: event.timestamp)
-        if controller.session.tool == .sculpt {
+        let tool = controller.session.tool
+        if tool == .select || tool == .sculpt { controller.hoverBlueprint(at: viewPoint(event), pane: pane, size: bounds.size) }
+        if tool == .sculpt {
             let p = viewPoint(event)
             // The key itself goes to whatever is being typed in, so the pointer says it too.
             controller.sculpting.optionHeld(event.modifierFlags.contains(.option))
@@ -1179,9 +1188,16 @@ final class ModelerSceneNSView: SCNView {
         if controller.positioningPattern, !event.modifierFlags.contains(.control), controller.pressPattern(ray(p)) {
             return
         }
-        // Select on the picked blueprint slides it rather than orbiting.
-        if controller.session.tool == .select, !event.modifierFlags.contains(.control),
-           !controller.session.pressesSomething, controller.pressesPickedBlueprint(ray(p), pane: pane) {
+        // With Select or a brush in hand the picked blueprint is sized by a
+        // corner, and slid from anywhere the model or the clay does not cover.
+        let isFree = controller.session.tool == .select ? !controller.session.pressesSomething
+            : controller.session.tool == .sculpt && !controller.sculpting.takes(ray(p), camera: controller.camera(of: pane), size: bounds.size)
+        let isPlacing = [.select, .sculpt].contains(controller.session.tool) && !event.modifierFlags.contains(.control)
+        if isPlacing, let corner = controller.blueprintCorner(at: p, pane: pane, size: bounds.size), let was = controller.blueprint(controller.pickedBlueprint) {
+            sizingBlueprint = (corner, was)
+            return
+        }
+        if isPlacing, isFree, controller.pressesPickedBlueprint(ray(p), pane: pane) {
             movingBlueprintFrom = p
             return
         }
@@ -1203,7 +1219,10 @@ final class ModelerSceneNSView: SCNView {
             controller.sculpting.optionHeld(event.modifierFlags.contains(.option))
             isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), at: p, size: bounds.size,
                                                      flags: event.modifierFlags, pressure: Self.pressure(event))
-            if !isSculpting {
+            if isSculpting {
+                controller.pickBlueprint(nil)
+            } else {
+                pressedOff = p
                 orbiting = (p, event.modifierFlags.contains(.shift), pivot(at: p))
             }
             return
@@ -1253,6 +1272,13 @@ final class ModelerSceneNSView: SCNView {
             controller.act { $0.doubleClick(r, at: p) }
             return
         }
+        // Clay is sized by its own handles: Scale did nothing to it and said
+        // nothing.
+        if tool == .scale, controller.session.body.sculpt(along: r) != nil {
+            controller.sculpting.take(.stretch)
+            controller.say("Stretch sizes clay")
+            return
+        }
         // Move, Rotate or Scale on parts picked whole carries them.
         controller.carryPickedParts()
         controller.act {
@@ -1266,6 +1292,10 @@ final class ModelerSceneNSView: SCNView {
         if controller.patternDrag != nil {
             let flags = event.modifierFlags
             controller.dragPattern(ray(p), shift: flags.contains(.shift), option: flags.contains(.option))
+            return
+        }
+        if let (corner, was) = sizingBlueprint {
+            controller.sizeBlueprint(was, corner: corner, to: ray(p))
             return
         }
         if let from = movingBlueprintFrom {
@@ -1313,8 +1343,9 @@ final class ModelerSceneNSView: SCNView {
             controller.releasePattern()
             return
         }
-        if movingBlueprintFrom != nil {
+        if movingBlueprintFrom != nil || sizingBlueprint != nil {
             movingBlueprintFrom = nil
+            sizingBlueprint = nil
             controller.endBlueprintMove()
             return
         }
@@ -1324,9 +1355,18 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         if orbiting != nil || zooming != nil {
-            if controller.session.tool == .sculpt { controller.sculpting.clickedOff(at: p) }
+            if controller.session.tool == .sculpt {
+                controller.sculpting.clickedOff(at: p)
+                // A click beside the clay picks the blueprint there, to be
+                // placed, or lets go of it.
+                if let off = pressedOff, hypot(p.x - off.x, p.y - off.y) <= ModelerSession.dragSlop, !controller.sculpting.putsLumps {
+                    controller.pickBlueprint(controller.blueprint(under: ray(off), pane: pane)?.id)
+                }
+                pressedOff = nil
+            }
             orbiting = nil
             zooming = nil
+            controller.turnEnded()
             return
         }
         if let (from, _) = selecting {
@@ -1371,6 +1411,14 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
+        // Sculpting, beside the clay: the reference picture there.
+        if session.tool == .sculpt, session.body.sculpt(along: r) == nil, controller.sculpting.sketch.isEmpty || !controller.sculpting.isDrawingBalls,
+           let b = controller.blueprint(under: r, pane: pane, takingLocked: true) {
+            if !b.locked { controller.pickBlueprint(b.id) }
+            for item in blueprintItems(b) { menu.addItem(item) }
+            controller.activate(pane)
+            return menu
+        }
         // Sculpting: the ball under the pointer, or the sculpt's own rows.
         if session.tool == .sculpt || session.body.sculpt(along: r) != nil, let rows = sculptItems(r) {
             menu.autoenablesItems = false

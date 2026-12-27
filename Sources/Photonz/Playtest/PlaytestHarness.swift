@@ -669,6 +669,19 @@ private final class Run {
     /// Takes further steps as they are written into the walk's `live` folder,
     /// until its driver says it is finished or goes quiet (`PlaytestLive`).
     /// Returns the number of the last step taken.
+    /// Something done opened a window (a lesson started from the Start with
+    /// panel) or closed the one in hand: a person's eyes and hands go to the
+    /// one in front, and so do the steps from here.
+    private func followTheFront(past met: inout Set<ObjectIdentifier>, number: Int) async throws {
+        func isUp(_ e: EditorState) -> Bool { e.document != nil && e.hostWindow?.isVisible == true }
+        let all = PlaytestHarness.allEditors, new = all.filter { !met.contains(ObjectIdentifier($0)) && isUp($0) }
+        met.formUnion(new.map(ObjectIdentifier.init))
+        let isGone = editor.map { !isUp($0) } ?? false
+        guard let next = new.last ?? (isGone ? all.last(where: isUp) : nil), next !== editor else { return }
+        let size = window?.frame.size
+        try await adopt(next, window: size, step: "live", subject: new.isEmpty ? "back in the other window" : "a new window is in front", number: number)
+    }
+
     private func takeLiveBatches(from folder: URL, after steps: Int) async -> Int {
         let fm = FileManager.default
         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -676,6 +689,7 @@ private final class Run {
         var batch = 1
         var heardAt = Date()
         note(number, "live", "taking further steps from \(folder.path)")
+        var met = Set(PlaytestHarness.allEditors.map(ObjectIdentifier.init))
         while true {
             if fm.fileExists(atPath: folder.appendingPathComponent(PlaytestLive.endName).path) {
                 note(number, "live", "told to end after \(batch - 1) batches")
@@ -693,6 +707,7 @@ private final class Run {
             let logged = log.count
             var error: String?
             do {
+                try await followTheFront(past: &met, number: number)
                 let ask = try PlaytestScript.decode(data)
                 if let trouble = PlaytestLive.trouble(with: ask) { throw Failure(description: trouble) }
                 if PlaytestScreenState.isLocked, !PlaytestScreenState.isAllowedAnyway,
@@ -12924,6 +12939,10 @@ private final class Run {
         let window = try requireWindow()
         let scenes = modelerScenes()
         guard !scenes.isEmpty, let root = window.contentView?.superview ?? window.contentView else { return nil }
+        // A popover hangs over the model in a window of its own, and takes a
+        // real click there: Line Slice picked from Brushes by place went to
+        // the clay behind it.
+        if popover(over: try windowPoint(at), in: window) != nil { return "an open popover" }
         guard let hit = root.hitTest(try windowPoint(at)) else { return nil }
         if scenes.contains(where: { hit === $0 || hit.isDescendant(of: $0) }) { return nil }
         return String(describing: type(of: hit))
@@ -19457,7 +19476,8 @@ private final class Run {
         try await poll("the canvas", within: 5) {
             guard let content = window.contentView else { return false }
             canvas = Self.findCanvas(content)
-            return canvas != nil
+            // A guide that opens on clay has the 3D view where the canvas goes.
+            return canvas != nil || opened.modeler != nil
         }
         // The viewport settles a frame after the resize.
         await sleep(0.5)
@@ -22499,14 +22519,23 @@ private final class Run {
     /// bottom-left origin AppKit hands a destination.
     /// A real click, or a run of them, posted to the window at `point`, in
     /// the window's own space (`windowClick`).
-    private func windowClick(at point: CGPoint, saying: String, count: Int, modifiers: [PlaytestModifier],
+    /// The open popover over `point` of `window`, or a lesson's card, and where
+    /// that is in it. Both hang over the window in windows of their own.
+    private func popover(over point: CGPoint, in window: NSWindow) -> (window: NSWindow, at: CGPoint)? {
+        let onScreen = window.convertPoint(toScreen: point)
+        guard let up = (window.childWindows ?? []).last(where: { $0.isVisible && (Self.isPopover($0) || $0 is NSPanel && !$0.ignoresMouseEvents) && $0.frame.contains(onScreen) }) else { return nil }
+        return (up, up.convertPoint(fromScreen: onScreen))
+    }
+
+    private func windowClick(at place: CGPoint, saying: String, count: Int, modifiers: [PlaytestModifier],
                              number: Int, still: Bool = false) async throws {
         // A click, or two in a row, posted to the window the way
         // `windowDrag` posts its press, so it lands on whatever SwiftUI
         // view is under the point. Each press carries its place in the
         // run, which is how AppKit tells a double-click from two clicks.
-        let window = try requireWindow()
-                let flags = eventFlags(modifiers)
+        let host = try requireWindow()
+        let (window, point) = popover(over: place, in: host) ?? (host, place)
+        let flags = eventFlags(modifiers)
         var stamp = ProcessInfo.processInfo.systemUptime
         func event(_ type: NSEvent.EventType, clicks: Int, pressure: Float) -> NSEvent? {
             stamp += 0.016
@@ -22517,11 +22546,11 @@ private final class Run {
         }
         let front = await takeTheFrontForADrag()
         if !still {
-            await glideHand(to: point) { _ in }
+            await glideHand(to: place) { _ in }
             if let moved = event(.mouseMoved, clicks: 0, pressure: 0) { NSApp.postEvent(moved, atStart: false) }
             await sleep(0.15)
         }
-        if handPaced { PlaytestWalkHand.shared.press(true, at: point) }
+        if handPaced { PlaytestWalkHand.shared.press(true, at: place) }
         defer { if handPaced { PlaytestWalkHand.shared.press(false) } }
         for click in 1...count {
             guard let down = event(.leftMouseDown, clicks: click, pressure: 1),

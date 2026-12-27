@@ -69,6 +69,46 @@ extension SculptBrushRun {
         reseed(edit, near: coarse)
     }
 
+    /// Makes coarse clay fine ahead of a line drawn on it, on the curve it has,
+    /// and eases the folds between its old triangles out before the line is
+    /// cut. They cannot be seen on wide triangles, but split into fine ones
+    /// they stay where they were, and every clay darkens a fold: a newcomer's
+    /// shut eye, creased over a lid just laid on, had ragged teeth all along
+    /// it. Clay already as fine as the line is left as it is.
+    mutating func softenFirst(_ edit: inout SculptEditMesh) {
+        let long = target * target * 4, reach = radius * 1.6, full = radius * 1.2
+        var near: [Int] = [], coarse: [Int] = [], wide: Float = 0
+        for frame in frames {
+            for p in edit.within(reach, of: frame.center, from: frame.seed) where !edit.isHidden(p) {
+                near.append(p)
+                let most = edit.neighbours(p).reduce(Float(0)) { max($0, sculptDot(edit.positions[$1] - edit.positions[p], edit.positions[$1] - edit.positions[p])) }
+                if most > long { (coarse, wide) = (coarse + [p], max(wide, most)) }
+            }
+        }
+        if !coarse.isEmpty {
+            let count = edit.positions.count
+            let patch = edit.refine(edit.withRing(coarse), detail: target, ease: false, curved: true)
+            for p in patch where p >= count { (unsoftened[p], near) = (1, near + [p]) }
+            for p in coarse where !edit.deadPoint[p] && unsoftened[p] == nil { unsoftened[p] = 1 }
+            coarseWidth = max(coarseWidth, wide.squareRoot())
+            reseed(edit, near: coarse)
+        }
+        guard !unsoftened.isEmpty else { return }
+        // More the nearer the line is, all of it before the ring gets there.
+        var todo: [(Int, Float)] = []
+        for p in near where !edit.deadPoint[p] {
+            guard let left = unsoftened[p], left > 0 else { continue }
+            let d = frames.reduce(Float.infinity) { min($0, sculptLength(edit.positions[p] - $1.center)) }
+            let share = min(left, max(0, min(1, (reach - d) / (reach - full))))
+            guard share > 0 else { continue }
+            unsoftened[p] = left - share
+            todo.append((p, share * 0.5))
+        }
+        // As many goes as reach a third of the way across an old triangle.
+        let across = coarseWidth / target / 3
+        edit.ease(todo, times: Int(min(24, max(2, across * across * 4))))
+    }
+
     /// Splits the triangles along the edge of what a dab marks, so the edge
     /// is clean, and moves nothing.
     mutating func refineRim(_ edit: inout SculptEditMesh) {

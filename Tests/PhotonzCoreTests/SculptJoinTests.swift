@@ -79,7 +79,7 @@ struct SculptJoinTests {
         #expect(try inside.joined(with: Self.ball, blend: 0.1, detail: Self.detail) == Self.ball)
     }
 
-    @Test("Lump after lump on a brushed sculpt stays one sound skin", arguments: 0..<6)
+    @Test("Lump after lump on a brushed sculpt stays one sound skin", arguments: [0, 1, 2, 3, 4, 5, 25, 28])
     func many(_ seed: Int) throws {
         var luck = SystemishRandom(UInt64(seed) &+ 11)
         var m = Self.ball
@@ -90,7 +90,7 @@ struct SculptJoinTests {
             let r = 0.1 + 0.35 * luck.next(), soft = r * luck.next()
             let lump = try SculptMesh.ball(at: SculptMesh.vec(p), radius: r, detail: Self.detail)
             guard let next = try m.joined(with: lump, blend: soft, detail: Self.detail) else { Issue.record("seed \(seed) lump \(k) did not touch"); return }
-            Self.expectWhole(next, "seed \(seed) lump \(k) r \(r) soft \(soft)", corner: 5)
+            Self.expectWhole(next, "seed \(seed) lump \(k) r \(r) soft \(soft)", corner: 10)
             m = next
         }
     }

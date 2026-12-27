@@ -3822,7 +3822,7 @@ final class EditorState {
             openTutorialRecording(sample)
             return
         }
-        let size = TutorialSampleScreen.canvasSize
+        let size = TutorialSampleScreen.canvasSize(for: sample)
         let page = TutorialSampleScreen.backgroundHex(for: sample)
         guard let blank = SolidImage.make(size: size, hex: page) else { return }
         var document = PhotonzDocument.withBaseImage(store.register(blank))
@@ -3840,6 +3840,10 @@ final class EditorState {
         }
         document.layers.append(contentsOf: TutorialSampleScreen.layers(for: sample))
         installDocument(document, url: nil)
+        if sample == .ballOfClay {
+            startNew3DLayer()
+            modeler?.begin(.clay)
+        }
         // An icon sample is a 24 point square on a page the size of a screen,
         // which at the zoom a document opens at is a speck. The Icons track
         // teaches IN that square, so the camera goes and gets it, exactly as it

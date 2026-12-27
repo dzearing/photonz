@@ -194,7 +194,8 @@ extension ModelerPicker {
         let run = p - eye
         let t = run.length
         guard t > 1e-9, let wall = face(along: ModelerRay(origin: eye, direction: run)) else { return false }
-        return wall.t < t - max(1e-4, t * 1e-3)
+        // A flat view's eye stands far off: that is no reason to be vaguer.
+        return wall.t < t - min(max(1e-4, t * 1e-3), 0.01)
     }
 
     /// The points the camera sees in a view of `size`, where they fall on

@@ -354,6 +354,17 @@ private struct SculptJoin {
                 for (i, p) in thin.enumerated() { edit.move(p, to: to[i]) }
             }
         }
+        // A corner still thin where the seam runs by clay much finer than the
+        // lump: every edge short enough was refused, so a longer one will do,
+        // and either end may be the one that stays.
+        for _ in 0..<4 {
+            let thin = edit.triangles.indices.filter { !edit.deadTriangle[$0] && edit.isThin($0, 12) }
+            var mended = false
+            for t in thin where !edit.deadTriangle[t] && edit.isThin(t, 12) {
+                if edit.mendThin(t, longest: Float(fine) * 4) { mended = true }
+            }
+            if !mended { break }
+        }
         guard edit.isSoundWhereTouched else { return nil }
         let made = edit.mesh
         let q = made.quality

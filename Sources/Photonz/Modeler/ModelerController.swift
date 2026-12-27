@@ -32,6 +32,8 @@ final class ModelerController: Identifiable {
     /// The picked blueprint while a drag moves it, drawn from here until
     /// the drag lets go and lands as one undo step.
     var movingBlueprint: ModelerBlueprint?
+    /// Its corner in hand, or under the pointer.
+    var litBlueprintCorner: Int?
     /// Set Size under way: the points clicked on the blueprint and what is
     /// typed for the distance between them.
     var sizing: BlueprintSizing?
@@ -218,6 +220,7 @@ final class ModelerController: Identifiable {
     /// A person orbited, panned or zoomed, with `pointer` when it is known:
     /// the first-time card goes, and the tool bar's reminder forgets it.
     func moved(_ move: ModelerMove, with pointer: ModelerPointerKind? = nil) {
+        if move != .orbit { turnedFrom[activePane] = nil }
         var next = navigation
         next.moved(move, with: pointer)
         keepNavigation(next)
@@ -518,12 +521,18 @@ final class ModelerController: Identifiable {
     var isNamingView = false
 
     @ObservationIgnored private var flight: Task<Void, Never>?
+    /// The flat view the drag under way turned out of.
+    @ObservationIgnored private var leftFlat: ModelerStandardView?
+    /// Each viewport's flat view, as it was when it was turned out of or left
+    /// for Iso, while nothing but turning has happened since.
+    @ObservationIgnored private var turnedFrom: [Int: ModelerCamera] = [:]
     @ObservationIgnored private var keeping: Task<Void, Never>?
 
     /// Moves the camera to `camera` with a short eased move, then keeps it
     /// with the document. With Reduce Motion on it is there at once.
     func fly(to camera: ModelerCamera) {
         flight?.cancel()
+        turnedFrom[activePane] = nil
         let from = session.camera
         if from.isAt(camera) || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             moveCamera { $0 = camera }
@@ -541,6 +550,7 @@ final class ModelerController: Identifiable {
                 try? await Task.sleep(for: .milliseconds(8))
             }
             guard !Task.isCancelled else { return }
+            self?.flight = nil
             self?.keepCamera()
         }
     }
@@ -576,9 +586,13 @@ final class ModelerController: Identifiable {
         if standard == .iso {
             var camera = session.camera.looking(from: .iso)
             camera.fieldOfView = ModelerCamera.start.fieldOfView
+            // Front, a look from the corner and Front again is the Front that
+            // was left, not one at the corner's size.
+            let square = session.camera.standardView.flatMap { $0 == .iso ? nil : session.camera } ?? turnedFrom[activePane]
             fly(to: framedAll(camera))
+            turnedFrom[activePane] = square
         } else {
-            fly(to: session.camera.looking(from: standard))
+            fly(to: session.camera.looking(from: standard, turnedFrom: turnedFrom[activePane]))
         }
     }
 
@@ -665,6 +679,7 @@ final class ModelerController: Identifiable {
     /// Zoom In and Zoom Out while modelling: toward the middle of the view.
     func zoom(in closer: Bool) {
         flight?.cancel()
+        turnedFrom[activePane] = nil
         moveCamera { $0.zoom(by: closer ? 0.8 : 1.25, toward: nil, in: .zero) }
         cameraMovedByHand()
     }
@@ -721,8 +736,22 @@ final class ModelerController: Identifiable {
         var camera = _session.camera
         work(&camera)
         guard camera != _session.camera else { return }
+        if flight == nil, let left = _session.camera.standardView, camera.standardView == nil {
+            turnedFrom[activePane] = _session.camera
+            leftFlat = left
+        }
         _session.camera = camera
         cameraMoved()
+    }
+
+    /// A drag that turned the view ends. Begun off the clay by a hair it took
+    /// the picture behind away without a word: how to get back is said now,
+    /// not as it starts, when nobody is reading.
+    func turnEnded() {
+        defer { leftFlat = nil }
+        guard let left = leftFlat, session.tool == .sculpt, session.camera.standardView == nil,
+              shownBlueprints.contains(where: { $0.view == left && !$0.inPerspective }) else { return }
+        say(left.wayBack, for: Self.newsStays)
     }
 
     /// What follows a camera move: the headers when what they say changed,
@@ -731,6 +760,7 @@ final class ModelerController: Identifiable {
         cameraRevision &+= 1
         refreshTitles()
         if let stage { stage.cameraMoved() } else { redraw?() }
+        sculpting.viewMoved()
     }
 
     /// Changes the session, and redraws.
@@ -1147,12 +1177,15 @@ final class ModelerController: Identifiable {
         }
     }
 
-    func say(_ words: String) {
+    /// How long something to act on stays up, that nobody was looking for.
+    static let newsStays = 5.0
+
+    func say(_ words: String, for seconds: Double = 2.4) {
         notice = words
         noticeHeld = false
         noticeClock?.cancel()
         noticeClock = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             self?.notice = nil
         }

@@ -41,6 +41,10 @@ public enum ModelerStandardView: String, CaseIterable, Codable, Sendable, Hashab
     /// The opposite side: its digit takes Shift too.
     public var keyShift: Bool { self == .back || self == .left || self == .bottom }
 
+    /// Said when a turn takes the view out of this one and the picture behind
+    /// it goes with it.
+    public var wayBack: String { "\u{2325}\(keyShift ? "\u{21E7}" : "")\u{2318}\(keyDigit) goes back to \(title)" }
+
     /// The flat views are parallel, Iso perspective, as the mock picks them.
     public var parallelByDefault: Bool { self != .iso }
 
@@ -88,6 +92,16 @@ extension ModelerCamera {
         var camera = self
         (camera.yaw, camera.pitch) = view.angles
         camera.parallel = view.parallelByDefault
+        return camera
+    }
+
+    /// The same, back where `square` stood: the view this one was turned out
+    /// of. A turn goes about what was under the pointer, which slides the
+    /// target, so Front, a look round and Front again put the model somewhere
+    /// else each time.
+    public func looking(from view: ModelerStandardView, turnedFrom square: ModelerCamera?) -> ModelerCamera {
+        var camera = looking(from: view)
+        if let square { (camera.target, camera.distance) = (square.target, square.distance) }
         return camera
     }
 

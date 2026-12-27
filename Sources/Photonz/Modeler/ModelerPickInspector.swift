@@ -463,6 +463,8 @@ struct ModelerPickInspector: View {
         VStack(alignment: .leading, spacing: 2) {
             detailRow(s, modeler)
             sculptButton(s.isHard ? "Make Sculpt" : "Remesh", live: s.canRemesh) { s.remesh() }
+                .toolTip(s.isHard ? "Make Sculpt" : "Remesh", detail: "Even triangles. Lines finer than Detail go soft",
+                         fallback: "Even triangles. Lines finer than Detail go soft")
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)

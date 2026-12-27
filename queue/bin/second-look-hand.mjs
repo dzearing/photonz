@@ -127,7 +127,7 @@ export function stepsFor(line, { repo = '', nth = 0, scale: by = 1 } = {}) {
 const SESSION = process.env.SECOND_LOOK_SESSION || '';
 const MINUTES = Number(process.env.SECOND_LOOK_MINUTES) || 10;
 const REPO = process.env.SECOND_LOOK_REPO || join(HERE, '..', '..');
-const file = (...p) => join(SESSION, ...p);
+export const file = (...p) => join(SESSION, ...p);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readJSON = (f, or) => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return or; } };
 
@@ -136,18 +136,18 @@ const began = Date.now();
 // own size, and a place is always given as it is seen in the last picture.
 let scale = 1;
 let batch = 0, picture = 0, films = 0, nth = 0, rolling = null, refusedWithoutFilm = false, askedForParts = 0;
-const state = { findings: [], answer: null, batches: 0, actions: 0, filmed: 0 };
-const save = () => { state.batches = batch; writeFileSync(file('look.json.part'), JSON.stringify(state, null, 2)); renameSync(file('look.json.part'), file('look.json')); };
+export const state = { findings: [], answer: null, batches: 0, actions: 0, filmed: 0 };
+export const save = () => { state.batches = batch; writeFileSync(file('look.json.part'), JSON.stringify(state, null, 2)); renameSync(file('look.json.part'), file('look.json')); };
 
-const left = () => MINUTES * 60 - (Date.now() - began) / 1000;
-const clock = () => {
+export const left = () => MINUTES * 60 - (Date.now() - began) / 1000;
+export const clock = () => {
   const s = Math.round(left());
   if (s <= 0) return 'Your time is up. Call answer now.';
   if (s < 100) return `${s} seconds left: write down what you have with found, then call answer.`;
   return `${Math.floor(s / 60)} min ${s % 60} s left.`;
 };
 
-async function send(steps, seconds = 60) {
+export async function send(steps, seconds = 60) {
   batch += 1;
   const ask = file('live', `${batch}.json`), done = file('live', `${batch}.done.json`);
   writeFileSync(ask + '.part', JSON.stringify({ steps }));
@@ -170,7 +170,7 @@ function appIsUp() {
 }
 
 // A picture as the tester gets it: a pixel to the point, small enough to read.
-function handOver(name) {
+export function handOver(name) {
   const real = file('out', `${name}-sc.png`), drawn = file('out', `${name}.png`);
   const from = existsSync(real) ? real : drawn;
   if (!existsSync(from)) return null;
@@ -180,8 +180,8 @@ function handOver(name) {
   execFileSync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '--resampleWidth', String(WINDOW.width), from, '--out', to], { stdio: 'ignore' });
   return { number: picture, path: to };
 }
-const image = (path) => ({ type: 'image', data: readFileSync(path).toString('base64'), mimeType: 'image/jpeg' });
-const text = (t) => ({ type: 'text', text: t });
+export const image = (path) => ({ type: 'image', data: readFileSync(path).toString('base64'), mimeType: 'image/jpeg' });
+export const text = (t) => ({ type: 'text', text: t });
 
 // The harness writes for whoever debugs a walk. The tester needs what the app
 // did: rows of a menu, what a click reached, and never a stopwatch reading.
@@ -242,7 +242,9 @@ async function menu(line, steps) {
   return r;
 }
 
-async function useApp({ do: lines, picture: wantsPicture = true }) {
+// `more` turns a line this hand does not know into steps (a longer job's own
+// words); `after` runs once each action is done.
+export async function useApp({ do: lines, picture: wantsPicture = true }, { more = () => null, after = null } = {}) {
   if (left() <= 0) return [text(clock())];
   const list = (Array.isArray(lines) ? lines : String(lines || '').split('\n')).map((l) => String(l).trim()).filter(Boolean);
   if (list.length > 25) return [text('At most 25 actions at a time. Look at the picture between them.')];
@@ -251,7 +253,7 @@ async function useApp({ do: lines, picture: wantsPicture = true }) {
   for (const line of list) {
     nth += 1;
     let steps;
-    try { steps = stepsFor(line, { repo: REPO, nth, scale }); } catch (e) { trouble = `${e.message}. Nothing after it was done.`; break; }
+    try { steps = more(line, scale) || stepsFor(line, { repo: REPO, nth, scale }); } catch (e) { trouble = `${e.message}. Nothing after it was done.`; break; }
     if (steps[0]?.do === 'filmStart') rolling = { name: steps[0].name, at: Date.now() };
     let r = steps[0]?.do === 'menus' ? await menu(line, steps) : await send(steps);
     // The canvas runs under the tool bar and the panel; a point covered by
@@ -289,6 +291,7 @@ async function useApp({ do: lines, picture: wantsPicture = true }) {
     }
     if (r.status === 'gone') { trouble = `"${line}": ${r.error}. If it was not told to quit, that is a crash: write it down with found.`; break; }
     if (r.status !== 'ok') { trouble = `"${line}" could not be done: ${String(r.error || '').slice(0, 700)}. Nothing after it was done.`; break; }
+    if (after) await after(line);
   }
   if (wantsPicture !== false) {
     const name = `look-${batch + 1}`;
@@ -405,7 +408,7 @@ async function call(name, args) {
 }
 
 // ---- the tool server --------------------------------------------------------
-if (import.meta.url === `file://${process.argv[1]}`) {
+export function serve(tools, call) {
   // Batches already in the folder are the launcher's own check that the app answers.
   mkdirSync(file('live'), { recursive: true });
   batch = readdirSync(file('live')).filter((f) => /^\d+\.json$/.test(f)).length;
@@ -415,7 +418,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let m; try { m = JSON.parse(line); } catch { return; }
     if (m.id === undefined) return;
     if (m.method === 'initialize') return reply(m.id, { result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'app', version: '1' } } });
-    if (m.method === 'tools/list') return reply(m.id, { result: { tools: TOOLS } });
+    if (m.method === 'tools/list') return reply(m.id, { result: { tools } });
     if (m.method === 'ping') return reply(m.id, { result: {} });
     if (m.method !== 'tools/call') return reply(m.id, { error: { code: -32601, message: 'no such method' } });
     // One hand: calls sent side by side are done one after another.
@@ -425,3 +428,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     });
   });
 }
+
+if (import.meta.url === `file://${process.argv[1]}`) serve(TOOLS, call);

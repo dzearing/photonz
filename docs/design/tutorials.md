@@ -49,7 +49,7 @@ sentences, which side the card sits on, how it advances, and what has to be on
 screen first.
 
 **`TutorialTrack`** — Basics, Redlining, Looks, Colours and Styles, Building UI,
-Components, Icons, Video. Icons is the longest at nine: five about drawing one,
+Components, Icons, Video, Sculpting. Icons is the longest at nine: five about drawing one,
 and four about making it move and handing it over still moving. Tracks are what keep the tutorials from becoming one
 long list: Help shows the tracks, a track shows its guides.
 
@@ -1212,3 +1212,23 @@ tracks. Still queued:
   walk per guide that drives the real editor and asserts every step's anchor
   resolves. The unit check here (`TutorialCatalogCheck`) is the promise; that
   one is the proof.
+
+## The Sculpting track
+
+One guide, **Sculpt a head** (2026-12-27): a ball of clay becomes a head in
+twelve cards and about four minutes, with what stands on the clay's bar. It is
+in Help > Tutorials and as "Learn to sculpt a head" in the Start with panel of
+an empty 3D layer.
+
+- The order is a sculptor's: symmetry, an egg, the side view, jaw and neck, then
+  the face from the front. The jaw is Add Clay and not Pull: Pull narrows to a
+  tip and made a beak. The mouth is Crease and not Push, which made two holes.
+- `.ballOfClay` opens a window straight into the 3D view, on a page as large as
+  a window (`TutorialSampleScreen.canvasSize(for:)`): on the drawings' page the
+  bar had no room for Push.
+- `.clayWorked(tool)` is heard when a stroke or a lump has landed, not when the
+  tool is picked; `.claySeen(view)` when the view is there. An anchor on a tool
+  on the bar is `.clay(tool)`; a brush with no button there rings `.clayBrushes`.
+- The stages come from two agents who had never seen the app and sculpted a
+  head from photographs with the pointer alone
+  (`queue/audits/2026-12-27-a-head-by-hand.json`).

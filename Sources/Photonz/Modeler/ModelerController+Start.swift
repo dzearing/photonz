@@ -14,6 +14,9 @@ extension ModelerController {
     /// The four are up: until something is begun, or a tool is taken up.
     var showsStarts: Bool { isBlankModel && !startsPassed && session.draft == nil && session.typed.isEmpty }
 
+    /// The view being worked in looks at the model squarely from `view`.
+    func isSeen(from view: ModelerStandardView) -> Bool { camera(of: activePane).standardView == view }
+
     func begin(_ start: ModelerStart) {
         switch start {
         case .clay, .skeleton:

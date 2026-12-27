@@ -83,6 +83,33 @@ struct SculptOldSurface: Sendable {
     }
 }
 
+/// What a grab takes hold of right through a sculpt. Seen from the side a chin
+/// is one thing, but each side's own ring lies round clay well off the middle:
+/// two rings drew it down into two tusks. One hold round the middle takes all
+/// there is between, and less of it the further off the middle it lies: held
+/// alike all the way across, the sides of a ball, which end nearer the ring's
+/// centre than its middle does, went further and hung below it in an arch.
+struct SculptThrough: Sendable {
+    let from: SIMD3<Float>, to: SIMD3<Float>
+    /// How much of the way off the middle counts as way from the ring's centre.
+    private static let off: Float = 0.5
+
+    func distance(_ p: SIMD3<Float>) -> Float {
+        let run = to - from, l = sculptDot(run, run), way = p - (from + to) * 0.5
+        let along = l > 0 ? run * (sculptDot(way, run) / l) : .zero
+        return sculptLength(way - along * (1 - Self.off))
+    }
+
+    /// Places along it no further apart than `gap`, so that whatever lies
+    /// within `radius` of its middle by `distance` lies within that of one.
+    func along(every gap: Float, radius: Float) -> [SIMD3<Float>] {
+        let run = to - from, l = sculptLength(run)
+        guard l > 0 else { return [from] }
+        let middle = (from + to) * 0.5, reach = run * (radius / Self.off / l), n = min(64, max(1, Int((radius / Self.off * 2 / max(gap, 1e-9)).rounded(.up))))
+        return (0...n).map { middle + reach * (Float($0) / Float(n) * 2 - 1) }
+    }
+}
+
 /// Where a grab has every place now, by where it lay.
 struct SculptGrabMap: @unchecked Sendable {
     // Read only, and only while whoever made it holds them.
@@ -91,6 +118,7 @@ struct SculptGrabMap: @unchecked Sendable {
     let pull: SIMD3<Float>
     let radius: Float
     let falloff: SculptFalloff
+    let through: SculptThrough?
 
     /// Whose side `p` is on.
     func side(_ p: SIMD3<Float>) -> Int {
@@ -106,6 +134,7 @@ struct SculptGrabMap: @unchecked Sendable {
     /// either's own: the nearer one's alone would fold where they meet, and
     /// two dents pressed beside a middle would have a torn ridge between them.
     func share(_ p: SIMD3<Float>) -> Float {
+        if let through { return falloff.weight(through.distance(p) / radius) }
         var left: Float = 1
         for f in 0..<centers.count { left *= 1 - falloff.weight(sculptLength(p - centers[f]) / radius) }
         return 1 - left

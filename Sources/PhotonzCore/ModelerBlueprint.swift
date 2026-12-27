@@ -205,6 +205,42 @@ public struct ModelerBlueprint: Hashable, Codable, Sendable, Identifiable {
         return moved(by: b.point(at: tb) - a.point(at: ta))
     }
 
+    /// How near a corner the pointer has to be to take hold of it, points.
+    public static let cornerReach = 14.0
+
+    /// The corner (`corners`' order) near `p` in a viewport of `size` looking
+    /// through `camera`.
+    public func corner(at p: CGPoint, camera: ModelerCamera, in size: CGSize) -> Int? {
+        corners.enumerated().compactMap { i, c -> (Int, Double)? in
+            guard let q = camera.project(c, in: size) else { return nil }
+            let far = hypot(Double(q.x - p.x), Double(q.y - p.y))
+            return far <= Self.cornerReach ? (i, far) : nil
+        }.min { $0.1 < $1.1 }?.0
+    }
+
+    /// Sized so its corner `corner` goes as far as `ray` takes it, the far
+    /// corner staying put and its shape kept.
+    public func sized(corner: Int, to ray: ModelerRay) -> ModelerBlueprint {
+        let all = corners
+        guard all.indices.contains(corner), let t = ray.hit(ModelerPlane(origin: centre, normal: frame.toward)) else { return self }
+        let far = all[(corner + 2) % 4], run = all[corner] - far
+        guard run.length > 0 else { return self }
+        let scale = max(0.05, (ray.point(at: t) - far).dot(run) / run.dot(run))
+        guard scale.isFinite else { return self }
+        var sized = self
+        sized.metresPerPixel *= scale
+        sized.centre = far + run * (scale / 2)
+        return sized
+    }
+
+    /// The corners as they are drawn while it is picked, `lit` the one in hand
+    /// or under the pointer.
+    public func cornerMarks(lit: Int? = nil) -> [ModelerMark] {
+        corners.enumerated().map { i, at in
+            .tile(at, half: i == lit ? 6 : 4.5, diamond: false, fill: i == lit ? .accent : .white, rim: .init(i == lit ? .white : .accent, width: 2))
+        }
+    }
+
     public mutating func setOpacity(_ value: Double) {
         opacity = Self.held(value)
     }

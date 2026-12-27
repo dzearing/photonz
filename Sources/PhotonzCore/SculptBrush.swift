@@ -269,6 +269,9 @@ public struct SculptStroke: Hashable, Sendable {
     public var through: Vec3?
     /// For the brushes that lay skin and grow pieces.
     public var shape = SculptShape()
+    /// A grab that takes all there is between its two sides as one mass, for
+    /// a sculpt seen straight from the side.
+    public var isThrough = false
 
     public init(brush: SculptBrush, path: [Vec3], radius: Double, strength: Double = 0.5, invert: Bool = false,
                 falloff: SculptFalloff? = nil, symmetry: SculptSymmetry = .x, pressure: [Double]? = nil, detail: Double? = nil) {
@@ -536,6 +539,9 @@ struct SculptBrushRun {
     private var edge: [SIMD3<Float>] = []
     /// What a hand has drawn of a horn.
     private var drawn: [SIMD3<Float>] = []
+    /// Points a fine line made or found on coarse clay, and how much of the
+    /// easing out of its old folds each has still to come (`softenFirst`).
+    var unsoftened: [Int: Float] = [:], coarseWidth: Float = 0
     var frames: [Frame] = []
     /// What grab picked up: each point, whose frame it follows, its share.
     var carried: [(Int, Int, Float)] = []
@@ -604,6 +610,11 @@ struct SculptBrushRun {
     }
 
     var radius: Float { Float(stroke.radius) }
+
+    /// What a grab right through takes hold of the clay round.
+    var through: SculptThrough? {
+        stroke.isThrough && stroke.brush == .grab && frames.count == 2 ? SculptThrough(from: frames[0].center, to: frames[1].center) : nil
+    }
 
     /// The brush and each of its mirrors, on the surface at `start`; a mirror
     /// further than `reach` from the surface is left out.
@@ -774,6 +785,7 @@ struct SculptBrushRun {
             return
         }
         if stroke.shape.texture != nil { refineFirst(&edit) }
+        if stroke.brush == .crease || stroke.brush == .pinch { softenFirst(&edit) }
         var owned = regions(edit)
         guard !owned.isEmpty else { return }
         // Which way the stroke is going here: pinch and crease pull
@@ -913,7 +925,10 @@ struct SculptBrushRun {
     /// The rest of a dab of smoothing. Going toward its neighbours takes a
     /// point only as far as they are, so where the surface is finer than the
     /// brush's own triangles it takes more goes to smooth the same bump:
-    /// four times as many over triangles half as long.
+    /// four times as many over triangles half as long. A wide brush is meant
+    /// for a wide bump, whatever the triangles: one of 170 points at full
+    /// strength left a newcomer's lumps standing over clay coarser than an
+    /// eighth of it.
     private func smoothOn(_ edit: inout SculptEditMesh, _ owned: [(Int, Int, Float)], _ w: Float) {
         var sum: Float = 0, count: Float = 0
         for i in stride(from: 0, to: owned.count, by: max(1, owned.count / 64)) {
@@ -923,8 +938,10 @@ struct SculptBrushRun {
             }
         }
         guard sum > 0 else { return }
-        let finer = target * count / sum
-        let goes = Int(min(12, max(1, finer * finer) * 2.5).rounded())
+        let finer = max(target, radius / 8) * count / sum
+        // Over a great many points no more than a frame has room for.
+        let most = min(30, max(12, 400_000 / Float(owned.count)))
+        let goes = Int(min(most, max(1, finer * finer) * 2.5).rounded())
         guard goes > 1 else { return }
         edit.ease(owned.map { ($0.0, min(1, $0.2 * w * 5)) }, times: goes - 1)
     }
@@ -1077,7 +1094,7 @@ struct SculptBrushRun {
     /// and whose frame it follows.
     mutating func pickUp(_ edit: SculptEditMesh) {
         (carriedBy, pulledBy, byTheSurface, fine) = (.zero, .zero, [], target)
-        old = stroke.brush == .grab ? SculptOldSurface(edit, within: radius * 1.1 + target * 2, of: frames.map(\.center), reach: target * 0.75) : nil
+        old = stroke.brush == .grab ? SculptOldSurface(edit, within: radius * 1.1 + target * 2, of: through?.along(every: radius * 0.8, radius: radius) ?? frames.map(\.center), reach: target * 0.75) : nil
         meetings = frames.count > 1 ? SculptMiddle.all(stroke.symmetry, middle: stroke.middle).map {
             SculptMeeting($0, center: frames[0].center, least: target)
         } : []
@@ -1200,7 +1217,7 @@ struct SculptBrushRun {
                 ways.withUnsafeBufferPointer { ways in
                     meetings.withUnsafeBufferPointer { meetings in
                         trueUp(&edit, patch, old, SculptGrabMap(centers: centers, ways: ways, meetings: meetings, pull: carriedBy, radius: radius,
-                                                                falloff: stroke.falloff))
+                                                                falloff: stroke.falloff, through: through))
                     }
                 }
             }

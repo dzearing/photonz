@@ -107,8 +107,13 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
     }
 
     public var eye: Vec3 {
-        target + Vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
+        target + Vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * away
     }
+
+    /// How far the eye stands from the target. A flat view is the same from
+    /// anywhere along its line, so it stands well clear of the model: as near
+    /// as its zoom says, zoomed in on a face, Back had it inside the head.
+    private var away: Double { parallel ? min(max(distance, 100), distance * 200) : distance }
 
     public var forward: Vec3 { (target - eye).normalized }
 
@@ -177,7 +182,7 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
         let ray = ray(at: point, in: size)
         let along = ray.direction.dot(forward)
         guard along > 1e-6 else { return }
-        let q = ray.point(at: distance / along)
+        let q = ray.point(at: away / along)
         target = q + (target - q) * f
         distance *= f
     }

@@ -1,0 +1,651 @@
+{
+  "out": "/tmp/photonz-playtest/tutorial-sculpt-a-head-walk",
+  "seed": "Sculpt a head, the guide: a ball of clay made into a head with Stretch, Pull, Add Clay, Push and Smooth, turned to the side and back, every step done as it asks.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "appearance",
+      "value": "dark"
+    },
+    {
+      "do": "blank",
+      "canvasWidth": 1600,
+      "canvasHeight": 1000,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "startGuide",
+      "guide": "sculpt-a-head"
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "both-sides",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "describe",
+      "stage": "01-both-sides",
+      "note": "a new window with a ball of clay and Symmetry ringed on the bar"
+    },
+    {
+      "do": "snapshot",
+      "name": "01-both-sides"
+    },
+    {
+      "do": "press",
+      "control": "Symmetry"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "an-egg",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "02-an-egg",
+      "note": "Stretch ringed"
+    },
+    {
+      "do": "snapshot",
+      "name": "02-an-egg"
+    },
+    {
+      "do": "press",
+      "control": "Stretch"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0,
+        2,
+        0
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        0,
+        2.35,
+        0
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "from-the-side",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "03-from-the-side",
+      "note": "taller, and the cube ringed"
+    },
+    {
+      "do": "snapshot",
+      "name": "03-from-the-side"
+    },
+    {
+      "do": "appKey",
+      "key": "3",
+      "modifiers": [
+        "command",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-jaw",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "04-the-jaw",
+      "note": "from the side, Add Clay ringed"
+    },
+    {
+      "do": "snapshot",
+      "name": "04-the-jaw"
+    },
+    {
+      "do": "press",
+      "control": "Add Clay"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0,
+        0.42,
+        0.6
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0,
+        0.42,
+        0.6
+      ],
+      "to": [
+        0,
+        0,
+        0.75
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-neck",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "05-the-neck",
+      "note": "a chin, one and not two"
+    },
+    {
+      "do": "snapshot",
+      "name": "05-the-neck"
+    },
+    {
+      "do": "move",
+      "at": [
+        0,
+        0.1,
+        -0.25
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0,
+        0.1,
+        -0.25
+      ],
+      "to": [
+        0,
+        -0.35,
+        -0.3
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "face-on",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "06-face-on",
+      "note": "a neck under it"
+    },
+    {
+      "do": "snapshot",
+      "name": "06-face-on"
+    },
+    {
+      "do": "appKey",
+      "key": "1",
+      "modifiers": [
+        "command",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-eyes",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "07-the-eyes",
+      "note": "face on, Push ringed"
+    },
+    {
+      "do": "snapshot",
+      "name": "07-the-eyes"
+    },
+    {
+      "do": "press",
+      "control": "Push"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0.35,
+        1.25,
+        1
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0.35,
+        1.25,
+        1
+      ],
+      "to": [
+        0.42,
+        1.25,
+        1
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-nose",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "08-the-nose",
+      "note": "two sockets"
+    },
+    {
+      "do": "snapshot",
+      "name": "08-the-nose"
+    },
+    {
+      "do": "press",
+      "control": "Pull"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0,
+        1.15,
+        1
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0,
+        1.15,
+        1
+      ],
+      "to": [
+        0,
+        0.85,
+        1
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-mouth",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "09-the-mouth",
+      "note": "a nose"
+    },
+    {
+      "do": "snapshot",
+      "name": "09-the-mouth"
+    },
+    {
+      "do": "press",
+      "control": "Brushes"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "press",
+      "control": "Crease"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0.02,
+        0.52,
+        1
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0.02,
+        0.52,
+        1
+      ],
+      "to": [
+        0.3,
+        0.55,
+        1
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "the-ears",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "10-the-ears",
+      "note": "a mouth"
+    },
+    {
+      "do": "snapshot",
+      "name": "10-the-ears"
+    },
+    {
+      "do": "press",
+      "control": "Add Clay"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        0.93,
+        1.1,
+        0
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        0.93,
+        1.1,
+        0
+      ],
+      "to": [
+        1.05,
+        1.1,
+        0
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "smooth-it",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "11-smooth-it",
+      "note": "ears on both sides"
+    },
+    {
+      "do": "snapshot",
+      "name": "11-smooth-it"
+    },
+    {
+      "do": "press",
+      "control": "Smooth"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        -0.3,
+        0.2,
+        1
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.1
+    },
+    {
+      "do": "drag",
+      "from": [
+        -0.3,
+        0.2,
+        1
+      ],
+      "to": [
+        0.3,
+        0.2,
+        1
+      ],
+      "space": "model",
+      "steps": 24,
+      "seconds": 0.9
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "waitFor",
+      "condition": "tutorialStep",
+      "value": "now-a-real-one",
+      "timeout": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.7
+    },
+    {
+      "do": "describe",
+      "stage": "12-that-is-a-head",
+      "note": "the last card"
+    },
+    {
+      "do": "snapshot",
+      "name": "12-that-is-a-head"
+    },
+    {
+      "do": "appKey",
+      "key": "0",
+      "modifiers": [
+        "command",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "13-from-a-corner",
+      "note": "the same head from a corner"
+    },
+    {
+      "do": "snapshot",
+      "name": "13-from-a-corner"
+    }
+  ]
+}

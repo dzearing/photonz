@@ -14,6 +14,9 @@ extension ModelerSculpting {
         /// The ball being put down, where the pointer went down, and whether
         /// it is on the clay.
         var lump: (ball: SculptLump, from: CGPoint)?
+        /// Where that was pressed on the clay, the ray it was pressed with,
+        /// and what it comes to so far.
+        var put: (at: Vec3, ray: ModelerRay, place: SculptLump.Place?)?
         /// A lump that stands by itself, being moved.
         var slide: (id: Int, plane: ModelerPlane, from: Vec3, mesh: SculptMesh, by: Vec3)?
         var stretch: Stretching?
@@ -53,7 +56,7 @@ extension ModelerSculpting {
 
     /// What the hand was doing is let go of, nothing changed.
     func clearHand() {
-        (hand.lump, hand.slide, hand.stretch) = (nil, nil, nil)
+        (hand.lump, hand.put, hand.slide, hand.stretch) = (nil, nil, nil, nil)
         guard !standIns.isEmpty else { return }
         standIns = [:]
         controller.stage?.redraw()
@@ -62,6 +65,7 @@ extension ModelerSculpting {
     /// A step worked out here is in the document.
     func landedByHand(_ step: ModelerSculptStep) {
         clearHand()
+        teach(.clayWorked(desk.tool))
         switch step {
         case .joined(let mesh, let id, let taken):
             sculptID = id
@@ -121,7 +125,10 @@ extension ModelerSculpting {
             return true
         }
         guard takeUp(ray) else { return true }
-        guard let hit = hit(ray), let s = sculpt else {
+        var ray = ray
+        let edge = hit(ray) == nil ? besideOutline(ray, camera, Double(size.height)) : nil
+        if let edge { ray = ModelerRay(origin: ray.origin + edge.by, direction: ray.direction) }
+        guard let hit = edge?.hit ?? hit(ray), let s = sculpt else {
             hand.off = (ray, camera, p, Double(size.height))
             return false
         }
@@ -134,8 +141,11 @@ extension ModelerSculpting {
             return true
         }
         let scale = camera.metresPerPoint(at: hit.point, height: Double(size.height))
-        let at = atOutline(hit, ray, desk.settings.size / 2 * scale) ?? hit
-        hand.lump = (SculptLump(at: at.point, size: desk.settings.size, metresPerPoint: scale), p)
+        let radius = desk.settings.size / 2 * scale
+        let at = (atOutline(hit, ray, radius) ?? hit).point
+        hand.lump = (SculptLump(at: at, size: desk.settings.size, metresPerPoint: scale), p)
+        hand.put = (at, ray, nil)
+        placeLump()
         drag = .lump
         ring = nil
         showLump()
@@ -145,7 +155,19 @@ extension ModelerSculpting {
     func dragLump(to p: CGPoint) {
         guard let from = hand.lump?.from else { return }
         hand.lump?.ball.drag(to: hypot(p.x - from.x, p.y - from.y))
+        placeLump()
         showLump()
+    }
+
+    /// A nose, a jaw or a neck put on from the side is one lump, not one a
+    /// side, and it says which: from there the two look the same.
+    private func placeLump() {
+        guard let put = hand.put, let ball = hand.lump?.ball else { return }
+        let place = ball.place(put.ray, across: middle) { self.hit($0) }
+        hand.lump?.ball.at = place == .middle ? middle?.onto(put.at) ?? put.at : put.at
+        guard place != put.place else { return }
+        hand.put?.place = place
+        if let words = place.words { controller.say(words) }
     }
 
     /// The ball as it would go in, in the clay's own colour and light.

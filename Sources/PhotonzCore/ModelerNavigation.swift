@@ -45,7 +45,7 @@ extension ModelerCamera {
         var camera = self
         let depth = (point - eye).dot(forward)
         camera.target = point
-        camera.distance = depth > Self.nearest ? min(depth, Self.furthest) : distance
+        camera.distance = parallel ? distance : depth > Self.nearest ? min(depth, Self.furthest) : distance
         return camera
     }
 }

@@ -167,6 +167,7 @@ struct SculptBrushesButton: View {
         .toolTip("Brushes", detail: "Every brush, by the mark it makes", fallback: "Every brush, by the mark it makes")
         .accessibilityLabel("Brushes")
         .accessibilityValue(other?.title ?? "")
+        .tutorialAnchor(.clayBrushes)
         .playtestControl("Brushes", detail: "Modeler tool bar")
         .popover(isPresented: isOpen, arrowEdge: .top) {
             if sculpting.gallery.place == .brushes { SculptTextureGrid(sculpting: sculpting) } else { SculptBrushGrid(sculpting: sculpting) }
@@ -215,6 +216,7 @@ struct SculptSymmetryButton: View {
         .accessibilityLabel("Symmetry")
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
+        .tutorialAnchor(.claySymmetry)
         .playtestControl("Symmetry", detail: isOn ? "on" : "off")
     }
 }
@@ -234,6 +236,7 @@ struct SculptToolButton: View {
         .toolTip(tool.title, key: tool.keyName, detail: tool.hint, fallback: "\(tool.title). \(tool.hint)")
         .accessibilityLabel(tool.title)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+        .tutorialAnchor(.clay(tool))
         .playtestControl(tool.title, detail: "Modeler tool bar")
     }
 }

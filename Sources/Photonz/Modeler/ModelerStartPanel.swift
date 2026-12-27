@@ -84,7 +84,11 @@ struct ModelerStartPanel: View {
                     }
                 }
             } else {
-                heading("Start with")
+                HStack {
+                    heading("Start with")
+                    Spacer(minLength: Self.gap)
+                    if Experiments.shared.tutorialsEnabled { guide }
+                }
                 HStack(alignment: .top, spacing: Self.gap) {
                     ForEach(ModelerStart.allCases, id: \.self) { start in
                         tile(start.title, pictures.starts[start], ModelerStartPictures.size, hint: start.detail) { controller.begin(start) }
@@ -101,6 +105,21 @@ struct ModelerStartPanel: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Start with")
         .onAppear { pictures.start() }
+    }
+
+    /// The guide that makes a head out of the first of them, in a window of
+    /// its own.
+    private var guide: some View {
+        Button {
+            guard let coordinator = AppDelegate.coordinator else { return }
+            TutorialLauncher.start(TutorialGuides.sculptAHead, coordinator: coordinator, editor: nil)
+        } label: {
+            Label("Learn to sculpt a head", systemImage: "graduationcap").font(.system(size: 11, weight: .medium)).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.accentColor)
+        .help("Shows you how, step by step")
+        .playtestControl("Learn to sculpt a head", detail: "Start with")
     }
 
     private var rows: [[ModelerStartShape]] {

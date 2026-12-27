@@ -121,6 +121,49 @@ public enum SculptOutline {
         }
         return (on.1, way * on.0)
     }
+
+    /// The outline nearest a press just outside it, and how far the ray goes
+    /// to it; nil when it is further than `reach` metres off. A hand that
+    /// follows an outline starts beside it as often as on it.
+    public static func beside(_ ray: ModelerRay, reach: Double, cast: (ModelerRay) -> SculptHit?) -> (hit: SculptHit, by: Vec3)? {
+        guard reach > 0, cast(ray) == nil else { return nil }
+        var best: (hit: SculptHit, by: Vec3)?, near = reach
+        for way in round(ray) {
+            func at(_ far: Double) -> SculptHit? { cast(ModelerRay(origin: ray.origin + way * far, direction: ray.direction)) }
+            // Only a way that beats the best so far is followed in.
+            guard var on = at(near) else { continue }
+            var off = 0.0, far = near
+            for _ in 0..<9 {
+                let middle = (off + far) / 2
+                if let found = at(middle) { (far, on) = (middle, found) } else { off = middle }
+            }
+            (best, near) = ((on, way * far), far)
+        }
+        return best
+    }
+
+    /// Whether a ring of `radius` metres round `ray` lies partly off the clay.
+    static func crosses(_ ray: ModelerRay, radius: Double, cast: (ModelerRay) -> SculptHit?) -> Bool {
+        round(ray).contains { cast(ModelerRay(origin: ray.origin + $0 * radius, direction: ray.direction)) == nil }
+    }
+
+    /// Whether what is put down along `ray` is one thing on the middle, not
+    /// one on each side: seen from the side, straight through the middle, a
+    /// ring at the outline is round a chin or a neck. With clay all round it
+    /// it is an ear.
+    public static func takesMiddle(_ ray: ModelerRay, _ middle: SculptMiddle, radius: Double, cast: (ModelerRay) -> SculptHit?) -> Bool {
+        abs(ray.direction.dot(middle.normal)) > side && crosses(ray, radius: radius * 0.85, cast: cast)
+    }
+
+    /// How straight along the mirror's normal counts as from the side: 25 degrees.
+    static let side = 0.9
+
+    /// Sixteen ways across `ray`.
+    private static func round(_ ray: ModelerRay) -> [Vec3] {
+        let side = abs(ray.direction.y) < 0.9 ? Vec3(0, 1, 0) : Vec3(1, 0, 0)
+        let u = ray.direction.cross(side).normalized, v = ray.direction.cross(u).normalized
+        return (0..<16).map { u * cos(Double($0) * .pi / 8) + v * sin(Double($0) * .pi / 8) }
+    }
 }
 
 // MARK: - Stretch

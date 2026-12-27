@@ -3,13 +3,13 @@ import Foundation
 // MARK: - Another lump of clay
 //
 // Add Clay puts a ball down where it is pressed: at the brush's size for a
-// click, as big as the drag for a drag. On the clay it is blended in when the
+// click, as big as the drag for a drag, however short. On the clay it is blended in when the
 // button comes up; away from it it stands by itself, and is blended in when it
 // is moved to touch.
 
 public struct SculptLump: Hashable, Sendable {
     /// Its middle, and what one point on the screen is there, metres.
-    public let at: Vec3
+    public var at: Vec3
     private let scale: Double
     /// Its radius for a click, points.
     private let least: Double
@@ -23,7 +23,35 @@ public struct SculptLump: Hashable, Sendable {
     /// The pointer `points` from where it went down: the ball reaches it.
     public mutating func drag(to points: Double) { dragged = max(0, points) }
 
-    public var radius: Double { max(least, dragged) * scale }
+    /// A click with a shake in it is still a click: under this, points.
+    static let shake = 8.0
+
+    public var radius: Double { (dragged < Self.shake ? least : dragged) * scale }
+
+    /// What it comes to with symmetry on, which the side view alone cannot show.
+    public enum Place: Hashable, Sendable {
+        case middle, eachSide, asSeen
+
+        /// Said while it is put down.
+        public var words: String? {
+            switch self {
+            case .middle: "One, in the middle"
+            case .eachSide: "One on each side"
+            case .asSeen: nil
+            }
+        }
+    }
+
+    /// Seen from the side, near the outline is a nose, a jaw or a neck, one
+    /// thing on the middle; well inside it is an ear. Asked as big as it is
+    /// now, so it can change as it is dragged bigger.
+    public func place(_ ray: ModelerRay, across middle: SculptMiddle?, cast: (ModelerRay) -> SculptHit?) -> Place {
+        guard let middle, abs(ray.direction.dot(middle.normal)) > SculptOutline.side else { return .asSeen }
+        return SculptOutline.takesMiddle(ray, middle, radius: max(radius * 1.6, Self.near * scale), cast: cast) ? .middle : .eachSide
+    }
+
+    /// How near the outline a small one is still on it, points.
+    static let near = 30.0
 
     /// Its middle on each side: one ball on the middle itself when it stands
     /// about there.

@@ -200,7 +200,13 @@ extension ModelerController {
             corners: corners, box: pickBox.flatMap { $0.pane == pane ? ($0.from, $0.to) : nil }, hidden: hidden,
             pieces: { self.pieces(of: $0, pane: pane, hidden: hidden) }))
         let dots = pointMode ? cageDots(pane: pane) : []
-        return (marks + session.previewMarks(camera: camera(of: pane)) + sizingMarks(pane: pane) + sculpting.stretchMarks(pane: pane), dots)
+        return (marks + session.previewMarks(camera: camera(of: pane)) + sizingMarks(pane: pane) + cornerMarks(pane: pane) + sculpting.stretchMarks(pane: pane), dots)
+    }
+
+    /// The picked blueprint's corners, to size it by.
+    private func cornerMarks(pane: Int) -> [ModelerMark] {
+        guard sizing == nil, [.select, .sculpt].contains(session.tool), let b = blueprint(pickedBlueprint), !b.locked, isShown(b, pane: pane) else { return [] }
+        return b.cornerMarks(lit: litBlueprintCorner)
     }
 
     /// Set Size's line over the blueprint it measures, a small cross at each
@@ -208,8 +214,7 @@ extension ModelerController {
     private func sizingMarks(pane: Int) -> [ModelerMark] {
         guard let s = sizing, s.id == pickedBlueprint, let b = blueprint(s.id), let a = s.first,
               shownBlueprints.contains(where: { $0.id == b.id }) else { return [] }
-        let shown = [.behind, .standing].contains { ModelerViewport.blueprintCategories(b, as: $0, cameras: paneCameras) & ModelerViewport.Category.blueprint(pane) != 0 }
-        guard shown else { return [] }
+        guard isShown(b, pane: pane) else { return [] }
         let arm = max(b.width, b.height) * 0.008, frame = b.frame
         var runs: [[Vec3]] = []
         for p in [a, s.second].compactMap(\.self).map({ b.point(atPixel: $0) }) {

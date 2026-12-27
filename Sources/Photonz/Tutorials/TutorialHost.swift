@@ -152,6 +152,12 @@ extension EditorState: TutorialHost {
         // is ever already so: the step is asking for the next one.
         case .timeTakenOut, .clipCut, .clipAdded, .titleAdded, .keyAdded,
              .transitionAdded, .captionsAdded, .captionRetyped: false
+        // The clay as it is now: a tool in hand, Symmetry on or the view
+        // turned there is what the step asks for, however it came to be.
+        case .clayToolTaken(let tool): modeler?.sculpting.isActive == true && modeler?.sculpting.desk.tool == tool
+        case .claySymmetryOn: modeler?.sculpting.isSymmetric == true
+        case .claySeen(let view): modeler.map { $0.isSeen(from: view) } ?? false
+        case .clayWorked: false
         }
     }
 }
@@ -193,6 +199,8 @@ extension VideoEditorState: TutorialHost {
         // And it has no timeline to cut, bring clips onto or caption.
         case .timeTakenOut, .clipCut, .clipAdded, .titleAdded, .keyAdded,
              .transitionAdded, .captionsAdded, .captionRetyped: false
+        // Nor any clay.
+        case .clayToolTaken, .claySymmetryOn, .clayWorked, .claySeen: false
         }
     }
 

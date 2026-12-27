@@ -35,6 +35,7 @@ extension ModelerController {
         static let typeDistance = "Type the distance"
         static let offIt = "Click on the blueprint"
         static let notADistance = "Type a distance, like 2.45"
+        static let dropped = "Drag a corner to size it"
     }
 
     /// The document's blueprints as the view draws them: the one a drag is
@@ -80,6 +81,7 @@ extension ModelerController {
             }
             if !view.showsBlueprints { editor.changeModelerView { $0.showsBlueprints = true } }
             pickBlueprint(made.id)
+            say(BlueprintWords.dropped)
             return true
         } catch let failure as EditorState.BlueprintFailure {
             say(failure.words)
@@ -128,6 +130,36 @@ extension ModelerController {
         return blueprint(under: ray, pane: pane)?.id == id
     }
 
+    /// Whether viewport `pane` draws `b`, flat or standing.
+    func isShown(_ b: ModelerBlueprint, pane: Int) -> Bool {
+        shownBlueprints.contains { $0.id == b.id } && [.behind, .standing].contains {
+            ModelerViewport.blueprintCategories(b, as: $0, cameras: paneCameras) & ModelerViewport.Category.blueprint(pane) != 0
+        }
+    }
+
+    /// The picked blueprint's corner under the pointer, which a drag sizes it
+    /// by.
+    func blueprintCorner(at p: CGPoint, pane: Int, size: CGSize) -> Int? {
+        guard sizing == nil, let picked = blueprint(pickedBlueprint), !picked.locked, isShown(picked, pane: pane) else { return nil }
+        return picked.corner(at: p, camera: camera(of: pane), in: size)
+    }
+
+    /// The pointer is at `p` with no button down.
+    func hoverBlueprint(at p: CGPoint, pane: Int, size: CGSize) {
+        guard pickedBlueprint != nil || litBlueprintCorner != nil else { return }
+        let corner = blueprintCorner(at: p, pane: pane, size: size)
+        guard corner != litBlueprintCorner else { return }
+        litBlueprintCorner = corner
+        bump()
+    }
+
+    /// The corner of `start`, as it was when it was taken hold of, is drawn
+    /// to where `ray` has it.
+    func sizeBlueprint(_ start: ModelerBlueprint, corner: Int, to ray: ModelerRay) {
+        movingBlueprint = start.sized(corner: corner, to: ray)
+        bump()
+    }
+
     func moveBlueprint(from: CGPoint, to: CGPoint, pane: Int, size: CGSize) {
         guard let id = pickedBlueprint, let start = movingBlueprint ?? blueprint(id) else { return }
         movingBlueprint = start.dragged(from: from, to: to, camera: camera(of: pane), in: size)
@@ -138,7 +170,10 @@ extension ModelerController {
     func endBlueprintMove() {
         guard let moved = movingBlueprint else { return }
         movingBlueprint = nil
-        editor?.changeBlueprint(moved.id) { $0.centre = moved.centre }
+        editor?.changeBlueprint(moved.id) {
+            $0.centre = moved.centre
+            $0.metresPerPixel = moved.metresPerPixel
+        }
         bump()
     }
 

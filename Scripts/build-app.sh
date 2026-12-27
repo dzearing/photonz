@@ -123,7 +123,17 @@ SWIFT_FLAGS=()
 if [[ "$VARIANT" != "release" ]]; then
   SWIFT_FLAGS+=(-Xswiftc -DPHOTONZ_PLAYTEST)
 fi
-swift build -c release --arch arm64 ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"}
+# PHOTONZ_QUICK_PROBE=1 makes the probe from a debug build in a folder of its
+# own: about a minute after a change where the release build takes twelve, and
+# it never waits for a test run's build. The engine is optimised in debug too
+# (Package.swift); the window's own code is not, so nothing is timed on one.
+PRODUCTS=.build/arm64-apple-macosx/release
+if [[ "$VARIANT" == "probe" && "${PHOTONZ_QUICK_PROBE:-0}" == "1" ]]; then
+  PRODUCTS=.build/quick/arm64-apple-macosx/debug
+  swift build -c debug --arch arm64 --scratch-path .build/quick ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"}
+else
+  swift build -c release --arch arm64 ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"}
+fi
 
 # The bundle is assembled and signed BESIDE the live one and swapped into its
 # place in one atomic rename at the end (publish_bundle), so the path a running
@@ -143,7 +153,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # The executable carries the variant name too, so `ps`/Activity Monitor make
 # unmistakable which build is running.
-cp .build/arm64-apple-macosx/release/Photonz "$APP/Contents/MacOS/$APP_NAME"
+cp "$PRODUCTS/Photonz" "$APP/Contents/MacOS/$APP_NAME"
 
 # The model server Ask runs inside Photonz (docs/design/ask.md, "The model"):
 # Photonz starts it when Ask first needs it and stops it when Ask is idle or
@@ -191,7 +201,7 @@ fi
 # Settings > Agents installs into Claude Code and Copilot. Built by the same
 # `swift build` as the app, so a first agent session compiles nothing. The
 # bridge reaches the app it ships in.
-MCP_BIN=.build/arm64-apple-macosx/release/PhotonzMCP
+MCP_BIN="$PRODUCTS/PhotonzMCP"
 [[ -x "$MCP_BIN" ]] \
   || { echo "==> FAILED: the build did not make the agent bridge ($MCP_BIN)" >&2; exit 1; }
 mkdir -p "$APP/Contents/Helpers" "$APP/Contents/Resources/AgentSkill"

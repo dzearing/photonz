@@ -2435,6 +2435,105 @@ public enum TutorialGuides {
                 title: "Export, then choose where",
                 body: "Press Export and pick a folder. A bar shows how far along it is, and Stop cancels it."),
         ])
+
+    // MARK: - Sculpting
+
+    /// A head out of a ball, in the order a sculptor goes: the big shape from
+    /// the side, then the face from the front, then the ears and a rub over.
+    ///
+    /// The path is the one two people who had never sculpted here ended up on
+    /// (`queue/audits/2026-12-27-a-head-by-hand.json`), with only what is on
+    /// the clay's bar: a stroke anywhere near the right place does it.
+    public static let sculptAHead = TutorialGuide(
+        id: "sculpt-a-head",
+        track: .sculpting,
+        title: "Sculpt a head",
+        summary: "Stretch, pull, push and add clay until a ball has a face.",
+        minutes: 4,
+        sample: .ballOfClay,
+        requires: [FeatureCatalog.modelerFlag],
+        steps: [
+            TutorialStep(
+                id: "both-sides",
+                anchor: .claySymmetry,
+                title: "Do both sides at once",
+                body: "A head is alike on both sides. Turn on Symmetry, and what you do to one side happens to the other.",
+                side: .above,
+                advance: .waitsFor(.claySymmetryOn)),
+            TutorialStep(
+                id: "an-egg",
+                anchor: .clay(.stretch),
+                title: "Make the ball an egg",
+                body: "Take Stretch and drag the handle on top up a little. A head is taller than it is wide.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.stretch))),
+            TutorialStep(
+                id: "from-the-side",
+                anchor: .viewCube,
+                title: "Look from the side",
+                body: "Click Right on the cube. From here the face looks left and the back of the head is on the right.",
+                advance: .waitsFor(.claySeen(.right))),
+            TutorialStep(
+                id: "the-jaw",
+                anchor: .clay(.addClay),
+                title: "Add a jaw",
+                body: "Take Add Clay. Press on the lower left edge and drag until the lump is about half as wide as the head.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.addClay))),
+            TutorialStep(
+                id: "the-neck",
+                anchor: .clay(.addClay),
+                title: "Add a neck",
+                body: "With Add Clay, press at the bottom, behind the jaw, and drag until the lump is as wide as a neck.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.addClay))),
+            TutorialStep(
+                id: "face-on",
+                anchor: .viewCube,
+                title: "Turn to the face",
+                body: "Use the arrows round the cube to come back to Front. The rest of the face is done from here.",
+                advance: .waitsFor(.claySeen(.front))),
+            TutorialStep(
+                id: "the-eyes",
+                anchor: .clay(.push),
+                title: "Press in the eyes",
+                body: "Take Push. Press halfway down the head, a little to one side of the line, and drag a short way. Both sockets go in.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.push))),
+            TutorialStep(
+                id: "the-nose",
+                anchor: .clay(.pull),
+                title: "Pull out the nose",
+                body: "Take Pull. Press on the line between the eyes and drag down. The clay comes toward you as it goes.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.pull))),
+            TutorialStep(
+                id: "the-mouth",
+                anchor: .clayBrushes,
+                title: "Draw the mouth",
+                body: "Open Brushes and pick Crease. Under the nose, draw from the line out to one side. The other half comes with it.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.crease))),
+            TutorialStep(
+                id: "the-ears",
+                anchor: .clay(.addClay),
+                title: "Add the ears",
+                body: "Take Add Clay. Press on the edge of the head, level with the nose, and drag a small lump. The other ear comes with it.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.addClay))),
+            TutorialStep(
+                id: "smooth-it",
+                anchor: .clay(.smooth),
+                title: "Smooth it over",
+                body: "Take Smooth and rub where lumps meet. With any other brush, hold Shift to smooth.",
+                side: .above,
+                advance: .waitsFor(.clayWorked(.smooth))),
+            TutorialStep(
+                id: "now-a-real-one",
+                anchor: .clayView,
+                title: "That is a head",
+                body: "For a real face, drop a photo on the view. It stands behind the clay to follow. Brushes has finer tools for lids and lips."),
+        ])
 }
 
 // MARK: - The sample a guide opens for itself
@@ -2445,6 +2544,13 @@ public enum TutorialGuides {
 public enum TutorialSampleScreen {
     /// The canvas the starter screen is drawn on.
     public static let canvasSize = CGSize(width: 720, height: 480)
+
+    /// The page a sample opens on. The window takes its size from it, and a
+    /// sculpt fills the window: on the drawings' page the tool bar had no room
+    /// for all its tools.
+    public static func canvasSize(for sample: TutorialSample) -> CGSize {
+        sample == .ballOfClay ? CGSize(width: 1600, height: 1000) : canvasSize
+    }
 
     /// What a tutorial window is called in its title bar, so it is obvious this
     /// is not your work.
@@ -2475,7 +2581,7 @@ public enum TutorialSampleScreen {
         // paints its own white surface, so the page under it has to be
         // something else or the screen has no edge, and the guide that has you
         // draw one would look like nothing happened.
-        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes: "#EDF0F5"
+        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes, .ballOfClay: "#EDF0F5"
         // An icon frame paints its own white surface, exactly as a screen does,
         // so the page under it has to be something else or the frame has no
         // edge at all.
@@ -2502,7 +2608,7 @@ public enum TutorialSampleScreen {
         case .starterScreen, .emptyWindow: []
         case .componentPieces, .componentOriginal, .componentCopies: []
         case .stylesScreen: []
-        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes: []
+        case .blankPage, .handPlacedScreen, .tightScreen, .crookedBoxes, .ballOfClay: []
         case .iconFrame, .iconPath, .iconBox: []
         case .iconBell, .iconBellSwinging, .iconBellInStep, .iconBellRinging: []
         case .sampleRecording, .videoRecording, .videoTwoClips, .videoTalk: []
@@ -2542,7 +2648,7 @@ public enum TutorialSampleScreen {
         // The Building UI desk: a clear page to draw a screen on, the same
         // screen with its cards dropped in by hand, that screen with them
         // stacked and flush to its edges, and three boxes to line up.
-        case .blankPage: []
+        case .blankPage, .ballOfClay: []
         case .handPlacedScreen: [handPlacedScreen()]
         case .tightScreen: [tightScreen()]
         case .crookedBoxes: crookedBoxes()

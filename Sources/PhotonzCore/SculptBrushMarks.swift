@@ -111,7 +111,13 @@ extension SculptBrushRun {
     /// with its front.
     func everythingInside(_ edit: SculptEditMesh) -> [(Int, Int, Float)] {
         var out: [(Int, Int, Float)] = []
+        let through = through
         for p in edit.positions.indices where !edit.deadPoint[p] {
+            if let through {
+                let at = edit.positions[p], w = stroke.falloff.weight(through.distance(at) / radius)
+                if w > 0 { out.append((p, sculptLength(at - through.from) <= sculptLength(at - through.to) ? 0 : 1, w)) }
+                continue
+            }
             var best = radius, which = -1
             for (f, frame) in frames.enumerated() {
                 let d = sculptLength(edit.positions[p] - frame.center)
@@ -129,6 +135,7 @@ extension SculptBrushRun {
     /// either's own: the nearer one's alone would fold where they meet, and
     /// two dents pressed beside a middle would have a torn ridge between them.
     func share(at p: SIMD3<Float>) -> Float {
+        if let through { return stroke.falloff.weight(through.distance(p) / radius) }
         var left: Float = 1
         for frame in frames { left *= 1 - stroke.falloff.weight(sculptLength(p - frame.center) / radius) }
         return 1 - left

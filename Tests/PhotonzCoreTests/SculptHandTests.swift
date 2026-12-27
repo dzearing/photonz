@@ -310,12 +310,14 @@ struct SculptHandTests {
 
     // MARK: Lumps
 
-    @Test("A lump is as wide as the ring for a click and reaches the pointer for a drag")
+    @Test("A lump is as wide as the ring for a click and reaches the pointer for a drag, a short one too")
     func lumpSize() {
         var l = SculptLump(at: Vec3(1, 0, 0), size: 80, metresPerPoint: 0.01)
         #expect(abs(l.radius - 0.4) < 1e-9)
+        l.drag(to: 5)
+        #expect(abs(l.radius - 0.4) < 1e-9, "a click with a shake in it")
         l.drag(to: 20)
-        #expect(abs(l.radius - 0.4) < 1e-9)
+        #expect(abs(l.radius - 0.2) < 1e-9)
         l.drag(to: 90)
         #expect(abs(l.radius - 0.9) < 1e-9)
         #expect(l.centres(across: nil).count == 1 && l.centres(across: .x) == [Vec3(1, 0, 0), Vec3(-1, 0, 0)])
@@ -376,6 +378,135 @@ struct SculptHandTests {
         #expect(try press(0).1 == nil)
     }
 
+    @Test("A press just outside the outline takes the outline; further out, nothing")
+    func outlineFromOutside() throws {
+        func press(_ y: Double, _ z: Double) -> (hit: SculptHit, by: Vec3)? {
+            SculptOutline.beside(ModelerRay(origin: Vec3(5, y, z), direction: Vec3(-1, 0, 0)), reach: 0.1) { Self.ball.hit($0) }
+        }
+        let found = try #require(press(1, 1.06))
+        #expect(found.hit.point.z > 0.98 && abs(found.hit.point.x) < 0.2)
+        #expect(abs(found.by.z + 0.06) < 0.01 && abs(found.by.x) < 1e-6)
+        // The nearest outline, not the first one found.
+        let up = try #require(press(1 + 1.06 * sin(0.7), 1.06 * cos(0.7)))
+        #expect(up.by.length < 0.07)
+        #expect(press(1, 1.2) == nil && press(1, 0.5) == nil)
+        #expect(SculptTool.bar.contains(.pull) && SculptTool.grab.takesOutline)
+    }
+
+    /// `ball` grabbed in the view from the right at (`y`, `z`) and carried by
+    /// `by`, both sides alike.
+    private static func grabbed(_ radius: Double, y: Double, z: Double, by: Vec3, from: SculptMesh? = nil) throws -> SculptMesh {
+        final class Kept: @unchecked Sendable { let lock = NSLock(); var mesh: SculptMesh? }
+        let kept = Kept()
+        let worker = SculptWorker { event in if case .landed(let m, _, _) = event { kept.lock.withLock { kept.mesh = m } } }
+        worker.open(from ?? ball, detail: detail, generation: 1)
+        var stroke = SculptStroke(brush: .grab, path: [], radius: radius, strength: 1, symmetry: .x)
+        stroke.detail = detail
+        let way = Vec3(-1, 0, 0), at = Vec3(5, y, z)
+        worker.begin(stroke, along: ModelerRay(origin: at, direction: way), forward: way, outline: radius * 0.4, line: 0, pressure: 1)
+        for k in 1...12 { worker.move(ModelerRay(origin: at + by * (Double(k) / 12), direction: way), pressure: 1) }
+        worker.end()
+        worker.wait()
+        return try #require(kept.lock.withLock { kept.mesh })
+    }
+
+    /// How far the clay went down, and how far above its lowest the middle is.
+    private static func tusks(_ m: SculptMesh) throws -> (low: Double, dip: Double) {
+        let low = try #require(m.positions.map(\.y).min()), middle = try #require(m.positions.filter { abs($0.x) < 0.03 }.map(\.y).min())
+        return (Double(low), Double(middle - low))
+    }
+
+    @Test("Seen from the side, a grab across the outline draws one chin down, not a tusk on each side", arguments: [(0.2, 0.2), (0.45, 0.35)])
+    func oneChin(_ y: Double, _ z: Double) throws {
+        let by = Vec3(0, -0.6, 0)
+        let m = try Self.grabbed(0.7, y: y, z: z, by: by)
+        Self.expectSound(m, "chin", corner: 10)
+        let one = try Self.tusks(m)
+        // The same with a ring on each side, as it was.
+        let at = try #require(Self.ball.hit(ModelerRay(origin: Vec3(5, y, z), direction: Vec3(-1, 0, 0)))).point
+        var stroke = SculptStroke(brush: .grab, path: [at, at + by], radius: 0.7, strength: 1, symmetry: .x)
+        stroke.detail = Self.detail
+        let two = try Self.tusks(try Self.ball.stroked(stroke, detail: Self.detail))
+        #expect(one.low < -0.18 && one.dip < 0.02, "\(one) and with two rings \(two)")
+        #expect(one.dip < two.dip * 0.25, "\(one) and with two rings \(two)")
+    }
+
+    @Test("A chin drawn forward from the side in a few pulls stands out furthest in the middle, no arch hung from its sides")
+    func noArch() throws {
+        // A jaw as it was first drawn: down and forward, three pulls on.
+        var m = Self.ball
+        for (y, z, by) in [(0.62, 0.72, Vec3(0, -0.12, 0.3)), (0.5, 0.95, Vec3(0, -0.3, 0.1)), (0.25, 0.95, Vec3(0, -0.25, 0.08))] {
+            m = try Self.grabbed(0.6, y: y, z: z, by: by, from: m)
+        }
+        Self.expectSound(m, "jaw", corner: 6)
+        // The lowest the front of it hangs, in the middle and off to each side.
+        func hangs(_ x: Double) -> Double { m.positions.filter { abs(abs(Double($0.x)) - x) < 0.04 && $0.z > 0.75 }.map { Double($0.y) }.min() ?? 9 }
+        let across = [0, 0.15, 0.3, 0.45, 0.6].map(hangs)
+        print("[hand] a jaw drawn from the side hangs, from the middle out: \(across)")
+        #expect(across[1...].allSatisfy { $0 > across[0] - 0.03 }, "\(across)")
+    }
+
+    @Test("From the side a lump at the outline goes on the middle, a neck and not two; an ear, or a lump from the front, goes where it is put")
+    func oneNeck() throws {
+        let middle = try #require(SculptMiddle.all(.x, middle: nil).first)
+        func one(_ from: Vec3, _ way: Vec3) -> Bool {
+            SculptOutline.takesMiddle(ModelerRay(origin: from, direction: way), middle, radius: 0.3) { Self.ball.hit($0) }
+        }
+        #expect(one(Vec3(5, 0.12, -0.2), Vec3(-1, 0, 0)) && one(Vec3(-5, 0.12, -0.2), Vec3(1, 0, 0)))
+        #expect(!one(Vec3(5, 1, 0), Vec3(-1, 0, 0)))
+        #expect(!one(Vec3(0.9, 1, 5), Vec3(0, 0, -1)))
+        let joined = try #require(try SculptLump(at: middle.onto(Vec3(0.5, 0.05, -0.2)), size: 100, metresPerPoint: 0.006).joined(to: Self.ball, softness: 0.5, detail: Self.detail, across: middle))
+        let now = try Self.tusks(joined)
+        #expect(now.low < -0.2 && now.dip < 0.02, "\(now)")
+    }
+
+    @Test("Seen from the side, a grab with clay all round it moves each side's own, as an ear is moved")
+    func twoEars() throws {
+        let m = try Self.grabbed(0.25, y: 1, z: 0, by: Vec3(0, 0.12, 0))
+        let was = Self.ball.positions.filter { abs($0.x) < 0.03 }.map(\.y).max() ?? 0, now = m.positions.filter { abs($0.x) < 0.03 }.map(\.y).max() ?? 1
+        #expect(abs(was - now) < 1e-4)
+        #expect(m != Self.ball)
+    }
+
+    @Test("A small lump just inside the front of the face, from the side, is one nose; further in it is an ear each side, and it says which")
+    func oneNoseFromTheSide() throws {
+        let middle = try #require(SculptMiddle.all(.x, middle: nil).first)
+        func put(z: Double, drag: Double, from: Vec3 = Vec3(-1, 0, 0)) -> SculptLump.Place {
+            var l = SculptLump(at: Vec3(0.7, 1, z), size: 14, metresPerPoint: 0.004)
+            l.drag(to: drag)
+            return l.place(ModelerRay(origin: Vec3(5, 1, z), direction: from), across: middle) { Self.ball.hit($0) }
+        }
+        #expect(put(z: 0.92, drag: 0) == .middle && put(z: 0.8, drag: 40) == .middle)
+        #expect(put(z: 0.8, drag: 0) == .eachSide && put(z: 0, drag: 40) == .eachSide)
+        // From in front it is plain to see which.
+        let l = SculptLump(at: Vec3(0.7, 1, 0.7), size: 14, metresPerPoint: 0.004)
+        #expect(l.place(ModelerRay(origin: Vec3(0.7, 1, 5), direction: Vec3(0, 0, -1)), across: middle) { Self.ball.hit($0) } == .asSeen)
+        #expect(SculptLump.Place.asSeen.words == nil && SculptLump.Place.middle.words != SculptLump.Place.eachSide.words)
+    }
+
+    @Test("A stroke begun a little off the clay is on it from its edge, with any brush; further off it is nothing",
+          arguments: [SculptBrush.smooth, .clay, .crease])
+    func begunBeside(_ brush: SculptBrush) throws {
+        final class Kept: @unchecked Sendable { let lock = NSLock(); var mesh: SculptMesh? }
+        func mark(from x: Double) throws -> SculptMesh? {
+            let kept = Kept()
+            let worker = SculptWorker { event in if case .landed(let m, _, _) = event { kept.lock.withLock { kept.mesh = m } } }
+            worker.open(Self.ball, detail: Self.detail, generation: 1)
+            var stroke = SculptStroke(brush: brush, path: [], radius: 0.2, strength: 1, symmetry: [])
+            stroke.detail = Self.detail
+            func ray(_ x: Double) -> ModelerRay { ModelerRay(origin: Vec3(x, 1, 5), direction: Vec3(0, 0, -1)) }
+            worker.begin(stroke, along: ray(x), forward: Vec3(0, 0, -1), beside: 0.06, line: 0, pressure: 1)
+            for k in 1...10 { worker.move(ray(x + (0.5 - x) * Double(k) / 10), pressure: 1) }
+            worker.end()
+            worker.wait()
+            return kept.lock.withLock { kept.mesh }
+        }
+        let m = try #require(try mark(from: 1.04))
+        #expect(m != Self.ball)
+        #expect(m.positions.count { $0.x < 0.2 } == Self.ball.positions.count { $0.x < 0.2 }, "nothing past where the pointer went")
+        #expect(try mark(from: 1.2) == nil)
+    }
+
     @Test("Pulled from near the middle with symmetry on it is one lump, not two side by side")
     func oneNose() throws {
         final class Kept: @unchecked Sendable { let lock = NSLock(); var mesh: SculptMesh? }
@@ -391,6 +522,27 @@ struct SculptHandTests {
         worker.wait()
         let m = try #require(kept.lock.withLock { kept.mesh }), top = try #require(m.positions.max { $0.z < $1.z })
         #expect(top.z > 1.1 && abs(top.x) < 0.04, "furthest out at \(top)")
+    }
+
+    @Test("Smooth takes down a lump as wide as its ring in a few passes, on coarse clay and on fine", arguments: [0.03, 0.018])
+    func smoothTakesALump(_ detail: Double) throws {
+        let hit = try #require(Self.ball.hit(ModelerRay(origin: Vec3(0, 1, 5), direction: Vec3(0, 0, -1))))
+        let bumped = try #require(try SculptLump(at: hit.point, size: 60, metresPerPoint: 0.006).joined(to: Self.ball, softness: 0.4, detail: detail))
+        func high(_ m: SculptMesh) -> Double { Double(m.positions.map(\.z).max() ?? 0) - 1 }
+        let live = SculptLive(bumped, detail: detail)
+        var stroke = SculptStroke(brush: .smooth, path: [], radius: 0.45, strength: 0.8, symmetry: [])
+        stroke.falloff = SculptBrushSettings.standard(for: .smooth).falloff
+        var tops = [high(bumped)]
+        for k in 0..<4 {
+            let way = k % 2 == 0 ? 1.0 : -1.0
+            func on(_ x: Double) -> Vec3 { live.hit(ModelerRay(origin: Vec3(x, 1, 5), direction: Vec3(0, 0, -1)))?.point ?? .zero }
+            try live.begin(stroke, at: on(-0.4 * way))
+            for s in 1...8 { _ = live.move(to: on((-0.4 + 0.1 * Double(s)) * way)) }
+            _ = try live.end()
+            tops.append(high(live.mesh))
+        }
+        print("[hand] a lump smoothed at \(detail): \(tops)")
+        #expect(tops[4] < tops[0] * 0.4, "\(tops)")
     }
 
     @Test("A sculpt stretched off its middle takes its middle along")

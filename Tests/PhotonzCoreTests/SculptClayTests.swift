@@ -131,6 +131,112 @@ struct SculptClayTests {
         #expect(deepest > 0.5)
     }
 
+    @Test("A fine crease gone over twice on coarse clay has clean sides, with symmetry too: teeth stood along a shut eye's",
+          arguments: [SculptSymmetry.x, []])
+    func noTeeth(_ symmetry: SculptSymmetry) throws {
+        // As a newcomer drew a lash line: clay of 18 mm, a brush 36 mm wide.
+        let live = SculptLive(try SculptMesh.ball(at: .zero, radius: 1, detail: 0.03), detail: 0.018)
+        func at(_ x: Double, _ y: Double) -> Vec3 { Vec3(x, y, sqrt(1 - x * x - y * y)) }
+        let line = [(0.2, 0.0), (0.26, -0.024), (0.34, -0.024), (0.4, 0.0)]
+        for _ in 0..<2 {
+            for (a, b) in zip(line, line.dropFirst()) {
+                try live.begin(SculptStroke(brush: .crease, path: [], radius: 0.018, strength: 0.5, symmetry: symmetry), at: at(a.0, a.1))
+                for k in 1...16 {
+                    let t = Double(k) / 16
+                    _ = live.move(to: at(a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t))
+                }
+                _ = try live.end()
+            }
+        }
+        // Beside the line the clay keeps to the ball it was: how far any
+        // point there stands off it, and how it bends.
+        var off: Float = 0, bent: Float = 0, n = 0
+        for p in live.mesh.drawn where p.position.x > 0.15 && p.position.x < 0.45 && p.position.z > 0 {
+            let x = Double(p.position.x), y = Double(p.position.y)
+            let gap = zip(line, line.dropFirst()).map { a, b -> Double in
+                let t = max(0, min(1, ((x - a.0) * (b.0 - a.0) + (y - a.1) * (b.1 - a.1)) / (pow(b.0 - a.0, 2) + pow(b.1 - a.1, 2))))
+                return hypot(x - a.0 - (b.0 - a.0) * t, y - a.1 - (b.1 - a.1) * t)
+            }.min() ?? 0
+            guard gap > 0.012, gap < 0.05 else { continue }
+            n += 1
+            off = max(off, abs(sculptLength(p.position) - 1))
+            let marks = SculptClay.Look.bent(p.bend * 0.05)
+            bent = max(bent, max(marks.hollow, marks.ridge))
+        }
+        let q = live.mesh.quality
+        print("[clay] teeth beside a fine crease, symmetry \(symmetry.rawValue): off \(off), bent \(bent) over \(n) points, corner \(q.smallestAngle)")
+        #expect(off < 0.0015)
+    }
+
+    @Test("A fine crease over clay other brushes have worked has clean sides: a lash line's crumbled",
+          arguments: [SculptSymmetry.x, []])
+    func noRubble(_ symmetry: SculptSymmetry) throws {
+        // As a newcomer worked an eye: smoothed, a lid laid on in clay,
+        // smoothed again, and a line a tenth as wide drawn along it.
+        let live = SculptLive(try SculptMesh.ball(at: .zero, radius: 1, detail: 0.018), detail: 0.018)
+        func at(_ x: Double, _ y: Double) -> Vec3 { live.hit(ModelerRay(origin: Vec3(x, y, 5), direction: Vec3(0, 0, -1)))?.point ?? .zero }
+        func draw(_ brush: SculptBrush, _ radius: Double, _ strength: Double, _ line: [(Double, Double)]) throws {
+            let stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: strength, symmetry: symmetry)
+            for (a, b) in zip(line, line.dropFirst()) {
+                try live.begin(stroke, at: at(a.0, a.1))
+                for k in 1...12 {
+                    let t = Double(k) / 12
+                    _ = live.move(to: at(a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t))
+                }
+                _ = try live.end()
+            }
+        }
+        // How far each point beside the line is from the shade of those round
+        // it, 0 to 1, on average: a tooth is one dark point among light ones.
+        func grit() -> Float {
+            let m = live.mesh, shades = m.drawn.map { p -> Float in
+                let (into, out) = SculptClay.Look.bent(p.bend * 2)
+                return out - into
+            }
+            var sum = [Float](repeating: 0, count: shades.count), count = sum
+            for t in m.triangles {
+                for (p, q) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] { (sum[Int(p)], count[Int(p)]) = (sum[Int(p)] + shades[Int(q)], count[Int(p)] + 1) }
+            }
+            var total: Float = 0, n: Float = 0
+            for (p, at) in m.positions.enumerated() where at.z > 0 && at.x > 0.12 && at.x < 0.36 && count[p] > 0 {
+                let dip: Float = at.x > 0.2 && at.x < 0.3 ? 0.005 : 0.02
+                guard at.y < dip - 0.014, at.y > dip - 0.045 else { continue }
+                (total, n) = (total + abs(shades[p] - sum[p] / count[p]), n + 1)
+            }
+            return total / max(n, 1)
+        }
+        // Points of the window there, 800 to the ball's width, as it was drawn.
+        func along(_ brush: SculptBrush, _ size: Double, _ strength: Double, _ lines: [[Double]]) throws {
+            for l in lines {
+                let from = ((587 - l[0]) / 400, (384 - l[1]) / 400), to = ((587 - l[2]) / 400, (384 - l[3]) / 400)
+                try draw(brush, size / 800, strength, [from, to])
+            }
+        }
+        try along(.smooth, 90, 0.8, [[420, 345, 540, 345], [540, 370, 420, 370], [420, 390, 540, 390], [480, 340, 480, 390]])
+        try along(.clay, 75, 0.4, [[465, 362, 505, 362]])
+        try along(.clay, 70, 0.4, [[425, 340, 425, 395], [435, 390, 435, 335], [415, 370, 440, 360]])
+        try along(.smooth, 110, 0.8, [[410, 340, 540, 340], [540, 370, 410, 370], [410, 395, 540, 395], [540, 355, 410, 355], [410, 370, 540, 370], [540, 390, 410, 390]])
+        try along(.clay, 62, 0.45, [[462, 360, 510, 360], [510, 365, 462, 365]])
+        try along(.smooth, 60, 0.8, [[440, 360, 530, 360]])
+        for _ in 0..<2 { try along(.crease, 18, 0.5, [[440, 370, 470, 382], [468, 382, 508, 382], [506, 382, 538, 370]]) }
+        let grit = grit()
+        print("[clay] grit beside a crease on worked clay, symmetry \(symmetry.rawValue): \(grit)")
+        #expect(grit < 0.05)
+    }
+
+    @Test("A remesh knows it takes fine lines away: a crease is finer than the clay, plain clay is not")
+    func finerThanDetail() throws {
+        let ball = try SculptMesh.ball(at: .zero, radius: 1, detail: 0.03)
+        #expect(!ball.hasFiner(than: 0.03) && ball.hasFiner(than: 0.1))
+        let line = (0...8).map { k -> Vec3 in
+            let a = (Double(k) - 4) * 0.08
+            return Vec3(sin(a), 0, cos(a))
+        }
+        let cut = try ball.stroked(SculptStroke(brush: .crease, path: line, radius: 0.04, symmetry: []), detail: 0.03)
+        #expect(cut.hasFiner(than: 0.03))
+        #expect(!(try SculptRemesher.remesh(positions: cut.positions, indices: cut.triangles.flatMap { [$0.x, $0.y, $0.z] }, detail: 0.03)).hasFiner(than: 0.03))
+    }
+
     @Test("The mesh a model is drawn from bends as the sculpt does")
     func primitive() throws {
         let mesh = try SculptLiveTests.ball()

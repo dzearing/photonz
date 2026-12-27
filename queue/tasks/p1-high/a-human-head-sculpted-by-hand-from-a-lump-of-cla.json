@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 34,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T03:57:58.360Z",
+  "updated": "2026-12-27T12:55:53.610Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -39,6 +39,43 @@
     {
       "t": "2026-12-27T03:57:58.359Z",
       "note": "Correction to the line above: what was measured is a 100 mm lump joined to a sculpt of 500,000 triangles, 1.5 s (0.2 s at 20 mm, 0.5 s at 50 mm). Not 'a tenth of the sculpt'."
+    },
+    {
+      "t": "2026-12-27T09:47:52.606Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-27T10:09:15.490Z",
+      "note": "First fresh sculptor, stalls so far (pictures in /tmp/head/run1): a dropped picture could not be sized or slid while sculpting; Grab in the side view forked the jaw and neck into two; a stroke begun a hair outside the clay turned the view; Front and Right landed somewhere else after a look round. All four fixed in the tree, not yet committed."
+    },
+    {
+      "t": "2026-12-27T10:09:15.629Z",
+      "note": "Chose corner handles, a drag and one hint for a dropped picture over a Properties section, because its right-click menu already has size, turn, flip, opacity and lock, and the panel is the brush's while sculpting."
+    },
+    {
+      "t": "2026-12-27T10:09:15.781Z",
+      "note": "Chose to take the clay right through when a Grab's ring crosses the outline in the side view, over warning about it, because the outline is what the person aimed at. A ring with clay all round it still moves each side's own, as for an ear."
+    },
+    {
+      "t": "2026-12-27T10:29:24.138Z",
+      "note": "First fresh sculptor finished a head in 25 minutes and 977 actions, with 8 stalls costing 104 actions. Also found: Clay at its starting strength piled into horns, Smooth could not take down wide lumps, two Push drags made two cups, and a fine crease left teeth. Film and six stage pictures are on the pages."
+    },
+    {
+      "t": "2026-12-27T11:57:30.462Z",
+      "note": "The ragged line Crease left is reproduced and fixed: on clay worked by wider brushes, its wide triangles were split flat and every old fold stayed as grit. The clay is now made fine on its curve and eased ahead of the line (softenFirst). Grit beside the line 0.078 to 0.047, held by SculptClayTests.noRubble."
+    },
+    {
+      "t": "2026-12-27T11:57:30.609Z",
+      "note": "Chose one hold round the middle over two rings for a Grab, and one lump over two for Add Clay, when looking from the side across the outline: jaws and necks came out as tusks. A ring with clay all round it still works each side, as an ear does."
+    },
+    {
+      "t": "2026-12-27T11:57:30.752Z",
+      "note": "Joining a lump could leave a corner of 3.6 degrees beside finer clay, about 1 run in 20 before and after this work. The join has a last mend now: the thinnest over 40 random runs is 11.7 degrees."
+    },
+    {
+      "t": "2026-12-27T12:55:53.609Z",
+      "note": "Second fresh try, release probe: all six stages in 18 minutes, 678 actions, a plain head, 5 stalls and 24 actions lost (first try 8 and 104). Bar is 3 or fewer, so a third try follows. Stalls: the lesson link opened a window the rig never looked at (rig); the Scale tool did nothing on clay (now takes up Stretch and says so); Front came back at the corner view's size (now remembered across Iso); Remesh took fine lines away silently (now says so); Line Slice picked by place in the Brushes popover went to the clay behind (rig)."
     }
-  ]
+  ],
+  "started": "2026-12-27T09:47:52.605Z"
 }

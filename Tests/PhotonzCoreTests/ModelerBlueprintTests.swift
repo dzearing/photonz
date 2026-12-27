@@ -166,6 +166,43 @@ struct ModelerBlueprintTests {
         if let p = hitBefore, let q = hitAfter { #expect(Self.near(p, q, 1e-6)) }
     }
 
+    @Test("A corner taken hold of sizes it, the far corner staying put and its shape kept", arguments: 0..<4)
+    func cornerSizesIt(corner: Int) {
+        let b = Self.side(.front, centre: Vec3(0, 1, 0))
+        let camera = ModelerCamera.start.looking(from: .front), size = CGSize(width: 800, height: 600)
+        let far = b.corners[(corner + 2) % 4], held = b.corners[corner]
+        // Half as far again from the far corner, and a little to one side.
+        let to = far + (held - far) * 1.5
+        guard let p = camera.project(to, in: size) else { return #expect(Bool(false)) }
+        let made = b.sized(corner: corner, to: camera.ray(at: p, in: size))
+        #expect(Self.near(made.corners[(corner + 2) % 4], far, 1e-6))
+        #expect(Self.near(made.corners[corner], to, 1e-6))
+        #expect(Self.near(made.width / made.height, b.width / b.height))
+    }
+
+    @Test("A corner drawn past the far one leaves it small, never turned over or gone")
+    func cornerNeverTurnsItOver() {
+        let b = Self.side(.front, centre: Vec3(0, 1, 0))
+        let camera = ModelerCamera.start.looking(from: .front), size = CGSize(width: 800, height: 600)
+        let far = b.corners[2], beyond = far + (far - b.corners[0]) * 0.5
+        guard let p = camera.project(beyond, in: size) else { return #expect(Bool(false)) }
+        let made = b.sized(corner: 0, to: camera.ray(at: p, in: size))
+        #expect(made.width > 0 && made.width < b.width * 0.06)
+        #expect(Self.near(made.corners[2], far, 1e-6))
+    }
+
+    @Test("The pointer finds a corner within reach of it, and none in the middle")
+    func findsACorner() {
+        let b = Self.side(.front, metresPerPixel: 0.001, centre: Vec3(0, 1, 0))
+        let camera = ModelerCamera.start.looking(from: .front), size = CGSize(width: 800, height: 600)
+        for (i, c) in b.corners.enumerated() {
+            guard let p = camera.project(c, in: size) else { continue }
+            #expect(b.corner(at: CGPoint(x: p.x + 6, y: p.y - 6), camera: camera, in: size) == i)
+        }
+        guard let middle = camera.project(b.centre, in: size) else { return #expect(Bool(false)) }
+        #expect(b.corner(at: middle, camera: camera, in: size) == nil)
+    }
+
     // MARK: Which viewports show it
 
     @Test("It shows only in its own view, flat behind the model, and in perspective only when asked")

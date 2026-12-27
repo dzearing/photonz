@@ -1384,6 +1384,17 @@ struct SculptEditMesh {
         return any
     }
 
+    /// The last try at one thin triangle: its longest edge flipped, or either
+    /// of its shorter two joined at whichever end the surface allows.
+    mutating func mendThin(_ t: Int, longest: Float) -> Bool {
+        let c = corners(t)
+        if flipBetter(c[2].opposite.0, c[2].opposite.1) { return true }
+        for (a, b) in [c[0].opposite, c[1].opposite] {
+            if collapse(a, into: b, to: positions[b], longest: longest) || collapse(b, into: a, to: positions[a], longest: longest) { return true }
+        }
+        return false
+    }
+
     /// Flips the edge when its two triangles lie nearly flat to each other
     /// and the smallest corner of the pair grows.
     mutating func flipBetter(_ a: Int, _ b: Int) -> Bool {

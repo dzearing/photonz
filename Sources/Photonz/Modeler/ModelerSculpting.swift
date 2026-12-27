@@ -268,6 +268,13 @@ final class ModelerSculpting {
             controller.clearNotice()
             tell(tool)
         }
+        teach(.clayToolTaken(tool))
+    }
+
+    /// A guide running over this window hears what was done.
+    func teach(_ happened: TutorialTrigger) {
+        guard let editor = controller.editor else { return }
+        TutorialController.shared.note(happened, from: editor)
     }
 
     /// Says what to do with `tool`, the first time it is taken up here.
@@ -324,6 +331,7 @@ final class ModelerSculpting {
         guard canRemesh else { return }
         cancel()
         finish()
+        let losesLines = sculpt?.mesh.hasFiner(than: detail ?? shownDetail ?? 0) ?? false
         let before = Set((body.sculpts ?? [:]).keys)
         let was = body
         controller.apply([.sculpt(.remesh(detail: detail ?? shownDetail))] + (sculpt == nil && nextIsSymmetric ? [.sculpt(.symmetry(true, on: .last))] : []))
@@ -333,7 +341,7 @@ final class ModelerSculpting {
         if isDrawingBalls { desk.takeBrush() }
         reset()
         controller.bump()
-        controller.say("One even skin")
+        if losesLines { controller.say("Fine lines softened. \u{2318}Z undoes", for: ModelerController.newsStays) } else { controller.say("One even skin") }
     }
 
     var canRemesh: Bool { body.holdsSurfaces }
@@ -483,6 +491,7 @@ final class ModelerSculpting {
             self.open = (open.id, mesh)
             controller.stage?.settled(open.id, mesh)
             controller.apply([.sculpt(.brushed(mesh, on: open.id))])
+            teach(.clayWorked(desk.tool))
             if wasBalls {
                 controller.say("The balls are clay now")
             } else if let words = desk.tool.turnedWords, toldTurned.insert(desk.tool).inserted {
@@ -544,7 +553,7 @@ final class ModelerSculpting {
             return
         } else {
             // A slice is drawn over the view, with no ring on the surface.
-            guard !isSlicing, let hit = hit(ray) ?? lumpPlace(ray, camera) else {
+            guard !isSlicing, let hit = hit(ray) ?? besideOutline(ray, camera, height)?.hit ?? lumpPlace(ray, camera) else {
                 guard ring != nil else { return }
                 ring = nil
                 controller.stage?.drawSculpting()
@@ -554,6 +563,16 @@ final class ModelerSculpting {
             ring = (atOutline(hit, ray, wide) ?? hit, wide)
         }
         controller.stage?.drawSculpting()
+    }
+
+    /// The view moved under a pointer that stayed: the ring is as big as the
+    /// size says and on what is under it now. Left as it was, a brush of 34
+    /// points showed twice as wide after a pinch.
+    func viewMoved() {
+        guard isActive, drag == nil, setting == nil, ring != nil, let was = seen else { return }
+        let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
+        guard camera != was.camera else { return }
+        hover(camera.ray(at: was.at, in: was.size), camera: camera, at: was.at, size: was.size)
     }
 
     /// The pointer left the view.
@@ -610,6 +629,28 @@ final class ModelerSculpting {
         return SculptOutline.near(hit, along: ray, reach: radius * Self.outline) { self.hit($0) }?.hit
     }
 
+    /// How far off the clay a press is still on it, points: an outline is
+    /// followed from beside it as often as from on it, and the view turning
+    /// instead lost the place in it.
+    private static let beside = 12.0
+
+    /// The outline of the clay beside the pointer, when that is just off it.
+    func besideOutline(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double) -> (hit: SculptHit, by: Vec3)? {
+        guard !isDrawingBalls, !isSlicing, desk.tool != .stretch, desk.tool != .opening, let box = sculpt?.mesh.bounds else { return nil }
+        let scale = camera.metresPerPoint(at: (box.0 + box.1) * 0.5, height: height)
+        let reach = max(Self.beside, desk.tool.takesOutline ? desk.settings.size / 2 * Self.outline : 0)
+        return SculptOutline.beside(ray, reach: reach * scale) { self.hit($0) }
+    }
+
+    /// Whether a press along `ray` is the clay's: on it, or near enough to its
+    /// outline for the tool in hand.
+    func takes(_ ray: ModelerRay, camera: ModelerCamera, size: CGSize) -> Bool {
+        first(ray) != nil || hit(ray) != nil || isDrawingBalls || isSlicing || besideOutline(ray, camera, Double(size.height)) != nil
+    }
+
+    /// A click beside the clay puts a lump down.
+    var putsLumps: Bool { desk.tool == .addClay }
+
     private func pressBrush(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags,
                             _ pressure: Double) -> Bool {
         // Another sculpt nearer than the one in hand is taken up instead.
@@ -619,7 +660,7 @@ final class ModelerSculpting {
             sculptID = under.id
             openForBrushing()
         }
-        guard let hit = hit(ray) else {
+        guard let hit = hit(ray) ?? besideOutline(ray, camera, height)?.hit else {
             if let part = controller.sculptPartUnder(ray) {
                 controller.enter(part)
                 return pressBrush(ray, camera, height, flags, pressure)
@@ -654,7 +695,7 @@ final class ModelerSculpting {
         ModelerFrameClock.shared.start()
         #endif
         worker?.begin(stroke, along: ray, forward: camera.forward, way: desk.way(shift: flags.contains(.shift), option: flags.contains(.option)),
-                      outline: desk.tool.takesOutline ? stroke.radius * Self.outline : 0, line: desk.line(radius: stroke.radius), pressure: pressure)
+                      outline: desk.tool.takesOutline ? stroke.radius * Self.outline : 0, beside: Self.beside * scale, line: desk.line(radius: stroke.radius), pressure: pressure)
         controller.stage?.drawSculpting()
         return true
     }
@@ -989,6 +1030,7 @@ extension ModelerSculpting {
         controller.bump()
         controller.stage?.redraw()
         controller.say(on ? "Symmetry on" : "Symmetry off")
+        if on { teach(.claySymmetryOn) }
     }
 
     var canCopySide: Bool { isActive && sculpt != nil }

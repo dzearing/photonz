@@ -348,6 +348,26 @@ model's triangles, its canvas picture or any export.
   on the picked one slides it; right-click: Set Size…, Rotate 90°, Flip,
   Opacity, Show in Perspective, Lock, Delete (a locked one offers only Unlock);
   View > Show > Blueprints hides them all. Agents: `set_blueprint`.
+- Sizing by hand (2026-12-27): a picked one has a mark in each corner
+  (`cornerMarks`), and a drag on one sizes it from the corner opposite
+  (`sized(corner:to:)`), its proportions kept. Dropped in, it is picked and the
+  view says "Drag a corner to size it". All of it works while sculpting too: a
+  click beside the clay picks the picture, the first stroke lets go of it, and
+  a right-click there is the picture's own menu. The first agent to sculpt a
+  head put the reference in after the clay and could then neither size it nor
+  move it without leaving the clay.
+- ⌥⌘1 and ⌥⌘3 again, once the view has been turned out of a flat one, go back to where
+  that one was, not to a fresh fit (`looking(from:turnedFrom:)`), so clay and
+  reference still line up. A look at ⌥⌘0 in between keeps the place too
+  (`ModelerController.show(_:)`); a pan, zoom or flight of your own starts
+  afresh. Front came back at the corner view's size until a sculptor's press
+  landed 60 points off the clay because of it. A drag that turns the view out
+  of one with a picture behind it says how to get back (`wayBack`).
+- A flat view's eye stands 100 metres back, whatever the zoom
+  (`ModelerCamera.away`): it draws the same, and zoomed in on a face, Back no
+  longer has it inside the head. The camera is faced by its own axes, never by
+  `simdLook`, which faces the wrong way for an exact half turn: Back came up
+  empty after a zoom.
 - Perf: four 4K blueprints, all also standing in Iso, cost within noise of a
   four-up orbit frame (0.5 ms at most measured, `ModelerViewportPerfTests`).
 
@@ -607,6 +627,8 @@ renderer and the modelling view take it with no code of their own.
 - **Remesh** (`SculptRemesh.swift`, slice 3): rays through a grid say what is
   inside, surface nets skin it, then the points beside a sharp bend are
   smoothed (`roundSharp`), or a box's edges zigzag by a quarter triangle.
+  Lines finer than Detail go soft, so by hand it says so when it took some
+  (`SculptMesh.hasFiner(than:)`).
 - **By hand** (slice 4, `modeler.html` "Sculpting"): the Sculpt tool (K) swaps
   the bar for Balls and the brushes. Core decides, the app draws:
   `SculptDesk` (what is in hand and how each brush is set; a brush's size is
@@ -698,9 +720,34 @@ renderer and the modelling view take it with no code of their own.
   - Pull or Push begun within a third of the ring of the middle with symmetry
     on is one lump kept to the middle (`SculptWorker.onMiddle`), not two side
     by side.
+  - **A Grab from the side, across the outline, takes the sculpt right through**
+    (`SculptThrough`, 2026-12-27). Looking along the mirror's normal, each
+    side's ring lies round clay well off the middle, and two of them drew a jaw
+    down into two tusks. One hold round the middle takes all there is between,
+    less of it further off the middle: held alike all the way across, the
+    sides of a ball hung lower than its middle, in an arch. A ring with clay
+    all round it still moves each side's own, as an ear is moved.
+    Add Clay asks the same question more widely and as the lump grows
+    (`SculptLump.place`), or a neck or a nose put on from the side is two; and
+    from there, where the two look alike, it says which: "One, in the middle"
+    or "One on each side". A drag makes a lump as big as the drag, however
+    short; only a click is as big as Size.
+  - **Crease and Pinch make the clay fine ahead of themselves** (`softenFirst`):
+    clay a wider brush left coarse was split flat under them, every old fold
+    stayed, and the clays darken a fold, so a lash line had teeth all along it.
+  - **A press a hair outside the outline takes it too** (`SculptOutline.beside`),
+    within the reach a press just inside has, and any brush takes one within 12
+    points (`ModelerSculpting.beside`): working on an outline is where a drag
+    that turned the view instead happened again and again.
+  - **Smooth by a wide ring makes more passes** (`smoothOn`): its reach is a
+    share of the ring, not of the triangles, or a lump as wide as the ring on
+    fine clay stood through sixty strokes. Clay starts at 50% for the same
+    reason: at 60% a few passes were horns.
   - Faint rings on a plain ball were the soft shadow it casts on itself, read
     16 times a pixel; 48 (`ModelerGroundShadow`) clears them at no measurable
     cost. They were not the normals.
+  - The modelling bar's Scale tool pressed on clay takes up Stretch and says
+    so: it did nothing at all there before.
   - **Stretch** (`SculptStretch`) scales about the far side of its box, or the
     middle with symmetry or Option, eased in beside a mask, and evens its
     triangles as it lands. Its box and handles are marks of the scene

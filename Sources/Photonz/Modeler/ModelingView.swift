@@ -58,6 +58,7 @@ struct ModelingView: View {
                 viewport(view.active, four: false)
             }
         }
+        .tutorialAnchor(.clayView)
         // Options with nowhere clear to float stand in a strip over the view.
         .padding(.top, showsStrip ? ModelerOptionsPlace.stripHeight : 0)
         .overlay(alignment: .topLeading) { ModelerToolOptions(controller: controller) }
@@ -127,6 +128,7 @@ struct ModelingView: View {
             // The view cube: the viewport's one permanent way to move
             // around, clear of the header (`pages/modeler.html`).
             ModelerViewCubeOverlay(controller: controller, pane: pane, compact: four)
+                .tutorialAnchor(.viewCube)
                 .padding(.top, ModelerViewportHeader.height + (four ? 6 : 10))
                 .padding(.trailing, four ? 8 : 12)
         }

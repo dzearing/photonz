@@ -56,19 +56,19 @@ export function promptFor({ title, goal, earlier = [], minutes = MINUTES, note =
     .replace('{{EARLIER}}', () => before).replace('{{NOTE}}', () => (note ? `\n${note}\n` : ''));
 }
 
-function startTheApp(session, app) {
+export function startTheApp(session, app, setup = {}) {
   const walk = join(session, 'walk.json');
   writeFileSync(walk, JSON.stringify({
-    out: join(session, 'out'), live: join(session, 'live'), seed: 'a second look', setup: { forget: ['all'] },
+    out: join(session, 'out'), live: join(session, 'live'), seed: 'a second look', setup: { forget: ['all'], ...setup },
     steps: [{ do: 'blank', canvasWidth: 1600, canvasHeight: 1000, width: 1440, height: 900 }, { do: 'wait', seconds: 1 }],
   }));
   const r = spawnSync(join(app, 'Scripts', 'probe-app.sh'), ['--no-build', '--playtest', walk], { cwd: app, encoding: 'utf8' });
   writeFileSync(join(session, 'launch.txt'), `${r.stdout || ''}${r.stderr || ''}`);
   return r.status === 0;
 }
-const quitTheApp = (app) => spawnSync(join(app, 'Scripts', 'probe-app.sh'), ['--quit'], { cwd: app, stdio: 'ignore' });
+export const quitTheApp = (app) => spawnSync(join(app, 'Scripts', 'probe-app.sh'), ['--quit'], { cwd: app, stdio: 'ignore' });
 
-async function appIsReady(session, seconds = 60) {
+export async function appIsReady(session, seconds = 60) {
   for (let i = 0; i < seconds * 5; i++) {
     if (existsSync(join(session, 'out', 'done.json'))) return false;
     if ((readJSON(join(session, 'out', 'log.json'), []) || []).some((l) => l.do === 'live')) return true;

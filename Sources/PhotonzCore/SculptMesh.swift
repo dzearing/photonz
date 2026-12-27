@@ -60,6 +60,21 @@ public struct SculptMesh: Sendable {
         public var closed: Bool { openEdges == 0 && tangledEdges == 0 }
     }
 
+    /// Whether lines finer than `detail` metres were cut into it: a share of
+    /// its triangles are clearly smaller, as only a fine brush leaves them.
+    public func hasFiner(than detail: Double) -> Bool {
+        guard detail > 0, !triangles.isEmpty else { return false }
+        // Half as wide is a quarter of the area.
+        let least = Float(0.433 * detail * detail * 0.25)
+        let small = sculptGather(triangles.count, least: 65_536) { part, out in
+            for t in part {
+                let q = triangles[t], a = positions[Int(q.x)]
+                if sculptLength(sculptCross(positions[Int(q.y)] - a, positions[Int(q.z)] - a)) < 2 * least { out.append(t) }
+            }
+        }
+        return small.count * 100 > triangles.count
+    }
+
     /// Measures the mesh. Linear in its size; run it once per change.
     public var quality: Quality {
         // Each edge is kept with the lower of its two points, a bucket for

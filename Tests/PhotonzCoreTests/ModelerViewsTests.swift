@@ -374,4 +374,45 @@ struct ModelerViewsTests {
         drawing.pick(drawing.camera.ray(at: middle, in: size))
         #expect(drawing.picked == nil)
     }
+
+    @Test("Turned to look round and sent to a standard view again, the model is where it was")
+    func backWhereItWas() throws {
+        let front = ModelerCamera(target: Vec3(0, 1, 0), yaw: 0.4, pitch: 0.3, distance: 6).looking(from: .front)
+        var turned = front
+        turned.orbit(by: 140, 30, about: Vec3(0.9, 1.6, 0.7))
+        #expect(turned.standardView == nil && (turned.target - front.target).length > 0.1)
+        #expect(turned.looking(from: .front, turnedFrom: front).isAt(front))
+        #expect(turned.looking(from: .right, turnedFrom: front).isAt(front.looking(from: .right)))
+        #expect(turned.looking(from: .front, turnedFrom: nil).isAt(turned.looking(from: .front)))
+    }
+
+    @Test("The way back to a flat view is said in a line that fits")
+    func wayBack() {
+        #expect(ModelerStandardView.front.wayBack == "\u{2325}\u{2318}1 goes back to Front")
+        #expect(ModelerStandardView.left.wayBack == "\u{2325}\u{21E7}\u{2318}3 goes back to Left")
+        #expect(ModelerStandardView.allCases.allSatisfy { $0.wayBack.count <= 30 })
+    }
+
+    @Test("Zoomed in on a face in Front, Back still has the whole head before the eye, and a flat view is no different for standing back")
+    func neverInside() throws {
+        let size = CGSize(width: 1200, height: 800), front = ModelerStandardView.front
+        var camera = ModelerCamera(target: Vec3(0, 1, 0.9), yaw: 0, pitch: 0, distance: 1.2, parallel: true).looking(from: front)
+        let back = camera.looking(from: .back)
+        for z in [-1.0, 0, 1] {
+            #expect(back.project(Vec3(0.1, 1, z), in: size) != nil, "\(z)")
+            // As wide as the zoom says, whatever the depth.
+            let seen = try #require(camera.project(Vec3(0.1, 1, z), in: size))
+            #expect(abs(seen.x - 600 - 0.1 / camera.halfHeightAtTarget * 400) < 1e-6 && abs(seen.y - 400) < 1e-6)
+        }
+        // The ray under a point meets what is drawn there, and zooming holds it.
+        let at = CGPoint(x: 700, y: 300), ray = camera.ray(at: at, in: size)
+        #expect(ray.origin.z > 1.5)
+        let on = try #require(ray.hit(ModelerPlane(origin: .zero, normal: Vec3(0, 0, 1)))), p = ray.point(at: on)
+        let was = camera.target
+        camera.zoom(by: 0.5, toward: at, in: size)
+        let now = try #require(camera.project(p, in: size))
+        #expect(abs(now.x - at.x) < 1e-6 && abs(now.y - at.y) < 1e-6 && abs(camera.target.z - was.z) < 1e-9 && abs(camera.distance - 0.6) < 1e-9)
+        // Centring keeps the zoom, where the eye stood said how near before.
+        #expect(camera.centred(on: Vec3(0, 1, -1)).distance == camera.distance)
+    }
 }

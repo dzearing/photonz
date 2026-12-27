@@ -163,15 +163,16 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 }
 
 extension SculptTool {
-    /// Pressed just inside the clay's outline, it takes the outline.
-    public var takesOutline: Bool { self == .pull || self == .push || self == .addClay }
+    /// Pressed just inside the clay's outline, or just outside it, it takes
+    /// the outline.
+    public var takesOutline: Bool { self == .grab || self == .pull || self == .push || self == .addClay }
 
     /// What to do with it, said over the bar the first time it is taken up.
     public var firstWords: String? {
         switch self {
         case .balls: "Drag off a ball to grow more"
         case .moveBall: "Drag a ball to move it"
-        case .push: "Drag further to press deeper"
+        case .push: "One dent, deeper as you drag"
         case .pull: "Drag the clay to pull it out"
         case .stretch: "Drag a handle, or the clay"
         case .addClay: "Press the clay to add a lump"
@@ -415,7 +416,9 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .horn: SculptBrushSettings(size: 44, strength: 0.5)
         case .spikes: SculptBrushSettings(size: 20, strength: 0.5)
         // Clay is there after one stroke; Draw is a narrow ridge, not a swelling.
-        case .clayLayers, .clayStrips, .clay: SculptBrushSettings(size: 60, strength: 0.6)
+        case .clayLayers, .clayStrips: SculptBrushSettings(size: 60, strength: 0.6)
+        // Gone over a few times it fills; any harder it stood up in horns.
+        case .clay: SculptBrushSettings(size: 60, strength: 0.5)
         case .draw: SculptBrushSettings(size: 30, strength: 0.8)
         case .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
         case .balls, .moveBall, .stretch, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
