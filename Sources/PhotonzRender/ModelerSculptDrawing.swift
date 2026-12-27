@@ -16,17 +16,20 @@ import SceneKit
 public final class ModelerSculptDrawing {
 
     /// A corner as the GPU reads it: a place, a normal, a texture place and
-    /// how much of its own colour it keeps (`shade`, darker where masked).
+    /// how much of its own colour it keeps (`shade`, darker where masked), and
+    /// how the surface bends there.
     private struct Corner {
-        var x, y, z, nx, ny, nz, u, v, r, g, b: Float
+        var x, y, z, nx, ny, nz, u, v, r, g, b, bend, spare: Float
 
         /// A point on a hard edge is given next to no normal of its own, so
         /// a triangle that ends there is lit as its other corners are, right
         /// up to the edge, and never by a mix of the edge's two sides
         /// (`ModelerViewport.litByNormalsAsGiven`).
-        init(_ p: SIMD3<Float>, _ whole: SIMD3<Float>, _ mask: UInt8, hard: Bool, tint: SIMD3<Float>) {
-            let n = hard ? whole * 0.001 : whole
-            let shade = 1 - 0.78 * Float(mask) / 255
+        init(_ point: SculptChange.Point, tint: SIMD3<Float>) {
+            let p = point.position
+            let n = point.hard ? point.normal * 0.001 : point.normal
+            let shade = 1 - 0.78 * Float(point.mask) / 255
+            (bend, spare) = (point.bend, 0)
             (r, g, b) = (shade * tint.x, shade * tint.y, shade * tint.z)
             (x, y, z, nx, ny, nz) = (p.x, p.y, p.z, n.x, n.y, n.z)
             // What `PrimitiveMesh.append` gives a sculpt, turned over as
@@ -64,6 +67,9 @@ public final class ModelerSculptDrawing {
     private var shown: [Int: Shown] = [:]
     /// How far its faces are drawn behind its own triangles' lines, metres.
     public private(set) var nudge: Float = 1e-4
+    /// How big it is, or was when its buffers were last written whole: what a
+    /// clay measures its bends against, so none of them changes under a brush.
+    private var size: Float = 1
     /// Each painted region in a colour of its own, while they are what is
     /// being painted. Shown from the next `show` on.
     public var tintsRegions = false
@@ -226,7 +232,7 @@ public final class ModelerSculptDrawing {
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         (lo, hi) = (SIMD3(repeating: .infinity), SIMD3(repeating: -.infinity))
         for p in mesh.drawn {
-            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard, tint: tint(p.region))
+            to[Int(p.index)] = Corner(p, tint: tint(p.region))
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }
@@ -240,7 +246,9 @@ public final class ModelerSculptDrawing {
         clear(from: clumps.placeCount)
         (pointCount, triangleCount, written) = (mesh.positions.count, mesh.triangles.count, mesh.positions.count)
         let e = hi - lo
-        nudge = max(max(e.x, e.y, e.z) * 0.0008, 1e-4)
+        size = max(e.x, e.y, e.z)
+        nudge = max(size * 0.0008, 1e-4)
+        for one in shown.values { for node in one.nodes { node.materials.forEach { ModelerViewport.setClaySize(size, on: $0) } } }
         // With part of it hidden the inside shows, and a coarser drawing of
         // it would bring that part back.
         isClosed = gone.isEmpty && mesh.hasNoHoles
@@ -296,7 +304,7 @@ public final class ModelerSculptDrawing {
         }
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         for p in change.points where Int(p.index) < pointRoom {
-            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard, tint: tint(p.region))
+            to[Int(p.index)] = Corner(p, tint: tint(p.region))
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }
@@ -452,7 +460,7 @@ public final class ModelerSculptDrawing {
                               dataOffset: offset, dataStride: MemoryLayout<Corner>.stride)
         }
         return [source(.vertex, .float3, 0), source(.normal, .float3, 12), source(.texcoord, .float2, 24)]
-            + (masked ? [source(.color, .float3, 32)] : [])
+            + (masked ? [source(.color, .float3, 32), source(.texcoord, .float2, 44)] : [])
     }
 
     /// One triangle wearing what the sculpt wears, for the materials every
@@ -583,9 +591,13 @@ public final class ModelerSculptDrawing {
         }
         if let faces = made.faces {
             let shadow = SCNNode()
-            one.shadow = (shadow, one.nodes[0].materials)
+            // Its own shade is all that is asked of it, whatever the faces wear.
+            one.shadow = (shadow, look.clay == nil ? one.nodes[0].materials : [SCNMaterial()])
             made.shadow = shadow
-            one.nodes[0].materials.forEach { Self.showsMiddle($0) }
+            one.nodes[0].materials.forEach {
+                ModelerViewport.setClaySize(size, on: $0)
+                Self.showsMiddle($0)
+            }
             castShadow(one)
             faces.castsShadow = false
         }
@@ -601,6 +613,11 @@ public final class ModelerSculptDrawing {
             one.nodes.append((node, [lines], false))
         }
         return made
+    }
+
+    /// Its nodes in another clay (`ModelerViewport.changeClay`).
+    public func changeClay(to clay: SculptClay.Look) {
+        for one in shown.values { for node in one.nodes { node.materials.forEach { ModelerViewport.changeClay(to: clay, on: $0) } } }
     }
 
     /// Lets go of drawing `slot`'s nodes.

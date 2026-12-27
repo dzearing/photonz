@@ -3139,6 +3139,18 @@ struct EditorCommands: Commands {
                     .keyboardShortcut(KeyEquivalent(display.keyDigit), modifiers: .control)
                 }
             }
+            Menu("Clay") {
+                ForEach(SculptClay.allCases, id: \.self) { clay in
+                    Toggle(isOn: Binding(
+                        get: { SculptClays.shared.worn == clay },
+                        set: { _ in editor?.run(.modelerClay, SculptClays.option(clay)) })) {
+                        Text(clay.title)
+                        if let ball = SculptClays.shared.balls[clay] { Image(nsImage: ball) }
+                    }
+                    .help(clay.purpose)
+                }
+            }
+            .disabled(!modeler.hasSculpt)
             Button("Use This View") { editor?.run(.modelerUseView) }
                 .disabled(!(editor?.canRun(.modelerUseView) ?? false))
                 .help("The picture is taken from here")

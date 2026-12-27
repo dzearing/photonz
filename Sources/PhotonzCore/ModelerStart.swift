@@ -247,9 +247,11 @@ extension ModelerBody {
         let all = mesh.surfaces.flatMap(\.indices)
         let triangles = stride(from: 0, to: all.count - 2, by: 3).map { SIMD3(all[$0], all[$0 + 1], all[$0 + 2]) }
         return SculptMesh(positions: mesh.positions, triangles: triangles)
-            .picture(eye, width: width, height: height, facing: mesh.normals, 
+            .picture(eye, width: width, height: height, facing: mesh.normals,
                      // A rounded edge has no line of its own to draw.
-                     lines: (softenings ?? [:]).isEmpty ? edgeLines(detail: .standard) : [])
+                     lines: (softenings ?? [:]).isEmpty ? edgeLines(detail: .standard) : [],
+                     // What is only sculpts is seen as it is worked on.
+                     clay: mesh.surfaces.allSatisfy { PrimitiveMesh.isSculpt($0.name) } ? SculptClay.standard.look : nil)
     }
 
     /// The same, whole and a little from above, whatever its size.

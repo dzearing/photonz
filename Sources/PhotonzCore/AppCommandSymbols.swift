@@ -297,6 +297,7 @@ extension AppCommandID {
         case .captionSafeAreas: "rectangle.inset.topleft.filled"
         case .resetCamera: "camera.rotate"
         case .modelerDisplay: "view.3d"
+        case .modelerClay: "moonphase.first.quarter"
         case .modelerShowGrid: "grid"
         case .modelerShowAxes: "move.3d"
         case .modelerShowEdges: "square.split.diagonal"

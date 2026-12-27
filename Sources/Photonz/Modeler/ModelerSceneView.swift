@@ -236,7 +236,7 @@ final class ModelerStage {
         var sweepDetail: ModelerDetail?
         var look: ModelerViewport.Look
         /// The parts drawn round it (`ModelerController+Parts.swift`), the
-        /// faces of those picked whole, and whether they are dimmed.
+        /// numbers of those picked whole, and whether they are dimmed.
         var round: ModelerBody?
         var roundLit: Set<Int> = []
         var dimmed = false
@@ -258,7 +258,26 @@ final class ModelerStage {
         var look: ModelerViewport.Look
     }
 
+    /// The clay its sculpts are drawn in.
+    private var clay = SculptClays.shared.worn.look
+
+    /// The sculpts in the clay picked now: told to what is drawn already, so
+    /// nothing is built again however big the model is.
+    private func changeClay() {
+        let next = SculptClays.shared.worn.look
+        guard next != clay else { return }
+        clay = next
+        for slot in drawingNodes.indices {
+            ModelerViewport.changeClay(to: next, under: drawingNodes[slot])
+            if drawn[slot]?.look.clay != nil { drawn[slot]?.look.clay = next }
+            if cagesDrawn[slot]?.look.clay != nil { cagesDrawn[slot]?.look.clay = next }
+            if sculptsDrawn[slot]?.look.clay != nil { sculptsDrawn[slot]?.look.clay = next }
+        }
+        sculptDrawings.values.forEach { $0.changeClay(to: next) }
+    }
+
     func redraw() {
+        changeClay()
         let session = controller.session
         let view = controller.view
         layGround(view.units.unit.groundLine)
@@ -334,9 +353,10 @@ final class ModelerStage {
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
             look.asked = session.askedSurfaces
+            if paneLook.display == .shaded { look.clay = clay }
             let round = controller.drawnSurroundings
             let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look, round: round.body,
-                               roundLit: controller.pickedPartFaces, dimmed: controller.openPart != nil,
+                               roundLit: controller.pickedPartNumbers, dimmed: controller.openPart != nil,
                                plants: round.plants, pickedPlants: controller.pickedPlants)
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
@@ -811,7 +831,7 @@ final class ModelerStage {
         if roundShape?.body != round { roundShape = (round, ModelerViewport.Shape(round)) }
         guard let cut = roundShape?.shape else { return }
         var roundLook = look
-        roundLook.lit = wanted.round?.surfaces(ofFaces: wanted.roundLit) ?? []
+        roundLook.lit = wanted.roundLit.isEmpty ? [] : ModelerAssembly.surfaces(cut.mesh.surfaces.map(\.name), ofParts: wanted.roundLit)
         // Names are each body's own: what is asked for is on the one worked on.
         roundLook.asked = []
         let made = ModelerViewport.model(cut, look: roundLook)

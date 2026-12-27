@@ -55,6 +55,12 @@ The answer's `sculpts` give each one's `skeleton`, `symmetry`,
 [min, max], `strokes` and `edges` [shortest, middle, longest]. Check `bounds`, then
 `render_picture` from the front and the side; resize a ball that is wrong.
 
+**Judge form in clay**: `render_picture` `clay` lights sculpts to show their
+shape, not their finish. `umber` for every look while sculpting; `onyx`
+before you call skin smooth (dents); `slate` proportions, `bronze` ridges and
+folds, `chalk` creases and pores, `dusk` how planes turn. Leave it out to
+judge colour and material.
+
 ## Brushes
 
 Then stroke brushes along the skin, one step each:
@@ -88,10 +94,8 @@ Then stroke brushes along the skin, one step each:
   `z`, a list) is for one stroke. A grab or snakeHook stops at the
   middle; `none` crosses. Step `{"symmetry": "x"}` or `"none"`
   switches it; `{"copySide": "right"}` copies x > 0 over.
-- The surface adds triangles under the brush as it stretches (`detail`, by
-  the radius unsaid).
-- `falloff` `smooth`, `sharp` or `flat`;
-  `pressure` one 0 to 1 a path point.
+- Triangles are added under the brush (`detail`, by the radius unsaid).
+- `falloff` `smooth`, `sharp` or `flat`; `pressure` 0 to 1 a path point.
 - A stroke fixes the balls: right first.
 
 ## Textures and grown pieces

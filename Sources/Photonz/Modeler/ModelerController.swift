@@ -111,8 +111,17 @@ final class ModelerController: Identifiable {
                 ?? (pane == settings.leavingPane ? left : nil) ?? settings.startCamera(pane: pane, bounds: bounds)
         }
         session.camera = cameras[activePane]
+        noteSculpts()
         refreshTitles()
         refreshPickFacts()
+    }
+
+    /// The model has a sculpt somewhere, so there is clay to choose.
+    private(set) var hasSculpt = false
+
+    private func noteSculpts() {
+        let has = !(session.body.sculpts ?? [:]).isEmpty || !(surroundings?.body.sculpts ?? [:]).isEmpty
+        if has != hasSculpt { hasSculpt = has }
     }
 
     /// The scene the viewports share; the first viewport makes it.
@@ -120,6 +129,7 @@ final class ModelerController: Identifiable {
         if let stage { return stage }
         let made = ModelerStage(controller: self)
         stage = made
+        SculptClays.shared.follow(made)
         redraw = { [weak made] in made?.redraw() }
         return made
     }
@@ -149,6 +159,7 @@ final class ModelerController: Identifiable {
         if (startsPassed || choosingShape), !isBlankModel { (startsPassed, choosingShape) = (false, false) }
         syncSurroundings()
         sculpting.follow()
+        noteSculpts()
         revision &+= 1
         refreshTitles()
         refreshPickFacts()

@@ -40,6 +40,9 @@ public struct SculptChange: Sendable {
         public var hard = false
         /// The region it is in, 0 for none.
         public var region: UInt8 = 0
+        /// How the surface bends there, one over metres: over 0 where it
+        /// stands out, under 0 in a hollow (`SculptReader.bend`).
+        public var bend: Float = 0
     }
 
     public struct Triangle: Sendable {
@@ -332,7 +335,8 @@ public final class SculptLive {
             sculptMap(points.count) { i in
                 let p = points[i], normal = r.normal(at: p)
                 return .init(index: UInt32(p), position: r.positions[p], normal: normal,
-                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal), region: region.isEmpty ? 0 : region[p])
+                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal), region: region.isEmpty ? 0 : region[p],
+                             bend: r.bend(at: p, normal))
             }
         }
         let mark = edit.scratch.near

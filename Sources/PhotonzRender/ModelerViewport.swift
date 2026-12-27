@@ -54,6 +54,9 @@ public enum ModelerViewport {
         /// (`ModelerSession.askedSurfaces`).
         public var asked: Set<String> = []
         public var dress: Dress
+        /// The clay sculpts are drawn in while Shaded (`SculptClay`); nil
+        /// draws them in the model's own colour, as any other solid.
+        public var clay: SculptClay.Look?
         /// The view's dark ground (light edges) or light one (dark edges).
         public var dark: Bool
         /// Pixels to a point on the screen drawn to, so an edge is as wide in
@@ -167,6 +170,10 @@ public enum ModelerViewport {
         /// How far faces are drawn behind their edges, away from the eye
         /// (`behindTheEdges`), in metres: 0.08 per cent of the model's size.
         public let nudge: Float
+        /// How its sculpts bend at each corner, each against its own size, as
+        /// a clay reads it (`wearClay`); empty with no sculpt. Worked out
+        /// once: a big sculpt's take longer than drawing it.
+        private let bends: Data
         /// The height of its lowest corner; nil when there is none.
         public let lowest: Float?
         let normals: [SCNVector3]
@@ -206,6 +213,7 @@ public enum ModelerViewport {
             self.looseRuns = looseRuns
             self.cageRuns = cageRuns
             let e = mesh.extent
+            bends = Self.bends(of: mesh)
             let nudge = said ?? Float(max(Double(max(e.x, e.y, e.z)) * 0.0008, 1e-4))
             self.nudge = nudge
             exact = mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) }
@@ -217,6 +225,21 @@ public enum ModelerViewport {
             for p in mesh.positions { low = min(low, p.y) }
             for p in looseRuns.joined() { low = min(low, Float(p.y)) }
             lowest = low.isFinite ? low : nil
+        }
+
+        private static func bends(of mesh: PrimitiveMesh) -> Data {
+            let sculpts = mesh.surfaces.filter { PrimitiveMesh.isSculpt($0.name) }
+            guard !sculpts.isEmpty else { return Data() }
+            // The second number says a corner has had its size already.
+            var bends = mesh.bends(PrimitiveMesh.isSculpt).map { SIMD2<Float>($0, 0) }
+            for sculpt in sculpts {
+                var lo = SIMD3<Float>(repeating: .infinity), hi = -lo
+                for c in sculpt.indices { (lo, hi) = (pointwiseMin(lo, mesh.positions[Int(c)]), pointwiseMax(hi, mesh.positions[Int(c)])) }
+                let e = hi - lo, size = max(e.x, e.y, e.z)
+                guard size.isFinite else { continue }
+                for c in sculpt.indices where bends[Int(c)].y == 0 { bends[Int(c)] = SIMD2(bends[Int(c)].x * size, 1) }
+            }
+            return bends.withUnsafeBytes { Data($0) }
         }
 
         /// The round faces by surface name, for boards to be rolled round
@@ -264,9 +287,18 @@ public enum ModelerViewport {
             }
         }
 
-        func sources(uvs: Bool = false) -> [SCNGeometrySource] {
+        /// `bends`: how the surface bends at each corner, for a sculpt drawn
+        /// in clay (`wearClay`).
+        func sources(uvs: Bool = false, bends: Bool = false) -> [SCNGeometrySource] {
             var out = [SCNGeometrySource(vertices: exact), SCNGeometrySource(normals: normals)]
             if uvs, !self.uvs.isEmpty { out.append(SCNGeometrySource(textureCoordinates: self.uvs)) }
+            if bends {
+                // The second set of texture coordinates, where a sculpt's own
+                // drawing has them (`ModelerSculptDrawing.Corner`).
+                let source = SCNGeometrySource(data: self.bends, semantic: .texcoord, vectorCount: exact.count, usesFloatComponents: true,
+                                               componentsPerVector: 2, bytesPerComponent: 4, dataOffset: 0, dataStride: 8)
+                out += [source, source]
+            }
             return out
         }
 
@@ -314,7 +346,7 @@ public enum ModelerViewport {
         case _ where !hasFaces:
             break
         case .shaded:
-            made.faces = shadedFaces(shape, colourHex: look.colourHex, lit: look.lit, asked: look.asked)
+            made.faces = shadedFaces(shape, colourHex: look.colourHex, lit: look.lit, asked: look.asked, clay: look.clay)
         case .textured, .rendered:
             made.faces = texturedFaces(shape, colourHex: look.colourHex, lit: look.lit, asked: look.asked, dress: look.dress)
         case .xray:
@@ -351,7 +383,7 @@ public enum ModelerViewport {
 
     /// The lines of the triangles of every sculpt in `shape`; nil with none.
     private static func sculptLines(_ shape: Shape, look: Look) -> SCNNode? {
-        let indices = shape.mesh.surfaces.filter { $0.name.hasPrefix("Sculpt") }.flatMap(\.indices)
+        let indices = shape.mesh.surfaces.filter { PrimitiveMesh.isSculpt($0.name) }.flatMap(\.indices)
         guard !indices.isEmpty else { return nil }
         let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: shape.mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) })],
                                    elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
@@ -638,18 +670,23 @@ public enum ModelerViewport {
     public static let redline = NSColor(srgbRed: 1, green: 0x3B / 255, blue: 0x30 / 255, alpha: 1)
 
     /// Plain lit solid: the faces in the model's colour, those `lit` tinted
-    /// with the accent and those `asked` for with red.
-    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Set<String>, asked: Set<String> = []) -> SCNNode {
-        func made(_ tint: Tint?) -> SCNMaterial {
+    /// with the accent and those `asked` for with red. A sculpt is drawn in
+    /// `clay` when there is one.
+    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Set<String>, asked: Set<String> = [],
+                            clay: SculptClay.Look? = nil) -> SCNNode {
+        struct Wearing: Hashable { var tint: Tint?, isClay: Bool }
+        func made(_ wearing: Wearing) -> SCNMaterial {
+            let tint = wearing.tint
             let m = SCNMaterial()
             m.lightingModel = .lambert
             m.diffuse.contents = tint.map { colour(colourHex).blended(withFraction: 0.45, of: $0.colour) ?? $0.colour } ?? colour(colourHex)
             m.isDoubleSided = true
             seenFromEitherSide(m, backTint: true, nudge: shape.nudge)
+            if wearing.isClay, let clay { wearClay(clay, tint: tint?.colour, size: 1, on: m) }
             return m
         }
-        let parts = shape.grouped { Tint($0, lit: lit, asked: asked) }
-        let geometry = SCNGeometry(sources: shape.sources(), elements: parts.map(\.1))
+        let parts = shape.grouped { Wearing(tint: Tint($0, lit: lit, asked: asked), isClay: clay != nil && PrimitiveMesh.isSculpt($0)) }
+        let geometry = SCNGeometry(sources: shape.sources(bends: parts.contains { $0.0.isClay }), elements: parts.map(\.1))
         geometry.materials = parts.map { made($0.0) }
         return SCNNode(geometry: geometry)
     }

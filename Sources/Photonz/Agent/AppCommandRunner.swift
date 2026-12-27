@@ -440,6 +440,7 @@ extension EditorState {
         case .modelASolid: openModeler()
         case .modelerDisplay:
             if let mode = call.word("mode").flatMap(ModelerDisplay.init(named:)) { setModelerDisplay(mode) }
+        case .modelerClay: if let clay = call.word("clay").flatMap(SculptClay.init(named:)) { SculptClays.shared.wear(clay) }
         case .modelerShowGrid: changeModelerView { $0.showsGrid.toggle() }
         case .modelerShowAxes: changeModelerView { $0.showsAxes.toggle() }
         case .modelerShowEdges: changeModelerView { $0.showsEdges.toggle() }
@@ -860,6 +861,8 @@ extension EditorState {
         case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
+        case .modelerClay:
+            return (modeler?.hasSculpt ?? false) && call.word("clay").flatMap(SculptClay.init(named:)) != nil
         case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides,
              .modelerShowBlueprints, .modelerHideRestOfModel, .modelerAddBlueprint:
             return modeler != nil

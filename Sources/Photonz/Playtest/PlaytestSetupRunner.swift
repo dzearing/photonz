@@ -141,7 +141,7 @@ extension PlaytestMemory {
         case .ask:
             [AskLocalModel.builtInChoiceKey, AskLocalModel.choiceKey, AskRuntime.settingKey]
         case .modelling:
-            [ModelerController.navigationKey, ModelerPickInspector.detailsKey, ModelerPickInspector.finishKey]
+            [ModelerController.navigationKey, ModelerPickInspector.detailsKey, ModelerPickInspector.finishKey, SculptClays.key]
         }
     }
 }
@@ -227,6 +227,8 @@ struct PlaytestSetupRunner {
         // The modelling view's first-time card: only a walk about it sees it,
         // so every other walk's pictures are the view a person who knows it
         // has. Put back with the rest after the walk.
+        // The same for the clay: each walk starts in the one everybody does.
+        SculptClays.shared.reset()
         if setup.firstModelling {
             UserDefaults.standard.removeObject(forKey: ModelerController.navigationKey)
             said.append("the modelling view opens as it does the first time")

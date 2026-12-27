@@ -43,6 +43,10 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// A still only looked at on the way (an agent checking its work): a
     /// place is traced with enough samples to judge it by, in a few seconds.
     public var looksInPassing = false
+    /// The clay sculpts are drawn in instead of what they wear: an agent
+    /// looking at the form it is working on. Never set for a picture anybody
+    /// keeps.
+    public var clay: SculptClay.Look?
 
     /// Whether an opaque picture's shadow is cast from a stand-in for it
     /// (`opaqueCastStandIn`). Off only for a test that draws the same
@@ -695,6 +699,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         shot.roll = layer.flatTurnDegrees
         shot.nearest = solid?.nearest
         shot.worn = model.worn
+        shot.clay = clay
         // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
         shot.partPoses = model.modeled?.shownPoses ?? [:]
         // ...and what they wear now, their colour and material

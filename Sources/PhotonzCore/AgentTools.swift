@@ -46,7 +46,7 @@ public enum AgentRequest: Hashable, Sendable {
     /// `picked` stands in for what is picked in the window now: Ask's, for a
     /// request that was sent with something else picked.
     case readDocument(document: String?, layer: String?, picked: [UUID]? = nil)
-    case renderPicture(document: String?, layer: String?, region: CGRect?, maxSize: Int)
+    case renderPicture(document: String?, layer: String?, region: CGRect?, maxSize: Int, clay: SculptClay? = nil)
     case videoFrame(document: String?, atMS: Int, region: CGRect?, maxSize: Int)
     case contactSheet(document: String?, fromMS: Int?, toMS: Int?, count: Int, columns: Int?, cellWidth: Int)
     case undo(document: String?, steps: Int)
@@ -347,6 +347,8 @@ public enum AgentTools {
                 "layer": ["type": "string", "description": "A layer id from read_document, drawn alone where it sits."],
                 "region": regionProperty,
                 "maxSize": maxSizeProperty,
+                "clay": ["type": "string", "enum": .array(SculptClay.allCases.map { .string($0.rawValue) }),
+                         "description": "Sculpts drawn in this clay for this look, not in what they wear, to check their form."],
             ])),
         AgentTool(
             name: "video_frame",
@@ -706,7 +708,8 @@ public enum AgentTools {
             return .success(.readDocument(document: document, layer: args["layer"]?.stringValue))
         case "render_picture":
             return .success(.renderPicture(document: document, layer: args["layer"]?.stringValue,
-                                           region: region(args["region"]), maxSize: maxSize))
+                                           region: region(args["region"]), maxSize: maxSize,
+                                           clay: args["clay"]?.stringValue.flatMap(SculptClay.init(named:))))
         case "video_frame":
             let seconds = args["seconds"]?.doubleValue ?? 0
             return .success(.videoFrame(document: document, atMS: ms(seconds),

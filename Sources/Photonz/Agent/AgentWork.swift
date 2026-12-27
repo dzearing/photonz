@@ -89,9 +89,9 @@ enum AgentWork {
             if document.hasTime { context.music = await MusicHearing.shared.analyses(for: document) }
             let read = AgentDocumentRead.make(document, context: context, only: only)
             return Answer(content: [.text(String(decoding: try read.encoded(), as: UTF8.self))])
-        case .renderPicture(let id, let layer, let region, let maxSize):
+        case .renderPicture(let id, let layer, let region, let maxSize, let clay):
             let editor = try AgentDocuments.editor(id).get()
-            return try await renderPicture(editor, layer: layer, region: region, maxSize: maxSize)
+            return try await renderPicture(editor, layer: layer, region: region, maxSize: maxSize, clay: clay)
         case .videoFrame(let id, let atMS, let region, let maxSize):
             let editor = try AgentDocuments.editor(id).get()
             return try await videoFrame(editor, atMS: atMS, region: region, maxSize: maxSize)
@@ -380,7 +380,7 @@ enum AgentWork {
     }
 
     private static func renderPicture(_ editor: EditorState, layer: String?, region: CGRect?,
-                                      maxSize: Int) async throws -> Answer {
+                                      maxSize: Int, clay: SculptClay? = nil) async throws -> Answer {
         var document = try document(of: editor)
         let region = try checkedRegion(region, in: document)
         var layerID: UUID?
@@ -391,6 +391,14 @@ enum AgentWork {
             layerID = id
         }
         let scale = scale(fitting: region?.size ?? document.canvasSize, maxSize: maxSize)
+        if let clay {
+            guard document.flattenedLayers.contains(where: editor.holdsASculpt) else {
+                throw Failure("There is no sculpt in this document to draw in clay. Leave clay out.")
+            }
+            // Clay brings its own light, so the scene's is not traced.
+            if document.hasDaylight { document.setDaylight(on: false) }
+            document.light?.real = nil
+        }
         if document.hasTime {
             let ms = editor.documentTimeMS
             if let layerID, let alone = document.detachedLayer(id: layerID) {
@@ -399,7 +407,7 @@ enum AgentWork {
                 only.durationMS = document.documentDurationMS
                 document = only
             }
-            let picture = await frame(of: document, store: editor.store, atMS: ms, scale: scale)
+            let picture = await frame(of: document, store: editor.store, atMS: ms, scale: scale, clay: clay?.look)
             return try png(crop(picture, region: region, canvas: document.canvasSize),
                            saying: "\(title(of: editor)) at \(AgentContactSheet.label(ms: ms))")
         }
@@ -410,6 +418,7 @@ enum AgentWork {
         // (`DocumentRenderer.forStills`).
         let renderer = DocumentRenderer(forStills: true)
         renderer.looksInPassing = true
+        renderer.clay = clay?.look
         let picture: CGImage?
         if let layerID {
             picture = renderer.render(document, store: editor.store, only: layerID, scale: scale)
@@ -427,12 +436,13 @@ enum AgentWork {
 
     /// The document at a moment, drawn the way a video export draws it.
     static func frame(of document: PhotonzDocument, store: ImageStore, atMS ms: Int,
-                      scale: CGFloat) async -> CGImage? {
+                      scale: CGFloat, clay: SculptClay.Look? = nil) async -> CGImage? {
         let size = CGSize(width: (document.canvasSize.width * scale).rounded(),
                           height: (document.canvasSize.height * scale).rounded())
         let frames = DocumentFrames(document: document, store: store,
                                     movieURLs: MovieLibrary.shared.urls(in: document), size: size)
         defer { frames.putTheStoreBack() }
+        if let clay { frames.look(in: clay) }
         return await frames.frame(atMS: ms).flatMap(onBlack)
     }
 

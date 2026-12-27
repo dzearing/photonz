@@ -1,0 +1,29 @@
+{
+  "id": "a-small-model-opens-in-the-modelling-view-fillin",
+  "title": "A small model opens in the modelling view filling it, not as a speck",
+  "goal": "Opening a model that is already made shows it big enough to work on, whatever its size, so nobody has to find Frame All first.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 178.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T08:07:31.157Z",
+  "updated": "2026-12-27T08:07:31.160Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-27 in the probe with every setting forgotten: open a document whose model is a tortoise 0.36 by 0.55 by 0.27 m, click it, 3D Tools. It stands about 25 points wide in a view 1330 points wide; Frame All fixes it. Seen in sculpt-in-a-choice-of-clays-that-show-the-shape. Start at ModelerController frameAll / framedAll and where cameras are first set.",
+  "acceptance": [
+    "A model 35 cm wide, opened with 3D Tools on a fresh Mac, fills most of the view; so do one 5 mm wide and one 40 m wide",
+    "A model that was left at a view of its own (Done, a saved view) opens at that view as it does today",
+    "A new empty 3D layer opens as it does today",
+    "With four viewports each one frames the model",
+    "A test per size, and a before and after picture"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T08:07:31.159Z",
+      "note": "created (runner)"
+    }
+  ]
+}

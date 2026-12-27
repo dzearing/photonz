@@ -650,6 +650,31 @@
    "name": "5-horns"
   },
   {
+   "do": "press",
+   "control": "Slate Clay"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "5b-slate",
+   "note": "The Slate ball beside Display clicked: the sculpt is in Slate at once and nothing opened over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "5b-slate"
+  },
+  {
+   "do": "press",
+   "control": "Umber Clay"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
    "do": "agentTool",
    "tool": "run_command",
    "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"

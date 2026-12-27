@@ -2,6 +2,17 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-27: six clays to sculpt in (go loop)
+
+- Sculpts are drawn in a clay while Shaded: Umber (the standard), Slate, Bronze, Onyx, Chalk, Dusk. Six balls beside Display in the viewport header, View > Clay, `modeler_clay`. Kept with the app (`SculptClays`, `modeler.clay`), never in the document.
+- A clay is a ball lit by lights that go with the eye, looked up by the way the surface faces, plus the surface's own bend at each corner (`SculptReader.bend`, `SculptChange.Point.bend`): hollows darker, ridges lighter, the same near and far. `SculptClay.swift` is what they are; `ModelerClayDrawing.swift` draws them.
+- Gotchas: the clays share one shader and differ only in arguments, so a change compiles nothing. The ground shadow needs a plain material (`ModelerSculptDrawing.nodes`), or it vanishes. Bends are measured against the sculpt's own size. The bend is only the same in every direction on even triangles, which a sculpt's are.
+- Measured (`SculptClayContrastTests`): a groove 1/100 of the width deep stands out 9.9 in Umber against 4.5 in plain grey, at its worst angle 7.4 against 1.4. Two fresh agents found 47 of 48 faint marks in Umber, 39 in plain grey.
+- Perf, 327,680 triangles at 2560 by 1600: a brush move 0.13 ms before, 0.12 after; its frame 1.14 ms before, 1.19 after; changing clay 0.02 ms, 3.7 the first time. The canvas's own composite path is not touched.
+- An agent looks in a clay with `render_picture` `clay`, in a picture or a video; nothing in the document changes.
+- Two old faults came out in the check: a picked part that is a sculpt was never lit (`ModelerAssembly.surfaces(_:ofParts:)` lights any part by its number now), and the brush ring's dark edge was drawn over its white. Gotcha: two `wideLines` in one place need a `renderingOrder` each.
+- Audit: `queue/audits/2026-12-27-sculpt-clays.json`.
+
 ## 2026-12-26: Symmetry is off until you turn it on (go loop)
 
 - Symmetry moved out of the sculpting desk and into the sculpt (`ModelerSculpt.symmetry`, `.middle`, `SculptSymmetry.swift`, `SculptMiddle.swift`). It is about the sculpt's own middle, which moves and turns with it. Files from before read the skeleton's `mirror`, so they open as they were.

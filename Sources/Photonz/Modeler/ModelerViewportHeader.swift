@@ -69,6 +69,10 @@ struct ModelerViewportHeader: View {
                     }
                 }
             }
+            // Only Shaded is drawn in clay.
+            if look.display == .shaded, controller.hasSculpt {
+                SculptClayPicker(place: place, isNarrow: compact) { run(.modelerClay, SculptClays.option($0)) }
+            }
             pullDown(compact ? nil : "Show", symbol: "eye", name: "Show", tip: "Show") {
                 showRow("Grid", .modelerShowGrid, isOn: look.showsGrid)
                 showRow("Axes", .modelerShowAxes, isOn: look.showsAxes)

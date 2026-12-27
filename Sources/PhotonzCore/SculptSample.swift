@@ -5,7 +5,9 @@ import Foundation
 // The brush chooser shows every sculpting tool by a mark it made: the tool
 // itself, at its own settings, on a ball of clay. Nothing here is drawn by
 // hand, so a brush that is retuned shows its new mark the next time the app
-// opens. The textures are shown the same way, each laid over the ball.
+// opens. The textures are shown the same way, each laid over the ball. All of
+// it is in the standard clay whichever is being worked in, so a brush keeps
+// its picture and changing clays draws nothing again.
 
 public enum SculptSample {
     /// The tools shown, in the chooser's order.
@@ -32,14 +34,43 @@ public enum SculptSample {
         } else {
             SculptEyepiece(target: Vec3(0, 0.06, 0), height: 1.04)
         }
-        return mesh.picture(eye, width: width, height: height)
+        return mesh.picture(eye, width: width, height: height, clay: SculptClay.standard.look)
     }
 
     /// How `texture` is shown: the ball covered with it, or with the person's
     /// own picture pressed whole into its middle.
     public static func picture(_ texture: SculptTextureChoice, width: Int, height: Int, coarse: Double = 1) -> SculptPicture? {
         guard let ball, let mesh = try? covered(texture, ball, coarse: coarse) else { return nil }
-        return mesh.picture(SculptEyepiece(target: Vec3(0, 0.02, 0), height: 1.12), width: width, height: height)
+        return mesh.picture(SculptEyepiece(target: Vec3(0, 0.02, 0), height: 1.12), width: width, height: height, clay: SculptClay.standard.look)
+    }
+
+    /// Every clay as a ball of it with a crease cut in and a lump laid on,
+    /// `side` pixels square: what it does to a hollow and a ridge is what
+    /// there is to choose between.
+    public static func pictures(side: Int) -> [SculptClay: SculptPicture] {
+        guard let ball, let mesh = try? worked(ball) else { return [:] }
+        return Dictionary(uniqueKeysWithValues: SculptClay.allCases.map { clay in
+            (clay, mesh.picture(SculptEyepiece(height: 2.1), width: side, height: side, clay: clay.look))
+        })
+    }
+
+    private static func worked(_ ball: SculptMesh) throws -> SculptMesh {
+        func stroke(_ tool: SculptTool, _ path: [(Double, Double)], _ radius: Double) -> SculptStroke? {
+            var desk = SculptDesk()
+            desk.take(tool)
+            desk.settings.size = 100
+            desk.settings.strength = 1
+            var s = desk.stroke(metresPerPoint: radius / 50, detail: 0.05)
+            s?.path = path.map { Vec3($0.0, $0.1, 0) }
+            s?.through = Vec3(0, 0, -1)
+            return s
+        }
+        let groove = (0...10).map { i in
+            let t = Double(i) / 5 - 1
+            return (0.72 * t, -0.12 - 0.3 * t * t + 0.18 * t)
+        }
+        return try ball.stroked([stroke(.crease, groove, 0.34), stroke(.draw, [(0.3, 0.42)], 0.34)].compactMap { $0 },
+                                detail: 0.05) { _, error in error }
     }
 
     /// The ball with `texture` laid over the side that is seen.

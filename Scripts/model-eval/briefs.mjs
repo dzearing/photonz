@@ -1049,7 +1049,7 @@ export const briefs = [
     id: 'sea-creature-brushed',
     nouns: ['octopus', 'tentacle'],
     ask: 'Sculpt a little round sea creature as one organic piece: a body like a ball about 20 cm across resting on the ground, with tentacles pulled out of its lower half and lying out along the ground, so that from tip to tip it spans about 50 cm across (x). Give it a sharp groove for a mouth on its front (+z) and a raised ridge running over the top of its head from front to back. It should be the same on its left and right.',
-    measure(parts) {
+    measure(parts, { calls = [] } = {}) {
       const holder = parts.find(p => (p.body.sculpts || []).length) || null;
       const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
       const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
@@ -1057,6 +1057,7 @@ export const briefs = [
         error: ext ? rel(ext[0], 0.5) : null,
         checks: [
           { name: 'a sculpt worked with brushes', pass: !!s && (s.strokes || 0) >= 3, detail: s ? `${s.strokes || 0} strokes, ${s.triangles} triangles` : 'no sculpt' },
+          { name: 'its form looked at in clay', pass: calls.some(c => c.tool === 'render_picture' && c.input?.clay), detail: calls.filter(c => c.tool === 'render_picture').map(c => c.input?.clay || 'plain').join(', ') || 'never looked' },
           { name: 'one closed skin', pass: !!s && s.closed && s.volume > 0, detail: s ? `closed ${s.closed}, smallest angle ${s.smallestAngle}, edges ${(s.edges || []).join(' / ')}` : 'no sculpt' },
           { name: 'even triangles after the strokes', pass: !!s && (s.smallestAngle ?? 0) >= 10, detail: s ? `smallest angle ${s.smallestAngle}` : '-' },
           { name: 'about 50 cm tip to tip', pass: !!ext && rel(ext[0], 0.5) <= 0.15, detail: ext ? `${(ext[0] * 100).toFixed(1)} cm` : '-' },

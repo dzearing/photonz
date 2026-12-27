@@ -23,6 +23,12 @@ extension EditorState {
         (layer.model?.modeled?.body).flatMap(storedModelerBody)
     }
 
+    /// Whether the model on `layer` has a sculpt anywhere in it, its parts too.
+    func holdsASculpt(_ layer: Layer) -> Bool {
+        guard let modeled = layer.model?.modeled else { return false }
+        return !(assembledModel(modeled).body.sculpts ?? [:]).isEmpty
+    }
+
     /// The way a face of the modelled `layer` looks, a part's face too, for a
     /// pattern set on it to be turned about.
     func patternFacing(of surface: String, on layer: Layer) -> Vec3? {

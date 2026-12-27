@@ -95,6 +95,17 @@ extension ModelerStage {
         ballsNode.enumerateHierarchy { node, _ in node.castsShadow = false }
     }
 
+    /// White on a dark edge, read over any clay: the white on the dark ones,
+    /// the edge on Chalk, where white alone is lost.
+    /// The white is drawn after the edge: two lines in one place with no order
+    /// between them came out edge over white, a grey ring.
+    private static func ringLines(_ run: [Vec3], alpha: Double = 1) -> [SCNNode] {
+        let edge = ModelerViewport.lines([run], colour: NSColor(white: 0, alpha: 0.65 * alpha), onTop: true, width: 6)
+        let white = ModelerViewport.lines([run], colour: NSColor(white: 1, alpha: alpha), onTop: true, width: 2.5)
+        white?.renderingOrder = ModelerViewport.Order.onTop + 1
+        return [edge, white].compactMap(\.self)
+    }
+
     /// The line of an opening as far as it is drawn, and back to its start.
     private func drawEdge(_ sculpting: ModelerSculpting) {
         guard sculpting.edge.count > 1 else {
@@ -103,8 +114,7 @@ extension ModelerStage {
         }
         openingNode.childNodes.forEach { $0.removeFromParentNode() }
         let run = sculpting.edge + [sculpting.edge[0]]
-        for (colour, width) in [(NSColor(white: 0, alpha: 0.45), 5.0), (NSColor(white: 1, alpha: 1), 2.5)] {
-            guard let line = ModelerViewport.lines([run], colour: colour, onTop: true, width: width) else { continue }
+        for line in Self.ringLines(run) {
             line.castsShadow = false
             openingNode.addChildNode(line)
         }
@@ -118,10 +128,7 @@ extension ModelerStage {
             for alpha in [1.0, 0.4] {
                 let side = SCNNode()
                 let run = Self.circle(at: .zero, Vec3(1, 0, 0), Vec3(0, 1, 0), 1)
-                // White on a dark edge, read over any surface.
-                for (colour, width) in [(NSColor(white: 0, alpha: 0.45 * alpha), 5.0), (NSColor(white: 1, alpha: alpha), 2.5)] {
-                    if let line = ModelerViewport.lines([run], colour: colour, onTop: true, width: width) { side.addChildNode(line) }
-                }
+                Self.ringLines(run, alpha: alpha).forEach(side.addChildNode)
                 // How strong it is, while a drag sets it: a disc that fills
                 // the ring at full strength.
                 let disc = SCNNode()

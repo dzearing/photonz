@@ -280,6 +280,13 @@ extension ModelerController {
         return Set(round.body.faces.keys.filter { round.part(owning: $0).map { inside.contains($0.id) } ?? false })
     }
 
+    /// The numbers their drawn surfaces are named by, so a picked part is lit
+    /// whole whether it is made of faces or is a sculpt.
+    var pickedPartNumbers: Set<Int> {
+        guard !pickedParts.isEmpty, let round = surroundings else { return [] }
+        return round.numbers(of: Set(pickedParts.flatMap { partTree.parts(in: $0).map(\.id) }))
+    }
+
     // MARK: Components
 
     /// Make Component on the parts picked whole: copies made after (Move

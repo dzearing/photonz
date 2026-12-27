@@ -176,6 +176,24 @@ struct ModelerPartsTests {
 
 @Suite("Modeler parts assembled")
 struct ModelerAssemblyTests {
+    @Test("A part picked whole is lit whole, whatever it is made of: a sculpt has no faces to name")
+    func aPickedPartIsLitWhole() throws {
+        let faces = try ModelerPartsTests.box(at: Vec3(0, 0, 0))
+        var clay = ModelerBody()
+        clay.sculpts = [1: ModelerSculpt(skeleton: nil, detail: 0.05, mesh: try SculptMesh.ball(at: Vec3(0, 3, 0), radius: 0.5, detail: 0.1))]
+        let faceRef = ModelerPartsTests.ref(), clayRef = ModelerPartsTests.ref()
+        let base = ModelerPart(name: "Base", body: faceRef), head = ModelerPart(name: "Head", body: clayRef)
+        let bodies = [faceRef: faces, clayRef: clay]
+        let all = ModelerAssembly(loose: nil, tree: ModelerPartTree([base, head])) { bodies[$0] }
+        let names = all.body.mesh().surfaces.map(\.name)
+        func lit(_ parts: Set<UUID>) -> Set<String> { ModelerAssembly.surfaces(names, ofParts: all.numbers(of: parts)) }
+        let picked = lit([head.id])
+        #expect(picked.count == 1 && picked.allSatisfy { $0.hasPrefix("Sculpt") })
+        #expect(lit([base.id]).count == 6)
+        #expect(lit([base.id, head.id]) == Set(names))
+        #expect(lit([]).isEmpty)
+    }
+
     @Test func everyFaceNamesItsPart() throws {
         let loose = try ModelerPartsTests.box(at: Vec3(0, 0, 0))
         let wall = try ModelerPartsTests.box(at: Vec3(0, 1, 0), height: 2)

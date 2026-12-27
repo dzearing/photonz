@@ -132,6 +132,26 @@ struct SculptReader: @unchecked Sendable {
         return l > 0 ? n / l : SIMD3(0, 1, 0)
     }
 
+    /// How the surface bends at `p`, whose normal is `n`: the mean of how
+    /// tight a circle each edge from it lies on, one over metres. Over 0 where
+    /// it stands out, under 0 in a hollow; of the surface itself, so it is the
+    /// same from anywhere. A longer edge counts for more: a short one says
+    /// little but the grain of the triangles.
+    @inline(__always)
+    func bend(at p: Int, _ n: SIMD3<Float>) -> Float {
+        let here = positions[p]
+        var rise: Float = 0, run: Float = 0
+        for k in range(p) {
+            let tri = corners(k)
+            for c in 0..<3 where Int(tri[c]) != p {
+                let d = here - positions[Int(tri[c])]
+                rise += sculptDot(n, d)
+                run += sculptDot(d, d)
+            }
+        }
+        return run > 0 ? 2 * rise / run : 0
+    }
+
     /// As `SculptEditMesh.neighbourMean`.
     @inline(__always)
     func neighbourMean(_ p: Int) -> SIMD3<Float>? {

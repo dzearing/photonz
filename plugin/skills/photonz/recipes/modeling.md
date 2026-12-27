@@ -131,7 +131,8 @@ back, left, bottom, picture (its own camera, under a sky) or a saved one; `model
 perspective or parallel, `fieldOfView`; `modeler_frame_all`,
 `modeler_frame_selection`, `modeler_save_view` `name`; `modeler_layout`
 `layout` four or one, `viewport` 1 to 4; `modeler_display` `mode` wireframe,
-shaded, textured, xray or rendered; `modeler_use_view` pictures it from
+shaded, textured, xray or rendered; `modeler_clay` `clay` sculpts
+wear while Shaded; `modeler_use_view` pictures it from
 here; `modeler_add_lamp` `kind`; `modeler_add_shape` `kind`;
 `hold_exposure`; `modeler_show_grid`, `_axes`, `_edges`,
 `_ground_shadow`, `_guides`; `modeler_delete_guides`; `modeler_units` `unit`,

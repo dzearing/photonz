@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-26T21:59:45.223Z",
+  "updated": "2026-12-27T06:33:50.570Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-26T21:59:45.222Z",
-      "note": "... 45 earlier entries elided",
-      "elided": 45
-    },
-    {
-      "t": "2026-12-17T05:38:38.805Z",
-      "note": "still red 2026-12-16: run 49944652218 (bf2669d24) slice 3 timed out at 30 min after materialBallsQuickLookStaysInsideThePreviewBudget took 625 s (velvet median 441 ms vs pixel yardstick 1003 ms, the runner is slow); no failing assertion seen in the tail"
+      "t": "2026-12-27T06:33:50.569Z",
+      "note": "... 46 earlier entries elided",
+      "elided": 46
     },
     {
       "t": "2026-12-17T07:50:34.121Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-26T21:59:45.221Z",
       "note": "Run 51996434736 (commit 99166dc01, 2026-12-26) red on slice 4 of 4: 'Its export keeps the colours a sRGB file can hold' RecordingFileWriterTests.swift:340, exported frame read (200,200,200) for red, green and dark alike, 3 issues. 52014782981 ;52013959195 ;52013943986 cancelled;52013944028 ;"
+    },
+    {
+      "t": "2026-12-27T06:33:50.568Z",
+      "note": "2026-12-26: slice 1 of run 52032149330 (357605d28) went red with the runner's graphics chip gone part way: LightTransport() returned nil in MaterialDisplacementTests and Real light speed, video exports threw exportFailed, and gradients read back wrong (RecordingSmoothingTests), 23 issues in 4 suites, all in the last two minutes. The other three slices passed. Nothing in those suites changed that day."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

@@ -40,9 +40,10 @@ extension SculptMesh {
     /// It as `eye` sees it, `width` by `height` pixels, clear where there is
     /// nothing. What is masked is dark and each region has its colour, as they
     /// are in the view. `facing` is each corner's own normal, for a solid
-    /// whose edges are hard, and `lines` the edges to draw on it.
+    /// whose edges are hard, and `lines` the edges to draw on it. In `clay`
+    /// when there is one, as the view draws it, else plain and pale.
     public func picture(_ eye: SculptEyepiece, width: Int, height: Int, finer: Int = 3, facing: [SIMD3<Float>]? = nil,
-                        lines: [[Vec3]] = []) -> SculptPicture {
+                        lines: [[Vec3]] = [], clay: SculptClay.Look? = nil) -> SculptPicture {
         let w = width * finer, h = height * finer
         var deep = [Float](repeating: .infinity, count: w * h)
         var seen = [SIMD4<Float>](repeating: .zero, count: w * h)
@@ -64,6 +65,18 @@ extension SculptMesh {
             normals[b] += n
             normals[c] += n
         }
+        // How it bends, against how big it is, for a clay to darken and lighten.
+        var bends: [Float] = [], size: Float = 0
+        let mid = clay?.mid ?? 1
+        if clay != nil {
+            let whole = normals.map { $0 / max(sculptLength($0), 1e-20) }
+            var made = SculptBends(count: positions.count)
+            for t in triangles { made.add((Int(t.x), Int(t.y), Int(t.z)), positions, whole) }
+            bends = made.each
+            var lo = SIMD3<Float>(repeating: .infinity), hi = -lo
+            for p in positions { (lo, hi) = (pointwiseMin(lo, p), pointwiseMax(hi, p)) }
+            size = positions.isEmpty ? 0 : max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
+        }
         // The view's lights (`ModelerSceneNSView.addLights`): one all round, a
         // key over the left shoulder and a fill from the other side, turned
         // with the eye here.
@@ -84,12 +97,29 @@ extension SculptMesh {
                     let u = ((b.x - px) * (c.y - py) - (b.y - py) * (c.x - px)) / area
                     let v = ((c.x - px) * (a.y - py) - (c.y - py) * (a.x - px)) / area
                     let s = 1 - u - v
-                    guard u >= 0, v >= 0, s >= 0 else { continue }
+                    // A hair over, so no spot between two triangles is missed by both.
+                    guard u >= -1e-4, v >= -1e-4, s >= -1e-4 else { continue }
                     let z = a.z * u + b.z * v + c.z * s
                     guard z < deep[y * w + x] else { continue }
                     deep[y * w + x] = z
                     var n = na * u + nb * v + nc * s
                     n /= max(sculptLength(n), 1e-20)
+                    if let clay {
+                        let bend = (bends[Int(t.x)] * u + bends[Int(t.y)] * v + bends[Int(t.z)] * s) * size
+                        let c = clay.colour(SIMD3(sculptDot(n, right), sculptDot(n, up), -sculptDot(n, forward)), bend: bend)
+                        var tint = SIMD3<Float>(repeating: 1)
+                        if let mask {
+                            let m = SIMD3(Float(mask[Int(t.x)]), Float(mask[Int(t.y)]), Float(mask[Int(t.z)]))
+                            tint *= 1 - 0.78 * sculptDot(m, SIMD3(u, v, s)) / 255
+                        }
+                        if let region {
+                            tint *= SculptRegionTint.rgb(Int(region[Int(t.x)])) * u + SculptRegionTint.rgb(Int(region[Int(t.y)])) * v
+                                + SculptRegionTint.rgb(Int(region[Int(t.z)])) * s
+                        }
+                        let made = SculptClay.Look.worn(c, by: tint, mid: mid)
+                        seen[y * w + x] = SIMD4(SculptClay.Look.sRGB(made.x), SculptClay.Look.sRGB(made.y), SculptClay.Look.sRGB(made.z), 1)
+                        continue
+                    }
                     var lit = 0.30 + 0.62 * max(0, sculptDot(n, key)) + 0.17 * max(0, sculptDot(n, fill))
                     if let mask {
                         let m = SIMD3(Float(mask[Int(t.x)]), Float(mask[Int(t.y)]), Float(mask[Int(t.z)]))

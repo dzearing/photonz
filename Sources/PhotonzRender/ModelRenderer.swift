@@ -212,6 +212,10 @@ public final class ModelRenderer: @unchecked Sendable {
         /// colour wears where no colour is keyed.
         public var baseColorHex = ModeledSolid.defaultColor
 
+        /// The clay its sculpts are drawn in instead of what they wear
+        /// (`DocumentRenderer.clay`).
+        public var clay: SculptClay.Look?
+
         public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
                     light: SceneLight, screens: [String: CGImage]) {
             self.region = region
@@ -277,6 +281,8 @@ public final class ModelRenderer: @unchecked Sendable {
         dress(model, screens: shot.screens, worn: shot.worn)
         lookParts(model, shot.partLooks, base: shot.baseColorHex, worn: shot.worn)
         lay(shot.sheets, on: model)
+        let bare = shot.clay.map { Self.putInClay($0, under: model.model) } ?? []
+        defer { for one in bare { one.node.geometry = one.geometry } }
         SCNTransaction.commit()
         SCNTransaction.flush()
 

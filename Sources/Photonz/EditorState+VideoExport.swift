@@ -706,6 +706,10 @@ final class DocumentFrames: @unchecked Sendable {
     /// gives the store back in a `defer`.
     private var borrowed: [ImageRef] = []
 
+    /// Sculpts drawn in `clay` in the frames asked for from here on: an agent
+    /// looking at a form, never a film (`DocumentRenderer.clay`).
+    func look(in clay: SculptClay.Look) { renderer.clay = clay }
+
     /// - size: what each picture comes out at, the canvas's own size when left
     ///   out. The document is drawn AT that size, never drawn big and shrunk.
     init(document: PhotonzDocument, store: ImageStore, movieURLs: [UUID: URL],

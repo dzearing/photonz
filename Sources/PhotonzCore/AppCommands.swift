@@ -300,6 +300,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case captionSafeAreas = "caption_safe_areas"
     case resetCamera = "reset_camera"
     case modelerDisplay = "modeler_display"
+    case modelerClay = "modeler_clay"
     case modelerShowGrid = "modeler_show_grid"
     case modelerShowAxes = "modeler_show_axes"
     case modelerShowEdges = "modeler_show_edges"
@@ -1194,6 +1195,13 @@ public enum AppCommandTable {
                                  "How the model is drawn: wireframe (every edge, hidden ones dotted, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) xray (see-through faces; an edge behind a face can be picked) or rendered (as the picture will be, by its sun, sky and lamps).",
                                  required: true)],
                  also: ["Wireframe", "Shaded", "Textured", "X-ray", "Rendered", "Display Mode", "Viewport Shading"]),
+            // What a sculpt looks like while it is worked on (`SculptClay`).
+            make(.modelerClay, "Clay", "View > Clay", .view, needs: "a sculpt in the modelling view",
+                 options: [.init("clay", .choice(SculptClay.allCases.map(\.rawValue)),
+                                 "The clay sculpts are shown in while Shaded, never their finish: "
+                                     + SculptClay.allCases.map { "\($0.rawValue) (\($0.purpose.lowercased()))" }.joined(separator: ", ") + ".",
+                                 required: true)],
+                 also: SculptClay.allCases.map(\.title) + ["Matcap", "Sculpting Material", "Clay Color", "Clay Material"]),
             make(.modelerUseView, "Use This View", "View", .view, needs: modelingView,
                  also: ["Take Picture From Here", "Set Camera", "Shoot From This View", "Render Camera"]),
             make(.holdExposure, "Hold Exposure", "View", .view, needs: "a solid lit by sun and sky",

@@ -606,6 +606,22 @@ public struct ModelerAssembly: Sendable {
         return max(id / block, 0)
     }
 
+    /// Those of the drawn surfaces `names` that belong to the parts numbered
+    /// `parts` (`numbers(of:)`), whatever they are made of: a sculpt, a sweep
+    /// and a smooth object have no faces, and are named by their own id.
+    public static func surfaces(_ names: [String], ofParts parts: Set<Int>) -> Set<String> {
+        guard !parts.isEmpty else { return [] }
+        return Set(names.filter { name in
+            let digits = name.drop { !$0.isNumber }.prefix { $0.isNumber }
+            return Int(digits).map { $0 >= block && parts.contains($0 / block) } ?? false
+        })
+    }
+
+    /// The numbers the parts `ids` have in a drawn surface's name.
+    public func numbers(of ids: Set<UUID>) -> Set<Int> {
+        Set(parts.indices.filter { ids.contains(parts[$0].id) }.map { $0 + 1 })
+    }
+
     public let body: ModelerBody
     /// The tree's parts in order; a face's block indexes it.
     public let parts: [ModelerPart]

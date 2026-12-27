@@ -1,0 +1,124 @@
+{
+  "feature": "Six clays to sculpt in",
+  "epic": "modeler-3d",
+  "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+  "summary": "While you sculpt, the clay is now one of six, and you pick it from a row of little balls above the view. Creases go darker and ridges go lighter as you make them. Umber, a warm brown, is there from the start. The clay is only how it looks while you work: the finished picture, its materials and anything you painted stay as they were.",
+  "setup": "Photonz Dev, release Next, no switch changed. Open any picture.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > New 3D Layer and click Clay. The ball is brown Umber, and six little balls sit above the view.",
+      "shot": "2026-12-27-sculpt-clays-1-umber-sc.png"
+    },
+    {
+      "do": "Click Brushes, pick Crease, and drag across the ball. The groove goes dark as you draw it.",
+      "shot": "2026-12-27-sculpt-clays-2-crease-sc.png"
+    },
+    {
+      "do": "Click Slate, the second ball in the row. The same clay, in cool grey, at once.",
+      "shot": "2026-12-27-sculpt-clays-3-slate-sc.png"
+    },
+    {
+      "do": "Click Bronze, then Onyx. The shine slides over every bump and dent.",
+      "shot": "2026-12-27-sculpt-clays-4-onyx-sc.png"
+    },
+    {
+      "do": "Click Dusk and turn the view. A warm light on one side and a cool one on the other show which way each side faces.",
+      "shot": "2026-12-27-sculpt-clays-5-dusk-sc.png"
+    },
+    {
+      "do": "Click Textured. The row goes away and you see the real material.",
+      "shot": "2026-12-27-sculpt-clays-6-textured-sc.png"
+    },
+    {
+      "do": "Click Done. The picture has the finished sculpt, not the clay.",
+      "shot": "2026-12-27-sculpt-clays-7-done-sc.png"
+    }
+  ],
+  "beside": [],
+  "evaluate": [
+    "Is Umber easier to sculpt in than the old pale grey?",
+    "Can you tell the six apart from the little balls alone?",
+    "Is there one you would never use?",
+    "Do creases look like creases, without looking painted on?",
+    "Is the row where you would look for it?"
+  ],
+  "clays": [
+    {
+      "name": "Umber",
+      "why": "The all-rounder: creases show from every side, and the brown is easy to look at for hours."
+    },
+    {
+      "name": "Slate",
+      "why": "No colour of its own, for judging the big shape and for painting on."
+    },
+    {
+      "name": "Bronze",
+      "why": "A soft shine that picks out edges and ridges."
+    },
+    {
+      "name": "Onyx",
+      "why": "Sharp highlights on black: dents and bumps you cannot see in the others."
+    },
+    {
+      "name": "Chalk",
+      "why": "Pale, with creases and pores drawn dark, like a pencil study."
+    },
+    {
+      "name": "Dusk",
+      "why": "Two coloured lights, for seeing which way each side turns."
+    }
+  ],
+  "tried": "Twelve were made and looked at on the same tortoise. Lacquer became Onyx and Two Lights became Dusk. Left out: Terracotta (so orange it was tiring, and Umber does the same job calmer), Satin and Graphite (a lighter and a darker Slate that showed nothing new), Wax and Jade (a different colour, no more shape).",
+  "figures": {
+    "what": "How far a groove one hundredth as wide as the sculpt stands out from the smooth clay beside it, in colour difference: 2 is about what an eye can just see. The average, then the worst angle it was turned to, then the worst single place.",
+    "plain grey before": [
+      4.5,
+      1.4,
+      0.3
+    ],
+    "Umber": [
+      9.9,
+      7.4,
+      2.7
+    ],
+    "Slate": [
+      7.5,
+      6.5,
+      2.4
+    ],
+    "Bronze": [
+      12.3,
+      9.4,
+      1.8
+    ],
+    "Onyx": [
+      12.0,
+      11.5,
+      2.2
+    ],
+    "Chalk": [
+      7.4,
+      5.8,
+      2.6
+    ],
+    "Dusk": [
+      7.3,
+      6.7,
+      2.5
+    ],
+    "speed": "On 327,680 triangles, moving the brush took 0.13 ms before and 0.12 ms after; a frame 1.14 ms and 1.19 ms. Changing clay takes 0.02 ms, and under 4 ms the first time."
+  },
+  "rough": [
+    "Bronze and Onyx change a lot as the view turns, because their shine is fixed to your eye. That is what shows dents, but it can make a flat side look bent.",
+    "A sculpt opened again from a picture can start very small in the view. That was so before, and it has its own task."
+  ],
+  "alsoFixed": [
+    "The ring round the brush was grey and got lost on pale clay. It is white with a dark edge now, on every clay.",
+    "Picking a sculpted part did not light it up in the view. It does now."
+  ],
+  "freshEyes": {
+    "how": "Two agents who did not know what was being tested looked for 48 small marks (dents, bumps and creases) on four shapes, each seeing half the shapes in Umber and half in the old grey.",
+    "first": "In Umber they found 47 of 48 and marked nothing that was not there. In the old grey they found 39 of 48 and marked 3 that were not there."
+  }
+}
