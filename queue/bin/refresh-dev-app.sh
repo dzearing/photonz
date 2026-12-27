@@ -66,11 +66,26 @@ quit_app() {
   # Apple event, so never wait on osascript itself, just give it a few seconds.
   osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 &
   while (( waited < 6 )) && pgrep -f "$BIN" >/dev/null 2>&1; do sleep 1; waited=$((waited + 1)); done
-  pgrep -f "$BIN" >/dev/null 2>&1 && kill "$pid" 2>/dev/null
+  # Still up means it may be asking about unsaved work. Killing it there threw
+  # that work away (found 2026-12-27), so it is left alone instead.
+  pgrep -f "$BIN" >/dev/null 2>&1 && return 1
   sleep 1
   return 0
 }
 
+# The app is left as it is when somebody has worked in a document that is open:
+# quitting would put a question on their screen, or lose what they did.
+leave_if_edited() {
+  pgrep -f "$BIN" >/dev/null 2>&1 || return 0
+  local edits; edits=$(node queue/bin/dev-app-edits.mjs "$APP/Contents/Helpers/photonz-mcp" 2>/dev/null)
+  [[ "$edits" == none ]] && return 0
+  if [[ -z "$edits" || "$edits" == unknown ]]; then say "could not tell whether the dev app holds unsaved work; leaving it alone"
+  else say "the dev app has work in it (${edits//$'\n'/, }); leaving it alone"; fi
+  behind
+  exit 0
+}
+
+leave_if_edited
 RUNNING=0; pgrep -f "$BIN" >/dev/null 2>&1 && RUNNING=1
 
 # 1. Compile with the app still up. Same flags the dev bundle is assembled from,
@@ -88,7 +103,11 @@ fi
 #    permitted, while another SwiftPM held .build). One retry after a breath
 #    clears that, and a bundle left half built is worse than no attempt, so a
 #    second failure rebuilds once more from nothing before giving up.
-(( RUNNING )) && { say "compiled; swapping the bundle"; quit_app; }
+if (( RUNNING )); then
+  leave_if_edited   # again: the compile took minutes
+  say "compiled; swapping the bundle"
+  quit_app || { say "the dev app did not quit; leaving it alone"; behind; exit 0; }
+fi
 bundle() { Scripts/build-app.sh; }
 if ! bundle; then
   say "bundling failed, retrying once"
