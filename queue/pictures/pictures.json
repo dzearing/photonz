@@ -1348,5 +1348,65 @@
     "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
     "made": "2026-12-27T12:32:24.141Z",
     "added": "2026-12-27T12:56:00.297Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-1-block-out.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "1 Block out",
+    "says": "Skull, jaw and neck. The lesson's card sits on the tool bar and hides half of it, now fixed.",
+    "kind": "before",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:18:43.608Z",
+    "added": "2026-12-27T14:04:52.455Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-2-big-planes.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "2 Big planes",
+    "says": "The brow, the front of the face and the jaw.",
+    "kind": "step",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:22:21.299Z",
+    "added": "2026-12-27T14:04:52.511Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-3-eyes-and-nose.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "3 Eyes and nose",
+    "says": "Sockets, shut eyelids and a nose.",
+    "kind": "step",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:26:39.555Z",
+    "added": "2026-12-27T14:04:52.581Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-4-mouth.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "4 Mouth",
+    "says": "Lips and the line between them.",
+    "kind": "step",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:29:44.617Z",
+    "added": "2026-12-27T14:04:52.637Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-5-ears.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "5 Ears",
+    "says": "Ears pulled out from the side.",
+    "kind": "step",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:33:02.811Z",
+    "added": "2026-12-27T14:04:52.695Z"
+  },
+  {
+    "file": "2026-12-27-a-head-sculpted-by-hand-third-try-6-smoothed.jpg",
+    "of": "A head sculpted by hand, third try",
+    "version": "6 Smoothed",
+    "says": "19 minutes in. It got stuck nine times, four of them on the lesson's card.",
+    "kind": "now",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T13:37:14.017Z",
+    "added": "2026-12-27T14:04:52.751Z"
   }
 ]

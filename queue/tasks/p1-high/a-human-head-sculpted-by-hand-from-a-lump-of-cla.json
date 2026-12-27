@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T15:55:45.073Z",
+  "updated": "2026-12-27T16:56:13.845Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -91,7 +91,31 @@
     {
       "t": "2026-12-27T15:55:45.072Z",
       "note": "THE USER, 2026-12-27, shown the fourth try beside its reference: \"that isn't even close to the reference ... super embarrassing ... the proportions are wrong, the lips are the wrong shape, the ear make no sense.\" Likeness and speed now have their own tasks (clay-takes-the-shape-in-the-reference-pictures-o, then an-agent-sculpts-a-believable-likeness-from-refe). Finish this one on what it is for, the places a person gets stuck: check the fixes in hand and close. No more full tries for a better head, and do not present any of these heads or their film as a good result."
+    },
+    {
+      "t": "2026-12-27T16:56:13.316Z",
+      "note": "owns these walks: tutorial-sculpt-a-head-walk, modeler-sculpt-by-hand-walk"
+    },
+    {
+      "t": "2026-12-27T16:56:13.405Z",
+      "note": "Fourth fresh try: all six stages in about 20 minutes, 888 actions, 7 stalls, 36 lost. Fixed and seen in the window: a slice that is clicked says to drag; Push rubbed along names Groove and Add Clay dragged names Clay; Front comes back exactly after Home and a drag, even with the key pressed twice; the guide's card stands clear of the bar's words."
+    },
+    {
+      "t": "2026-12-27T16:56:13.546Z",
+      "note": "Crumbs beside a fine line: the clay is smooth, the noise is in how the clays read its bend. Lighter now, not gone in the window. Chose pooling only where triangle sizes differ over pooling everywhere: everywhere is clean but halves how well shallow marks show. The rest is filed as a-fine-crease-drawn-through-a-dent-leaves-no-dar."
+    },
+    {
+      "t": "2026-12-27T16:56:13.690Z",
+      "note": "NOT MET, by the user's word of 2026-12-27 (no more full tries, do not present the heads or their film): the bar of 3 stalls or fewer (tries were 8, 5, 9, 7), the three judges, and the film on the Reels page. Likeness goes to clay-takes-the-shape-in-the-reference-pictures-o."
+    },
+    {
+      "t": "2026-12-27T16:56:13.844Z",
+      "note": "Small things left, under the bar for a task: the guide's step stays done when its lump is undone; a step done another way does not move the guide on; the brush ring shows behind the bar while hovering it."
     }
   ],
-  "started": "2026-12-27T09:47:52.605Z"
+  "started": "2026-12-27T09:47:52.605Z",
+  "walks": [
+    "tutorial-sculpt-a-head-walk",
+    "modeler-sculpt-by-hand-walk"
+  ]
 }

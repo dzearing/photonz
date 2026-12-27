@@ -38,6 +38,11 @@ public enum TutorialCalloutLayout {
     /// enough to clear the ring the cue draws round the control as well as the
     /// control itself, or the beak lands on top of the ring.
     public static let gap: CGFloat = 24
+    /// The same, over `anchor`: a clay tool's bar says its words just above
+    /// itself, and a card there covered what the tool had to say.
+    public static func gap(over anchor: TutorialAnchor) -> CGFloat {
+        anchor.isOnTheClayBar ? gap + 32 : gap
+    }
     /// Closest the card comes to the edge of the window.
     public static let edge: CGFloat = 12
     /// How close the beak may get to a corner of the card.

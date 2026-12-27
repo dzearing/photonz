@@ -85,28 +85,15 @@ extension SculptBrushRun {
                 if most > long { (coarse, wide) = (coarse + [p], max(wide, most)) }
             }
         }
-        if !coarse.isEmpty {
-            let count = edit.positions.count
-            let patch = edit.refine(edit.withRing(coarse), detail: target, ease: false, curved: true)
-            for p in patch where p >= count { (unsoftened[p], near) = (1, near + [p]) }
-            for p in coarse where !edit.deadPoint[p] && unsoftened[p] == nil { unsoftened[p] = 1 }
-            coarseWidth = max(coarseWidth, wide.squareRoot())
-            reseed(edit, near: coarse)
-        }
-        guard !unsoftened.isEmpty else { return }
-        // More the nearer the line is, all of it before the ring gets there.
-        var todo: [(Int, Float)] = []
-        for p in near where !edit.deadPoint[p] {
-            guard let left = unsoftened[p], left > 0 else { continue }
-            let d = frames.reduce(Float.infinity) { min($0, sculptLength(edit.positions[p] - $1.center)) }
-            let share = min(left, max(0, min(1, (reach - d) / (reach - full))))
-            guard share > 0 else { continue }
-            unsoftened[p] = left - share
-            todo.append((p, share * 0.5))
-        }
-        // As many goes as reach a third of the way across an old triangle.
-        let across = coarseWidth / target / 3
-        edit.ease(todo, times: Int(min(24, max(2, across * across * 4))))
+        guard !coarse.isEmpty else { return }
+        let patch = edit.refine(edit.withRing(coarse), detail: target, ease: false, curved: true)
+        reseed(edit, near: coarse)
+        // All that was made fine, out to its far edge: only what lay near the
+        // line was eased once, and a crumbled band stood round every lash line
+        // much finer than its clay. As many goes as reach a third of the way
+        // across an old triangle.
+        let across = wide.squareRoot() / target / 3
+        edit.ease(patch.map { ($0, 0.5) }, times: Int(min(24, max(2, across * across * 4))))
     }
 
     /// Splits the triangles along the edge of what a dab marks, so the edge

@@ -8,11 +8,13 @@ extension PrimitiveMesh {
     /// `SculptChange.Point.bend` has it; 0 at the others'.
     public func bends(_ wanted: (String) -> Bool) -> [Float] {
         var bends = SculptBends(count: positions.count)
+        var corners: [(Int, Int, Int)] = []
         for surface in surfaces where wanted(surface.name) {
             for t in stride(from: 0, to: surface.indices.count - 2, by: 3) {
-                bends.add((Int(surface.indices[t]), Int(surface.indices[t + 1]), Int(surface.indices[t + 2])), positions, normals)
+                corners.append((Int(surface.indices[t]), Int(surface.indices[t + 1]), Int(surface.indices[t + 2])))
             }
         }
-        return bends.each
+        for t in corners { bends.add(t, positions, normals) }
+        return bends.each(corners)
     }
 }

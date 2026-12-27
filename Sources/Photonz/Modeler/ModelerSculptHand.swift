@@ -70,7 +70,7 @@ extension ModelerSculpting {
         case .joined(let mesh, let id, let taken):
             sculptID = id
             hand.last?.after = mesh
-            if taken != nil { controller.say("Joined") }
+            if taken != nil { controller.say("Joined") } else { _ = sayWhatWasMeant() }
         case .slid: controller.say("Not touching the clay yet")
         case .lump: if (body.sculpts?.count ?? 0) > 1 { controller.say("Drag it to the clay to join") }
         default: break

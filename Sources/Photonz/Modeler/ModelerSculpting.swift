@@ -76,6 +76,10 @@ final class ModelerSculpting {
     @ObservationIgnored private var saidHowToAdd = false
     /// The tools whose first words have been said.
     @ObservationIgnored private var told: Set<SculptTool> = []
+    @ObservationIgnored private var toldMeant: Set<SculptTool> = []
+    /// Where the last press was, and how far it was dragged, points.
+    @ObservationIgnored private var pressed = CGPoint.zero
+    @ObservationIgnored private var wentFar = 0.0
     /// The ones whose other way round has been.
     @ObservationIgnored private var isTurned = false
     @ObservationIgnored private var toldTurned: Set<SculptTool> = []
@@ -494,6 +498,7 @@ final class ModelerSculpting {
             teach(.clayWorked(desk.tool))
             if wasBalls {
                 controller.say("The balls are clay now")
+            } else if sayWhatWasMeant() {
             } else if let words = desk.tool.turnedWords, toldTurned.insert(desk.tool).inserted {
                 controller.say(words)
             }
@@ -522,6 +527,14 @@ final class ModelerSculpting {
     /// How big a point on the screen is among the balls: at the first one.
     private func eye(_ camera: ModelerCamera, height: Double) -> SculptSketch.Eye {
         eye(camera, at: sketch.skeleton.balls.first?.center ?? camera.target, height: height)
+    }
+
+    /// The first time a tool is rubbed along as if it were a brush, the brush
+    /// that does that is named.
+    func sayWhatWasMeant() -> Bool {
+        guard let words = desk.tool.meantWords(dragged: wentFar, size: desk.settings.size), toldMeant.insert(desk.tool).inserted else { return false }
+        controller.say(words, for: ModelerController.newsStays)
+        return true
     }
 
     /// Option went down or came up: a tool it turns round says what it does
@@ -591,6 +604,7 @@ final class ModelerSculpting {
         let height = Double(size.height)
         // A lump or a stretch let go of a moment ago lands first.
         landSlice(waiting: true)
+        (pressed, wentFar) = (p, 0)
         if desk.tool == .addClay { return pressLump(ray, camera, p, size) }
         if desk.tool == .stretch { return pressStretch(ray, camera, p, size) }
         return isDrawingBalls ? pressBalls(ray, camera, height, flags) : pressBrush(ray, camera, height, flags, pressure)
@@ -703,6 +717,7 @@ final class ModelerSculpting {
     func dragged(_ ray: ModelerRay, at p: CGPoint, option: Bool, pressure: Double) {
         seen?.ray = ray
         seen?.at = p
+        wentFar = max(wentFar, hypot(p.x - pressed.x, p.y - pressed.y))
         switch drag {
         case .stroke: worker?.move(ray, pressure: pressure)
         case .balls:
@@ -1126,6 +1141,8 @@ extension ModelerSculpting {
     private func slice() {
         guard let c = cutting else { return }
         cutting = nil
+        // Clicked, as if it took points: it is one drag.
+        if !c.drag.isCut, let words = desk.tool.firstWords { controller.say(words) }
         guard c.drag.isCut, let id = sculptID, let s = sculpt else { return }
         let cut = c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option), across = middle
         land(SliceWork { .brushed(try s.mesh.sliced(cut, detail: s.detail, across: across), on: id) })

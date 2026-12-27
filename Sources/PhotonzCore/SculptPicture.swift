@@ -71,8 +71,9 @@ extension SculptMesh {
         if clay != nil {
             let whole = normals.map { $0 / max(sculptLength($0), 1e-20) }
             var made = SculptBends(count: positions.count)
-            for t in triangles { made.add((Int(t.x), Int(t.y), Int(t.z)), positions, whole) }
-            bends = made.each
+            let corners = triangles.map { (Int($0.x), Int($0.y), Int($0.z)) }
+            for t in corners { made.add(t, positions, whole) }
+            bends = made.each(corners)
             var lo = SIMD3<Float>(repeating: .infinity), hi = -lo
             for p in positions { (lo, hi) = (pointwiseMin(lo, p), pointwiseMax(hi, p)) }
             size = positions.isEmpty ? 0 : max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)

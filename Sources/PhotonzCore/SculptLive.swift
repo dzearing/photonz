@@ -327,9 +327,9 @@ public final class SculptLive {
             let tri = edit.triangles[t]
             for c in 0..<3 where !edit.deadPoint[Int(tri[c])] && isTurned.mark(Int(tri[c])) { turned.append(Int(tri[c])) }
         }
-        // Those a ring further out bend otherwise, their neighbours' having
-        // turned.
-        return change(edit, points: edit.withRing(edit.withRing(turned)), triangles: log.triangles)
+        // Those two rings further out bend otherwise: a bend is read off the
+        // points round it and off theirs.
+        return change(edit, points: edit.withRing(edit.withRing(edit.withRing(turned))), triangles: log.triangles)
     }
 
     private func change(_ edit: SculptEditMesh, points: [Int], triangles: [Int]) -> SculptChange {

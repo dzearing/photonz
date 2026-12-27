@@ -130,6 +130,9 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
     /// Brushes, on the clay's bar: every brush that has no button there.
     public static let clayBrushes = TutorialAnchor("clayBrushes")
 
+    /// Whether it is a button on the clay's bar.
+    public var isOnTheClayBar: Bool { self == .claySymmetry || self == .clayBrushes || part(after: Prefix.clay) != nil }
+
     /// One of the tools on the clay's bar by name (`SculptTool.bar`).
     public static func clay(_ tool: SculptTool) -> TutorialAnchor {
         TutorialAnchor(Prefix.clay + tool.rawValue)
@@ -282,7 +285,7 @@ public struct TutorialAnchor: Hashable, Codable, Sendable, CustomStringConvertib
         if name == Self.toolBar.name || name == Self.moreTools.name { return .pill }
         // A small prominent button, which the system draws as a capsule.
         if name == Self.originalDone.name { return .pill }
-        if name == Self.claySymmetry.name || name == Self.clayBrushes.name || part(after: Prefix.clay) != nil { return .pill }
+        if isOnTheClayBar { return .pill }
         if part(after: Prefix.tool) != nil || part(after: Prefix.toolGroup) != nil {
             return .pill
         }

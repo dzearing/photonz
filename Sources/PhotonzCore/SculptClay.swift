@@ -253,5 +253,32 @@ struct SculptBends {
         }
     }
 
-    var each: [Float] { zip(turn, run).map { $1 > 0 ? $0 / $1 : 0 } }
+    /// How far the points round one count toward its bend, 0 to 1, `least` and
+    /// `most` being the shortest and longest `run` among them. On even
+    /// triangles not at all: a shallow mark would lose half of what shows it.
+    /// Where a brush split clay already folded, small ones beside big, a
+    /// point's own turn is mostly noise, and a fine line drawn across a socket
+    /// stood in crumbs that were not in the clay.
+    static func pooled(_ least: Float, _ most: Float) -> Float {
+        guard least > 0 else { return 1 }
+        return max(0, min(1, (most / least - 2.5) / 2.5))
+    }
+
+    /// Each corner's, as `SculptReader.bend`: with all `triangles` added. A
+    /// neighbour is met in two of them, so counts half.
+    func each(_ triangles: some Sequence<(Int, Int, Int)>) -> [Float] {
+        var wide = self, least = run, most = run
+        for (a, b, c) in triangles {
+            for (p, q, r) in [(a, b, c), (b, c, a), (c, a, b)] {
+                wide.turn[p] += (turn[q] + turn[r]) / 2
+                wide.run[p] += (run[q] + run[r]) / 2
+                least[p] = min(least[p], run[q], run[r])
+                most[p] = max(most[p], run[q], run[r])
+            }
+        }
+        return turn.indices.map { p in
+            let k = Self.pooled(least[p], most[p]), all = run[p] + (wide.run[p] - run[p]) * k
+            return all > 0 ? (turn[p] + (wide.turn[p] - turn[p]) * k) / all : 0
+        }
+    }
 }

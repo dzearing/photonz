@@ -1,0 +1,27 @@
+{
+  "id": "a-fine-crease-drawn-through-a-dent-leaves-no-dar",
+  "title": "A fine Crease drawn through a dent leaves no dark crumbs beside the line",
+  "goal": "Someone drawing an eyelid or a lip with a small Crease gets a clean line, with the clay beside it as smooth as it was.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 179.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T16:56:13.172Z",
+  "updated": "2026-12-27T16:56:13.175Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced in the window 2026-12-27, about a minute: New 3D Layer, Clay, Front, Chalk clay. Symmetry on. Push at 130 pt, press at the left cheek and drag 30 pt sideways; Push at 60 pt a little lower, drag 20 pt. Brushes, Crease, size 14, draw a line straight across the dent, twice. Dark specks stand above and below the line where the dent folds. Picture: queue/audits/2026-12-27-a-head-by-hand-crumbs.jpg (left before, right after the partial fix). On smooth clay the line is clean.\n\nWhat is known: the clay is smooth there. Drawn with bend .zero the specks vanish, so they are in SculptReader.bend, the measure the clays darken hollows by, where a brush has split big triangles into small ones. Not the cause, each tried and pictured: easing in softenFirst, curved or flat splits, normals carried through the splits. SculptBends.pooled (over the ring where triangle sizes differ) took the test's number from 0.0066 to 0.0044 but the window still shows it. Pooling everywhere gives 0.0029 and a clean picture, but fails SculptClayContrastTests: shallow marks on even clay lose half of what shows them. A way in: pool over a fixed distance on the clay, not over a ring of points, so it covers the fine triangles round a line and does nothing on even clay.\n\nThe recipe is a unit test already: SculptClayTests.noCrumbs. Filed by a-human-head-sculpted-by-hand-from-a-lump-of-cla.",
+  "acceptance": [
+    "The steps in the notes leave no specks beside the line, seen in the window in Chalk and in Umber.",
+    "SculptClayContrastTests still passes unchanged.",
+    "Scripts/perf/sculpt-bench.sh still keeps up."
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T16:56:13.174Z",
+      "note": "created (manual)"
+    }
+  ]
+}

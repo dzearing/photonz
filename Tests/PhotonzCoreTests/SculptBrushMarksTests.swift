@@ -334,6 +334,11 @@ struct SculptBrushMarksTests {
         #expect(SculptTool.bar.count + 3 <= 8, "with Symmetry, Brushes and Done")
         #expect(SculptTool.addClay.strengthTitle == "Softness")
         for tool in SculptTool.bar + SculptTool.skeletonBar { #expect((tool.firstWords?.count ?? 99) <= 30, "\(tool) says what to do") }
+        // Rubbed along like a brush, the brush that does that is named.
+        #expect(SculptTool.push.meantWords(dragged: 20, size: 110) == nil && SculptTool.addClay.meantWords(dragged: 0, size: 110) == nil)
+        #expect(SculptTool.push.meantWords(dragged: 100, size: 40)?.contains(SculptTool.groove.title) == true)
+        #expect(SculptTool.addClay.meantWords(dragged: 60, size: 110)?.contains(SculptTool.clay.title) == true)
+        #expect(SculptTool.allCases.allSatisfy { ($0.meantWords(dragged: 500, size: 40)?.count ?? 0) <= 30 })
     }
 
     @Test("A skeleton's bar names moving a ball beside growing one, each with a key")

@@ -175,8 +175,22 @@ extension SculptTool {
         case .push: "One dent, deeper as you drag"
         case .pull: "Drag the clay to pull it out"
         case .stretch: "Drag a handle, or the clay"
-        case .addClay: "Press the clay to add a lump"
+        case .addClay: "Adds a ball as big as you drag"
         case .smooth: "Rub the clay to smooth it"
+        case .sliceLine: "Drag a line across the clay"
+        case .sliceCurve: "Drag a curve across the clay"
+        case .sliceLasso: "Drag round what is to go"
+        default: nil
+        }
+    }
+
+    /// Taken for a brush and rubbed along the clay, `points` across a ring
+    /// `size` wide: the brush that does what was meant, said once. Push makes
+    /// one dent however far it goes, and Add Clay one ball.
+    public func meantWords(dragged points: Double, size: Double) -> String? {
+        switch self {
+        case .push where points > size * 1.2: "A channel? Groove, in Brushes"
+        case .addClay where points >= SculptLump.shake: "Thin layer? Clay, in Brushes"
         default: nil
         }
     }

@@ -253,7 +253,9 @@ final class ModelerController: Identifiable {
         if let standard = spot.standardView {
             show(standard)
         } else {
+            let square = session.camera.kept(over: turnedFrom[activePane])
             fly(to: ModelerViewCube.camera(for: spot, from: session.camera))
+            turnedFrom[activePane] = square
         }
     }
 
@@ -588,11 +590,15 @@ final class ModelerController: Identifiable {
             camera.fieldOfView = ModelerCamera.start.fieldOfView
             // Front, a look from the corner and Front again is the Front that
             // was left, not one at the corner's size.
-            let square = session.camera.standardView.flatMap { $0 == .iso ? nil : session.camera } ?? turnedFrom[activePane]
+            let square = session.camera.kept(over: turnedFrom[activePane])
             fly(to: framedAll(camera))
             turnedFrom[activePane] = square
         } else {
-            fly(to: session.camera.looking(from: standard, turnedFrom: turnedFrom[activePane]))
+            let there = session.camera.looking(from: standard, turnedFrom: turnedFrom[activePane])
+            fly(to: there)
+            // Asked for twice, the second time on the way there, it is still
+            // the view that was left and not wherever the first had got to.
+            turnedFrom[activePane] = there
         }
     }
 
@@ -737,7 +743,7 @@ final class ModelerController: Identifiable {
         work(&camera)
         guard camera != _session.camera else { return }
         if flight == nil, let left = _session.camera.standardView, camera.standardView == nil {
-            turnedFrom[activePane] = _session.camera
+            turnedFrom[activePane] = _session.camera.kept(over: turnedFrom[activePane])
             leftFlat = left
         }
         _session.camera = camera

@@ -415,4 +415,20 @@ struct ModelerViewsTests {
         // Centring keeps the zoom, where the eye stood said how near before.
         #expect(camera.centred(on: Vec3(0, 1, -1)).distance == camera.distance)
     }
+
+    @Test("Front, home, a drag round from there and Front again is the Front that was left")
+    func keptThroughHome() {
+        let front = ModelerCamera(target: Vec3(0.2, 1.1, 0), yaw: 0, pitch: 0, distance: 3, parallel: true)
+        var kept: ModelerCamera? = front.kept(over: nil)
+        #expect(kept == front)
+        // Home frames it afresh, and is left by a drag.
+        var home = front.looking(from: .iso)
+        (home.target, home.distance) = (Vec3(0, 1, 0), 5)
+        kept = home.kept(over: kept)
+        home.orbit(by: 40, 20)
+        kept = home.kept(over: kept)
+        #expect(home.looking(from: .front, turnedFrom: kept).isAt(front))
+        #expect(front.looking(from: .right).kept(over: kept) == front.looking(from: .right), "the last flat one")
+        #expect(home.kept(over: nil) == nil)
+    }
 }

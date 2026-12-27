@@ -735,6 +735,9 @@ renderer and the modelling view take it with no code of their own.
   - **Crease and Pinch make the clay fine ahead of themselves** (`softenFirst`):
     clay a wider brush left coarse was split flat under them, every old fold
     stayed, and the clays darken a fold, so a lash line had teeth all along it.
+    All that is made fine is eased, out to its far edge, or crumbs stand there.
+    Where small triangles stand beside big ones the bend a clay darkens by is
+    read over the ring too (`SculptBends.pooled`).
   - **A press a hair outside the outline takes it too** (`SculptOutline.beside`),
     within the reach a press just inside has, and any brush takes one within 12
     points (`ModelerSculpting.beside`): working on an outline is where a drag

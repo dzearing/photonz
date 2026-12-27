@@ -105,6 +105,13 @@ extension ModelerCamera {
         return camera
     }
 
+    /// The flat view to come back to once this one is left by a turn: this
+    /// one when it is flat, else the one kept before. Iso is no place to come
+    /// back to: left by a drag it had taken Front's place.
+    public func kept(over before: ModelerCamera?) -> ModelerCamera? {
+        standardView.map { $0 != .iso } == true ? self : before
+    }
+
     /// The standard view this camera looks from, whichever projection; nil
     /// once it has been orbited off one.
     public var standardView: ModelerStandardView? {

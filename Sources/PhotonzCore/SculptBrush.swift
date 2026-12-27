@@ -539,9 +539,6 @@ struct SculptBrushRun {
     private var edge: [SIMD3<Float>] = []
     /// What a hand has drawn of a horn.
     private var drawn: [SIMD3<Float>] = []
-    /// Points a fine line made or found on coarse clay, and how much of the
-    /// easing out of its old folds each has still to come (`softenFirst`).
-    var unsoftened: [Int: Float] = [:], coarseWidth: Float = 0
     var frames: [Frame] = []
     /// What grab picked up: each point, whose frame it follows, its share.
     var carried: [(Int, Int, Float)] = []

@@ -2,6 +2,17 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-27: a head by hand, and where newcomers got stuck (go loop)
+
+- Four fresh agents sculpted a head with the pointer alone (`Scripts/sculpt-by-hand/`): stuck 8, 5, 9 and 7 times. The bar of 3 was not met and no fifth try was made: the user looked at the fourth head, said it was nowhere near its reference, and gave likeness its own tasks. This one closed on the places a person gets stuck.
+- The guide Sculpt a Head is in the sculpting view's start card; its walk is `tutorial-sculpt-a-head-walk`. A guide card over the clay's bar stands 32 points higher (`TutorialCalloutLayout.gap(over:)`), because the bar's own words appear there.
+- Front comes back exactly where it was left. Gotcha: a flight clears `turnedFrom`, so a second press of the same key on the way there used to stop short.
+- A tool taken for another says which one was meant (`SculptDesk.meantWords`): Push rubbed along names Groove, Add Clay dragged names Clay. A slice that is clicked says to drag.
+- The clays' crumbs beside a fine line are in how the bend is read, not in the clay: with the bend left out the surface is smooth. `SculptBends.pooled` reads it over the ring where small triangles stand beside big ones. Pooling everywhere cleans it fully but halves how well a shallow mark shows (`SculptClayContrastTests`). Some is left, and is filed.
+- Perf: `sculpt-bench.sh` keeps up, 95% of moves 13.5 ms or less against 16.7. The canvas's composite path is not touched.
+- Gotcha: `Scripts/playtest.sh` without `--no-build` starts a full release build.
+- Audit: `queue/audits/2026-12-27-a-head-by-hand.json`.
+
 ## 2026-12-27: six clays to sculpt in (go loop)
 
 - Sculpts are drawn in a clay while Shaded: Umber (the standard), Slate, Bronze, Onyx, Chalk, Dusk. Six balls beside Display in the viewport header, View > Clay, `modeler_clay`. Kept with the app (`SculptClays`, `modeler.clay`), never in the document.

@@ -640,6 +640,7 @@ final class TutorialController {
         let placed = TutorialCalloutLayout.place(anchor: flippedAnchor, size: cardSize,
                                                  container: flippedContainer,
                                                  preferred: run.step.side,
+                                                 gap: TutorialCalloutLayout.gap(over: run.step.anchor),
                                                  busy: busyAreas(in: window)
                                                      .map { TutorialGeometry.flip($0, in: container) })
         // Room for the beak, taken out of the gap on the side it points from.

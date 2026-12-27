@@ -45,6 +45,20 @@ struct TutorialSculptingTrackTests {
         }
     }
 
+    @Test("It stands clear of the words the bar says over itself: a card on them hid every hint")
+    func cardsLeaveTheWordsRoom() {
+        // The words' capsule on the window a stranger was given: over the bar.
+        let words = CGRect(x: 440, y: 809, width: 300, height: 27)
+        for step in guide.steps where step.side == .above {
+            let placed = TutorialCalloutLayout.place(anchor: CGRect(x: 660, y: 847, width: 118, height: 36), size: CGSize(width: 320, height: 118),
+                                                     container: CGRect(x: 0, y: 0, width: 1440, height: 900), preferred: .above,
+                                                     gap: TutorialCalloutLayout.gap(over: step.anchor))
+            // With the beak's own room under it.
+            #expect(placed.side == .above && placed.frame.maxY + 9 < words.minY, "\(step.id)")
+        }
+        #expect(TutorialCalloutLayout.gap(over: .viewCube) == TutorialCalloutLayout.gap)
+    }
+
     @Test func theWordsAreShortAndTheTimeIsHonest() {
         #expect(TutorialLength.claimIsHonest(for: guide), "\(TutorialLength.estimatedSeconds(for: guide)) seconds")
         #expect(guide.steps.allSatisfy { $0.body.count <= 180 && $0.title.count <= 30 })

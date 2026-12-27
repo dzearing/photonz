@@ -224,6 +224,51 @@ struct SculptClayTests {
         #expect(grit < 0.05)
     }
 
+    @Test("A fine line drawn across a dent with a fold in it leaves no crumbs in the shading beside it")
+    func noCrumbs() throws {
+        // As a hand made it: a wide Push, a smaller one in it, then Crease at
+        // a tenth of the first, on the clay a new sculpt starts with.
+        let radius = 0.034, line = [(-0.72, 0.127), (-0.23, 0.102)]
+        let live = SculptLive(try SculptMesh.ball(at: .zero, radius: 1, detail: 0.03), detail: 0.03)
+        func on(_ x: Double, _ y: Double) throws -> Vec3 { try #require(live.hit(ModelerRay(origin: Vec3(x, y, 5), direction: Vec3(0, 0, -1)))).point }
+        for (r, y, far) in [(0.317, 0.224, 0.146), (0.146, 0.127, 0.098)] {
+            let at = try on(-0.52, y), way = at.normalized * -1
+            try live.begin(SculptStroke(brush: .grab, path: [], radius: r, strength: 1, symmetry: .x), at: at)
+            for k in 1...10 { _ = live.move(to: at + way * (far * Double(k) / 10)) }
+            _ = try live.end()
+        }
+        // How far each point round the line is from the shade of those round it.
+        func grit(_ m: SculptMesh) -> Float {
+            let shades = m.drawn.map { p -> Float in
+                let (into, out) = SculptClay.Look.bent(p.bend * 2)
+                return out - into
+            }
+            var sum = [Float](repeating: 0, count: shades.count), count = sum
+            for t in m.triangles {
+                for (p, q) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] { (sum[Int(p)], count[Int(p)]) = (sum[Int(p)] + shades[Int(q)], count[Int(p)] + 1) }
+            }
+            var total: Float = 0, n: Float = 0
+            for (p, at) in m.positions.enumerated() where at.z > 0 && count[p] > 0 {
+                let x = Double(at.x), y = Double(at.y)
+                let gap = zip(line, line.dropFirst()).map { a, b -> Double in
+                    let t = max(0, min(1, ((x - a.0) * (b.0 - a.0) + (y - a.1) * (b.1 - a.1)) / (pow(b.0 - a.0, 2) + pow(b.1 - a.1, 2))))
+                    return hypot(x - a.0 - (b.0 - a.0) * t, y - a.1 - (b.1 - a.1) * t)
+                }.min() ?? 0
+                guard gap > radius * 1.3, gap < radius + 0.07 else { continue }
+                (total, n) = (total + abs(shades[p] - sum[p] / count[p]), n + 1)
+            }
+            return total / max(n, 1)
+        }
+        let before = grit(live.mesh)
+        let (a, b) = (line[0], line[1])
+        try live.begin(SculptStroke(brush: .crease, path: [], radius: radius, strength: 0.6, symmetry: .x), at: on(a.0, a.1))
+        for k in 1...24 { _ = live.move(to: try on(a.0 + (b.0 - a.0) * Double(k) / 24, a.1 + (b.1 - a.1) * Double(k) / 24)) }
+        _ = try live.end()
+        let after = grit(live.mesh)
+        print("[clay] crumbs beside a line across a fold: \(before) before it, \(after) after")
+        #expect(after < 0.005)
+    }
+
     @Test("A remesh knows it takes fine lines away: a crease is finer than the clay, plain clay is not")
     func finerThanDetail() throws {
         let ball = try SculptMesh.ball(at: .zero, radius: 1, detail: 0.03)

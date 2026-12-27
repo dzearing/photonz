@@ -1002,6 +1002,9 @@ struct SculptEditMesh {
         isNear.start(positions.count)
         for p in near { _ = isNear.mark(p) }
         let half = detail / 2
+        // What a join at the edge of them reached past it: its triangles there
+        // are looked over too, or one was left with a corner of 8 degrees.
+        var reached: [Int] = []
         for _ in 0..<3 {
             var joined = false
             // Which points have so short an edge is read on every core; one
@@ -1020,12 +1023,15 @@ struct SculptEditMesh {
                     if sculptLength(positions[q] - positions[p]) < joins(p, q, short: half), let stays = join(p, q, pinned: [], longest: detail * 4 / 3) {
                         joined = true
                         _ = scratch.joined.mark(stays)
+                        reached.append(stays)
                         for n in neighbours(stays) { _ = scratch.joined.mark(n) }
                     }
                 }
             }
             if !joined { break }
         }
+        reached = reached.filter { !deadPoint[$0] && isNear.mark($0) }
+        if !reached.isEmpty { near = sculptSorted(near + reached) }
         for round in 0..<40 {
             var mended = false
             for p in near where !deadPoint[p] && around.count(p) == 3 {

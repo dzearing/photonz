@@ -1,0 +1,62 @@
+{
+ "feature": "Sculpt a head by hand",
+ "epic": "modeler-3d",
+ "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+ "summary": "Four people new to the app (agents) each sculpted a head from a ball of clay with the pointer alone. Every place they got stuck was written down, and nearly all of it is fixed. A short guide, Sculpt a Head, takes you through the same steps. This is about finding your way round the tools. None of the heads looks like its reference, and that has its own tasks now.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open any picture.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Choose Layer > New 3D Layer, then click Learn to sculpt a head. A ball of clay opens with a card. Click Symmetry.",
+   "shot": "2026-12-27-a-head-by-hand-1-both-sides-sc.png"
+  },
+  {
+   "do": "Click Stretch and drag the handle on top up a little. The ball becomes an egg.",
+   "shot": "2026-12-27-a-head-by-hand-2-an-egg-sc.png"
+  },
+  {
+   "do": "Click Right on the cube. Take Add Clay, press on the lower left edge and drag. A jaw blends in, one and not two.",
+   "shot": "2026-12-27-a-head-by-hand-3-the-jaw-sc.png"
+  },
+  {
+   "do": "Press at the bottom, behind the jaw, and drag again. That is the neck.",
+   "shot": "2026-12-27-a-head-by-hand-4-the-neck-sc.png"
+  },
+  {
+   "do": "Go back to Front with the arrows round the cube. Push in the eyes, then Pull the nose down from between them.",
+   "shot": "2026-12-27-a-head-by-hand-5-the-nose-sc.png"
+  },
+  {
+   "do": "Open Brushes, pick Crease, and draw the mouth from the line out to one side.",
+   "shot": "2026-12-27-a-head-by-hand-6-the-mouth-sc.png"
+  },
+  {
+   "do": "Add an ear with Add Clay, then rub the joins with Smooth.",
+   "shot": "2026-12-27-a-head-by-hand-7-smooth-it-sc.png"
+  },
+  {
+   "do": "Press ⌥⌘0 to see it from a corner.",
+   "shot": "2026-12-27-a-head-by-hand-8-from-a-corner-sc.png"
+  }
+ ],
+ "beside": [],
+ "evaluate": [
+  "Could you get from a ball to a rough head with only the cards?",
+  "Did you ever lose the view, or not know how to get back to it?",
+  "When you added the jaw, the neck and the ears, did each land where you meant?",
+  "Drop a photo of a face on the view. Is it clear how to size it and follow it?",
+  "Is anything on the bar still a guess?"
+ ],
+ "rough": [
+  "A fine Crease drawn through a dent with a fold in it still leaves faint dark crumbs beside the line. They are lighter than they were, not gone. Filed as its own bug.",
+  "The heads are not a likeness: proportions, lips and ears are wrong. You said so on 2026-12-27, and clay-takes-the-shape-in-the-reference-pictures-o takes that on.",
+  "The aim was for a newcomer to get stuck three times or fewer. The last count was seven, before the last fixes. No further try was made, on your word of 2026-12-27.",
+  "No judges were shown the pictures and no film was put on the Reels page, for the same reason."
+ ],
+ "freshEyes": {
+  "how": "Each was a fresh agent with only a pointer, keys, pictures of the window and three reference pictures. They wrote down each time they were stopped, guessed wrong or were surprised.",
+  "first": "8 times stuck, 104 of 977 actions lost, 25 minutes.",
+  "second": "5 times, 24 of 678 actions, 18 minutes. The third was stuck 9 times and lost 31 of 810; it was the first to open the guide, and 4 of the 9 were the guide's card covering the tool bar. The fourth was stuck 7 times and lost 36 of 888. The fourth's fixes were checked in the window by the builder, not by a new person."
+ },
+ "films": []
+}

@@ -145,8 +145,25 @@ struct SculptReader: @unchecked Sendable {
     /// stand: a brush finer than the clay splits its triangles where they are
     /// flat, a hundredth of a millimetre off the round, and by their places
     /// each such point was a pit or a pimple nobody could see otherwise.
+    /// Where small triangles stand beside big ones it is taken over the points
+    /// round it too (`SculptBends.pooled`).
     @inline(__always)
     func bend(at p: Int, _ facing: UnsafeBufferPointer<SIMD3<Float>>) -> Float {
+        let (turn, run) = turning(at: p, facing)
+        var round = (turn: turn, run: run), least = run, most = run
+        eachNeighbour(p) { q in
+            let (t, r) = turning(at: q, facing)
+            round = (round.turn + t, round.run + r)
+            (least, most) = (min(least, r), max(most, r))
+        }
+        let k = SculptBends.pooled(least, most)
+        let all = (turn: turn + (round.turn - turn) * k, run: run + (round.run - run) * k)
+        return all.run > 0 ? all.turn / all.run : 0
+    }
+
+    /// How far the normal turns along the edges from `p`, and how far they go.
+    @inline(__always)
+    private func turning(at p: Int, _ facing: UnsafeBufferPointer<SIMD3<Float>>) -> (turn: Float, run: Float) {
         let here = positions[p], n = facing[p]
         var turn: Float = 0, run: Float = 0
         for k in range(p) {
@@ -157,7 +174,7 @@ struct SculptReader: @unchecked Sendable {
                 run += sculptDot(d, d)
             }
         }
-        return run > 0 ? turn / run : 0
+        return (turn, run)
     }
 
     /// As `SculptEditMesh.neighbourMean`.
