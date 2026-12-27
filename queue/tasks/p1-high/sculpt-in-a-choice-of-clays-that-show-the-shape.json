@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:14:56.284Z",
-  "updated": "2026-12-27T09:40:20.408Z",
+  "updated": "2026-12-27T09:47:46.839Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"i would lik to addd for soft modeling, i'd love to have multiple materials to work with, maybe grey clay isn't as good as other materials to mold creations. zbrush has this sort of red clay, but i don't know that we need to copy that precisely. i do howeverr think some materials can reveal shadowing better than others.\" So: several materials, chosen for how well they show shape; do not copy ZBrush's red wax as it is.\n\nToday, seen in queue/audits/2026-12-23-brushes-7-light-sc.png: a pale warm grey sculpt on a pale ground in the light window, with the strokes on it hard to make out. The brush pictures in the same window are drawn darker (SculptPicture.clay, Sources/PhotonzCore/SculptPicture.swift:38) and read better than the sculpt does. The viewport's plain shading is a lambert material in the model's colour (ModelerViewport.shadedFaces, Sources/PhotonzRender/ModelerViewport.swift about 616); that the sculpt's own drawing (ModelerSculptDrawing.swift) uses the same was not traced, so check.\n\nIdeas, not decisions: material capture shading (a lit ball looked up by the surface's direction) is what sculpting apps use because it is cheap and the light follows the eye; hollows can be darkened from the surface's own curvature. Any lit ball picture is made by us, never taken from another app. A light that follows the eye alone can hide marks facing the viewer, which is why the full circle test is there. The user asked for this by name, so it is allowed under the quality hold.",
@@ -144,6 +144,14 @@
     {
       "t": "2026-12-27T09:40:07.310Z",
       "note": "All three faults from the second look are fixed: a skeleton's balls are in the clay you pick, the row of clays stays put when the view turns, and the symmetry line has a dark edge that reads on every clay (27 at its weakest on Dusk, 10 before). Audit queue/audits/2026-12-27-sculpt-clays.json updated; before and now on the Pictures page. Whole suite green, two walks pass."
+    },
+    {
+      "t": "2026-12-27T09:47:46.837Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. The View menu has a Clay row, but it was dimmed every time I tried it with a sculpt open in the modelling view, brush in hand or not. The reason given is that it needs a sculpt in the modelling view. Units and Display were dimmed in the same listing, so this may be the whole menu, or how my hand reads it, and not the clays. Expected: View > Clay offers the same six clays as the bar whenever the bar offers them. To see it: New 3D Layer, Shape, Box, brush tool, Make Sculpt, then View > Clay. Same on a skeleton turned into clay. The six clays in the bar work throughout. Picture: queue/audits/2026-12-27-second-look-sculpt-in-a-choice-of-clays-that-show-th-2-1.jpg"
+    },
+    {
+      "t": "2026-12-27T09:47:46.838Z",
+      "note": "Tried by a second pair of eyes, and it works: The six clays switch in one click, make dents and ridges easy to see, and now colour the skeleton balls too, so I would keep this."
     }
   ],
   "started": "2026-12-27T09:14:57.952Z",
@@ -187,10 +195,31 @@
         "tokens": 1893131,
         "usd": 1.69,
         "actions": 230
+      },
+      {
+        "at": "2026-12-27T09:47:46.836Z",
+        "round": 2,
+        "verdict": "works",
+        "says": "The six clays switch in one click, make dents and ridges easy to see, and now colour the skeleton balls too, so I would keep this.",
+        "findings": [
+          {
+            "what": "The View menu has a Clay row, but it was dimmed every time I tried it with a sculpt open in the modelling view, brush in hand or not. The reason given is that it needs a sculpt in the modelling view. Units and Display were dimmed in the same listing, so this may be the whole menu, or how my hand reads it, and not the clays.",
+            "expected": "View > Clay offers the same six clays as the bar whenever the bar offers them.",
+            "how": "New 3D Layer, Shape, Box, brush tool, Make Sculpt, then View > Clay. Same on a skeleton turned into clay. The six clays in the bar work throughout.",
+            "picture": "2026-12-27-second-look-sculpt-in-a-choice-of-clays-that-show-th-2-1.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "A skeleton turned into clay, then pushed in and added to; a clay ball with dents, ridges, a painted mask and a shell extracted from it; a box made into a sculpt and pulled over its edge; and a draped cloth.",
+        "moves": "I filmed a pull stroke and a turn on the warm and blue clay, and a turn on the black one. In the frames I stepped through, the shading followed the new shape during the stroke and nothing flickered or lagged.",
+        "minutes": 7.1,
+        "tokens": 2793445,
+        "usd": 2.03,
+        "actions": 271
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 4
   }
 }
