@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 33.5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:14:56.284Z",
-  "updated": "2026-12-27T09:14:53.106Z",
+  "updated": "2026-12-27T09:40:07.312Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-24: \"i would lik to addd for soft modeling, i'd love to have multiple materials to work with, maybe grey clay isn't as good as other materials to mold creations. zbrush has this sort of red clay, but i don't know that we need to copy that precisely. i do howeverr think some materials can reveal shadowing better than others.\" So: several materials, chosen for how well they show shape; do not copy ZBrush's red wax as it is.\n\nToday, seen in queue/audits/2026-12-23-brushes-7-light-sc.png: a pale warm grey sculpt on a pale ground in the light window, with the strokes on it hard to make out. The brush pictures in the same window are drawn darker (SculptPicture.clay, Sources/PhotonzCore/SculptPicture.swift:38) and read better than the sculpt does. The viewport's plain shading is a lambert material in the model's colour (ModelerViewport.shadedFaces, Sources/PhotonzRender/ModelerViewport.swift about 616); that the sculpt's own drawing (ModelerSculptDrawing.swift) uses the same was not traced, so check.\n\nIdeas, not decisions: material capture shading (a lit ball looked up by the surface's direction) is what sculpting apps use because it is cheap and the light follows the eye; hollows can be darkened from the surface's own curvature. Any lit ball picture is made by us, never taken from another app. A light that follows the eye alone can hide marks facing the viewer, which is why the full circle test is there. The user asked for this by name, so it is allowed under the quality hold.",
@@ -120,13 +120,37 @@
     {
       "t": "2026-12-27T09:14:53.105Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): The six clays look good and switch in one click while sculpting, but when you start from a Skeleton the same clays are offered and picking one changes nothing, with no word why. 1. When you start with Skeleton, the row of six clays is shown in the bar and lets you pick one, but nothing in the view changes. The balls stay pink and the skin around them stays plain grey whichever clay is ringed, and nothing says why. Expected: Either the skin and balls take the picked clay, or the clays are not offered (or are dimmed with a reason) until Turn into Clay. To see it: New 3D Layer, Skeleton, drag out two more balls, click the bronze clay, then the red-brown one. The ring moves, the model looks identical (pictures 60 and 61; also 58 and 59 with one ball). Turn into Clay then shows the picked clay. Picture: queue/audits/2026-12-27-second-look-sculpt-in-a-choice-of-clays-that-show-th-1-1.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-27T09:14:57.953Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-27T09:39:57.964Z",
+      "note": "Second look, each seen first in the probe: (1) skeleton balls stayed pink in all six clays; (2) the row of clays moved 27 pt right from Iso to Custom and 21 pt left to Top; (3) the symmetry line stood out 9.6 at its weakest place on Dusk, least of all six, and the faint line of Symmetry off was under 2 on five of six clays."
+    },
+    {
+      "t": "2026-12-27T09:39:58.099Z",
+      "note": "Chose to draw the skeleton's balls in the picked clay over hiding or dimming the clays until Turn into Clay, because the click then answers at once and shows what the clay will be. The skin over them is thinner facing the eye, so Umber, Bronze and Onyx keep their colour, and the pick and hover rings have a dark edge so they read on Chalk and Dusk."
+    },
+    {
+      "t": "2026-12-27T09:39:58.234Z",
+      "note": "Fixed: balls wear the clay; the header keeps room for the longest view name (Iso and Custom now stand alike to the pixel, Top half a point off); the symmetry line has a dark edge (weakest place 23.6 or more on every clay, 27.4 on Dusk; the faint one 8.7 or more). Tests middleLine and skeletonBalls hold it. Looked at all six clays over a skeleton with symmetry on, dark and light windows, four-up, and the line on Dusk and Chalk: all read. Whole suite green, sculpt-by-hand and standard-views walks pass."
+    },
+    {
+      "t": "2026-12-27T09:39:58.369Z",
+      "note": "left rough: a saved view with a very long name (over 110 pt) still moves the row when picked; it is the person's own long name, so no task."
+    },
+    {
+      "t": "2026-12-27T09:40:07.310Z",
+      "note": "All three faults from the second look are fixed: a skeleton's balls are in the clay you pick, the row of clays stays put when the view turns, and the symmetry line has a dark edge that reads on every clay (27 at its weakest on Dusk, 10 before). Audit queue/audits/2026-12-27-sculpt-clays.json updated; before and now on the Pictures page. Whole suite green, two walks pass."
     }
   ],
-  "started": "2026-12-27T06:32:48.939Z",
+  "started": "2026-12-27T09:14:57.952Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ],
-  "completed": "2026-12-27T09:08:20.731Z",
+  "completed": "2026-12-27T09:40:07.311Z",
   "secondLook": {
     "looks": [
       {

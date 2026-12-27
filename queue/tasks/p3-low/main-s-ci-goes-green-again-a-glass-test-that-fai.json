@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-27T06:33:50.570Z",
+  "updated": "2026-12-27T09:40:06.939Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-27T06:33:50.569Z",
-      "note": "... 46 earlier entries elided",
-      "elided": 46
-    },
-    {
-      "t": "2026-12-17T07:50:34.121Z",
-      "note": "Run 49985247628 (commit 5ff635dea): slice 2 timed out at 30 min again; a test 'The server's complaint, before or during the answer, is the reply's error' took 701.6 s on the runner, modeler-fuzz finished at 06:10, then nothing until timeout 06:20."
+      "t": "2026-12-27T09:40:06.938Z",
+      "note": "... 47 earlier entries elided",
+      "elided": 47
     },
     {
       "t": "2026-12-17T09:03:54.291Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-27T06:33:50.568Z",
       "note": "2026-12-26: slice 1 of run 52032149330 (357605d28) went red with the runner's graphics chip gone part way: LightTransport() returned nil in MaterialDisplacementTests and Real light speed, video exports threw exportFailed, and gradients read back wrong (RecordingSmoothingTests), 23 issues in 4 suites, all in the last two minutes. The other three slices passed. Nothing in those suites changed that day."
+    },
+    {
+      "t": "2026-12-27T09:40:06.937Z",
+      "note": "Run 52068627924 (72a991158) also failed slice 1 of 4 on DocumentMovieWriterTests.swift:86, \"A written MP4 re-wrapped as a QuickTime movie is the same pictures in a .mov\": writerFailed AVFoundationErrorDomain -1180 after 363 s on GitHub. It passes on this Mac."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"
