@@ -409,4 +409,34 @@ struct ModelerSculptDrawingTests {
         held.isHeld = false
         #expect(try Self.differing(Self.photographed(a), Self.photographed(b), by: 2) == 0)
     }
+
+    @Test("A new shape leaves the one a frame is still drawing as it was, and is itself drawn right",
+          arguments: [ModelerSculptDrawing.Style.skin, .model])
+    func newShapeLeavesTheLast(style: ModelerSculptDrawing.Style) throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        // A ball dragged off another: a skin made anew for every move.
+        func skin(_ k: Int) throws -> SculptMesh {
+            let at = Vec3(0.045 * Double(k), 0.3 + 0.02 * Double(k), 0)
+            let balls = SculptSkeleton(balls: [SculptBall(center: Vec3(0, 0.2, 0), radius: 0.12), SculptBall(center: at, radius: 0.1, parent: 0)], mirror: false)
+            return try balls.skin(detail: balls.suggestedDetail * 1.6)
+        }
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: skin(0), device: device))
+        let made = drawing.nodes(look: Self.look(.shaded), style: style)
+        drawing.reveal(to: [Self.front], slot: 0)
+        let node = try #require(style == .skin ? made.edges : made.faces)
+        func seen(_ geometry: SCNGeometry?) throws -> [UInt8] {
+            let scene = SCNScene()
+            scene.rootNode.addChildNode(SCNNode(geometry: geometry))
+            return try Self.shot(scene)
+        }
+        for k in 1..<8 {
+            let last = node.geometry, before = try seen(last), mesh = try skin(k)
+            #expect(drawing.show(mesh))
+            #expect(!drawing.hasOutgrown, "its nodes are not made again for every move")
+            #expect(try Self.differing(seen(last), before, by: 2) == 0, "move \(k) changed the frame before it")
+            let fresh = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+            let whole = fresh.nodes(look: Self.look(.shaded), style: style)
+            #expect(try Self.differing(seen(node.geometry), seen((style == .skin ? whole.edges : whole.faces)?.geometry), by: 8) < 20, "move \(k)")
+        }
+    }
 }

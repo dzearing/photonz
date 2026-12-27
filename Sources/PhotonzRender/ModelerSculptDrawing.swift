@@ -258,23 +258,22 @@ public final class ModelerSculptDrawing {
         memset(corners.contents() + from * 12, 0, (triangleRoom - from) * 12)
     }
 
-    /// The sculpt as the body has it now. False when new buffers were made;
+    /// The sculpt as the body has it now. False when bigger buffers were made;
     /// its nodes draw from them already. `again` writes it even when it is
     /// the one shown last: a stroke given up left its marks.
     @discardableResult
     public func show(_ new: SculptMesh, again: Bool = false) -> Bool {
         guard again || new != mesh else { return true }
-        mesh = new
-        clumps = SculptClumps(new)
-        var fits = true
-        if new.positions.count > pointRoom || clumps.placeCount > triangleRoom {
-            let p = Self.room(for: new.positions.count), t = Self.room(for: clumps.placeCount)
-            guard let points = Self.points(p, device), let corners = Self.corners(t, device) else { return true }
-            (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
-            fits = false
-        }
+        let clumps = SculptClumps(new)
+        let fits = new.positions.count <= pointRoom && clumps.placeCount <= triangleRoom
+        let p = fits ? pointRoom : Self.room(for: new.positions.count), t = fits ? triangleRoom : Self.room(for: clumps.placeCount)
+        // Never written over the last one: a frame may still be drawing it,
+        // and its triangles over these points are a torn shape.
+        guard let points = Self.points(p, device), let corners = Self.corners(t, device) else { return true }
+        (mesh, self.clumps) = (new, clumps)
+        (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
         write(new)
-        refresh(afresh: !fits)
+        refresh(afresh: true, outgrown: !fits)
         return fits
     }
 
@@ -307,7 +306,7 @@ public final class ModelerSculptDrawing {
         let touched = change.clumps.map(\.index)
         making?.touched += touched
         (pointCount, triangleCount, written) = (change.pointCount, change.triangleCount, change.points.count)
-        refresh(afresh: !fits, touched: touched)
+        refresh(afresh: !fits, outgrown: !fits, touched: touched)
         return fits
     }
 
@@ -343,11 +342,12 @@ public final class ModelerSculptDrawing {
     func waitForLevels() { making?.done.wait() }
 
     /// The buffers changed: every drawing of it follows. `afresh` when they
-    /// are new ones; `touched` the clumps that did, nil for all of them.
-    private func refresh(afresh: Bool, touched: [Int]? = nil) {
+    /// are new ones, `outgrown` when bigger ones; `touched` the clumps that
+    /// did, nil for all of them.
+    private func refresh(afresh: Bool, outgrown: Bool, touched: [Int]? = nil) {
         for one in shown.values {
+            if outgrown { hasOutgrown = true }
             if afresh {
-                hasOutgrown = true
                 one.lists = Array(repeating: nil, count: one.lists.count)
                 castShadow(one)
             }
