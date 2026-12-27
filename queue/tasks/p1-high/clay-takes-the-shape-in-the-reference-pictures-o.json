@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.557Z",
-  "updated": "2026-12-27T22:58:16.314Z",
+  "updated": "2026-12-27T23:16:19.275Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27, on being shown the fourth head (a-human-head-sculpted-by-hand-from-a-lump-of-cla): \"that isn't even close to the reference. I'd really like to hill climb a skill for modeling the head far more quickly with higher quality than what we're looking at. that is super embarrassing and not even close to the existing model. I almost wonder if we can use some kind of inference on the ref image to pinpoint landmarks or something. the proportions are wrong, the lips are the wrong shape, the ear make no sense. I've seen a human build out a realistic believable head in zbrush far more accurately and faster than this reel. We should be faster than a manual human clicking buttons.\"\n\nTRIED by the intake window 2026-12-27: VNDetectFaceLandmarksRequest, 76 points (lm.swift and lm.png in the baseline folder). Front: good on eyes, nose, lips and jaw. Three quarter: usable, far side weak. Pure side: BAD, brow and nose points float off the face in front of it, while still claiming a confidence of 0.79, so confidence does not filter it. It marks no ears and nothing above the brow. 12 to 17 ms a picture after a 600 ms first run.\n\nWARNING from the same try: the detector also finds a tidy face on our bad head, with features only about 10 to 20 pixels from the reference's on a 1000 pixel picture. So landmarks alone will NOT see what is wrong with it: a detector pulls towards a normal face, and the shape BETWEEN the points is the failure. Outlines, shading or surface direction, and per-area scores have to carry the weight.\n\nSUSPECTED route, not tried: silhouettes and landmarks from all views drive a smooth deformation of the clay coarse to fine, then shading or a depth or surface-direction model adds the forms inside the outline. The runner is free to find better; look up current methods first. A person's app control for this is not asked for here: agent tool first (SculptAgent.swift, AgentBlueprint.swift, ModelerBlueprint.swift).\n\nRULES that bind: nothing Ask or the skill makes comes from stored subjects (objectives.json), so no parametric head model or base head mesh. No outside program to install. Reference scan: baseline folder ref/head.obj and lps.glb; its origin and licence were not checked by the intake window, so keep it private until they are.",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-27T22:58:09.128Z",
       "note": "Set down for the pause the person asked for: Stopped at the user's word. The tool, the score and Settings > 3D are built, green and pushed. What is left, in order: docs/design/clay-from-pictures.md (ClayMatchTests names it, it is not written) with a pointer from modeler.md and agent-mcp.md; a model-eval brief for matching pictures and one run of it; before and after pictures on the Pictures page (none added yet; the head scan's licence is not checked, so its pictures stay private); the audit with a real screenshot and try path; closed-surface check of the other nine in the app (only checked outside it); naming the walks. Everything to measure with is in queue/reels/private/2026-12-27-clay-harness (lps-app.mjs, ten.mjs and base-app.mjs drive the probe, judged.py plants the faults; paths inside say /tmp/clay). Start the probe with probe-app.sh --no-build after a quick build."
+    },
+    {
+      "t": "2026-12-27T23:16:19.274Z",
+      "note": "USER, 2026-12-27: \"when you build faces, don't do the polygon lipsk, that was a test only.\" Faces keep soft, natural lips that follow the reference pictures."
     }
   ],
   "started": "2026-12-27T18:47:38.494Z",

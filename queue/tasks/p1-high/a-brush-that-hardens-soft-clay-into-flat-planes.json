@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T22:05:49.587Z",
-  "updated": "2026-12-27T22:05:49.769Z",
+  "updated": "2026-12-27T23:16:19.357Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27: \"there's a tool similar to smooth which lets you sort of flateen an edge to create a crease. in zbrush\". Pointed at Polish and Trim, they tried both: \"trim feels like it's cutting into the model. polsih feels like it's bubbling it out\". Then: \"try to make a really sort of hard surface polygonnal set of lips using the round lips and then hardening sort of polygonnal shapes out of it\".\n\nREPRODUCED by the intake window with the sculpting engine alone (main.swift, b.sh in queue/reels/private/2026-12-27-head-baseline/hard-planes; b.sh and line.sh hold scratch paths to change). Change in depth at the middle of the stroke, thousandths, strength 0.5, after 1, 5 and 15 passes. Ball of radius 1, brush 0.2: Trim -27, -112, -311. Polish -2, -5, -16. Flatten -2, -4, -6. Lips of the fitted head, brush 0.07: Trim -20, -61, -146; Polish -9, -16, -26 on the lip, and +7 beside it on the first pass.\n\nCAUSE, read from code: SculptBrushMarks.swift blade(at:). Trim takes down everything above a line 3 percent of the radius BELOW the average height under the brush, and works the average out again at every dab, so it can never finish. Polish pulls everything to that average from both sides, so hollows are filled.\n\nTARGET: lips.png in the same folder (round above, planes below) and \"Lips in hard planes.photonz\" beside it. Those were NOT made with a brush: lips.py picks corner points on the round lips and presses the clay into the flat faces between them. Useful as a target and perhaps as an idea for a second tool, but not what is asked for here.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-27T22:05:49.768Z",
       "note": "seq 349.6875 -> 22"
+    },
+    {
+      "t": "2026-12-27T23:16:19.356Z",
+      "note": "USER, 2026-12-27: \"when you build faces, don't do the polygon lipsk, that was a test only.\" The planar lips here are only a check that the brush makes flat planes and crisp edges. They are not how a face should look, and no face or guide should be made with them."
     }
   ]
 }

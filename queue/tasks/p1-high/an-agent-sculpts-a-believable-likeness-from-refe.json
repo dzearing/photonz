@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.727Z",
-  "updated": "2026-12-27T17:30:30.923Z",
+  "updated": "2026-12-27T23:16:19.188Z",
   "deps": [
     "clay-takes-the-shape-in-the-reference-pictures-o"
   ],
@@ -53,6 +53,10 @@
     {
       "t": "2026-12-27T17:30:30.922Z",
       "note": "seq 36 -> 30"
+    },
+    {
+      "t": "2026-12-27T23:16:19.187Z",
+      "note": "USER, 2026-12-27: \"when you build faces, don't do the polygon lipsk, that was a test only.\" Faces keep soft, natural lips that follow the reference pictures. Never use Lips in hard planes.photonz or lips.png as a guide for a face."
     }
   ]
 }
