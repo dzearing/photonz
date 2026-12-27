@@ -32,13 +32,16 @@ extension ModelerSculpting {
         let id: Int
         let mesh: SculptMesh
         let box: SculptStretch
-        var handle: SculptStretch.Handle?
+        /// The handle taken hold of; nil by the clay itself.
+        let handle: SculptStretch.Handle?
         /// Where the clay itself was taken hold of.
         let hit: Vec3?
         let from: CGPoint
         let ray: ModelerRay
         let camera: ModelerCamera
         let size: CGSize
+        /// The press has gone far enough to be a drag.
+        var isPulled = false
         var about = Vec3.zero
         var factors = Vec3(1, 1, 1)
         var isMoved: Bool { abs(factors.x - 1) + abs(factors.y - 1) + abs(factors.z - 1) > 1e-3 }
@@ -322,10 +325,13 @@ extension ModelerSculpting {
 
     func dragStretch(_ ray: ModelerRay, _ p: CGPoint, both: Bool) {
         guard var s = hand.stretch else { return }
-        let by = CGVector(dx: p.x - s.from.x, dy: p.y - s.from.y)
-        if s.handle == nil, let hit = s.hit, hypot(by.dx, by.dy) > Self.slop { s.handle = s.box.handle(from: hit, dragged: by, camera: s.camera, in: s.size) }
-        guard let handle = s.handle else { return }
-        (s.about, s.factors) = s.box.scale(handle, from: s.ray, to: ray, both: both)
+        if let handle = s.handle {
+            (s.about, s.factors) = s.box.scale(handle, from: s.ray, to: ray, both: both)
+        } else if let hit = s.hit {
+            s.isPulled = s.isPulled || hypot(p.x - s.from.x, p.y - s.from.y) > Self.slop
+            guard s.isPulled else { return }
+            (s.about, s.factors) = s.box.scale(holding: hit, to: ray, camera: s.camera, both: both)
+        }
         hand.stretch = s
         let m = s.box.stretched(s.mesh, about: s.about, factors: s.factors)
         standIns[s.id] = m

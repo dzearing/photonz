@@ -72,7 +72,7 @@ public enum ModelerDoor {
         let hasBalls = sculpt.skeleton != nil && (sculpt.strokes ?? 0) == 0
         var desk = left ?? SculptDesk()
         if left == nil, hasBalls, (sculpt.skeleton?.balls.count ?? 0) > 1 { return desk }
-        if desk.tool == .balls, left == nil || !hasBalls { desk.takeBrush() }
+        if desk.tool.isOfBalls, left == nil || !hasBalls { desk.takeBrush() }
         return desk
     }
 

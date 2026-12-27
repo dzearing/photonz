@@ -1087,6 +1087,7 @@ final class ModelerSceneNSView: SCNView {
         controller.shift(event.modifierFlags.contains(.shift))
         controller.modifiers(event.modifierFlags, at: event.timestamp)
         controller.sculpting.dragSlice(to: nil, flags: event.modifierFlags)
+        controller.sculpting.optionHeld(event.modifierFlags.contains(.option))
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -1107,6 +1108,8 @@ final class ModelerSceneNSView: SCNView {
         controller.pointerMovesOn(at: event.timestamp)
         if controller.session.tool == .sculpt {
             let p = viewPoint(event)
+            // The key itself goes to whatever is being typed in, so the pointer says it too.
+            controller.sculpting.optionHeld(event.modifierFlags.contains(.option))
             controller.sculpting.hover(ray(p), camera: controller.camera(of: pane), at: p, size: bounds.size)
             return
         }
@@ -1177,6 +1180,7 @@ final class ModelerSceneNSView: SCNView {
                 controller.sculpting.pressSlice(at: p, ray: ray(p), pane: pane, size: bounds.size, flags: event.modifierFlags)
                 return
             }
+            controller.sculpting.optionHeld(event.modifierFlags.contains(.option))
             isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), at: p, size: bounds.size,
                                                      flags: event.modifierFlags, pressure: Self.pressure(event))
             if !isSculpting {

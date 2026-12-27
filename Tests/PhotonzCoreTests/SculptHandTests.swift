@@ -18,13 +18,21 @@ struct SculptHandTests {
     /// One press on the clay at `from` and a drag to `to`, laid by the worker
     /// as the hand lays it.
     static func dragged(_ tool: SculptTool, from: CGPoint, to: CGPoint, option: Bool = false, on mesh: SculptMesh = ball,
-                        steps: Int = 24) throws -> (mesh: SculptMesh, hit: SculptHit) {
-        final class Box: @unchecked Sendable { var mesh: SculptMesh?; var words: String? }
+                        steps: Int = 24, across: SculptMiddle? = nil) throws -> (mesh: SculptMesh, hit: SculptHit) {
+        let done = try ringed(tool, from: from, to: to, option: option, on: mesh, steps: steps, across: across)
+        return (done.mesh, done.hit)
+    }
+
+    /// The same, with where the ring was drawn as it went.
+    static func ringed(_ tool: SculptTool, from: CGPoint, to: CGPoint, option: Bool = false, on mesh: SculptMesh = ball,
+                       steps: Int = 24, across: SculptMiddle? = nil) throws -> (mesh: SculptMesh, hit: SculptHit, rings: [SculptHit]) {
+        final class Box: @unchecked Sendable { var mesh: SculptMesh?; var words: String?; var rings: [SculptHit] = [] }
         let box = Box()
         let worker = SculptWorker { event in
             switch event {
             case .landed(let m, _, _): box.mesh = m
             case .refused(let w, _): box.words = w
+            case .progress(let p): if let at = p.at { box.rings.append(at) }
             default: break
             }
         }
@@ -32,7 +40,7 @@ struct SculptHandTests {
         let hit = try #require(mesh.hit(ray(from)))
         var desk = SculptDesk()
         desk.take(tool)
-        let stroke = try #require(desk.stroke(metresPerPoint: camera.metresPerPoint(at: hit.point, height: size.height), detail: detail, option: option))
+        let stroke = try #require(desk.stroke(metresPerPoint: camera.metresPerPoint(at: hit.point, height: size.height), detail: detail, across: across, option: option))
         worker.begin(stroke, along: ray(from), forward: camera.forward, way: desk.way(option: option), line: 0, pressure: 1)
         for k in 1...steps {
             let t = Double(k) / Double(steps)
@@ -42,7 +50,7 @@ struct SculptHandTests {
         worker.end()
         worker.wait()
         #expect(box.words == nil)
-        return (try #require(box.mesh), hit)
+        return (try #require(box.mesh), hit, box.rings)
     }
 
     static var middle: CGPoint { camera.project(Vec3(0, 1, 0), in: size) ?? .zero }
@@ -174,15 +182,130 @@ struct SculptHandTests {
         #expect(about.x == 0 && abs(f.x - 1.5) < 0.02)
     }
 
-    @Test("A drag on the clay itself takes the side it goes toward")
-    func byTheClay() throws {
+    @Test("A handle is found a few points off and no further")
+    func handleReach() throws {
         let s = try #require(SculptStretch(Self.ball))
-        let top = Vec3(0, 1.6, 0.8), low = Vec3(0, 0.4, 0.8)
-        #expect(s.handle(from: top, dragged: CGVector(dx: 2, dy: -40), camera: Self.camera, in: Self.size) == .side(axis: 1, high: true))
-        #expect(s.handle(from: low, dragged: CGVector(dx: 0, dy: 40), camera: Self.camera, in: Self.size) == .side(axis: 1, high: false))
         let at = try #require(Self.camera.project(s.place(.side(axis: 1, high: true)), in: Self.size))
         #expect(s.handle(at: CGPoint(x: at.x + 6, y: at.y - 5), camera: Self.camera, in: Self.size) == .side(axis: 1, high: true))
         #expect(s.handle(at: CGPoint(x: at.x + 60, y: at.y - 60), camera: Self.camera, in: Self.size) == nil)
+    }
+
+    /// The ball with an arm pulled out of its upper right, as a person pulls
+    /// one, and where on the screen its end is.
+    static let armed: (mesh: SculptMesh, tip: CGPoint) = {
+        let m = middle, to = CGPoint(x: m.x + 268, y: m.y - 220)
+        return (try! dragged(.pull, from: CGPoint(x: m.x + 108, y: m.y - 90), to: to).mesh, to)
+    }()
+
+    /// What a drag on the clay at `p` going `by` on the screen comes to.
+    static func pulled(_ mesh: SculptMesh, at p: CGPoint, by: CGVector, middle: SculptMiddle?, camera: ModelerCamera = camera) throws -> (about: Vec3, factors: Vec3, hit: Vec3) {
+        let s = try #require(SculptStretch(mesh, middle: middle)), hit = try #require(mesh.hit(camera.ray(at: p, in: size))).point
+        let (about, f) = s.scale(holding: hit, to: camera.ray(at: CGPoint(x: p.x + by.dx, y: p.y + by.dy), in: size), camera: camera)
+        return (about, f, hit)
+    }
+
+    @Test("Dragging an arm away from the ball lengthens it that way and squashes nothing", arguments: [true, false])
+    func armLengthens(_ symmetric: Bool) throws {
+        // A little inside its end, dragged on away from the ball.
+        let (mesh, tip) = Self.armed, at = CGPoint(x: tip.x - 14, y: tip.y + 11)
+        let (about, f, hit) = try Self.pulled(mesh, at: at, by: CGVector(dx: 100, dy: -80), middle: symmetric ? .x : nil)
+        #expect(f.x > 1.05 && f.y > 1.05 && f.z >= 1, "\(f)")
+        // What is held stays under the pointer.
+        let d = hit - about, went = about + Vec3(d.x * f.x, d.y * f.y, d.z * f.z), seen = try #require(Self.camera.project(went, in: Self.size))
+        #expect(hypot(seen.x - at.x - 100, seen.y - at.y + 80) < 12, "\(seen) from \(at)")
+        if symmetric { #expect(about.x == 0) }
+        // Back toward the ball it is shorter again.
+        let less = try Self.pulled(mesh, at: at, by: CGVector(dx: -60, dy: 48), middle: symmetric ? .x : nil).factors
+        #expect(less.x < 1 && less.y < 1 && less.z <= 1, "\(less)")
+    }
+
+    @Test("Straight up or straight along the clay is that way alone, from either end")
+    func oneWay() throws {
+        let m = Self.middle
+        let up = try Self.pulled(Self.ball, at: CGPoint(x: m.x, y: m.y - 150), by: CGVector(dx: 2, dy: -60), middle: .x)
+        #expect(up.factors.x == 1 && up.factors.z == 1 && up.factors.y > 1.1 && abs(up.about.y) < 0.02)
+        let down = try Self.pulled(Self.ball, at: CGPoint(x: m.x, y: m.y + 150), by: CGVector(dx: 0, dy: 60), middle: .x)
+        #expect(down.factors.y > 1.1 && abs(down.about.y - 2) < 0.02)
+        let front = ModelerCamera(target: Vec3(0, 1, 0), yaw: 0, pitch: 0, distance: 5.375)
+        let wide = try Self.pulled(Self.ball, at: CGPoint(x: m.x + 160, y: m.y), by: CGVector(dx: 60, dy: 3), middle: .x, camera: front)
+        #expect(wide.factors.x > 1.1 && wide.factors.y == 1 && wide.factors.z == 1, "\(wide.factors)")
+        // Held at the very middle of a sculpt alike on both sides: wider either way.
+        for dx in [40.0, -40] {
+            let mid = try Self.pulled(Self.ball, at: m, by: CGVector(dx: dx, dy: 0), middle: .x, camera: front)
+            #expect(mid.factors.x > 1.05, "\(dx): \(mid.factors)")
+        }
+    }
+
+    /// The most two triangles side by side turn from each other anywhere but
+    /// on the line where two dents meet, which is a true edge, and how many
+    /// pairs turn past `degrees`.
+    static func folds(_ m: SculptMesh, past degrees: Float) -> (worst: Float, past: Int) {
+        var sides: [UInt64: SIMD3<Float>] = [:], worst: Float = 0, past = 0
+        for t in m.triangles {
+            let a = m.positions[Int(t.x)], n0 = sculptCross(m.positions[Int(t.y)] - a, m.positions[Int(t.z)] - a), n = n0 / max(sculptLength(n0), 1e-20)
+            for c in 0..<3 {
+                let i = t[c], j = t[(c + 1) % 3], key = UInt64(min(i, j)) << 32 | UInt64(max(i, j))
+                guard let was = sides.updateValue(n, forKey: key) else { continue }
+                guard max(abs(m.positions[Int(i)].x), abs(m.positions[Int(j)].x)) > 0.015 else { continue }
+                let turn = acos(max(-1, min(1, sculptDot(was, n)))) * 180 / .pi
+                worst = max(worst, turn)
+                if turn > degrees { past += 1 }
+            }
+        }
+        return (worst, past)
+    }
+
+    @Test("Pressed beside the middle with symmetry on, the dents and the ridge between them are smooth",
+          arguments: [(-87.0, -36.0, -27.0, 4.0), (-120, 0, 0, 60), (-60, 60, 60, 60), (-140, -60, 0, -60), (-70, -30, 50, 30)])
+    func besideTheMiddle(_ x: Double, _ y: Double, _ x1: Double, _ y1: Double) throws {
+        let m = Self.middle
+        let mesh = try Self.dragged(.push, from: CGPoint(x: m.x + x, y: m.y + y), to: CGPoint(x: m.x + x1, y: m.y + y1), across: .x).mesh
+        Self.expectSound(mesh, "dents", corner: 12)
+        let folds = Self.folds(mesh, past: 40)
+        #expect(folds.past == 0, "\(folds.past) folds, the worst of \(folds.worst) degrees")
+    }
+
+    @Test("Clay pressed thin is as smooth let go of as it was held, and drawn out after", arguments: [0.15, 0.05])
+    func thin(_ f: Double) throws {
+        let mesh = Self.armed.mesh, s = try #require(SculptStretch(mesh))
+        let flat = try s.landed(mesh, about: s.low, factors: Vec3(1, 1, f), detail: Self.detail)
+        let q = flat.quality
+        #expect(q.closed && q.pieces == 1)
+        // How far its outline seen from the front strays from what was held.
+        func strays(_ m: SculptMesh, from held: SculptMesh) -> Double {
+            let near = SculptRemesher.NearestTriangle(tris: held.triangles.map { t in
+                (SculptMesh.vec(held.positions[Int(t.x)]), SculptMesh.vec(held.positions[Int(t.y)]), SculptMesh.vec(held.positions[Int(t.z)]))
+            }, reach: 0.1)
+            return m.triangles.map { t -> Double in
+                let c = SculptMesh.vec((m.positions[Int(t.x)] + m.positions[Int(t.y)] + m.positions[Int(t.z)]) / 3)
+                return (near.closest(to: c) - c).length
+            }.max() ?? 1
+        }
+        let held = s.stretched(mesh, about: s.low, factors: Vec3(1, 1, f)), off = strays(flat, from: held)
+        let (lo, hi) = try #require(flat.bounds), (heldLow, heldHigh) = try #require(held.bounds)
+        #expect((lo - heldLow).length < 0.01 && (hi - heldHigh).length < 0.01)
+        #expect(off < Self.detail * 0.12, "\(off) metres from where it was held")
+        let next = try #require(SculptStretch(flat)), long = try next.landed(flat, about: next.low, factors: Vec3(3, 1, 1), detail: Self.detail)
+        #expect(long.quality.closed && long.quality.pieces == 1)
+        let offLong = strays(long, from: next.stretched(flat, about: next.low, factors: Vec3(3, 1, 1)))
+        #expect(offLong < Self.detail * 0.3, "\(offLong) metres from where it was held")
+    }
+
+    @Test("The ring stays round the dent Push presses, and goes with what Pull draws out")
+    func ringStays() throws {
+        let from = Self.middle, to = CGPoint(x: from.x + 160, y: from.y + 20)
+        for (tool, stays) in [(SculptTool.push, true), (.pull, false)] {
+            let (_, hit, rings) = try Self.ringed(tool, from: from, to: to)
+            let last = try #require(rings.last)
+            #expect(rings.count > 5)
+            if stays {
+                let off = rings.map { max(($0.point - hit.point).length, ($0.normal - hit.normal).length) }.max() ?? 1
+                #expect(off < 1e-3, "\(off)")
+            } else {
+                let seen = try #require(Self.camera.project(last.point, in: Self.size))
+                #expect(hypot(seen.x - to.x, seen.y - to.y) < 3, "\(seen)")
+            }
+        }
     }
 
     // MARK: Lumps

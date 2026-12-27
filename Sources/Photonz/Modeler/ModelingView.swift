@@ -228,16 +228,8 @@ struct ModelingView: View {
     @ViewBuilder private var sculptTools: some View {
         let sculpting = controller.sculpting
         if sculpting.isDrawingBalls {
-            Button { controller.setTool(.select) } label: {
-                Image(systemName: ModelerTool.select.symbol).font(.system(size: 15, weight: .medium))
-            }
-            .buttonStyle(.tool(isActive: false, in: toolNamespace))
-            .toolTip(ModelerTool.select.title, key: ModelerTool.select.keyName, detail: "Back to the modelling tools",
-                     fallback: ModelerTool.select.help)
-            .accessibilityLabel(ModelerTool.select.title)
-            .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
+            ForEach(SculptTool.skeletonBar, id: \.self) { SculptToolButton(tool: $0, sculpting: sculpting) }
             Divider().frame(height: 18).padding(.horizontal, 4)
-            SculptToolButton(tool: .balls, sculpting: sculpting)
             SculptSymmetryButton(sculpting: sculpting)
             Divider().frame(height: 18).padding(.horizontal, 4)
             SculptIntoClayButton(sculpting: sculpting)

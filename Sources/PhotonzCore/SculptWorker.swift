@@ -202,7 +202,8 @@ public final class SculptWorker: @unchecked Sendable {
                 let at = onMiddle?.onto(on) ?? on
                 let to = steady.follow(at)
                 go(to: to, pressure: sample.pressure)
-                lastHit = SculptHit(point: to, normal: carry.facing, distance: (to - sample.ray.origin).length)
+                let ring = carry.ring(at: to)
+                lastHit = SculptHit(point: ring.point, normal: ring.normal, distance: (ring.point - sample.ray.origin).length)
             } else {
                 guard let hit = live.hit(sample.ray) else {
                     // Off the edge: nothing is laid until it is back on.

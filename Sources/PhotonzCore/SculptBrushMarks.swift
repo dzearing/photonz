@@ -118,10 +118,20 @@ extension SculptBrushRun {
                 if d < best { (best, which) = (d, f) }
             }
             guard which >= 0 else { continue }
-            let w = stroke.falloff.weight(best / radius)
+            let w = share(at: edit.positions[p])
             if w > 0 { out.append((p, which, w)) }
         }
         return out
+    }
+
+    /// How much of a grab a point takes that lies at `p` when it is picked up.
+    /// Between two brushes side by side it takes some of each, more than
+    /// either's own: the nearer one's alone would fold where they meet, and
+    /// two dents pressed beside a middle would have a torn ridge between them.
+    func share(at p: SIMD3<Float>) -> Float {
+        var left: Float = 1
+        for frame in frames { left *= 1 - stroke.falloff.weight(sculptLength(p - frame.center) / radius) }
+        return 1 - left
     }
 
     /// The points within the radius of where each brush was put down, going

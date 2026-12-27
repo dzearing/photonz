@@ -25567,3 +25567,13 @@ Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its
 - Gotcha: a whole new sculpt must never be written over the buffers of the one on screen. The skin over a skeleton tore on about every other frame of a drag, and only stepping a film frame by frame showed it (`ModelerSculptDrawing.show`).
 - Perf: the 2D composite path is not touched. On 500,000 triangles a stretch moves in 0.2 to 1.6 ms and lands in 0.1 to 0.2 s; a 100 mm lump takes 1.5 s to join.
 - Next: the human head task, which has the rough edges in its log.
+
+## 2026-12-26: clay, after a second look (go loop)
+- Six faults came back and are fixed, each replayed with the reviewer's own drag: Stretch by the clay goes the way it is dragged (`ModelerStretchHandles.scale(holding:)`), the ring stays on the dent (`SculptCarry.ring`), a skeleton has a Move tool (V) and no arrow, mirrored dents meet in a smooth ridge, and thin clay lands as smooth as it was held.
+- How the ridge got smooth: after each remesh every point of a push is traced back to the surface as it was picked up and put exactly where the whole drag sends it (`SculptGrabTrue.swift`), where it used to be moved a little at a time and drift.
+- Chose a named Move tool over a hint about Command drag, because a tool is seen before it is needed. Command drag still works.
+- With Symmetry off the middle line is grey and fainter. Option's words show while the key is held, read from the pointer too, since the key itself goes to a field being typed in.
+- Also fixed: a ball being dragged came through its clear skin on some frames, because the skin is a step behind it (`ModelerSculptDrawing.standBack`).
+- Gotcha: a wait on `probe-app.sh` that gives up early films the OLD build. Check the binary's time, or `strings` it for something new, before believing a picture.
+- Perf: the 2D composite path is not touched. `sculpt-bench.sh` passes: on 2.1 million triangles 95% of a grab's moves take 4.6 ms.
+- Next: the human head task.

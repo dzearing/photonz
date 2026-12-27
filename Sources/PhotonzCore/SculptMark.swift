@@ -23,6 +23,11 @@ extension SculptTool {
         case .balls:
             for (x, y, r) in [(5.0, 12.0, 3.6), (13.2, 6.0, 2.8)] { p.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)) }
             m(7.9, 9.9); l(10.9, 7.7)
+        case .moveBall:
+            // A ball and the four ways it can go.
+            p.addEllipse(in: CGRect(x: 6, y: 6, width: 6, height: 6))
+            m(7.2, 3.2); l(9, 1.4, 10.8, 3.2); m(7.2, 14.8); l(9, 16.6, 10.8, 14.8)
+            m(3.2, 7.2); l(1.4, 9, 3.2, 10.8); m(14.8, 7.2); l(16.6, 9, 14.8, 10.8)
         case .push:
             // An arrow into a hollow.
             m(1, 8); l(3, 8); c(6, 8, 4.5, 15.5, 9, 15.5); c(13.5, 15.5, 12, 8, 15, 8); l(17, 8)

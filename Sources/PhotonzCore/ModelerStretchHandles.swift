@@ -34,23 +34,38 @@ extension SculptStretch {
         }
     }
 
-    /// The side a drag begun on the clay at `hit` and going `by` on the screen
-    /// takes: the way of the box that lies most along the drag, on the side
-    /// the clay was taken hold of.
-    public func handle(from hit: Vec3, dragged by: CGVector, camera: ModelerCamera, in size: CGSize) -> Handle? {
-        guard let from = camera.project(hit, in: size) else { return nil }
-        let far = hypot(Double(by.dx), Double(by.dy)), step = max((high - low).length * 0.05, 1e-6)
-        guard far > 0 else { return nil }
-        var best: (axis: Int, along: Double)?
+    /// The scale that keeps the clay taken hold of at `hit` under the pointer
+    /// along `ray`: away from the rest of it lengthens it that way, toward it
+    /// shortens it. A drag has no depth, so the way of the box seen most end
+    /// on is left alone, and one the drag hardly goes along is too. The far
+    /// side stays where it is; with `both`, or across the middle of a sculpt
+    /// that is alike on both sides, the two sides go together.
+    public func scale(holding hit: Vec3, to ray: ModelerRay, camera: ModelerCamera, both: Bool = false) -> (about: Vec3, factors: Vec3) {
+        let mid = (low + high) * 0.5, span = high - low
+        let across = middle.map { abs($0.normal.x) > 0.99 ? $0.onto(mid) : mid } ?? mid
+        let leftOut = (0..<3).max { abs(Self.pick(camera.forward, $0)) < abs(Self.pick(camera.forward, $1)) } ?? 2
+        let still = (mid, Vec3(1, 1, 1))
+        guard let t = ray.hit(ModelerPlane(origin: hit, normal: camera.forward)), abs(Self.pick(ray.direction, leftOut)) > 1e-3 else { return still }
+        var by = ray.point(at: t) - hit
+        by = by - ray.direction * (Self.pick(by, leftOut) / Self.pick(ray.direction, leftOut))
+        var about = [0.0, 0, 0], more = [0.0, 0, 0]
         for a in 0..<3 {
-            guard let to = camera.project(hit + Self.axis(a) * step, in: size) else { continue }
-            let x = Double(to.x - from.x), y = Double(to.y - from.y), l = hypot(x, y)
-            // Seen nearly end on, a way cannot be meant.
-            guard l > 1e-6, l > step / max(camera.metresPerPoint(at: hit, height: Double(size.height)), 1e-12) * 0.25 else { continue }
-            let along = abs(x * Double(by.dx) + y * Double(by.dy)) / (l * far)
-            if along > best?.along ?? 0 { best = (a, along) }
+            let isMirrored = a == 0 && middle != nil, h = Self.pick(hit, a), m = Self.pick(mid, a), wide = Self.pick(span, a), go = Self.pick(by, a)
+            about[a] = isMirrored ? across.x : both ? m : h >= m ? Self.pick(low, a) : Self.pick(high, a)
+            guard a != leftOut, wide > 1e-9 else { continue }
+            var lever = h - about[a]
+            // Held near what stays put a hair would be a long way; right at
+            // the middle, either way is out.
+            if abs(lever) < wide * 0.04 { lever = go < 0 ? -1e-9 : 1e-9 }
+            if abs(lever) < wide * 0.25 { lever = lever < 0 ? -wide * 0.25 : wide * 0.25 }
+            more[a] = go / lever
         }
-        guard let best else { return nil }
-        return .side(axis: best.axis, high: Self.pick(hit, best.axis) >= Self.pick((low + high) * 0.5, best.axis))
+        // What the drag hardly goes along is not meant.
+        let most = more.map(abs).max() ?? 0
+        let f = more.map { v -> Double in
+            let t = min(max((abs(v) / max(most, 1e-12) - 0.2) / 0.2, 0), 1)
+            return min(max(1 + v * t * t * (3 - 2 * t), Self.least), Self.most)
+        }
+        return (Vec3(about[0], about[1], about[2]), Vec3(f[0], f[1], f[2]))
     }
 }

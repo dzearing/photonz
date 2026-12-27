@@ -193,7 +193,7 @@ public enum ModelerMenu {
         ]
         case .sculpt: [
             [tool(.sculpt)],
-            [brush(.balls), row("Turn into Clay", .modelerMakeSkin, need: "Draw balls first", tip: "One skin over the balls, to sculpt")],
+            [brush(.balls), brush(.moveBall), row("Turn into Clay", .modelerMakeSkin, need: "Draw balls first", tip: "One skin over the balls, to sculpt")],
             [row("Symmetry", .modelerSymmetry, need: "Take up Sculpt first", tip: "Y while sculpting", toggle: true)]
                 + SculptSideWord.allCases.map { row($0.title, .modelerCopySide, ["from": .string($0.rawValue)], need: "Sculpt something first", tip: "Makes both sides alike") }
         ] + SculptGroup.allCases.dropFirst().map { $0.tools.map(brush) + ($0 == .mask ? maskRows + regionRows : []) } + [

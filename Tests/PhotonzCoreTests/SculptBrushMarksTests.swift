@@ -304,7 +304,7 @@ struct SculptBrushMarksTests {
         #expect(d.cycled(forLetter: "s") == .smooth, "round to the first")
         #expect(d.cycled(forLetter: "c") == .clayStrips, "from another group, the one last used there")
         #expect(d.cycled(forLetter: "z") == nil)
-        #expect(SculptGroup.even.cycleLine == "\u{21E7}S cycles" && SculptGroup.balls.cycleLine == nil)
+        #expect(SculptGroup.even.cycleLine == "\u{21E7}S cycles" && SculptGroup.balls.cycleLine == "\u{21E7}B cycles")
     }
 
     @Test("Sculpting starts with Pull in hand: the first drag on a ball of clay does what a hand would")
@@ -324,7 +324,7 @@ struct SculptBrushMarksTests {
         #expect(Set(shown) == Set(SculptTool.allCases.filter { ![.balls, .shape].contains($0.group) }) && Set(shown).count == shown.count)
         #expect(shown.first == .clayLayers)
         for row in SculptGroup.chooserRows.dropLast() { #expect(row.flatMap(\.tools).count == SculptGroup.chooserColumns, "\(row)") }
-        #expect(SculptTool.allCases.compactMap(\.letter).count == 17, "the letters keep working")
+        #expect(SculptTool.allCases.compactMap(\.letter).count == 18, "the letters keep working")
     }
 
     @Test("What is done to clay every day stands on the bar by name, few enough to read, each with a key")
@@ -333,7 +333,21 @@ struct SculptBrushMarksTests {
         #expect(SculptTool.bar.map(\.keyName) == ["U", "K", "W", "D", "S"])
         #expect(SculptTool.bar.count + 3 <= 8, "with Symmetry, Brushes and Done")
         #expect(SculptTool.addClay.strengthTitle == "Softness")
-        for tool in SculptTool.bar + [.balls] { #expect((tool.firstWords?.count ?? 99) <= 30, "\(tool) says what to do") }
+        for tool in SculptTool.bar + SculptTool.skeletonBar { #expect((tool.firstWords?.count ?? 99) <= 30, "\(tool) says what to do") }
+    }
+
+    @Test("A skeleton's bar names moving a ball beside growing one, each with a key")
+    func skeletonBar() {
+        #expect(SculptTool.skeletonBar.map(\.title) == ["Balls", "Move"])
+        #expect(SculptTool.skeletonBar.map(\.keyName) == ["B", "V"])
+        #expect(SculptTool.allCases.filter(\.isOfBalls) == SculptTool.skeletonBar)
+        #expect(SculptTool.moveBall.brush == nil)
+    }
+
+    @Test("A tool that Option turns round says so, in few enough words to read")
+    func turned() {
+        #expect(SculptTool.allCases.filter { $0.turnedWords != nil } == [.push, .pull])
+        for tool in SculptTool.allCases { #expect((tool.turnedWords?.count ?? 0) <= 30, "\(tool)") }
     }
 
     @Test("Each brush's picture is its own mark: none empty, and no two alike", arguments: [0, 1, 2, 3])

@@ -142,6 +142,21 @@ struct SculptMeeting: Sendable {
     /// lay `d` from it and has `share` of the rest.
     func lag(_ d: Float, _ share: Float) -> Float { far > 0 ? max(0, share - d / far) : share }
 
+    /// The same without a kink where it begins, for a surface held to what it
+    /// is a function of: a kink there showed as nicks in a dent's wall. Nor is
+    /// it taken in a hair of the middle when the two sides go apart, `lever`
+    /// being how near the middle counts as near.
+    func softLag(_ d: Float, _ share: Float, lever: Float) -> Float {
+        guard lever > 0 else { return share }
+        let over = share - d / lever, k = share * 0.35
+        guard k > 0, over > -k else { return 0 }
+        return over >= k ? over : (over + k) * (over + k) / (4 * k)
+    }
+
+    /// How near the middle is near for `pull`: where the brush was put down,
+    /// and going away from it at least `least`.
+    func lever(_ pull: SIMD3<Float>, least: Float) -> Float { sculptDot(pull, way) > 0 ? max(far, least) : far }
+
     /// How far from the middle a point lay that `pull` has brought to `d`.
     func before(_ d: Float, _ share: Float, pull: SIMD3<Float>) -> Float {
         let gone = sculptDot(pull, way), free = d - gone * share

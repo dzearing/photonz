@@ -958,5 +958,85 @@
     "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
     "made": "2026-12-27T03:57:32.406Z",
     "added": "2026-12-27T03:57:38.235Z"
+  },
+  {
+    "file": "2026-12-27-stretching-a-pulled-arm-before.jpg",
+    "of": "Stretching a pulled arm",
+    "version": "Before",
+    "says": "Dragging the arm away from the ball pressed the whole ball flat.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T05:39:27.900Z",
+    "added": "2026-12-27T06:21:04.529Z"
+  },
+  {
+    "file": "2026-12-27-stretching-a-pulled-arm-after.jpg",
+    "of": "Stretching a pulled arm",
+    "version": "After",
+    "says": "The same drag now makes the clay longer that way, and the spot you hold stays under the pointer.",
+    "kind": "now",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T06:16:28.125Z",
+    "added": "2026-12-27T06:21:04.630Z"
+  },
+  {
+    "file": "2026-12-27-two-dents-beside-the-middle-before.jpg",
+    "of": "Two dents beside the middle",
+    "version": "Before",
+    "says": "With Symmetry on, the ridge between two dents came out ragged.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T06:20:49.247Z",
+    "added": "2026-12-27T06:21:04.686Z"
+  },
+  {
+    "file": "2026-12-27-two-dents-beside-the-middle-after.jpg",
+    "of": "Two dents beside the middle",
+    "version": "After",
+    "says": "The same push. The two dents meet in one smooth ridge.",
+    "kind": "now",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T06:20:49.372Z",
+    "added": "2026-12-27T06:21:04.741Z"
+  },
+  {
+    "file": "2026-12-27-clay-squashed-thin-before.jpg",
+    "of": "Clay squashed thin",
+    "version": "Before",
+    "says": "Smooth while held, then bumpy along the arm once let go.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T06:20:49.509Z",
+    "added": "2026-12-27T06:21:04.816Z"
+  },
+  {
+    "file": "2026-12-27-clay-squashed-thin-after.jpg",
+    "of": "Clay squashed thin",
+    "version": "After",
+    "says": "It stays as smooth as it was in your hand.",
+    "kind": "now",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T06:20:49.646Z",
+    "added": "2026-12-27T06:21:04.883Z"
+  },
+  {
+    "file": "2026-12-27-the-skeleton-s-tool-bar-before.jpg",
+    "of": "The skeleton's tool bar",
+    "version": "Before",
+    "says": "An arrow that hid the balls, and nothing about moving one.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T05:39:27.928Z",
+    "added": "2026-12-27T06:21:04.976Z"
+  },
+  {
+    "file": "2026-12-27-the-skeleton-s-tool-bar-after.jpg",
+    "of": "The skeleton's tool bar",
+    "version": "After",
+    "says": "Move stands beside Balls. The arrow is gone.",
+    "kind": "now",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T05:46:20.854Z",
+    "added": "2026-12-27T06:21:05.066Z"
   }
 ]

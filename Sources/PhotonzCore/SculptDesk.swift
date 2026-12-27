@@ -13,7 +13,7 @@ import Foundation
 // whichever is in hand, so neither needs a button.
 
 public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
-    case balls
+    case balls, moveBall
     case push, stretch, addClay
     case clayLayers, clayStrips, clay, draw, inflate, horn, spikes
     case grab, grabConnected, pull
@@ -27,11 +27,17 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     /// The ones on the bar by name, before Symmetry and Brushes.
     public static let bar: [SculptTool] = [.push, .pull, .stretch, .addClay, .smooth]
 
+    /// The ones on a skeleton's bar by name.
+    public static let skeletonBar: [SculptTool] = [.balls, .moveBall]
+
+    /// Works on the balls of a skeleton, not on clay.
+    public var isOfBalls: Bool { group == .balls }
+
     /// The brush it lays; nil for the balls, Stretch, Add Clay, the slicing
     /// tools and Insert.
     public var brush: SculptBrush? {
         switch self {
-        case .balls, .stretch, .addClay, .sliceLasso, .sliceLine, .sliceCurve, .insert: nil
+        case .balls, .moveBall, .stretch, .addClay, .sliceLasso, .sliceLine, .sliceCurve, .insert: nil
         case .mask: .mask
         case .regions: .region
         case .draw: .draw
@@ -60,6 +66,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var title: String {
         switch self {
+        case .moveBall: "Move"
         case .addClay: "Add Clay"
         case .clayLayers: "Clay Layers"
         case .clayStrips: "Clay Strips"
@@ -84,6 +91,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     public var letter: Character? {
         switch self {
         case .balls: "b"
+        case .moveBall: "v"
         case .push: "u"
         case .stretch: "w"
         case .addClay: "d"
@@ -119,6 +127,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     public var detail: String {
         switch self {
         case .balls: "Drag a ball to grow the next"
+        case .moveBall: "Drag a ball and what grew from it"
         case .push: "Drag to press clay in. \u{2325} lifts it"
         case .stretch: "Taller, wider, thinner. \u{2325} both ways"
         case .addClay: "Press to put a lump on. Drag for bigger"
@@ -161,11 +170,22 @@ extension SculptTool {
     public var firstWords: String? {
         switch self {
         case .balls: "Drag off a ball to grow more"
+        case .moveBall: "Drag a ball to move it"
         case .push: "Drag further to press deeper"
         case .pull: "Drag the clay to pull it out"
         case .stretch: "Drag a handle, or the clay"
         case .addClay: "Press the clay to add a lump"
         case .smooth: "Rub the clay to smooth it"
+        default: nil
+        }
+    }
+
+    /// What Option makes of it, said as the key goes down and once after its
+    /// first stroke, for one that goes the other way round with it.
+    public var turnedWords: String? {
+        switch self {
+        case .push: "\u{2325} drag lifts the clay"
+        case .pull: "\u{2325} drag presses the clay in"
         default: nil
         }
     }
@@ -191,7 +211,7 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var tools: [SculptTool] {
         switch self {
-        case .balls: [.balls]
+        case .balls: [.balls, .moveBall]
         case .shape: [.push, .stretch, .addClay]
         case .build: [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes]
         case .move: [.grab, .grabConnected, .pull]
@@ -398,7 +418,7 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .clayLayers, .clayStrips, .clay: SculptBrushSettings(size: 60, strength: 0.6)
         case .draw: SculptBrushSettings(size: 30, strength: 0.8)
         case .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
-        case .balls, .stretch, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
+        case .balls, .moveBall, .stretch, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
         }
         // A picture stands up to its corners, which a fade would round off.
         set.falloff = tool == .texturing && texture.picture != nil ? .flat : tool.brush?.standardFalloff ?? .smooth

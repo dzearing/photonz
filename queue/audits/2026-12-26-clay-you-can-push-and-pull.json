@@ -2,7 +2,7 @@
  "feature": "Clay you can push, pull, stretch and add to",
  "epic": "modeler-3d",
  "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
- "summary": "Clay gives you a ball in one click, and the bar under it names what you can do: Push, Pull, Stretch, Add Clay, Smooth, Symmetry, and Brushes for the rest. Lumps blend in by themselves. Symmetry is off until you turn it on. A skeleton of balls turns into clay with one button and back again until your first brush stroke.",
+ "summary": "Clay gives you a ball in one click, and the bar under it names what you can do: Push, Pull, Stretch, Add Clay, Smooth, Symmetry, and Brushes for the rest. Lumps blend in by themselves. Symmetry is off until you turn it on. A skeleton starts as balls: grow more with Balls, put them where you want with Move. It turns into clay with one button and back again until your first brush stroke.",
  "setup": "Photonz Dev, release Next, no switch changed. Open any picture.",
  "switched": {},
  "try": [
@@ -19,7 +19,7 @@
    "shot": "2026-12-26-clay-you-can-push-and-pull-3-symmetry-push-sc.png"
   },
   {
-   "do": "Click Stretch and drag the handle at the top. The head gets taller.",
+   "do": "Click Stretch and drag the handle at the top. The head gets taller. Or drag the clay itself: it grows the way you drag.",
    "shot": "2026-12-26-clay-you-can-push-and-pull-4-stretch-sc.png"
   },
   {
@@ -31,7 +31,7 @@
    "shot": "2026-12-26-clay-you-can-push-and-pull-8-done-sc.png"
   },
   {
-   "do": "Start another 3D layer with Skeleton. Drag off the ball to grow more balls.",
+   "do": "Start another 3D layer with Skeleton. Drag off the ball to grow more balls. Click Move and drag one to put it somewhere else.",
    "shot": "2026-12-26-clay-you-can-push-and-pull-6-balls-sc.png"
   },
   {
@@ -44,6 +44,7 @@
   "Can you tell what each button does before you press it?",
   "Do Pull and Push do what your hand expected on the first drag?",
   "Is the join soft enough when you add a lump, and did you find Softness in Properties?",
+  "When you stretch the clay by hand, does it go where you expected?",
   "Could you get from a ball to a rough head without looking anything up?",
   "Is it clear when a skeleton can no longer go back to balls?"
  ],
@@ -62,6 +63,13 @@
  "films": [
   "A ball of clay becomes a head",
   "A skeleton of balls, turned into clay and back",
-  "A loose lump of clay joins when it touches"
- ]
+  "A loose lump of clay joins when it touches",
+  "Stretching an arm out of clay",
+  "Pushing beside the middle, both sides at once",
+  "Moving the balls of a skeleton"
+ ],
+ "secondLook": {
+  "found": "A second look sent back six faults: Stretch could flatten the ball, the ring left the dent while pushing, moving a ball needed a hidden key, an arrow hid the balls, and two edges came out ragged.",
+  "now": "All six are fixed, each checked with the same drags. The middle line is grey while Symmetry is off, and holding Option says what it does."
+ }
 }

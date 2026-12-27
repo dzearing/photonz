@@ -532,7 +532,11 @@ public enum ModelerViewport {
     /// normals once, which is away from the eye only from the front: from
     /// behind (a flat face seen from below) the face came forward over its
     /// own edges, and a face on the ground sank under the ground's grid.
-    static func behindTheEdges(_ nudge: Float) -> String {
+    static func behindTheEdges(_ nudge: Float) -> String { behind("\(nudge)") }
+
+    /// Moves corners away from the eye by `nudge`, a number or an argument's
+    /// name: the same place on the screen, further back.
+    static func behind(_ nudge: String) -> String {
         """
         float4 photonzSeen = scn_node.modelViewTransform * float4(_geometry.position.xyz, 1.0);
         float3 photonzAway = scn_frame.projectionTransform[3][3] > 0.5

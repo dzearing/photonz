@@ -469,10 +469,11 @@ extension SculptEditMesh {
             }
         }
         brush.finish(&self)
-        if stroke.brush.drags, !stroke.brush.grows { settle(newerThan: began, tip: brush.tip) }
+        if stroke.brush.drags, !stroke.brush.grows, !brush.isTrue { settle(newerThan: began, tip: brush.tip) }
         minds = !stroke.brush.marks
         defer { minds = true }
-        mendTouched(detail: target, everywhere: last)
+        mendTouched(detail: brush.fineness, everywhere: last)
+        if brush.isTrue { brush.trueUp(&self, touchedAlive) }
         guard isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
     }
 
@@ -540,6 +541,12 @@ struct SculptBrushRun {
     var carried: [(Int, Int, Float)] = []
     /// The middles a pull's sides meet at, and how much less each point in
     /// `carried` goes across each (`SculptMeeting`); empty without any.
+    /// Where each point a grab holds lay when it was picked up, and how many
+    /// points there were when that was last seen to.
+    private var lays: [Int: SIMD3<Float>] = [:]
+    private var known = 0
+    /// How long an edge under it was then.
+    private var grain: Float = 0
     private var meetings: [SculptMeeting] = []
     private var lags: [SIMD3<Float>] = []
     /// How far it has been carried, and the points whose share does not
@@ -551,6 +558,16 @@ struct SculptBrushRun {
     /// How far a grab has gone since its triangles were last remade.
     private var unmade: Float = 0
     var byTheSurface: Set<Int> = []
+    /// The surface a grab took hold of (`SculptGrabTrue.swift`).
+    private var old: SculptOldSurface?
+    /// How fine its triangles are now: finer the further it goes, since its
+    /// rim turns the tighter.
+    private var fine: Float = .infinity
+    /// Every point stands where the old surface and the hand put it, with
+    /// nothing left to even out.
+    var isTrue: Bool { old != nil }
+    /// How fine it left its triangles.
+    var fineness: Float { isTrue ? min(fine, target) : target }
     /// The points a pull moved last: its tip.
     var tip: [Int] = []
     private var steps = 0
@@ -1059,7 +1076,8 @@ struct SculptBrushRun {
     /// What each point under the brushes will carry: its share of the pull
     /// and whose frame it follows.
     mutating func pickUp(_ edit: SculptEditMesh) {
-        (carriedBy, pulledBy, byTheSurface) = (.zero, .zero, [])
+        (carriedBy, pulledBy, byTheSurface, fine) = (.zero, .zero, [], target)
+        old = stroke.brush == .grab ? SculptOldSurface(edit, within: radius * 1.1 + target * 2, of: frames.map(\.center), reach: target * 0.75) : nil
         meetings = frames.count > 1 ? SculptMiddle.all(stroke.symmetry, middle: stroke.middle).map {
             SculptMeeting($0, center: frames[0].center, least: target)
         } : []
@@ -1075,6 +1093,16 @@ struct SculptBrushRun {
             let give = edit.give(p)
             if give < 1 { byTheSurface.insert(p) }
             return give > 0 ? (p, f, w * give) : nil
+        }
+        known = edit.positions.count
+        lays = [:]
+        if isTrue {
+            for (p, _, _) in carried { lays[p] = edit.positions[p] }
+            let some = stride(from: 0, to: carried.count, by: max(1, carried.count / 200)).map { i -> Float in
+                let p = carried[i].0, round = edit.neighbours(p)
+                return round.reduce(0) { $0 + sculptLength(edit.positions[$1] - edit.positions[p]) } / Float(max(round.count, 1))
+            }
+            grain = some.isEmpty ? target : some.reduce(0, +) / Float(some.count)
         }
         guard !meetings.isEmpty else {
             lags = []
@@ -1093,7 +1121,10 @@ struct SculptBrushRun {
 
     private func lag(_ rest: SIMD3<Float>, _ w: Float) -> SIMD3<Float> {
         var out = SIMD3<Float>.zero
-        for (m, one) in meetings.enumerated() { out[m] = one.lag(one.distance(rest), w) }
+        for (m, one) in meetings.enumerated() {
+            let d = one.distance(rest)
+            out[m] = isTrue ? one.softLag(d, w, lever: one.lever(carriedBy, least: radius * 0.5)) : one.lag(d, w)
+        }
         return out
     }
 
@@ -1126,8 +1157,19 @@ struct SculptBrushRun {
         guard unmade > 0 else { return }
         unmade = 0
         let before = edit.positions.count
+        // Its fade is so many times as steep as it has gone far, and its rim
+        // turns that much the tighter.
+        // Clay this fine already can follow that as it is.
+        if isTrue, grain > target * 0.6 { fine = min(fine, max(target * 0.4, 0.07 * radius * radius / max(sculptLength(carriedBy), 1e-9))) } else { fine = target }
         let lead = Set(carried.filter { $0.2 >= 0.6 }.map(\.0))
-        let patch = edit.refine(edit.withRing(carried.map(\.0)), detail: target, pinned: lead)
+        let patch = edit.refine(edit.withRing(carried.map(\.0)), detail: fine, pinned: lead)
+        // The old surface says it of every point, new ones with the rest.
+        if isTrue, byTheSurface.isEmpty {
+            carried.removeAll { edit.deadPoint[$0.0] }
+            trueUp(&edit, patch)
+            lags = meetings.isEmpty ? [] : carried.map { p, _, w in lag(lays[p] ?? edit.positions[p], w) }
+            return
+        }
         var share: [Int: (Int, Float)] = [:]
         share.reserveCapacity(carried.count)
         for (p, f, w) in carried where !edit.deadPoint[p] { share[p] = (f, w) }
@@ -1144,7 +1186,90 @@ struct SculptBrushRun {
         carried = share.map { p, v in
             (p, v.0, byTheSurface.contains(p) ? v.1 : settled(v.1, at: edit.positions[p], frames[v.0]))
         }.filter { $0.2 > 0 }.sorted { $0.0 < $1.0 }
+        trueUp(&edit, patch)
         lags = meetings.isEmpty ? [] : carried.map { p, f, w in lag(rest(edit.positions[p], w, frames[f].across.way(carriedBy)), w) }
+    }
+
+    /// Puts every point that was remade where the old surface and the hand have
+    /// it (`SculptGrabTrue.swift`), and its share with it.
+    mutating func trueUp(_ edit: inout SculptEditMesh, _ patch: [Int]) {
+        guard let old else { return }
+        let ways = frames.map { $0.across.way(carriedBy) }, centers = frames.map(\.center), meetings = meetings
+        old.reading { old in
+            centers.withUnsafeBufferPointer { centers in
+                ways.withUnsafeBufferPointer { ways in
+                    meetings.withUnsafeBufferPointer { meetings in
+                        trueUp(&edit, patch, old, SculptGrabMap(centers: centers, ways: ways, meetings: meetings, pull: carriedBy, radius: radius,
+                                                                falloff: stroke.falloff))
+                    }
+                }
+            }
+        }
+    }
+
+    private mutating func trueUp(_ edit: inout SculptEditMesh, _ patch: [Int], _ old: SculptOldSurface.Reader, _ map: SculptGrabMap) {
+        typealias Found = (at: SIMD3<Float>, lay: SIMD3<Float>, share: Float)
+        let fine = min(fine, grain)
+        /// Where a point at `at` belongs, no further off than `most`, looked
+        /// for from each of `starts` until one will do.
+        @Sendable func find(_ at: SIMD3<Float>, _ starts: [SIMD3<Float>], most: Float) -> Found? {
+            var best: Found?, gap = Float.infinity
+            for start in starts where gap > fine * 0.1 {
+                // Where it is says where it lay: on the wall of a deep dent a
+                // hair's difference there is a long way here. Then it is put on
+                // the surface that was there.
+                let (lay, far) = map.lay(of: at, from: start, near: fine * 0.005)
+                guard far < gap, let on = old.onto(lay) else { continue }
+                let (to, share) = map.goes(on), miss = sculptLength(to - at)
+                if miss < gap { (best, gap) = ((to, on, share), miss) }
+            }
+            // Not near enough is another place's answer.
+            return gap < most ? best : nil
+        }
+        var held: [Int: Int] = [:]
+        held.reserveCapacity(carried.count)
+        for (i, c) in carried.enumerated() { held[c.0] = i }
+        typealias Point = (p: Int, at: SIMD3<Float>, was: SIMD3<Float>?, share: Float)
+        var points: [Point] = []
+        points.reserveCapacity(patch.count)
+        for p in patch where (byTheSurface.isEmpty || !byTheSurface.contains(p)) && !edit.isHeld(p) {
+            points.append((p, edit.positions[p], lays[p], held[p].map { carried[$0].2 } ?? 0))
+        }
+        // As the hand left it, nothing having moved it since, is done with.
+        // Else from about where it lay, then from where it lay the last time,
+        // then from where those round it did.
+        let known = known, asked = points
+        let first = asked.withUnsafeBufferPointer { asked in
+            sculptMap(asked.count, least: 64) { k -> (done: Bool, found: Found?) in
+                let one = asked[k]
+                if one.p < known, sculptLength(map.goes(one.was ?? one.at).at - one.at) < fine * 0.02 { return (true, nil) }
+                let start = map.before(one.at, share: one.share)
+                return (false, find(one.at, one.p < known ? [start, one.was ?? one.at] : [start], most: fine * 0.2))
+            }
+        }
+        var more = false
+        func take(_ p: Int, _ one: Found) {
+            edit.move(p, to: one.at)
+            lays[p] = one.lay
+            if let i = held[p] { carried[i] = (p, map.side(one.lay), one.share) } else if one.share > 0 {
+                carried.append((p, map.side(one.lay), one.share))
+                more = true
+            }
+        }
+        var lost: [Int] = []
+        for (k, one) in first.enumerated() where !one.done { if let found = one.found { take(points[k].p, found) } else { lost.append(points[k].p) } }
+        // One whose place is not found is looked for again from where those
+        // round it lay, and then among them, where they should be.
+        for round in 0..<4 where !lost.isEmpty {
+            if round > 0 { for p in lost { if let mean = edit.neighbourMean(p) { edit.move(p, to: mean) } } }
+            let some = lost.map { p in (p: p, at: edit.positions[p], from: edit.neighbours(p).compactMap { lays[$0] }) }, most = fine * (round == 3 ? 1.5 : 0.2)
+            let found = some.withUnsafeBufferPointer { some in sculptMap(some.count, least: 32) { find(some[$0].at, some[$0].from, most: most) } }
+            lost = []
+            for (k, one) in found.enumerated() { if let one { take(some[k].p, one) } else { lost.append(some[k].p) } }
+        }
+        self.known = edit.positions.count
+        carried.removeAll { $0.2 <= 0 }
+        if more { carried.sort { $0.0 < $1.0 } }
     }
 
     /// Where a point now at `at` was before its frame's `pull`, its share `w`.
@@ -1164,7 +1289,7 @@ struct SculptBrushRun {
     /// from; it is kept where the answer is not clear.
     private func settled(_ was: Float, at: SIMD3<Float>, _ frame: Frame) -> Float {
         let pull = frame.across.way(carriedBy)
-        func off(_ w: Float) -> Float { w - stroke.falloff.weight(sculptLength(rest(at, w, pull) - frame.center) / radius) }
+        func off(_ w: Float) -> Float { w - share(at: rest(at, w, pull)) }
         var w = was
         for _ in 0..<3 {
             let here = off(w)

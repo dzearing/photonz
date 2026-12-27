@@ -36,9 +36,11 @@ public struct SculptCarry: Hashable, Sendable {
         (self.way, from, normal, self.forward, self.room) = (way, hit.point, hit.normal, forward, room)
     }
 
-    /// How the brush's ring lies as it goes: on the clay where it goes in or
-    /// out, facing the eye where it follows the pointer.
-    var facing: Vec3 { way == .into || way == .raise ? normal : forward * -1 }
+    /// Where the brush's ring lies, the clay it holds being at `to`: round the
+    /// dent it presses, and with the pointer where the clay goes with that.
+    func ring(at to: Vec3) -> (point: Vec3, normal: Vec3) {
+        way == .into || way == .raise ? (from, normal) : (to, forward * -1)
+    }
 
     /// Where the clay taken hold of is, the pointer being along `ray`.
     public func to(_ ray: ModelerRay) -> Vec3? {
@@ -286,17 +288,117 @@ public struct SculptStretch: Hashable, Sendable {
     /// The same with its triangles made even again wherever they were drawn
     /// out or crowded.
     public func landed(_ mesh: SculptMesh, about: Vec3, factors: Vec3, detail: Double) throws -> SculptMesh {
-        let out = stretched(mesh, about: about, factors: factors)
-        var edit = SculptEditMesh(out)
+        try even(mesh, to: stretched(mesh, about: about, factors: factors).positions, by: SculptMesh.float(factors), detail: Float(detail))
+    }
+
+    /// Clay pressed thin turns so tightly at its rim that no even triangles
+    /// could follow it: made even there, the rim came out as teeth. The ones
+    /// it was pressed with lie along the rim and follow it exactly, so they
+    /// are kept.
+    private func even(_ mesh: SculptMesh, to stretched: [SIMD3<Float>], by factors: SIMD3<Float>, detail: Float) throws -> SculptMesh {
+        let half = detail / 2
+        var edit = SculptEditMesh(mesh), to = stretched
         edit.minds = false
-        edit.ceiling = Float(detail) * 1.5
+        edit.ceiling = detail * 1.5
         edit.startStroke()
+        // How it turns once it is there, read before anything is remade.
+        var there = edit
+        for p in to.indices { there.place(p, at: to[p]) }
+        var want = there.wanted(Array(to.indices), detail: detail, finest: half / 8)
+        // The rim's long edges are split while it is as it was, where how it
+        // curves is plain to read.
+        edit.splitDrawnOut(&to, &want, over: detail * 4 / 3, within: half, by: factors)
         // What is masked keeps its very points.
-        let moved = isMasked ? out.positions.indices.filter { out.positions[$0] != mesh.positions[$0] } : Array(out.positions.indices)
-        let gone = Set(moved)
-        edit.refine(moved, detail: Float(detail), pinned: isMasked ? Set(out.positions.indices.filter { !gone.contains($0) }) : [], curved: true)
-        edit.mendTouched(detail: Float(detail))
+        let moved = edit.positions.indices.filter { !isMasked || edit.positions[$0] != to[$0] }
+        for p in moved { edit.move(p, to: to[p]) }
+        let gone = Set(isMasked ? moved : []), pinned = isMasked ? Set(edit.positions.indices.filter { !gone.contains($0) }) : []
+        let held = SculptOldSurface(edit, within: .infinity, of: [.zero], reach: detail * 2)
+        edit.fixed = Set(moved.filter { want[$0] <= half })
+        let loose = moved.filter { !edit.fixed.contains($0) }
+        // The finest first: a coarser pass leaves alone what is already finer.
+        var finest = detail
+        for size in [half / 8, half / 4, half / 2, half, detail] {
+            let part = loose.filter { (size == detail || want[$0] <= size * 1.42) && (size < half / 6 || want[$0] > size * 0.71) }
+            guard !part.isEmpty else { continue }
+            finest = min(finest, size)
+            edit.forgetGrain()
+            edit.refine(part, detail: size, pinned: pinned, curved: true)
+        }
+        edit.forgetGrain()
+        edit.mendTouched(detail: finest)
         guard edit.isSoundWhereTouched else { throw SculptError("the stretch tore the surface; go less far") }
+        // Joining and evening leaves points a little under the curve.
+        guard let held else { return edit.mesh }
+        let todo = edit.touchedAlive.filter { !pinned.contains($0) && !edit.fixed.contains($0) }
+        let back = held.reading { held in sculptMap(todo.count) { held.onto(edit.positions[todo[$0]]) } }
+        for (p, at) in zip(todo, back) {
+            if let at, sculptLength(at - edit.positions[p]) < half { edit.move(p, to: at) }
+        }
         return edit.mesh
+    }
+}
+
+extension SculptEditMesh {
+    /// Splits every edge that is longer than `long` once its ends are where
+    /// `to` has them, on the curve it lies on now, where triangles as fine as
+    /// `fine` are wanted. `factors` is what a small way here becomes there.
+    mutating func splitDrawnOut(_ to: inout [SIMD3<Float>], _ want: inout [Float], over long: Float, within fine: Float, by factors: SIMD3<Float>) {
+        var fresh = positions.indices.filter { want[$0] <= fine }
+        for _ in 0..<12 {
+            let some = fresh
+            let todo = sculptGather(some.count) { part, out in
+                for i in part {
+                    let p = some[i]
+                    for q in neighbours(p) {
+                        let l = sculptLength(to[p] - to[q])
+                        if l > long { out.append((min(p, q), max(p, q), l)) }
+                    }
+                }
+            }.sorted { $0.2 != $1.2 ? $0.2 > $1.2 : ($0.0, $0.1) < ($1.0, $1.1) }
+            fresh = []
+            for (a, b, _) in todo {
+                let middle = (positions[a] + positions[b]) * 0.5, on = bowed(a, b)
+                guard positions[a] != to[a] || positions[b] != to[b], let m = split(a, b, at: on) else { continue }
+                to.append((to[a] + to[b]) * 0.5 + (on - middle) * factors)
+                want.append((want[a] + want[b]) * 0.5)
+                if want[m] <= fine { fresh.append(m) }
+            }
+            if fresh.isEmpty { return }
+        }
+    }
+
+    /// How big triangles may be at each of `points` and still follow how the
+    /// surface turns there, between `finest` and `detail`, growing no faster
+    /// than triangles can from one place to the next. By every point's number.
+    func wanted(_ points: [Int], detail: Float, finest: Float) -> [Float] {
+        let normals = reading { r in
+            sculptMap(positions.count) { i -> SIMD3<Float> in
+                let n = r.normal(at: i), l = sculptLength(n)
+                return l > 0 ? n / l : .zero
+            }
+        }
+        var want = [Float](repeating: detail, count: positions.count)
+        let read = sculptMap(points.count) { i -> Float in
+            let p = points[i]
+            var bend: Float = 0
+            for q in neighbours(p) {
+                bend = max(bend, sculptLength(normals[p] - normals[q]) / max(sculptLength(positions[p] - positions[q]), finest * 0.25))
+            }
+            return min(detail, max(finest, 0.35 / max(bend, 1e-6)))
+        }
+        for (i, p) in points.enumerated() { want[p] = read[i] }
+        var todo = SculptNearest()
+        for p in points where want[p] < detail { todo.push(want[p], p) }
+        while let (w, p) = todo.pop() {
+            guard w <= want[p] else { continue }
+            for q in neighbours(p) {
+                let next = w + sculptLength(positions[p] - positions[q]) * 0.5
+                if next < want[q] {
+                    want[q] = next
+                    todo.push(next, q)
+                }
+            }
+        }
+        return want
     }
 }

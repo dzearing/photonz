@@ -76,6 +76,9 @@ final class ModelerSculpting {
     @ObservationIgnored private var saidHowToAdd = false
     /// The tools whose first words have been said.
     @ObservationIgnored private var told: Set<SculptTool> = []
+    /// The ones whose other way round has been.
+    @ObservationIgnored private var isTurned = false
+    @ObservationIgnored private var toldTurned: Set<SculptTool> = []
     /// New balls were asked for beside a sculpt already brushed.
     @ObservationIgnored private var startsNew = false
 
@@ -161,7 +164,7 @@ final class ModelerSculpting {
     #endif
 
     var isActive: Bool { controller.session.tool == .sculpt }
-    var isDrawingBalls: Bool { isActive && desk.tool == .balls }
+    var isDrawingBalls: Bool { isActive && desk.tool.isOfBalls }
     var isSlicing: Bool { isActive && desk.tool.slices }
     var isBrushing: Bool { drag == .stroke }
     private var body: ModelerBody { controller.session.body }
@@ -201,13 +204,13 @@ final class ModelerSculpting {
 
     // MARK: Taking tools up
 
-    /// The Sculpt tool was taken up: Balls with nothing to sculpt or a
-    /// skeleton never brushed, else the last brush.
+    /// The Sculpt tool was taken up: Balls with nothing to sculpt, or as they
+    /// were left with a skeleton that can still change, else the last brush.
     func began() {
         SculptSamples.shared.start()
         settle()
         controller.change { $0.clearPick() }
-        if body.sculpts == nil, !controller.hasAnything { desk.take(.balls) } else { desk.takeBrush() }
+        if body.sculpts == nil, !controller.hasAnything { desk.take(.balls) } else if !desk.tool.isOfBalls || !hasLooseBalls { desk.takeBrush() }
         reset()
         tint(desk.tool == .regions)
         controller.bump()
@@ -240,6 +243,11 @@ final class ModelerSculpting {
 
     func take(_ tool: SculptTool) {
         if !isActive { controller.setTool(.sculpt) }
+        // Only balls can be moved, and there are none under clay.
+        if tool == .moveBall, !isDrawingBalls, !hasLooseBalls {
+            controller.say("Draw balls first")
+            return
+        }
         cancel()
         finish()
         desk.take(tool)
@@ -303,7 +311,11 @@ final class ModelerSculpting {
     /// The skeleton can still be changed: nothing has been done to its skin.
     /// One ball is only the clay Clay starts with.
     var canGoBackToBalls: Bool {
-        guard isActive, !isDrawingBalls, let s = sculpt, let skeleton = s.skeleton else { return false }
+        isActive && !isDrawingBalls && hasLooseBalls
+    }
+
+    private var hasLooseBalls: Bool {
+        guard let s = sculpt, let skeleton = s.skeleton else { return false }
         return (s.strokes ?? 0) == 0 && skeleton.balls.count > 1
     }
 
@@ -471,7 +483,11 @@ final class ModelerSculpting {
             self.open = (open.id, mesh)
             controller.stage?.settled(open.id, mesh)
             controller.apply([.sculpt(.brushed(mesh, on: open.id))])
-            if wasBalls { controller.say("The balls are clay now") }
+            if wasBalls {
+                controller.say("The balls are clay now")
+            } else if let words = desk.tool.turnedWords, toldTurned.insert(desk.tool).inserted {
+                controller.say(words)
+            }
             if desk.tool == .regions, let at = ring?.hit.point { pickedRegion = mesh.region(at: at) }
             // Never under a stroke already begun: the next landing says so.
             if drag != .stroke, landing == 0, sculpt?.mesh != mesh || mostlyGone { openForBrushing(again: true) }
@@ -497,6 +513,20 @@ final class ModelerSculpting {
     /// How big a point on the screen is among the balls: at the first one.
     private func eye(_ camera: ModelerCamera, height: Double) -> SculptSketch.Eye {
         eye(camera, at: sketch.skeleton.balls.first?.center ?? camera.target, height: height)
+    }
+
+    /// Option went down or came up: a tool it turns round says what it does
+    /// now, for as long as the key is held.
+    func optionHeld(_ on: Bool) {
+        guard on != isTurned else { return }
+        isTurned = on
+        guard isActive, let words = desk.tool.turnedWords else { return }
+        if on, drag == nil {
+            toldTurned.insert(desk.tool)
+            controller.hold(words)
+        } else if controller.notice == words {
+            controller.clearNotice()
+        }
     }
 
     /// The pointer moved with no button down.
@@ -564,7 +594,7 @@ final class ModelerSculpting {
             return false
         }
         drag = .balls
-        sketch.press(hit, ray: ray, eye: eye, moving: flags.contains(.command))
+        sketch.press(hit, ray: ray, eye: eye, moving: flags.contains(.command) || desk.tool == .moveBall)
         hover = nil
         controller.stage?.drawSculpting()
         return true
@@ -786,7 +816,11 @@ final class ModelerSculpting {
         let flags = event.modifierFlags.intersection([.option, .shift])
         switch event.keyCode {
         case 53:
-            if !cancel() { controller.setTool(.select) }
+            if !cancel() {
+                let hadBalls = isDrawingBalls && hasLooseBalls
+                controller.setTool(.select)
+                if hadBalls { controller.say("Sculpt brings the balls back") }
+            }
             return true
         case 36, 76:
             if isDrawingBalls { makeSkin() }
@@ -910,7 +944,7 @@ extension ModelerSculpting {
     /// feature on it is over it: seen at an angle, a ball does not say where
     /// its middle is, and a nose goes there.
     var middleNearby: SculptMiddle? {
-        guard isActive, !isSymmetric, !isDrawingBalls, desk.tool.takesOutline, let ring, let middle = sculpt?.ownMiddle,
+        guard isActive, !isSymmetric, !isDrawingBalls, drag == nil, desk.tool.takesOutline, let ring, let middle = sculpt?.ownMiddle,
               abs(middle.distance(ring.hit.point)) < ring.radius else { return nil }
         return middle
     }

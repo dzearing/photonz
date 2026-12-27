@@ -373,10 +373,18 @@ struct SculptEditMesh {
         }
     }
 
+    /// What the stroke has worked on that is still there.
+    var touchedAlive: [Int] { touched.filter { !deadPoint[$0] } }
+
     /// A new stroke: nothing touched yet.
     mutating func startStroke() {
         for p in touched { isTouched[p] = false }
         touched = []
+        forgetGrain()
+    }
+
+    /// How fine the surface is will be read again: it has been remade.
+    mutating func forgetGrain() {
         for p in grained { grain[p] = 0 }
         grained = []
     }
@@ -958,7 +966,7 @@ struct SculptEditMesh {
     /// Where the middle of an edge lies on the curve its ends lie on: half
     /// way between where each end's own flat would have it. A sharp fold
     /// between them is a fold and stays one.
-    private func bowed(_ a: Int, _ b: Int) -> SIMD3<Float> {
+    func bowed(_ a: Int, _ b: Int) -> SIMD3<Float> {
         let pa = positions[a], pb = positions[b], middle = (pa + pb) * 0.5, na = normal(at: a), nb = normal(at: b)
         guard sculptDot(na, nb) > 0.6 else { return middle }
         let off = (na * sculptDot(pa - middle, na) + nb * sculptDot(pb - middle, nb)) * 0.25

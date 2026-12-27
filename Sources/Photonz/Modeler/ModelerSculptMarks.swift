@@ -39,6 +39,8 @@ extension ModelerStage {
             }
             return
         }
+        let widest = sketch.skeleton.balls.map(\.radius).max() ?? 0
+        for ink in [Self.ballMaterial, Self.linkMaterial] { ModelerSculptDrawing.standBack(ink, by: sculpting.drag == .balls ? widest * 2 : 0) }
         let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
         let key = BallsKey(skeleton: sketch.skeleton, picked: sketch.picked, hover: sculpting.hover?.spot, forward: camera.forward, dark: false)
         guard key != ballsDrawn else { return }
@@ -177,23 +179,10 @@ extension ModelerStage {
         // A hair inside its own size, so it never fights the skin on it.
         let sphere = SCNSphere(radius: 0.97)
         sphere.segmentCount = 48
-        sphere.materials = [material(NSColor(srgbRed: 1, green: 0.69, blue: 0.54, alpha: 1))]
+        sphere.materials = [ballMaterial]
         return sphere
     }()
 
-    private static let linkMaterial = material(NSColor(srgbRed: 0.86, green: 0.50, blue: 0.34, alpha: 1))
-
-    private static func material(_ colour: NSColor) -> SCNMaterial {
-        let m = SCNMaterial()
-        // Shaded by its own roundness, so it reads as a ball from any side
-        // and under any of the view's lighting.
-        m.lightingModel = .constant
-        m.diffuse.contents = colour
-        m.shaderModifiers = [.fragment: """
-        float3 photonzN = normalize(_surface.normal);
-        float photonzLit = clamp(dot(photonzN, normalize(float3(-0.35, 0.55, 0.76))), 0.0, 1.0);
-        _output.color.rgb *= 0.42 + 0.68 * photonzLit;
-        """]
-        return m
-    }
+    private static let ballMaterial = ModelerSculptDrawing.ballInk(NSColor(srgbRed: 1, green: 0.69, blue: 0.54, alpha: 1))
+    private static let linkMaterial = ModelerSculptDrawing.ballInk(NSColor(srgbRed: 0.86, green: 0.50, blue: 0.34, alpha: 1))
 }

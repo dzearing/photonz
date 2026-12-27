@@ -104,7 +104,7 @@ struct ModelerSculptDrawingTests {
         drawing.middleIsFaint = true
         let faint = try shot()
         func change(_ a: [UInt8]) -> Int { zip(a, off).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) } }
-        #expect(change(faint) > 0 && change(faint) < change(strong))
+        #expect(change(faint) > 0 && change(faint) < change(strong), "\(change(faint)) against \(change(strong))")
         drawing.middle = nil
         #expect(try shot() == off)
     }
@@ -247,6 +247,26 @@ struct ModelerSculptDrawingTests {
         for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
         let through = try Self.shot(scene)[80 * 160 + 80]
         #expect(bare > 240 && through > 200, "the balls do not show through the skin: \(through) of \(bare)")
+    }
+
+    @Test("A ball dragged a step ahead of its skin stays under it")
+    func ballStaysUnder() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: Self.ball(), device: device))
+        let ink = ModelerSculptDrawing.ballInk(.white)
+        func shot(ahead: Double, back: Double) throws -> UInt8 {
+            let scene = SCNScene(), ball = SCNNode(geometry: SCNSphere(radius: 0.29))
+            ball.geometry?.materials = [ink]
+            ball.position = SCNVector3(0, 0.3, ahead)
+            ModelerSculptDrawing.standBack(ink, by: back)
+            scene.rootNode.addChildNode(ball)
+            let skin = drawing.nodes(look: Self.look(.shaded), style: .skin)
+            skin.edges.map(scene.rootNode.addChildNode)
+            return try Self.shot(scene)[80 * 160 + 80]
+        }
+        let settled = try shot(ahead: 0, back: 0), poking = try shot(ahead: 0.1, back: 0), held = try shot(ahead: 0.1, back: 0.6)
+        #expect(settled != poking, "without it, the skin is lost over the ball")
+        #expect(held == settled, "\(held) against \(settled)")
     }
 
     /// The camera `photograph` looks through, as the clumps are asked about it.

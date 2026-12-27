@@ -282,10 +282,12 @@ public final class SculptLive {
         guard dabs > 0 else { return false }
         if brush.stroke.brush.carries { brush.remake(&edit) }
         brush.finish(&edit)
-        if brush.stroke.brush.drags, !brush.stroke.brush.grows { edit.settle(newerThan: began, tip: brush.tip) }
+        if brush.stroke.brush.drags, !brush.stroke.brush.grows, !brush.isTrue { edit.settle(newerThan: began, tip: brush.tip) }
         edit.minds = !brush.stroke.brush.marks
         defer { edit.minds = true }
-        edit.mendTouched(detail: brush.target, everywhere: false)
+        edit.mendTouched(detail: brush.fineness, everywhere: false)
+        // Mending moves a point or two; those of a grab have a place to be.
+        if brush.isTrue { brush.trueUp(&edit, edit.touchedAlive) }
         guard edit.isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller brush or a shorter pull") }
         return true
     }

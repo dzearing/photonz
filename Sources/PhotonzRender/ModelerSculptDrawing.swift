@@ -79,7 +79,7 @@ public final class ModelerSculptDrawing {
         }
     }
 
-    /// Drawn fainter: it only says where the middle is, with symmetry off.
+    /// Drawn thin and grey, not as the line two sides meet on: it only says where the middle is, with symmetry off.
     public var middleIsFaint = false {
         didSet {
             guard middleIsFaint != oldValue, middle != nil else { return }
@@ -116,7 +116,8 @@ public final class ModelerSculptDrawing {
             float photonzOff = dot(photonzAt.xyz, photonzMiddle.xyz) / max(photonzStrong, 1e-6) - photonzMiddle.w;
             float photonzPixels = abs(photonzOff) / max(fwidth(photonzOff), 1e-7);
             float photonzLine = 0.75 * photonzStrong * (1.0 - smoothstep(1.0, 2.0, photonzPixels));
-            _output.color = mix(_output.color, float4(\(c.redComponent), \(c.greenComponent), \(c.blueComponent), 1.0), photonzLine);
+            float3 photonzInk = photonzStrong > 0.9 ? float3(\(c.redComponent), \(c.greenComponent), \(c.blueComponent)) : float3(0.3);
+            _output.color = mix(_output.color, float4(photonzInk, 1.0), photonzLine);
         }
         """]) { $1 }
         material.setValue(NSValue(scnVector4: SCNVector4(0, 0, 0, 1)), forKey: "photonzMiddle")
@@ -519,6 +520,37 @@ public final class ModelerSculptDrawing {
         _output.color = float4(_output.color.rgb * photonzClear, photonzClear);
         """]
         return m
+    }
+
+    /// What a skeleton's balls and links are drawn in: shaded by their own
+    /// roundness, so a ball reads as one from any side and under any of the
+    /// view's lighting.
+    public static func ballInk(_ colour: NSColor) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.diffuse.contents = colour
+        m.shaderModifiers = [
+            .geometry: """
+            #pragma arguments
+            float photonzBack;
+            #pragma body
+            \(ModelerViewport.behind("photonzBack"))
+            """,
+            .fragment: """
+            float3 photonzN = normalize(_surface.normal);
+            float photonzLit = clamp(dot(photonzN, normalize(float3(-0.35, 0.55, 0.76))), 0.0, 1.0);
+            _output.color.rgb *= 0.42 + 0.68 * photonzLit;
+            """,
+        ]
+        standBack(m, by: 0)
+        return m
+    }
+
+    /// Draws balls `distance` metres further from the eye, in the same place
+    /// on the screen. A ball being dragged is a step ahead of the clear skin
+    /// made for it, and would come out through it on every other frame.
+    public static func standBack(_ ink: SCNMaterial, by distance: Double) {
+        ink.setValue(NSNumber(value: Float(distance)), forKey: "photonzBack")
     }
 
     /// Nodes to draw it as `look` does in drawing `slot` of the model, over
