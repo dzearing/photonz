@@ -4,12 +4,12 @@
   "goal": "With a model open in the modelling view, some of what an agent does to it never shows there. A first shape or a sculpt leaves the view empty, and a new colour leaves the model the old one, while the small picture in Layers does change. You have to leave and come back to see it.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 240,
+  "seq": 340,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-24T20:11:51.585Z",
-  "updated": "2026-12-26T14:10:09.572Z",
+  "updated": "2026-12-27T17:30:32.463Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Two tasks merged by the digest 2026-12-25: the empty view, and a-solid-recoloured-by-an-agent-shows-its-new-col. Cases 1 and 3 are reproduced (walk queue/manager/shots/2026-12-24-walks/mgr-stale.json; picture queue/audits/2026-12-24-open-model-keeps-old-colour-repro.png, seen twice). Case 2 was seen once in a walk and has not been tried again. All three are the open view not following the document; for case 1 the cause was read as ModelerController.syncFromDocument returning at 'guard let layerID'.\n\nNOT REPRODUCED by triage; an open question. From the log of one-texturing-brush-lays-any-of-many-textures-on, 2026-12-24: \"model_solid with layer onto an EMPTY solid while the modelling view is open does not show in the view until it is reopened (thumbnail does update). A solid with something in it works. Seen in a scripted walk, cause not looked into, not proven older than this task.\"",
@@ -47,6 +47,14 @@
     {
       "t": "2026-12-26T14:10:09.571Z",
       "note": "seq 290 -> 240"
+    },
+    {
+      "t": "2026-12-27T17:30:12.635Z",
+      "note": "digest 2026-12-27: an open question for the same place: with a sculpt open in the 3D view, the app's own list of commands calls View > Clay, Units, Display and Standard View not ready, so an agent asking for them would be refused. Seen by triage and by two second looks. Not settled whether that is the test window never being the active one."
+    },
+    {
+      "t": "2026-12-27T17:30:32.462Z",
+      "note": "seq 240 -> 340"
     }
   ]
 }

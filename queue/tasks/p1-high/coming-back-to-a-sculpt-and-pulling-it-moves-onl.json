@@ -1,27 +1,36 @@
 {
   "id": "coming-back-to-a-sculpt-and-pulling-it-moves-onl",
-  "title": "Coming back to a sculpt and pulling it moves only the clay under the brush, and the rest of the surface stays…",
-  "goal": "After a brush stroke, leaving Sculpt and coming back, the next Grab pull shreds the model on screen: long pale blue shards run from the pulled spot to the earlier stroke. They stay after letting go, turning the view, and leaving and reopening Sculpt. Seen once with Symmetry on and once with it off, so Symmetry itself is probably not the cause. Coming back to a sculpt and pulling it moves only the clay under the brush, and the rest of the surface stays whole.",
+  "title": "Coming back to a sculpt and pulling it never shreds the clay",
+  "goal": "After a brush stroke, leaving the clay tools and coming back, the next Grab pull tears the sculpt into long pale shards, which stay after letting go. Coming back to a sculpt should pull only the clay under the brush and leave the rest whole.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 249.84375,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T21:59:11.968Z",
-  "updated": "2026-12-26T21:59:11.971Z",
+  "updated": "2026-12-27T17:30:30.973Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on symmetry-is-off-until-you-turn-it-on-with-a-butt. Picture: queue/audits/2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-2-1.jpg",
   "acceptance": [
-    "Seen first as it is: New solid, Sculpt, Front view. Ball at 500,400, drag 535,400 to 680,330, then 710,330 to 760,440 for a bent arm. Make Skin. Clay Layers 640,340 to 690,330. Click the arrow (326,865), click the model (680,330), click empty space, click Sculpt (736,865), press G, drag 520,390 to 450,400. Pictures 63 (Symmetry on), 70 to 73 (off). The fresh clay stroke before leaving seems to matter: a repeat where the last steps were undo and a Symmetry toggle came out clean, and so did the same pull without leaving Sculpt. The shards appear during the drag (film 5, picture 73).",
+    "Seen first as it is, about 20 seconds in the probe at 1440 x 900: Layer > New 3D Layer, Skeleton, drag 588,388 to 740,330, drag 740,330 to 790,440, Turn into Clay, drag 660,360 to 710,335 with Pull, press Escape, click the Sculpt hand at 736,865, press G, drag 560,390 to 470,400. The same without Escape and the hand is clean",
     "Then done again the same way: Coming back to a sculpt and pulling it moves only the clay under the brush, and the rest of the surface stays whole.",
-    "A test fails on today's app and passes after"
+    "A test fails on today's app and passes after",
+    "A long Grab pull (180 to 330 points at size 110) with no leaving at all does not turn the surface inside out either, or its cause is shown to be another one and filed"
   ],
   "log": [
     {
       "t": "2026-12-26T21:59:11.970Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:11.163Z",
+      "note": "digest 2026-12-27: REPRODUCED on today's build, first try, Symmetry off, with the shorter steps now in the checklist. The control run without leaving Sculpt came out clean, so leaving and coming back is the trigger. Picture: queue/audits/2026-12-27-digest-sculpt-shreds-coming-back.jpg. The long Grab pull was only in the log of symmetry-is-off-until-you-turn-it-on-with-a-butt (picture queue/audits/2026-12-26-second-look-symmetry-is-off-until-you-turn-it-on-wit-2-2.jpg) and was not tried again."
+    },
+    {
+      "t": "2026-12-27T17:30:30.972Z",
+      "note": "seq 249.84375 -> 40"
     }
   ],
   "fromSecondLook": "symmetry-is-off-until-you-turn-it-on-with-a-butt"

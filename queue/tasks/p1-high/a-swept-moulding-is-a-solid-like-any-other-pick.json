@@ -4,12 +4,12 @@
   "goal": "After Follow Path makes a moulding, a handrail or a pipe, a person can click it with Select to pick it, move, rotate or scale it, copy it, and erase it with the Eraser or Delete, as they can any push-pulled solid. Today the only way to get rid of one by hand is Undo.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 170,
+  "seq": 270,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:30:28.119Z",
-  "updated": "2026-12-26T22:54:31.587Z",
+  "updated": "2026-12-27T17:30:32.125Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the (slices 1 to 5). Sweeps live in ModelerBody.sweeps beside the B-rep faces (Sources/PhotonzCore/ModelerSweep.swift, ModelerSweepHandles.swift); ModelerPicker.sweep(along:) already finds one under a ray and Select already shows its handles (ModelerSession+Pen.swift, Reshaping a sweep), but the pick set, ModelerTransform and the Eraser only know faces, edges and drawn paths. Moving a sweep is ModelerSweep with its path moved by a transform (path points, handles, helix centre and axis), the profile unchanged in its frame.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-26T22:54:31.586Z",
       "note": "More people will meet this now: Sphere, Cone, Ring, Pill, Pedestal and Arch, offered first thing in an empty 3D view (Shape) and in Model > Parts > Add Shape, are sweeps, so Select, Move, Rotate, Scale and Delete do not take them either. Add one of them to the walk. Found by one-new-3d-layer-in-the-layer-menu-in-place-of-n; suggest it goes right after the clay task."
+    },
+    {
+      "t": "2026-12-27T17:30:32.124Z",
+      "note": "seq 170 -> 270"
     }
   ]
 }

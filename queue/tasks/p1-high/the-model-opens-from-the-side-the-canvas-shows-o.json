@@ -1,27 +1,37 @@
 {
   "id": "the-model-opens-from-the-side-the-canvas-shows-o",
-  "title": "The model opens from the side the canvas shows, or Done leaves it as it was seen in the modelling view",
-  "goal": "Once the model has been turned on the canvas, reopening it shows a different side from the canvas, and pressing Done does not keep the side I was looking at. I shortened the box while seeing its front, top and right, and Done showed another side, tilted and from below, with nothing said. The model opens from the side the canvas shows, or Done leaves it as it was seen in the modelling view. Before and after Done should match, or the screen should say which angle is kept.",
+  "title": "A model turned on the canvas shows the same side in the 3D view, and Done keeps what you turned it to",
+  "goal": "Once a model has been turned on the canvas, the canvas and the 3D view stop agreeing. It opens showing another side, and however far it is turned there, Done puts back the old angle and says nothing. Both should show the same side going in and coming out.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 249.375,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T17:23:13.968Z",
-  "updated": "2026-12-26T17:23:13.971Z",
+  "updated": "2026-12-27T17:30:31.323Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on pressing-done-leaves-the-model-on-the-canvas-the. Picture: queue/audits/2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-2.jpg",
   "acceptance": [
     "Seen first as it is: Model on the canvas, press the cube button above it, drag the right handle to swing it. Double-click it (picture 38), Done (picture 39). Again with an edit: push the right face in (picture 40), Done (picture 41).",
     "Then done again the same way: The model opens from the side the canvas shows, or Done leaves it as it was seen in the modelling view. Before and after Done should match, or the screen should say which angle is kept.",
-    "A test fails on today's app and passes after"
+    "A test fails on today's app and passes after",
+    "Seen first too: a box turned on the canvas with its round handle, opened, turned to its back, Done. The canvas does not change",
+    "After: it stands on the canvas from the side it was just turned to, or the screen says which angle is kept and offers the other"
   ],
   "log": [
     {
       "t": "2026-12-26T17:23:13.970Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:11.884Z",
+      "note": "digest 2026-12-27: REPRODUCED on today's build, both halves: a box turned 43 degrees opens upright, and turned to its back, Done leaves the canvas as it was. Picture: queue/audits/2026-12-27-digest-done-ignores-the-turn.jpg. Took in the-model-sits-on-the-canvas-from-the-side-i-jus, the same fault seen on the way out (picture queue/audits/2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-3.jpg)."
+    },
+    {
+      "t": "2026-12-27T17:30:31.322Z",
+      "note": "seq 249.375 -> 110"
     }
   ],
   "fromSecondLook": "pressing-done-leaves-the-model-on-the-canvas-the"

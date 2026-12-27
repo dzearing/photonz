@@ -218,7 +218,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, ...args] = process.argv.slice(2);
   if (cmd === 'after') {
     let files = [];
-    try { files = execFileSync('git', ['diff', '--name-only', args[1], 'HEAD'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(isAppFile); } catch { /* no such rev */ }
+    try { files = execFileSync('git', ['diff', '--name-only', args[1], 'HEAD'], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(isAppFile); } catch { /* no such rev */ }
     if (files.length) q.oweSecondLook(args[0], files.length);
   } else if (cmd === 'due') console.log(q.nextSecondLook()?.id || 'none');
   else if (cmd === 'run') await run();

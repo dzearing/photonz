@@ -4,12 +4,12 @@
   "goal": "What a person sees while modelling is what they get in the finished picture or video, and modelling a big object stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 210,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-26T14:10:08.454Z",
+  "updated": "2026-12-27T17:30:31.835Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -103,6 +103,10 @@
     {
       "t": "2026-12-26T14:10:08.453Z",
       "note": "seq 160 -> 110"
+    },
+    {
+      "t": "2026-12-27T17:30:31.834Z",
+      "note": "seq 110 -> 210"
     }
   ]
 }

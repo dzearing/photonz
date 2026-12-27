@@ -1,15 +1,15 @@
 {
   "id": "the-dent-and-its-mirror-image-meet-in-a-smooth-e",
-  "title": "The dent and its mirror image meet in a smooth, even ridge on a thin limb too, or the push stops before the t…",
+  "title": "Pushing a thin limb with Symmetry on leaves a smooth ridge, not a torn edge",
   "goal": "With Symmetry on, pushing into the side of a limb leaves a torn, saw-toothed rip running along the limb beside the middle line, with bits of the inside showing through. It shows at normal size while held and stays after letting go. A push on the big ball is now smooth, but clay made from a skeleton still tears. The dent and its mirror image meet in a smooth, even ridge on a thin limb too, or the push stops before the two sides break through each other.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 249.9951171875,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-27T06:32:48.051Z",
-  "updated": "2026-12-27T06:32:48.054Z",
+  "updated": "2026-12-27T17:30:31.172Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on clay-you-can-push-pull-stretch-and-add-to-with-e. Picture: queue/audits/2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-2.jpg",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-27T06:32:48.053Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:11.262Z",
+      "note": "digest 2026-12-27: REPRODUCED on today's build: Skeleton, drag 588,388 to 588,200, Symmetry on, drag 588,200 to 660,130, Turn into Clay, Push, drag 625,270 to 575,270. Ragged edge down the right of the limb. Picture: queue/audits/2026-12-27-digest-thin-limb-tears.jpg"
+    },
+    {
+      "t": "2026-12-27T17:30:31.171Z",
+      "note": "seq 249.9951171875 -> 80"
     }
   ],
   "fromSecondLook": "clay-you-can-push-pull-stretch-and-add-to-with-e"

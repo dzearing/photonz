@@ -4,13 +4,15 @@
   "goal": "A person who knows ZBrush makes a believable head faster and better than we do. Working by direct sculpting calls instead of clicking buttons, an agent should beat that on both. The skill is improved in rounds against a score and unseen subjects until it does.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 36,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.727Z",
-  "updated": "2026-12-27T16:51:48.672Z",
-  "deps": [],
+  "updated": "2026-12-27T17:30:30.923Z",
+  "deps": [
+    "clay-takes-the-shape-in-the-reference-pictures-o"
+  ],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27: \"that isn't even close to the reference. I'd really like to hill climb a skill for modeling the head far more quickly with higher quality than what we're looking at. that is super embarrassing ... the proportions are wrong, the lips are the wrong shape, the ear make no sense. I've seen a human build out a realistic believable head in zbrush far more accurately and faster than this reel. We should be faster than a manual human clicking buttons.\"\n\nBaseline and references: queue/reels/private/2026-12-27-head-baseline (human-head-so-far.png is ours over the reference). Seen in it by the intake window: crown too flat, jaw runs into the neck, face too narrow and long from the corner, mouth a straight slit with thin lips, eyelids cut lines, ears lumpy pads with no rim or lobe.\n\nThe number bars above were set by the intake window, not by the user. If one proves meaningless, change it with the reason in the log, never to make a weak head pass. The user's bar is \"realistic believable\", and close to the reference.\n\nDifferent from a-human-head-sculpted-by-hand-from-a-lump-of-cla, which tests whether a PERSON can find their way in the window. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) should reuse this skill and score, not build its own.\n\nTrap: eight rounds tuned on one head. Trap: closing on the score while the picture looks wrong; open the full-size crops every round.",
   "acceptance": [
@@ -43,6 +45,14 @@
     {
       "t": "2026-12-27T16:51:48.671Z",
       "note": "WHY the baseline head is bad, measured by the intake window 2026-12-27 (features.png and prof.py in the baseline folder, reference on top, ours below). OUTLINE IS NOT THE PROBLEM: head only, overlap is 0.93 front and 0.95 side as placed, 0.96 and 0.95 at the best shift, so the first bar written here (95 percent) would nearly have passed it. What is wrong is the surface inside. Mouth: a straight pencil cut with a small roll above and below; the reference has an upper lip that overhangs, a line that bows, corners that tuck in, and a deep groove above the chin, which ours lacks altogether. Eyes: balls sitting in round holes with one cut across; the reference has a lid that wraps the ball and runs into the brow and cheek. Ear: a lumpy ring round one hole; no folded outer rim, inner fold or free lobe. Nose: set back in profile, wings are two stuck-on beads, nostrils are scuffs. Jaw and cheek: from the front the face is a flat mask with a vertical edge down each cheek. Kind of fault: forms drawn as LINES cut into a surface where the real thing is volumes meeting. THE USER, same day: \"the heads in the pictures are REALLY bad and i hope our judgement is pinpointing why they are bad\"."
+    },
+    {
+      "t": "2026-12-27T17:30:12.486Z",
+      "note": "digest 2026-12-27: now waits on clay-takes-the-shape-in-the-reference-pictures-o in the queue itself, as its log already asked."
+    },
+    {
+      "t": "2026-12-27T17:30:30.922Z",
+      "note": "seq 36 -> 30"
     }
   ]
 }

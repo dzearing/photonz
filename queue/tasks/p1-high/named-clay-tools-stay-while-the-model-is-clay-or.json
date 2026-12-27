@@ -1,15 +1,15 @@
 {
   "id": "named-clay-tools-stay-while-the-model-is-clay-or",
-  "title": "Named clay tools stay while the model is clay, or clicking the clay or a plainly worded button brings them ba…",
+  "title": "The named clay tools stay, or are one plain click away, after Escape",
   "goal": "Pressing Escape while working on clay takes all the named tools away and puts back the long row of small unlabelled pictures. No words say what happened or how to get back, and clicking the clay does nothing. The only way back is one small hand picture whose name, Sculpt, shows only on hovering. Named clay tools stay while the model is clay, or clicking the clay or a plainly worded button brings them back.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 249.990234375,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-27T06:32:47.995Z",
-  "updated": "2026-12-27T06:32:47.998Z",
+  "updated": "2026-12-27T17:30:31.271Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on clay-you-can-push-pull-stretch-and-add-to-with-e. Picture: queue/audits/2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-1.jpg",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-27T06:32:47.997Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:11.586Z",
+      "note": "digest 2026-12-27: REPRODUCED on today's build: Clay, Escape, and the named tools give way to 17 unlabelled pictures; clicking the clay does nothing."
+    },
+    {
+      "t": "2026-12-27T17:30:31.270Z",
+      "note": "seq 249.990234375 -> 100"
     }
   ],
   "fromSecondLook": "clay-you-can-push-pull-stretch-and-add-to-with-e"

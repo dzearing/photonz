@@ -1,27 +1,25 @@
 {
   "id": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
   "title": "A human head sculpted by hand from a lump of clay, and everything that got in the way fixed",
-  "goal": "The user cannot picture how anyone would build a human head here. Someone who did not build the tools sculpts one with the pointer alone, from a lump of clay, and each place they get stuck is fixed, until a head is a clear path of steps a person can follow.",
+  "goal": "Learn to sculpt a head is a built in guide that takes a beginner from a ball of clay to a head. Its card covers the jaw and neck while they are being shaped, so nobody can judge the size they are asked to match. Move the card out of the way and this is finished.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 34,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T17:21:07.951Z",
+  "updated": "2026-12-27T17:30:30.822Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
   "acceptance": [
-    "Reference pictures of a real head (front, side, three quarter) are gathered first and stood behind the work; compared after each stage. Pictures that are not ours stay in the git-ignored private folder",
-    "Done with clicks, drags and keys in the window at Next defaults, never agent sculpting calls, by a fresh agent that did not build the tools",
-    "Stages, each with a picture beside the reference: block out (skull, jaw, neck), big planes, eye sockets and nose, mouth, ears, smoothing",
-    "Every place it stalled, guessed wrong or had to leave the window for an answer is written down with a picture. Each is fixed or filed ahead of new features",
-    "A second fresh agent repeats it on the fixed build, stalls less than half as often, and three judges shown only the pictures say it is a human head without being told",
-    "The stages become a short built-in tutorial, Sculpt a Head, reachable from the sculpting view",
-    "Every stage on the Pictures page as versions, and a sped-up film on the Reels page",
-    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+    "Seen first as it is: New 3D Layer, Learn to sculpt a head, steps 1 to 5. The card hides the underside of the jaw and most of the neck; again at the chin and neck in steps 10 and 11",
+    "In every one of the 12 steps the card stays clear of the clay being worked on, before, during and after the drag, at 1440 x 900 and at the smallest window the app allows. Measured, with a picture of each step",
+    "The ring and the Size box match the lump Add Clay is about to make, or the panel says that Size is for a click and a drag sets its own",
+    "The rule for callouts in UX-PATTERNS (D14) says where a card sits while a person is dragging, since today it only speaks of a card at rest",
+    "Its two walks pass (tutorial-sculpt-a-head-walk, modeler-sculpt-by-hand-walk) and the audit is updated",
+    "No more full tries for a better head, no judges, and no film or picture of these heads shown as a good result: the user, 2026-12-27"
   ],
   "log": [
     {
@@ -123,6 +121,14 @@
     {
       "t": "2026-12-27T17:21:07.950Z",
       "note": "SENT BACK by a second pair of eyes (round 1 of 2): The 12-step guide really does get a beginner from a ball of clay to a recognisable head, but its own instruction card covers the jaw and neck while you are shaping them. 1. The guide's own card sits over the place it tells you to work. While adding the jaw it hides the underside of the lump, and while adding the neck it hides most of the neck, so you cannot judge \"as wide as a neck\" as you drag. Expected: The card stays clear of the clay, or moves out of the way while you drag, so the whole lump can be seen before letting go. To see it: New 3D Layer > Learn to sculpt a head. Follow steps 1 to 3, then drag Add Clay on the lower left edge (step 4, picture 12) and at the bottom behind the jaw (step 5, picture 14). Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-1-1.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
+    },
+    {
+      "t": "2026-12-27T17:30:12.389Z",
+      "note": "digest 2026-12-27: checklist cut to what is left. The rest is done or was called off by the user on 2026-12-27 (no more full tries, judges or film); likeness is on clay-takes-the-shape-in-the-reference-pictures-o. Before this, the next runner would have read a list that still asked for both."
+    },
+    {
+      "t": "2026-12-27T17:30:30.821Z",
+      "note": "seq 34 -> 10"
     }
   ],
   "started": "2026-12-27T09:47:52.605Z",

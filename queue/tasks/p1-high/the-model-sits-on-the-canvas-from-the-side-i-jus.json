@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 249.6875,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T17:23:14.026Z",
-  "updated": "2026-12-26T17:23:14.029Z",
+  "updated": "2026-12-27T17:30:12.820Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on pressing-done-leaves-the-model-on-the-canvas-the. Picture: queue/audits/2026-12-26-second-look-pressing-done-leaves-the-model-on-the-ca-2-3.jpg",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-26T17:23:14.028Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:12.819Z",
+      "note": "duplicate of the-model-opens-from-the-side-the-canvas-shows-o"
     }
   ],
   "fromSecondLook": "pressing-done-leaves-the-model-on-the-canvas-the"

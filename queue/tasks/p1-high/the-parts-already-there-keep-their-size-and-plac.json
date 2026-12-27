@@ -1,15 +1,15 @@
 {
   "id": "the-parts-already-there-keep-their-size-and-plac",
-  "title": "The parts already there keep their size and place on the canvas after Done, with or without a brush stroke",
+  "title": "A sculpt you add to keeps its size and place on the canvas after Done",
   "goal": "Opening a skeleton layer again, adding a ball, making the skin and brushing it once shrinks the whole thing on the canvas by about a third and moves it. Without the brush stroke the same steps keep its size and place (picture 50). The parts already there keep their size and place on the canvas after Done, with or without a brush stroke.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 249.98046875,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-27T00:42:23.499Z",
-  "updated": "2026-12-27T00:42:23.502Z",
+  "updated": "2026-12-27T17:30:31.123Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left after two rounds of a second pair of eyes on one-new-3d-layer-in-the-layer-menu-in-place-of-n. Picture: queue/audits/2026-12-26-second-look-one-new-3d-layer-in-the-layer-menu-in-pl-2-3.jpg",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-27T00:42:23.501Z",
       "note": "created (second look)"
+    },
+    {
+      "t": "2026-12-27T17:30:11.484Z",
+      "note": "digest 2026-12-27: REPRODUCED on today's build: one arm, Done, reopen, a second ball out of its end, Turn into Clay, one Pull stroke, Done. The first arm goes from about 616 to 400 points wide and moves right."
+    },
+    {
+      "t": "2026-12-27T17:30:31.122Z",
+      "note": "seq 249.98046875 -> 70"
     }
   ],
   "fromSecondLook": "one-new-3d-layer-in-the-layer-menu-in-place-of-n"

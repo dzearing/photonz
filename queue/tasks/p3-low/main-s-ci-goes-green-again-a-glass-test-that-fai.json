@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-27T09:48:33.811Z",
+  "updated": "2026-12-27T17:30:30.720Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,17 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-27T09:48:33.810Z",
-      "note": "... 48 earlier entries elided",
-      "elided": 48
-    },
-    {
-      "t": "2026-12-17T13:04:22.852Z",
-      "note": "2026-12-17 (materials runner, change touches only the photo pattern shader and a test): ModelerFuzzTests slice 4 failed one full Scripts/test.sh, 'shape across face 118 failed: wouldBreak(face 118 has a loop that crosses itself)', facesThatFailed 1; passed twice alone right after (23 s, 27 s). Same not-repeatable fuzz."
-    },
-    {
-      "t": "2026-12-17T13:13:46.697Z",
-      "note": "2026-12-17 (materials runner): ModelerBoxPickTests 'A box over 10,000 faces picks inside a 60 fps frame' read 16.33 ms against its flat 16 ms in a full Scripts/test.sh stopwatch pass (ModelerBoxPickTests.swift:244); alone twice after it passed. A flat millisecond budget, not judged against a ruler as CLAUDE.md asks."
+      "t": "2026-12-27T17:30:30.719Z",
+      "note": "... 50 earlier entries elided",
+      "elided": 50
     },
     {
       "t": "2026-12-17T13:23:54.748Z",
@@ -508,6 +500,14 @@
     {
       "t": "2026-12-27T09:48:33.809Z",
       "note": "Run 52068627924 (72a991158, 2026-12-27), slice 1 of 4: 'A written MP4 re-wrapped as a QuickTime movie is the same pictures in a .mov' failed at DocumentMovieWriterTests.swift:86 with writerFailed AVFoundation -11800 after 363 s, then the slice ran past its 30 minutes and was stopped. Nothing in it is about sculpting. See: gh run view 52068627924 --log-failed | grep '✘'"
+    },
+    {
+      "t": "2026-12-27T17:30:12.686Z",
+      "note": "digest 2026-12-27: of the 12 newest runs on code, 1 finished green (b8c43dd25, 2026-12-27 14:57Z), 3 failed (357605d28, 72a991158, 902684707), 7 were cancelled by the next push and 1 is running. queue/ci-main.json still says red since it was read before the green one."
+    },
+    {
+      "t": "2026-12-27T17:30:30.718Z",
+      "note": "digest 2026-12-27: run 52089490036 (902684707) failed slice 3 on PosedMeshTests.swift:125, \"Frame after frame of a moving model is not held on the graphics chip\": grew 50, limit 18, after 245 s on GitHub. The full suite passed here on the same code."
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"

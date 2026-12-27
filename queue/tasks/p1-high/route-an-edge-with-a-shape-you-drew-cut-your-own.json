@@ -4,12 +4,12 @@
   "goal": "A person draws a router profile on the end of a board, with straight lines and curves, and runs it along the edge to cut that shape away, the way a router does. It can follow one edge or go round every corner, and a profile they like can be kept and put on any other edge in one click, beside Round and Bevel.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 1005,
+  "seq": 1000,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T14:44:38.795Z",
-  "updated": "2026-12-26T14:44:38.951Z",
+  "updated": "2026-12-27T17:30:34.632Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26: \"one thing i often did in sketchup - I made some rect, then on a corner, i went to the side of one edge, drew a rect on its cover, then used bezier and ruler guides to build some kind of router profile. Once i made it, i'd erase the extra edge lines, then extrude that corner down the edge to 'route' the edge. This is different than our simplctive 'make corner soft' feature. How would we apply a custom bevel like that\".\n\nTRIED on PhotonzCore at de57b6005, engine only, not by hand in the app (script: queue/audits/2026-12-26-route-an-edge-kernel-try.swift.txt). 0.6 x 0.4 x 0.1 m board, volume 0.024:\n(1) A straight-line profile across the end's corner divides the face correctly. pushPull it -0.599 cuts exactly the right volume; -0.6 and beyond is refused, 'runs into other geometry after 0.6'. That bug belongs to a-door-a-gable-and-an-overhang-push-through-the; do not fix it twice.\n(2) followFace of that corner piece round the top's loop, or along the edge by a path, LANDS but ADDS a separate sweep lying inside the board: volume goes UP to 0.02584 (0.02459 for one edge), the board is not cut, body.check() reports no problem. No cut exists: grep found no subtract for B-rep solids, only for field solids (ModelerField.swift:27). \n(3) A Pen curve from edge to edge leaves the face whole: it is kept in body.paths, not imprinted. A closed Pen shape cannot be push-pulled (a-closed-curved-shape-drawn-with-the-pen-can-be, p2). Reason given there: ModelerCurve edges are only lines and arcs, so a cubic edge kind is needed. Share that work.\n(4) A circle centred on the corner does divide the end face, giving a true quarter circle (a cove).\n\nNOT checked: the steps by hand in the view, guides from the Tape Measure as snaps for the Pen, what the Eraser does to a Pen curve.\n\nSuggested shape, not proven: a routed edge is a softening with a custom section (ModelerSoftening in ModelerSoften.swift has shape round or bevel), which would keep it editable and reuse its corner work; Follow Path on a solid's own face would then make the same thing. Related: soften-any-edge-in-one-step-bevel-or-round-one-e, follow-path-shows-the-shape-it-will-make-before (the preview), a-swept-or-blended-shape-takes-the-basic-tools-d.\n\nThis is a feature, so it waits behind the bug fixes (the user, 2026-12-24).",
@@ -32,6 +32,10 @@
     {
       "t": "2026-12-26T14:44:38.950Z",
       "note": "seq 245 -> 1005"
+    },
+    {
+      "t": "2026-12-27T17:30:34.631Z",
+      "note": "seq 1005 -> 1000"
     }
   ]
 }
