@@ -63,6 +63,11 @@ public final class SculptWorker: @unchecked Sendable {
     private var carries = false
     /// Where a brush that drags has what it took hold of.
     private var carry: SculptCarry?
+    /// How far the clay it took hold of is from under the pointer.
+    private var aside = Vec3.zero
+    /// It took hold of the middle of a sculpt worked on both sides, and keeps
+    /// to it: two copies side by side would leave a cleft between them.
+    private var onMiddle: SculptMiddle?
     private var forward = Vec3(0, 0, -1)
     private var radius = 0.0
     private var lastHit: SculptHit?
@@ -89,8 +94,9 @@ public final class SculptWorker: @unchecked Sendable {
 
     /// Puts the brush down where `ray` meets the sculpt. `line` is how long
     /// a line it is towed on; `forward` which way the eye looks; `way` where
-    /// one that drags carries the clay.
-    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, way: SculptCarry.Way = .across, line: Double, pressure: Double) {
+    /// one that drags carries the clay;
+    /// `outline` how near its outline takes hold of that, metres.
+    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, way: SculptCarry.Way = .across, outline: Double = 0, line: Double, pressure: Double) {
         let number = lock.withLock {
             self.stroke += 1
             return self.stroke
@@ -98,9 +104,17 @@ public final class SculptWorker: @unchecked Sendable {
         queue.async { [self] in
             laying = number
             guard let live else { return }
-            guard let hit = live.hit(ray) else {
+            guard var hit = live.hit(ray) else {
                 report(.nothing(generation: generation))
                 return
+            }
+            aside = .zero
+            if let edge = SculptOutline.near(hit, along: ray, reach: outline, cast: { live.hit($0) }) { (hit, aside) = edge }
+            onMiddle = nil
+            if outline > 0, let middle = SculptMiddle.all(stroke.symmetry, middle: stroke.middle).first {
+                let off = middle.distance(hit.point), to = aside - middle.normal * off
+                if abs(off) < stroke.radius * 0.35, let on = live.hit(ModelerRay(origin: ray.origin + to, direction: ray.direction)),
+                   abs(middle.distance(on.point)) < stroke.radius * 0.1 { (hit, aside, onMiddle) = (on, to, middle) }
             }
             drags = stroke.brush.drags
             carries = stroke.brush.carries
@@ -184,7 +198,8 @@ public final class SculptWorker: @unchecked Sendable {
                 start = DispatchTime.now().uptimeNanoseconds
             }
             if drags {
-                guard let carry, let at = carry.to(sample.ray) else { continue }
+                guard let carry, let on = carry.to(ModelerRay(origin: sample.ray.origin + aside, direction: sample.ray.direction)) else { continue }
+                let at = onMiddle?.onto(on) ?? on
                 let to = steady.follow(at)
                 go(to: to, pressure: sample.pressure)
                 lastHit = SculptHit(point: to, normal: carry.facing, distance: (to - sample.ray.origin).length)

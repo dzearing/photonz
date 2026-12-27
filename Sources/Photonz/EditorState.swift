@@ -6617,7 +6617,9 @@ final class EditorState {
         let before = document
         flushSelectionToHistory()
         catchUpOnTheNextPassOnAVideo()
+        let symmetric = modeler?.sculpting.clayIsSymmetric
         history?.undo()
+        modeler?.sculpting.keepSymmetry(symmetric)
         restoreSelectionFromHistory()
         rerender()
         // Ask's rows read whether their change is in the document now.
@@ -6650,7 +6652,9 @@ final class EditorState {
         let before = document
         flushSelectionToHistory()
         catchUpOnTheNextPassOnAVideo()
+        let symmetric = modeler?.sculpting.clayIsSymmetric
         history?.redo()
+        modeler?.sculpting.keepSymmetry(symmetric)
         restoreSelectionFromHistory()
         rerender()
         ask.follow(document)

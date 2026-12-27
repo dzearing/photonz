@@ -268,7 +268,7 @@ struct SculptBackToBalls: View {
             HStack(spacing: 6) {
                 SculptMarkShape(tool: .balls).glyph
                 Text("Back to Balls").font(.system(size: 12, weight: .medium))
-                Text("until you sculpt").font(.system(size: 12)).opacity(0.72)
+                Text("until the first brush stroke").font(.system(size: 12)).opacity(0.72)
             }
             .padding(.horizontal, 12)
             .frame(height: 28)

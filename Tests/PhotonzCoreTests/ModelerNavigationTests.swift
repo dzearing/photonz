@@ -231,6 +231,20 @@ struct ModelerNavigationTests {
         #expect(ModelerViewCube.spot(at: CGPoint(x: 100, y: 100), camera: .start, scale: scale) == nil)
     }
 
+    @Test("Seen straight on, an arrow by each edge leads to the side beyond it; turned, there are none")
+    func arrows() {
+        let front = ModelerCamera.start.looking(from: .front)
+        let all = ModelerViewCube.turns(camera: front, scale: 19, half: 36)
+        #expect(Set(all.map(\.spot.name)) == ["Right", "Left", "Top", "Bottom"])
+        #expect(ModelerViewCube.turn(at: CGPoint(x: 28, y: 0), camera: front, scale: 19, half: 36)?.spot.name == "Right")
+        #expect(ModelerViewCube.turn(at: CGPoint(x: 0, y: -28), camera: front, scale: 19, half: 36)?.spot.name == "Top")
+        #expect(ModelerViewCube.turn(at: CGPoint(x: 28, y: 28), camera: front, scale: 19, half: 36) == nil)
+        for view in [ModelerStandardView.right, .left, .back, .top, .bottom] {
+            #expect(Set(ModelerViewCube.turns(camera: front.looking(from: view), scale: 19, half: 36).map(\.spot)).count == 4, "\(view)")
+        }
+        #expect(ModelerViewCube.turns(camera: front.looking(from: .iso), scale: 19, half: 36).isEmpty)
+    }
+
     @Test("Each face is cut three by three: one middle, four edge strips and four corners, each tile one spot")
     func tiles() {
         for face in ModelerViewCube.Spot.all where face.order == 1 {

@@ -707,7 +707,9 @@ final class ModelerStage {
     }
 
     /// The line where the two sides of sculpt `id` meet; nil draws none.
-    func drawMiddle(_ middle: SculptMiddle?, on id: Int?) {
+    /// `faint`: only to show where it is.
+    func drawMiddle(_ middle: SculptMiddle?, faint: Bool = false, on id: Int?) {
+        for drawing in sculptDrawings.values where drawing.middleIsFaint != faint { drawing.middleIsFaint = faint }
         for (one, drawing) in sculptDrawings { drawing.middle = one == id ?? Self.newSculpt ? middle : nil }
     }
 

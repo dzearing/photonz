@@ -72,6 +72,8 @@ final class ModelerSculpting {
     var insertPart: UUID?
     /// Symmetry turned on before there is a sculpt to have it.
     private var nextIsSymmetric = false
+    @ObservationIgnored private var saidHowToSize = false
+    @ObservationIgnored private var saidHowToAdd = false
     /// The tools whose first words have been said.
     @ObservationIgnored private var told: Set<SculptTool> = []
     /// New balls were asked for beside a sculpt already brushed.
@@ -292,7 +294,8 @@ final class ModelerSculpting {
         tint(desk.tool == .regions)
         controller.bump()
         controller.clearNotice()
-        if !tell(desk.tool) { controller.say(desk.tool.title) }
+        told.insert(desk.tool)
+        controller.say(desk.tool.firstWords ?? desk.tool.title)
     }
 
     var canMakeSkin: Bool { isDrawingBalls && sculpt != nil }
@@ -517,7 +520,8 @@ final class ModelerSculpting {
                 controller.stage?.drawSculpting()
                 return
             }
-            ring = (hit, desk.settings.size / 2 * camera.metresPerPoint(at: hit.point, height: height))
+            let wide = desk.settings.size / 2 * camera.metresPerPoint(at: hit.point, height: height)
+            ring = (atOutline(hit, ray, wide) ?? hit, wide)
         }
         controller.stage?.drawSculpting()
     }
@@ -566,6 +570,16 @@ final class ModelerSculpting {
         return true
     }
 
+    /// How near the outline takes hold of the outline, of the ring's radius.
+    private static let outline = 0.4
+
+    /// The outline of the clay when `hit` is just inside it and the tool in
+    /// hand takes hold of clay there.
+    func atOutline(_ hit: SculptHit, _ ray: ModelerRay, _ radius: Double) -> SculptHit? {
+        guard desk.tool.takesOutline else { return nil }
+        return SculptOutline.near(hit, along: ray, reach: radius * Self.outline) { self.hit($0) }?.hit
+    }
+
     private func pressBrush(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags,
                             _ pressure: Double) -> Bool {
         // Another sculpt nearer than the one in hand is taken up instead.
@@ -610,7 +624,7 @@ final class ModelerSculpting {
         ModelerFrameClock.shared.start()
         #endif
         worker?.begin(stroke, along: ray, forward: camera.forward, way: desk.way(shift: flags.contains(.shift), option: flags.contains(.option)),
-                      line: desk.line(radius: stroke.radius), pressure: pressure)
+                      outline: desk.tool.takesOutline ? stroke.radius * Self.outline : 0, line: desk.line(radius: stroke.radius), pressure: pressure)
         controller.stage?.drawSculpting()
         return true
     }
@@ -650,6 +664,14 @@ final class ModelerSculpting {
             drag = nil
             let had = sculpt?.skeleton?.balls.count ?? 0
             if sketch.release() { landBalls() } else { controller.stage?.drawSculpting() }
+            // The first one grown: how to make one bigger is not to be seen.
+            if !saidHowToSize, (sculpt?.skeleton?.balls.count ?? 0) > max(had, 1) {
+                saidHowToSize = true
+                controller.say("Drag a ball's edge to size it")
+            } else if saidHowToSize, !saidHowToAdd, (sculpt?.skeleton?.balls.count ?? 0) > had {
+                saidHowToAdd = true
+                controller.say("Click a bar to add a ball")
+            }
             // Drawn with symmetry on, and only one came of it.
             if let i = sketch.picked, sketch.skeleton.balls.count > had, sketch.skeleton.balls[i].alone == true { controller.say("Nothing across to grow from") }
         case .lump: landLump()
@@ -884,6 +906,30 @@ extension ModelerSculpting {
         return sculpt?.ownMiddle ?? sketch.skeleton.plane
     }
 
+    /// The middle of the clay with symmetry off, while a tool that puts a
+    /// feature on it is over it: seen at an angle, a ball does not say where
+    /// its middle is, and a nose goes there.
+    var middleNearby: SculptMiddle? {
+        guard isActive, !isSymmetric, !isDrawingBalls, desk.tool.takesOutline, let ring, let middle = sculpt?.ownMiddle,
+              abs(middle.distance(ring.hit.point)) < ring.radius else { return nil }
+        return middle
+    }
+
+    /// Whether the brush works both sides of the clay in hand; nil with none.
+    var clayIsSymmetric: Bool? { isActive && !isDrawingBalls ? sculpt?.isSymmetric : nil }
+
+    /// An undo or a redo went to clay kept from before symmetry was last
+    /// switched: it stays as the person has it.
+    func keepSymmetry(_ was: Bool?) {
+        guard let was else { return }
+        controller.syncFromDocument()
+        guard let now = clayIsSymmetric, let id = sculptID else {
+            if isActive, sculpt == nil { nextIsSymmetric = was }
+            return
+        }
+        if now != was { _ = controller.restate([.sculpt(.symmetry(was, on: .id(id)))]) }
+    }
+
     func toggleSymmetry() { setSymmetry(!isSymmetric) }
 
     func setSymmetry(_ on: Bool) {
@@ -894,7 +940,10 @@ extension ModelerSculpting {
             // Pairs of balls are one ball and its copy with it on: the one
             // picked is found again by where it is.
             let picked = isDrawingBalls ? sketch.picked.map { sketch.skeleton.balls[$0].center } : nil
-            controller.apply([.sculpt(.symmetry(on, on: .id(id)))])
+            // On clay it says how the brush works, so Undo goes on to what was
+            // done before it. On balls it adds or takes away balls.
+            let step = [ModelerStep.sculpt(.symmetry(on, on: .id(id)))]
+            if isDrawingBalls || !controller.restate(step) { controller.apply(step) }
             if let picked {
                 let now = sketch.skeleton
                 sketch.pick(now.balls.firstIndex { ($0.center - picked).length < 1e-9 } ?? now.balls.firstIndex { (now.plane.over($0.center) - picked).length < 1e-6 })

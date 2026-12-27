@@ -130,7 +130,9 @@ extension ModelerSculpting {
             controller.say("Masked here")
             return true
         }
-        hand.lump = (SculptLump(at: hit.point, size: desk.settings.size, metresPerPoint: camera.metresPerPoint(at: hit.point, height: Double(size.height))), p)
+        let scale = camera.metresPerPoint(at: hit.point, height: Double(size.height))
+        let at = atOutline(hit, ray, desk.settings.size / 2 * scale) ?? hit
+        hand.lump = (SculptLump(at: at.point, size: desk.settings.size, metresPerPoint: scale), p)
         drag = .lump
         ring = nil
         showLump()

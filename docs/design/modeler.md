@@ -674,7 +674,7 @@ renderer and the modelling view take it with no code of their own.
     easing to a stop at 80% of the way through (`SculptMesh.room`). The worker
     is told the way (`begin(way:)`); every other brush goes across the view.
     At the settings they start with a 100 point drag on the starting ball
-    comes out by 24% of its width and in by 14% (`SculptHandTests`, floor 10).
+    comes out by 24% of its width and in by about a fifth (`SculptHandTests`, floor 10).
   - **Add Clay joins without a Remesh** (`SculptMesh.joined`,
     `SculptJoin.swift`): each surface loses what is inside the other, the
     rings left are sewn, and the strip between is drawn onto the smooth union
@@ -685,6 +685,22 @@ renderer and the modelling view take it with no code of their own.
     (`ModelerSculpt.isLoose`); Add Clay drags it, and it joins the first
     sculpt it is let go of touching (`.joined(_, on:, taking:)`). A drag there
     turns the view, as with every tool.
+  - **A press just inside the outline takes the outline** (`SculptOutline`), for
+    Pull, Push and Add Clay: ten points inside the edge of a side view the clay
+    is already 60 points round toward the eye, and a nose pulled off it stood
+    to one side of the face. The first fresh try did exactly that.
+  - **Symmetry on clay is a setting, not a step** (`restateModel`): the body
+    changes places with the one it was in every state Undo can go to, and an
+    undo or a redo leaves the switch where the person has it
+    (`keepSymmetry`). On balls it adds and takes away balls, so there it is a
+    step. With it off, a tool that puts a feature on the clay shows a fainter
+    middle line while it is near (`middleNearby`).
+  - Pull or Push begun within a third of the ring of the middle with symmetry
+    on is one lump kept to the middle (`SculptWorker.onMiddle`), not two side
+    by side.
+  - Faint rings on a plain ball were the soft shadow it casts on itself, read
+    16 times a pixel; 48 (`ModelerGroundShadow`) clears them at no measurable
+    cost. They were not the normals.
   - **Stretch** (`SculptStretch`) scales about the far side of its box, or the
     middle with symmetry or Option, eased in beside a mask, and evens its
     triangles as it lands. Its box and handles are marks of the scene

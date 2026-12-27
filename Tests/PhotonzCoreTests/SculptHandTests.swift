@@ -237,6 +237,39 @@ struct SculptHandTests {
         #expect(!String(decoding: try JSONEncoder().encode(on), as: UTF8.self).contains("isLoose"))
     }
 
+    @Test("A press just inside the outline takes the outline; further in, what is under it")
+    func outline() throws {
+        // From the right, the ball's front edge toward +z.
+        func press(_ z: Double) throws -> (SculptHit, (hit: SculptHit, by: Vec3)?) {
+            let ray = ModelerRay(origin: Vec3(5, 1, z), direction: Vec3(-1, 0, 0))
+            let hit = try #require(Self.ball.hit(ray))
+            return (hit, SculptOutline.near(hit, along: ray, reach: 0.1) { Self.ball.hit($0) })
+        }
+        let (was, edge) = try press(0.94), found = try #require(edge)
+        #expect(was.point.x > 0.3, "what is under the pointer is well round toward the eye")
+        #expect(abs(found.hit.point.x) < 0.12 && found.hit.point.z > 0.99)
+        #expect(abs(found.by.z - 0.06) < 0.01 && abs(found.by.x) < 1e-6)
+        #expect(try press(0.8).1 == nil)
+        #expect(try press(0).1 == nil)
+    }
+
+    @Test("Pulled from near the middle with symmetry on it is one lump, not two side by side")
+    func oneNose() throws {
+        final class Kept: @unchecked Sendable { let lock = NSLock(); var mesh: SculptMesh? }
+        let kept = Kept()
+        let worker = SculptWorker { event in if case .landed(let m, _, _) = event { kept.lock.withLock { kept.mesh = m } } }
+        worker.open(Self.ball, detail: Self.detail, generation: 1)
+        var stroke = SculptStroke(brush: .snakeHook, path: [], radius: 0.24, strength: 1, symmetry: .x)
+        stroke.detail = Self.detail
+        func ray(_ x: Double) -> ModelerRay { ModelerRay(origin: Vec3(x, 1, 5), direction: Vec3(0, 0, -1)) }
+        worker.begin(stroke, along: ray(0.06), forward: Vec3(0, 0, -1), way: .out, outline: 0.1, line: 0, pressure: 1)
+        for k in 1...20 { worker.move(ModelerRay(origin: Vec3(0.06, 1 - 0.02 * Double(k), 5), direction: Vec3(0, 0, -1)), pressure: 1) }
+        worker.end()
+        worker.wait()
+        let m = try #require(kept.lock.withLock { kept.mesh }), top = try #require(m.positions.max { $0.z < $1.z })
+        #expect(top.z > 1.1 && abs(top.x) < 0.04, "furthest out at \(top)")
+    }
+
     @Test("A sculpt stretched off its middle takes its middle along")
     func middleGoesAlong() throws {
         var body = ModelerBody()

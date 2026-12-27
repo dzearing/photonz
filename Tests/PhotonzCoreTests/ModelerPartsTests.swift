@@ -18,6 +18,17 @@ struct ModelerPartsTests {
 
     // MARK: The tree
 
+    @Test("A body put in another's place is so wherever that one stood, and nowhere else")
+    func replacing() {
+        let (a, b, c) = (ModelRef(fileExtension: "x"), ModelRef(fileExtension: "x"), ModelRef(fileExtension: "x"))
+        var solid = ModeledSolid(body: a, colorHex: "#FFFFFF")
+        solid.partTree = ModelerPartTree([ModelerPart(name: "One", body: b), ModelerPart(name: "Two", body: a)])
+        let now = solid.replacing(a, with: c)
+        #expect(now.body == c)
+        #expect(now.partTree.all.map(\.body) == [b, c])
+        #expect(solid.replacing(c, with: b) == solid)
+    }
+
     @Test func groupingWrapsRowsWhereTheFirstStood() {
         let a = ModelerPart(name: "Floor", body: Self.ref())
         let b = ModelerPart(name: "Wall", body: Self.ref())

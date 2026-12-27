@@ -36,6 +36,14 @@ final class ModelerViewCubeNSView: NSView {
         CGPoint(x: p.x - bounds.midX, y: p.y - bounds.midY)
     }
 
+    /// The side, edge or corner a click at `p` looks from: the cube's own, or
+    /// an arrow's beside it.
+    private func spot(at p: CGPoint, _ camera: ModelerCamera) -> ModelerViewCube.Spot? {
+        let p = cubePoint(p)
+        return ModelerViewCube.spot(at: p, camera: camera, scale: scale)
+            ?? ModelerViewCube.turn(at: p, camera: camera, scale: scale, half: Double(min(bounds.width, bounds.height)) / 2)?.spot
+    }
+
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let tracking { removeTrackingArea(tracking) }
@@ -49,7 +57,7 @@ final class ModelerViewCubeNSView: NSView {
         // Only the cube itself takes a click; the corners of its box let the
         // viewport have it.
         guard let camera, let local = superview.map({ convert(point, from: $0) }),
-              ModelerViewCube.spot(at: cubePoint(local), camera: camera, scale: scale) != nil else { return nil }
+              spot(at: local, camera) != nil else { return nil }
         return self
     }
 
@@ -65,7 +73,7 @@ final class ModelerViewCubeNSView: NSView {
     }
 
     private func hover(_ p: CGPoint) {
-        let spot = camera.flatMap { ModelerViewCube.spot(at: cubePoint(p), camera: $0, scale: scale) }
+        let spot = camera.flatMap { self.spot(at: p, $0) }
         if spot != hovered {
             hovered = spot
             repaint()
@@ -97,7 +105,7 @@ final class ModelerViewCubeNSView: NSView {
     override func mouseUp(with event: NSEvent) {
         defer { pressed = nil }
         guard let controller, let press = pressed, !press.dragging, let camera else { return }
-        if let spot = ModelerViewCube.spot(at: cubePoint(press.at), camera: camera, scale: scale) {
+        if let spot = self.spot(at: press.at, camera) {
             controller.showCube(spot, pane: pane)
         }
     }
@@ -192,6 +200,14 @@ final class ModelerViewCubeNSView: NSView {
             context.strokePath()
             label(face, in: context, dark: dark, scale: scale)
         }
+        for turn in ModelerViewCube.turns(camera: camera, scale: scale, half: Double(min(bounds.width, bounds.height)) / 2) {
+            let (x, y, dx, dy) = (turn.at.x, turn.at.y, turn.way.dx, turn.way.dy)
+            context.setFillColor(turn.spot == hovered ? accent.cgColor : NSColor(white: dark ? 0.78 : 0.34, alpha: 1).cgColor)
+            context.addLines(between: [CGPoint(x: x + dx * 3, y: y + dy * 3), CGPoint(x: x - dx * 2.5 - dy * 5, y: y - dy * 2.5 + dx * 5),
+                                       CGPoint(x: x - dx * 2.5 + dy * 5, y: y - dy * 2.5 - dx * 5)])
+            context.closePath()
+            context.fillPath()
+        }
         context.restoreGState()
     }
 
@@ -248,7 +264,7 @@ struct ModelerViewCubeOverlay: View {
         ZStack(alignment: .topLeading) {
             ModelerViewCubeRepresentable(controller: controller, pane: pane)
                 .frame(width: side, height: side)
-                .toolTip("View Cube", key: nil, detail: "Click a face. Drag orbits")
+                .toolTip("View Cube", key: nil, detail: "Click a side. Drag to turn")
                 .accessibilityLabel("View Cube")
                 .playtestControl("View Cube", detail: "Viewport \(pane + 1)")
                 .overlay {
@@ -262,6 +278,13 @@ struct ModelerViewCubeOverlay: View {
                             .frame(width: 6, height: 6)
                             .playtestControl("View Cube \(face.label)", detail: "Viewport \(pane + 1)")
                             .position(x: side / 2 + c.x, y: side / 2 + c.y)
+                            .allowsHitTesting(false)
+                    }
+                    ForEach(ModelerViewCube.turns(camera: camera, scale: scale, half: Double(side) / 2), id: \.spot) { turn in
+                        Color.clear
+                            .frame(width: 6, height: 6)
+                            .playtestControl("View Cube \(turn.spot.name)", detail: "Viewport \(pane + 1)")
+                            .position(x: side / 2 + turn.at.x, y: side / 2 + turn.at.y)
                             .allowsHitTesting(false)
                     }
                 }

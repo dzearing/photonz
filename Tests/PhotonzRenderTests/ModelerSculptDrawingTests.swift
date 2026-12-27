@@ -100,6 +100,11 @@ struct ModelerSculptDrawingTests {
             #expect(changed.allSatisfy { abs(Double($0 % 160) + 0.5 - column) < 4 }, "\(String(describing: display)) at \(x)")
             #expect(Set(changed.map { $0 / 160 }).count > (display == .wireframe ? 25 : 55), "\(String(describing: display)) at \(x): \(Set(changed.map { $0 / 160 }).count) rows")
         }
+        let strong = try shot()
+        drawing.middleIsFaint = true
+        let faint = try shot()
+        func change(_ a: [UInt8]) -> Int { zip(a, off).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) } }
+        #expect(change(faint) > 0 && change(faint) < change(strong))
         drawing.middle = nil
         #expect(try shot() == off)
     }

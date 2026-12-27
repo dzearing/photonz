@@ -126,6 +126,36 @@ func live() throws -> [String] {
         print("\nSculpting keeps up.")
     }
 
+    /// Stretch and Add Clay, and Pull and Push as wide as they start out.
+    static func hand(_ clay: SculptMesh, _ detail: Double) throws {
+        var part = clay
+        part.mask = clay.positions.map { $0.y < 0.25 ? 255 : 0 }
+        for (name, mesh) in [("all of it", clay), ("half masked", part)] {
+            var box: SculptStretch?
+            let take = ms { box = SculptStretch(mesh) }
+            guard let box else { throw SculptError("no box") }
+            let factors = Vec3(1, 1.4, 1), about = Vec3(0, 0.05, 0)
+            let move = ms { for _ in 0..<10 { _ = box.stretched(mesh, about: about, factors: factors) } } / 10
+            let land = try ms { _ = try box.landed(mesh, about: about, factors: factors, detail: detail) }
+            print("stretch, \(name): taking hold \(Int(take)) ms, a move \(String(format: "%.1f", move)) ms, letting go \(Int(land)) ms")
+        }
+        for r in [0.02, 0.05, 0.1] {
+            let lump = SculptLump(at: Vec3(0.2, 0.25, 0), size: r * 2_000, metresPerPoint: 0.001)
+            let t = try ms { _ = try lump.joined(to: clay, softness: 0.5, detail: detail) }
+            print("add clay, \(Int(r * 1_000)) mm: \(Int(t)) ms")
+        }
+        for (name, b) in [("pull", SculptBrush.snakeHook), ("push", .grab)] {
+            let live = SculptLive(clay, detail: detail)
+            var s = SculptStroke(brush: b, path: [], radius: 0.05, strength: 0.5, symmetry: [])
+            s.detail = detail
+            try live.begin(s, at: Vec3(0, 0.25, 0.2))
+            var moves = (1...40).map { k in ms { live.move(to: Vec3(0, 0.25, 0.2 + 0.003 * Double(k))); _ = live.takeChanges() } }
+            let lift = try ms { _ = try live.end() }
+            moves.sort()
+            print("\(name) 50 mm wide: middle move \(String(format: "%.1f", moves[20])) ms, 95% \(String(format: "%.1f", moves[37])) ms, letting go \(Int(lift)) ms")
+        }
+    }
+
     /// Whole operations on 500,000 triangles.
     static func whole() throws {
         let input = sphere(rings: 354)
@@ -160,6 +190,7 @@ func live() throws -> [String] {
             let dabs = Double(SculptBrushRun(stroke: SculptStroke(brush: .draw, path: path, radius: 0.02), target: Float(detail)).samples(spacing: 0.004).count)
             print("stroke open+close \(Int(one)) ms; \(Int(dabs)) dabs \(Int(many)) ms; \(String(format: "%.2f", (many - one) / (dabs - 1))) ms a dab")
         }
+        try hand(out, detail)
         // Masks and slices on the same sculpt, whole operations.
         var masked = out
         let paint = try ms { masked = try out.stroked(SculptStroke(brush: .mask, path: path, radius: 0.06, strength: 1, symmetry: []), detail: detail) }

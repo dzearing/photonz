@@ -26,7 +26,8 @@ extension ModelerStage {
         let sculpting = controller.sculpting
         drawBalls(sculpting)
         drawRing(sculpting)
-        drawMiddle(sculpting.isActive ? sculpting.middle : nil, on: sculpting.sculptID)
+        let hint = sculpting.middleNearby
+        drawMiddle(sculpting.isActive ? sculpting.middle ?? hint : nil, faint: hint != nil, on: sculpting.sculptID)
     }
 
     private func drawBalls(_ sculpting: ModelerSculpting) {

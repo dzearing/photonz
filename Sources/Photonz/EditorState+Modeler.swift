@@ -104,6 +104,26 @@ extension EditorState {
         return (layer, body)
     }
 
+    /// Runs `steps`, which change how a model is worked on and not what it is
+    /// (symmetry on clay), on the body being worked on. No undo step, and what
+    /// was done and undone stays as it is: the body changes places with the
+    /// one it was wherever that stands.
+    func restateModel(_ layerID: UUID, steps: [ModelerStep], part: UUID?) -> ModelerBody? {
+        guard let layer = document?.layer(id: layerID), let modeled = layer.model?.modeled else { return nil }
+        let node = part.flatMap { modeled.partTree.node($0) }
+        guard let old = part == nil ? modeled.body : node?.body,
+              var body = node.map({ partBody($0) }) ?? modeledBody(of: layer), (try? body.run(steps)) != nil,
+              let kept = node.map({ try? body.unplaced(from: $0.place) }) ?? body else { return nil }
+        let new = keepModelerBody(kept)
+        applyOutsideHistory { doc in
+            doc.updateLayer(id: layerID) {
+                guard let now = $0.model?.modeled?.replacing(old, with: new) else { return }
+                $0.model?.modeled = now
+            }
+        }
+        return body
+    }
+
     /// `tree` with what Extract lifted off a sculpt, each a part of its own.
     func adding(_ shells: [(name: String, body: ModelerBody)], to tree: ModelerPartTree) -> ModelerPartTree {
         var tree = tree

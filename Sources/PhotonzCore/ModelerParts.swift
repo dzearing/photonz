@@ -409,6 +409,16 @@ extension ModeledSolid {
         get { ModelerPartTree(parts ?? []) }
         set { parts = newValue.isEmpty ? nil : newValue.rows }
     }
+
+    /// The same with every part, or the loose body, that `old` was now `new`.
+    public func replacing(_ old: ModelRef, with new: ModelRef) -> ModeledSolid {
+        var out = self
+        if out.body == old { out.body = new }
+        var tree = partTree
+        for part in tree.all where part.body == old { tree.update(part.id) { $0.body = new } }
+        if tree != partTree { out.partTree = tree }
+        return out
+    }
 }
 
 // MARK: - Bodies apart and together

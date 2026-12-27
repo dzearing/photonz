@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.657Z",
-  "updated": "2026-12-27T01:27:07.870Z",
+  "updated": "2026-12-27T03:45:50.912Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nWhat is there (code and pictures of 2026-12-23): Sculpt (K) is one of 18 buttons on the modelling bar. It opens with Balls in hand and an EMPTY model; the only words are the tip \"Drag a ball to grow the next\" (SculptDesk.swift:109), and a first click puts a ball down. Return or Make Skin turns balls into clay. Then the bar is a pointer, balls, Brushes and four unlabelled icons: Clay Layers, Grab, Crease, Smooth (queue/audits/2026-12-23-brushes-1-ready-sc.png). Pull (snake hook), Grab and Inflate exist but sit under Brushes. Pushing in is Option with a raising brush, said nowhere on the bar. A second lump: Insert stands a separate part on the surface that is NOT joined until Remesh (SculptInsert.swift header). Not found: a stretch for a sculpt; check whether the Scale tool acts on one. Blending can use the round union of ModelerField.swift:25 or the ball skin mesher. Update the mock (modeler.html, Sculpting) in the same commit: the user asked for this change. Starts come from the task that makes one New 3D Layer; symmetry from its own task. Keep every brush and its key.",
@@ -54,6 +54,42 @@
     {
       "t": "2026-12-27T01:27:07.869Z",
       "note": "Wired into the app: the clay bar reads Push, Pull, Stretch, Add Clay, Smooth, Symmetry, Brushes, Done; the skeleton's bar has Turn into Clay and a Back to Balls chip until the first stroke. Chose a click (not a drag) in empty air to put a loose lump down over any press, because dragging off the clay is how the view is turned."
+    },
+    {
+      "t": "2026-12-27T02:34:37.131Z",
+      "note": "Landed on main (4d183e89e): the named bar, Push, Pull, Stretch, Add Clay, Back to Balls. Chose easing clay away from a mask over about twice the distance it moves over a fixed three-step blur, because the blur tore a ragged lip along the mask's edge when a skeleton's arm was masked and the rest stretched. Covered points still do not move."
+    },
+    {
+      "t": "2026-12-27T02:34:37.271Z",
+      "note": "Chose one Turn into Clay (on the bar) over a second in Properties, because two buttons with one job is what the person means by not obvious. A tool taken up for the first time says in a few words what to do with it, once each. Changing Softness after a lump lands joins that lump again, as its own undo step."
+    },
+    {
+      "t": "2026-12-27T02:51:42.075Z",
+      "note": "Fresh try 1, from pictures of the window only, no keys told, no code: all seven done in 44 calls (ball, nose, matching eye hollows, taller, ears, smoothing, balls to clay and back). Found the tool for each at the first try. What confused it: a nose pulled off the outline in the Right view came out well to one side; undo counts the Symmetry button as a step; the view cube is a flat square with nowhere to go once a face is clicked; Push and Smooth feel timid; faint rings and streaks on the clay look like damage; nothing says how to size a ball; 'until you sculpt' is odd; the layer's small picture stays a plain ball; the hint after a second Turn into Clay says only Pull."
+    },
+    {
+      "t": "2026-12-27T03:17:17.460Z",
+      "note": "Fixed from fresh try 1, each seen in the window: a press just inside the outline takes the outline, so a nose pulled off a side view stands in the middle; the Symmetry button is no undo step on clay; four arrows round the view cube when a side is seen straight on; Push goes in as deep as the drag and Smooth starts bigger and stronger (three rubs take a lump down by about 30%, was 17%); 'until the first brush stroke'; 'Drag a ball's edge to size it' once the first ball is grown; the hint after a second Turn into Clay says what to do."
+    },
+    {
+      "t": "2026-12-27T03:17:17.622Z",
+      "note": "The faint rings on a plain ball: I first blamed the normals and fixed those, and the rings stayed. The cause was the soft shadow the clay casts on itself, read 16 times a pixel. 48 clears it; a bench of one ball at window size shows no difference in frame time. The normals change was taken back out."
+    },
+    {
+      "t": "2026-12-27T03:17:17.772Z",
+      "note": "Chose leaving these as they are: the layer's small picture waits until nobody is brushing (drawing it elsewhere stalls the view); Skeleton keeps its name (the person's own word) and starts from one ball (the task asks for that)."
+    },
+    {
+      "t": "2026-12-27T03:30:34.276Z",
+      "note": "Fresh try 2, a new agent, same terms: all seven done in 43 calls, no key told. Nose, height and ears landed; the balls' edge hint was read and used. What it found: one undo takes back the last stroke AND flips the Symmetry switch, and the message then contradicts the button (my change of today, to be redone); a pull near the middle with Symmetry on makes two lobes; nothing marks the middle with Symmetry off; Push does not say what makes it deeper; nothing says a bar can be clicked to add a ball."
+    },
+    {
+      "t": "2026-12-27T03:45:50.773Z",
+      "note": "Fixed from fresh try 2: Symmetry on clay is a setting now, in every state Undo can go to, so an undo or a redo never moves the switch (walked both ways); a pull begun near the middle with it on is one lump; with it off, Push, Pull and Add Clay show a faint middle line when near it; Push says 'Drag further to press deeper'; 'Click a bar to add a ball' once a second ball is grown. The kept sculpting walk passes."
+    },
+    {
+      "t": "2026-12-27T03:45:50.911Z",
+      "note": "Checked: the first-time card naming how to turn the view (Moving Around) shows to a new person; both fresh tries ran where it had been closed before, which is why they saw nothing about turning the view."
     }
   ],
   "started": "2026-12-27T00:42:30.028Z"

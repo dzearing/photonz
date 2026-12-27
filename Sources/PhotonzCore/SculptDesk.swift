@@ -154,11 +154,14 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 }
 
 extension SculptTool {
+    /// Pressed just inside the clay's outline, it takes the outline.
+    public var takesOutline: Bool { self == .pull || self == .push || self == .addClay }
+
     /// What to do with it, said over the bar the first time it is taken up.
     public var firstWords: String? {
         switch self {
         case .balls: "Drag off a ball to grow more"
-        case .push: "Drag the clay to press it in"
+        case .push: "Drag further to press deeper"
         case .pull: "Drag the clay to pull it out"
         case .stretch: "Drag a handle, or the clay"
         case .addClay: "Press the clay to add a lump"
@@ -382,7 +385,7 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .pull: SculptBrushSettings(size: 110, strength: 1)
         case .push: SculptBrushSettings(size: 130, strength: 1)
         case .addClay: SculptBrushSettings(size: 110, strength: 0.5)
-        case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
+        case .smooth: SculptBrushSettings(size: 110, strength: 0.8)
         case .mask, .regions: SculptBrushSettings(size: 60, strength: 1)
         case .insert: SculptBrushSettings(size: 60, strength: 1)
         case .opening: SculptBrushSettings(size: 60, strength: 1)

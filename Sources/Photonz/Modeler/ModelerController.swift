@@ -1009,6 +1009,15 @@ final class ModelerController: Identifiable {
     /// Runs `steps` as one undo step on the layer (making it if need be).
     func apply(_ steps: [ModelerStep]) { apply(steps, material: nil) }
 
+    /// Steps that change how it is worked on, not what it is: no undo step.
+    /// False when there is no model in the document to run them on.
+    func restate(_ steps: [ModelerStep]) -> Bool {
+        guard let layerID, heldSteps.isEmpty, let body = editor?.restateModel(layerID, steps: steps, part: openPart) else { return false }
+        session.replaceBody(body)
+        bump()
+        return true
+    }
+
     /// The same, a new model made of `material`.
     func apply(_ steps: [ModelerStep], material: NaturalMaterial?) {
         guard let editor else { return }

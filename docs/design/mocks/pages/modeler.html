@@ -948,7 +948,7 @@
   function cube(vp, i) {
     const wrap = document.createElement('div');
     wrap.className = 'md-cube';
-    wrap.title = 'View Cube\nClick a face. Drag orbits';
+    wrap.title = 'View Cube\nClick a side. Drag to turn';
     const side = state.quad ? 56 : 72, sc = (side / 2 - 3) / Math.sqrt(3);
     const cam = camera(vp.view, false);
     const svg = document.createElementNS(SVGNS, 'svg');
@@ -982,6 +982,16 @@
         const c = pt(sd, 0, 0);
         const tx = el('text', { x: c[0], y: c[1] + 3, 'text-anchor': 'middle', 'font-size': state.quad ? 6 : 7, 'font-weight': 600, fill: '#eef0f3', 'pointer-events': 'none', 'letter-spacing': '.3' });
         tx.textContent = sd.lab;
+      }
+    }
+    // straight on it is a flat square with no other side to click: an arrow by
+    // each edge leads to the side beyond it
+    if (seen.length === 1) {
+      const far = (sc + side / 2) / 2, SIDE_AT = [[cam.r, 1, 0], [cam.r.map(c => -c), -1, 0], [cam.u, 0, -1], [cam.u.map(c => -c), 0, 1]];
+      for (const [way, dx, dy] of SIDE_AT) {
+        const to = SIDES.find(sd => dot(sd.n, way) > 0.9), x = dx * far, y = dy * far;
+        const t = el('polygon', { points: `${x+dx*3},${y+dy*3} ${x-dx*2.5-dy*5},${y-dy*2.5+dx*5} ${x-dx*2.5+dy*5},${y-dy*2.5-dx*5}`, fill: '#c7c7c7' });
+        if (to) t.dataset.mdCube = to.spot;
       }
     }
     wrap.appendChild(svg);

@@ -216,6 +216,33 @@ public enum ModelerViewCube {
         return Spot(sign(0), sign(1), sign(2))
     }
 
+    /// A way on to a side the cube does not show: seen straight on it is a flat
+    /// square, with no other side to click, so a small arrow stands by each
+    /// edge of it.
+    public struct Turn: Hashable, Sendable {
+        public var spot: Spot
+        /// Its middle, points from the cube's middle (y down), and which way it
+        /// points.
+        public var at: CGPoint
+        public var way: CGVector
+    }
+
+    /// The four arrows round a cube seen straight on, in a box `half` as wide;
+    /// none when it is turned, where the sides themselves can be clicked.
+    public static func turns(camera: ModelerCamera, scale: Double, half: Double) -> [Turn] {
+        let toEye = camera.forward * -1
+        guard half > scale, max(abs(toEye.x), abs(toEye.y), abs(toEye.z)) > 0.995 else { return [] }
+        let far = (scale + half) / 2
+        return [(camera.right, 1.0, 0.0), (camera.right * -1, -1, 0), (camera.up, 0, -1), (camera.up * -1, 0, 1)].map { way, x, y in
+            Turn(spot: Spot(Int(way.x.rounded()), Int(way.y.rounded()), Int(way.z.rounded())), at: CGPoint(x: x * far, y: y * far), way: CGVector(dx: x, dy: y))
+        }
+    }
+
+    /// The arrow under `point`.
+    public static func turn(at point: CGPoint, camera: ModelerCamera, scale: Double, half: Double) -> Turn? {
+        turns(camera: camera, scale: scale, half: half).first { abs($0.at.x - point.x) <= 9 && abs($0.at.y - point.y) <= 9 }
+    }
+
     /// One part of `v`: 0 x, 1 y, 2 z.
     private static func part(_ v: Vec3, _ axis: Int) -> Double {
         axis == 0 ? v.x : axis == 1 ? v.y : v.z

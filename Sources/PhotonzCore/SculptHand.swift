@@ -30,7 +30,7 @@ public struct SculptCarry: Hashable, Sendable {
     private let room: Double?
 
     /// How deep a push goes for how far the hand has.
-    static let depth = 0.7
+    static let depth = 1.0
 
     public init(_ way: Way, at hit: SculptHit, forward: Vec3, room: Double? = nil) {
         (self.way, from, normal, self.forward, self.room) = (way, hit.point, hit.normal, forward, room)
@@ -89,6 +89,35 @@ extension SculptRayCast {
         }
         guard let least = near.min(), least.isFinite else { return nil }
         return Double(least)
+    }
+}
+
+/// Clay taken hold of at its outline. A press a few points inside the outline
+/// lands on clay that is already well round toward the eye, so a nose pulled
+/// off the edge of a side view stood off to one side of the face. What is seen
+/// there is the outline, so that is what is taken.
+public enum SculptOutline {
+    /// `hit` slid out to the outline, and how far the ray went with it; nil
+    /// when the outline is further than `reach` metres off, or `hit` faces the
+    /// eye and is simply what it looks like.
+    public static func near(_ hit: SculptHit, along ray: ModelerRay, reach: Double, cast: (ModelerRay) -> SculptHit?) -> (hit: SculptHit, by: Vec3)? {
+        let facing = -hit.normal.dot(ray.direction)
+        guard reach > 0, facing < 0.6 else { return nil }
+        let out = hit.normal + ray.direction * facing, l = out.length
+        guard l > 1e-6 else { return nil }
+        let way = out * (1 / l)
+        func at(_ far: Double) -> SculptHit? {
+            guard let found = cast(ModelerRay(origin: ray.origin + way * far, direction: ray.direction)) else { return nil }
+            // Clay further back seen past the edge is off it.
+            return found.distance - hit.distance > reach * 4 ? nil : found
+        }
+        guard at(reach) == nil else { return nil }
+        var on = (0.0, hit), off = reach
+        for _ in 0..<9 {
+            let middle = (on.0 + off) / 2
+            if let found = at(middle) { on = (middle, found) } else { off = middle }
+        }
+        return (on.1, way * on.0)
     }
 }
 

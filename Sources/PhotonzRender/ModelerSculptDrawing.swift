@@ -79,9 +79,19 @@ public final class ModelerSculptDrawing {
         }
     }
 
+    /// Drawn fainter: it only says where the middle is, with symmetry off.
+    public var middleIsFaint = false {
+        didSet {
+            guard middleIsFaint != oldValue, middle != nil else { return }
+            for one in shown.values { place(middleOf: one) }
+        }
+    }
+
     private func place(middleOf one: Shown) {
         // Nowhere is near a middle that faces no way.
-        let at = middle.map { SCNVector4($0.normal.x, $0.normal.y, $0.normal.z, $0.offset) } ?? SCNVector4(0, 0, 0, 1)
+        // How long its normal is says how strong the line is.
+        let strong = middleIsFaint ? 0.6 : 1.0
+        let at = middle.map { SCNVector4($0.normal.x * strong, $0.normal.y * strong, $0.normal.z * strong, $0.offset) } ?? SCNVector4(0, 0, 0, 1)
         for node in one.nodes { for m in node.materials where m.shaderModifiers?[.fragment]?.contains("photonzMiddle") == true {
             m.setValue(NSValue(scnVector4: at), forKey: "photonzMiddle")
         } }
@@ -102,9 +112,10 @@ public final class ModelerSculptDrawing {
         \(was[body.lowerBound...])
         {
             float4 photonzAt = scn_node.inverseModelViewTransform * float4(_surface.position, 1.0);
-            float photonzOff = dot(photonzAt.xyz, photonzMiddle.xyz) - photonzMiddle.w;
+            float photonzStrong = length(photonzMiddle.xyz);
+            float photonzOff = dot(photonzAt.xyz, photonzMiddle.xyz) / max(photonzStrong, 1e-6) - photonzMiddle.w;
             float photonzPixels = abs(photonzOff) / max(fwidth(photonzOff), 1e-7);
-            float photonzLine = 0.75 * (1.0 - smoothstep(1.0, 2.0, photonzPixels));
+            float photonzLine = 0.75 * photonzStrong * (1.0 - smoothstep(1.0, 2.0, photonzPixels));
             _output.color = mix(_output.color, float4(\(c.redComponent), \(c.greenComponent), \(c.blueComponent), 1.0), photonzLine);
         }
         """]) { $1 }

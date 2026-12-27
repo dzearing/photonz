@@ -67,7 +67,9 @@ public final class ModelerGroundShadow {
         light.castsShadow = true
         light.shadowMode = mode
         light.shadowRadius = 10
-        light.shadowSampleCount = 16
+        // At 16 the shadow a round thing casts on itself showed as faint
+        // rings over it.
+        light.shadowSampleCount = 48
         light.shadowMapSize = CGSize(width: 2048, height: 2048)
         light.shadowColor = NSColor(white: 0, alpha: 0.45)
         // Only the model's faces and its floor, so no line casts a shadow.
