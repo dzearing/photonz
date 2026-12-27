@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.727Z",
-  "updated": "2026-12-27T15:55:44.987Z",
+  "updated": "2026-12-27T15:55:55.348Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27: \"that isn't even close to the reference. I'd really like to hill climb a skill for modeling the head far more quickly with higher quality than what we're looking at. that is super embarrassing ... the proportions are wrong, the lips are the wrong shape, the ear make no sense. I've seen a human build out a realistic believable head in zbrush far more accurately and faster than this reel. We should be faster than a manual human clicking buttons.\"\n\nBaseline and references: queue/reels/private/2026-12-27-head-baseline (human-head-so-far.png is ours over the reference). Seen in it by the intake window: crown too flat, jaw runs into the neck, face too narrow and long from the corner, mouth a straight slit with thin lips, eyelids cut lines, ears lumpy pads with no rim or lobe.\n\nThe number bars above were set by the intake window, not by the user. If one proves meaningless, change it with the reason in the log, never to make a weak head pass. The user's bar is \"realistic believable\", and close to the reference.\n\nDifferent from a-human-head-sculpted-by-hand-from-a-lump-of-cla, which tests whether a PERSON can find their way in the window. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) should reuse this skill and score, not build its own.\n\nTrap: eight rounds tuned on one head. Trap: closing on the score while the picture looks wrong; open the full-size crops every round.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-27T15:55:44.986Z",
       "note": "seq 249.998779296875 -> 36"
+    },
+    {
+      "t": "2026-12-27T15:55:55.347Z",
+      "note": "Needs clay-takes-the-shape-in-the-reference-pictures-o done first: its score and its fitting are what this climbs with. If that one is not done when this is claimed, work on that one instead."
     }
   ]
 }
