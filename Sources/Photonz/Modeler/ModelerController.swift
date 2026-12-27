@@ -48,6 +48,8 @@ final class ModelerController: Identifiable {
     var positioningPattern = false
     /// The Position Pattern drag under way, if any.
     @ObservationIgnored var patternDrag: PatternPlaceDrag?
+    /// The clay as a guide's card last saw it (`ModelerController+Guide.swift`).
+    @ObservationIgnored var guideOutline: GuideOutline?
     /// The scene the viewports share, made by the first of them.
     @ObservationIgnored private(set) var stage: ModelerStage?
 

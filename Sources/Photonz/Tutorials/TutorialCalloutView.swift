@@ -42,6 +42,8 @@ struct TutorialCalloutView: View {
     /// beak at all, which is what an honest card does when it has been pushed
     /// somewhere that does not line up with the control.
     let beakOffset: CGFloat?
+    /// Narrower beside clay in a small window (`TutorialClayCard.widths`).
+    var width: CGFloat = Self.width
 
     let onBack: () -> Void
     let onNext: () -> Void
@@ -103,7 +105,7 @@ struct TutorialCalloutView: View {
             .controlSize(.small)
         }
         .padding(12)
-        .frame(width: Self.width, alignment: .leading)
+        .frame(width: width, alignment: .leading)
     }
 
     /// The "it is inside this one" line: a small pointing hand and the
@@ -125,7 +127,7 @@ struct TutorialCalloutView: View {
     var body: some View {
         plate
             .padding(beakEdge, Self.beakHeight)
-            .frame(width: Self.width + horizontalBeakRoom, alignment: plateAlignment)
+            .frame(width: width + horizontalBeakRoom, alignment: plateAlignment)
     }
 
     private var plate: some View {

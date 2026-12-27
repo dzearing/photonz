@@ -677,7 +677,8 @@ public enum EditorChromeLayout {
 
     /// How narrow the column left of the pane can go before something in it
     /// is cut: nothing on a picture (the tool bar is an overlay and fits
-    /// itself), and on a document with time the transport row under the
+    /// itself; the modelling view's does not, and gives its own room,
+    /// `EditorState.modelerBarRoom`), and on a document with time the transport row under the
     /// picture, whose volume, buttons, times and 180pt scrubber measured 556pt
     /// at a 783pt window on 2026-12-17. A running window measures its own
     /// column and raises this when the times are longer.

@@ -793,6 +793,15 @@ private final class Run {
         guard let saying = controller.whatTheCardIsSaying,
               controller.guideWindow === window else { return }
         let deadline = Date().addingTimeInterval(Self.cardGrace)
+        // Beside clay the card is off it, or out of sight while the hand is
+        // on it (UX-PATTERNS D14): never a picture of a card on the work.
+        while controller.clayClearance == "0" {
+            guard Date() < deadline else {
+                throw Failure(description: "the guide is showing \(saying) and its card is on the clay")
+            }
+            await sleep(0.05)
+        }
+        if controller.cardStandsAside { return }
         while !controller.cardIsOnScreen {
             guard Date() < deadline else {
                 let said = "the guide is showing \(saying) and its card is not on screen, so this "
@@ -1913,6 +1922,7 @@ private final class Run {
                 var held = ""
                 if let hold, let window = try? requireWindow(), let content = window.contentView {
                     await sleep(0.2)
+                    try await requireTheCardIsInThePicture(of: window)
                     try snapshot(content, name: hold)
                     await screenCapture(window, name: hold)
                     held = ", held \(hold).png"

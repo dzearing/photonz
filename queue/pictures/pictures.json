@@ -1408,5 +1408,45 @@
     "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
     "made": "2026-12-27T13:37:14.017Z",
     "added": "2026-12-27T14:04:52.751Z"
+  },
+  {
+    "file": "2026-12-27-the-guide-s-card-while-the-neck-is-added-before.jpg",
+    "of": "The guide's card while the neck is added",
+    "version": "Before",
+    "says": "The card sits on the neck you are asked to size.",
+    "kind": "before",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T18:04:33.577Z",
+    "added": "2026-12-27T18:04:35.104Z"
+  },
+  {
+    "file": "2026-12-27-the-guide-in-the-smallest-window-before.jpg",
+    "of": "The guide in the smallest window",
+    "version": "Before",
+    "says": "The card covers half the clay, and Push, Pull, Brushes and Done are cut off.",
+    "kind": "before",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T18:04:33.853Z",
+    "added": "2026-12-27T18:04:35.182Z"
+  },
+  {
+    "file": "2026-12-27-the-guide-s-card-while-the-neck-is-added-clear-of-the-clay.jpg",
+    "of": "The guide's card while the neck is added",
+    "version": "Clear of the clay",
+    "says": "The card stands in the corner and the whole lump shows. This is about the card, not the head.",
+    "kind": "now",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T18:04:33.683Z",
+    "added": "2026-12-27T18:04:42.231Z"
+  },
+  {
+    "file": "2026-12-27-the-guide-in-the-smallest-window-clear-of-the-clay.jpg",
+    "of": "The guide in the smallest window",
+    "version": "Clear of the clay",
+    "says": "Every tool shows and the card is off the clay. The bar's own words still touch the bottom of the neck.",
+    "kind": "now",
+    "task": "a-human-head-sculpted-by-hand-from-a-lump-of-cla",
+    "made": "2026-12-27T18:04:33.871Z",
+    "added": "2026-12-27T18:04:42.289Z"
   }
 ]

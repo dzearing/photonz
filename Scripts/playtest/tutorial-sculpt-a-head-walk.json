@@ -202,7 +202,8 @@
       ],
       "space": "model",
       "steps": 24,
-      "seconds": 0.9
+      "seconds": 0.9,
+      "hold": "04-the-jaw-held"
     },
     {
       "do": "wait",
@@ -254,7 +255,8 @@
       ],
       "space": "model",
       "steps": 24,
-      "seconds": 0.9
+      "seconds": 0.9,
+      "hold": "05-the-neck-held"
     },
     {
       "do": "wait",

@@ -4153,6 +4153,9 @@ final class EditorState {
     /// The modelling view, while it is up in place of the canvas
     /// (`ModelingView`, `next-modeler`).
     var modeler: ModelerController?
+    /// The room the modelling view's bar needs, 0 with the view closed: a
+    /// window narrower than its bar cut Push off one end and Done off the other.
+    var modelerBarRoom: CGFloat = 0
     /// The picture's tool bar is fading out over the modelling view's for the
     /// first moments of stepping in (`ModelerDoor`): one calm swap, never both
     /// tool sets at once and never no bar.

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T17:30:30.822Z",
+  "updated": "2026-12-27T18:25:13.035Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -129,9 +129,45 @@
     {
       "t": "2026-12-27T17:30:30.821Z",
       "note": "seq 34 -> 10"
+    },
+    {
+      "t": "2026-12-27T17:35:40.286Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-27T17:39:39.436Z",
+      "note": "Reproduced with pictures mid-drag at 1440x900 and at the smallest window (480x432). Jaw hidden in 4, neck in 5, 10 and 11. Worse at the smallest: the card covers half the head in every step, and the clay bar is cut off at both ends, so Push, Pull, Brushes and Done cannot be clicked and step 7 cannot be done."
+    },
+    {
+      "t": "2026-12-27T18:04:35.321Z",
+      "note": "Fixed: the card is placed off the clay's outline as drawn. Measured in every step at 1440x900 it stands 49 to 157 points clear, and at the smallest window 15 to 77, before, during and after each drag. A lump dragged into it sends it out of sight and it comes back clear."
+    },
+    {
+      "t": "2026-12-27T18:04:35.462Z",
+      "note": "Chose a corner of the view over a place above the tool, because that is where the jaw and neck go. Chose out of sight during a drag over sliding away, because a moving card is a second thing to watch."
+    },
+    {
+      "t": "2026-12-27T18:04:35.602Z",
+      "note": "Fixed: the modelling window cannot be made narrower than its bar (about 800 points). At 480 the guide could not be finished."
+    },
+    {
+      "t": "2026-12-27T18:04:35.748Z",
+      "note": "Size reads the lump while it is dragged (110 became 183 on the jaw), its help says a drag sets its own size, and the first words are 'Click for this size, or drag'. Chose putting the typed Size back afterwards over keeping the drag's."
+    },
+    {
+      "t": "2026-12-27T18:04:35.889Z",
+      "note": "left rough: in the smallest window the bar's words 'One, in the middle' touch the foot of the neck for about two seconds. Only at that height; the card is clear. Under the bar for a task."
+    },
+    {
+      "t": "2026-12-27T18:04:36.029Z",
+      "note": "Looked at every step's picture at both sizes. They caught one fault the numbers missed: the last card still said step 11 in the small window. Fixed and tested."
+    },
+    {
+      "t": "2026-12-27T18:25:13.034Z",
+      "note": "Checked at the end: Scripts/test.sh green; the guide at the smallest window and with a huge lump; both owned walks and 7 of the walk check's 8 other modelling and guide walks pass. The eighth, modeler-surfaces-by-hand-walk, fails at step 99 as it has since 2026-12-25, already on the-check-that-a-picked-edge-stays-on-the-model."
     }
   ],
-  "started": "2026-12-27T09:47:52.605Z",
+  "started": "2026-12-27T17:35:40.285Z",
   "walks": [
     "tutorial-sculpt-a-head-walk",
     "modeler-sculpt-by-hand-walk"

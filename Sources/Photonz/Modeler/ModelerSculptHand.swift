@@ -57,6 +57,7 @@ extension ModelerSculpting {
     /// What the hand was doing is let go of, nothing changed.
     func clearHand() {
         (hand.lump, hand.put, hand.slide, hand.stretch) = (nil, nil, nil, nil)
+        if lumpWidth != nil { lumpWidth = nil }
         guard !standIns.isEmpty else { return }
         standIns = [:]
         controller.stage?.redraw()
@@ -155,6 +156,7 @@ extension ModelerSculpting {
     func dragLump(to p: CGPoint) {
         guard let from = hand.lump?.from else { return }
         hand.lump?.ball.drag(to: hypot(p.x - from.x, p.y - from.y))
+        lumpWidth = hand.lump?.ball.width
         placeLump()
         showLump()
     }
@@ -321,6 +323,13 @@ extension ModelerSculpting {
         if let s = hand.stretch { return s.box.marks(s.handle.map { [$0] } ?? [], after: s.factors, about: s.about, lit: s.handle) }
         guard let box = stretchBox else { return [] }
         return box.marks(handles(box, controller.camera(of: pane)), lit: hand.lit)
+    }
+
+    /// Where those handles are.
+    func stretchHandles(pane: Int) -> [Vec3] {
+        if let s = hand.stretch { return s.handle.map { [s.box.place($0, after: s.factors, about: s.about)] } ?? [] }
+        guard let box = stretchBox else { return [] }
+        return handles(box, controller.camera(of: pane)).map { box.place($0) }
     }
 
     func pressStretch(_ ray: ModelerRay, _ camera: ModelerCamera, _ p: CGPoint, _ size: CGSize) -> Bool {

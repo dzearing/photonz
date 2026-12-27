@@ -310,6 +310,16 @@ struct SculptHandTests {
 
     // MARK: Lumps
 
+    @Test("Size reads the lump: the ring's width for a click, then as wide as the drag has made it")
+    func lumpWidth() {
+        var lump = SculptLump(at: .zero, size: 300, metresPerPoint: 0.01)
+        #expect(lump.width == 300)
+        lump.drag(to: 3)
+        #expect(lump.width == 300, "a shake is a click")
+        lump.drag(to: 40)
+        #expect(lump.width == 80 && abs(lump.radius * 2 - 0.8) < 1e-9)
+    }
+
     @Test("A lump is as wide as the ring for a click and reaches the pointer for a drag, a short one too")
     func lumpSize() {
         var l = SculptLump(at: Vec3(1, 0, 0), size: 80, metresPerPoint: 0.01)

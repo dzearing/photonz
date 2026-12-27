@@ -28,6 +28,10 @@ public struct SculptLump: Hashable, Sendable {
 
     public var radius: Double { (dragged < Self.shake ? least : dragged) * scale }
 
+    /// How wide it is now, points: the ring's width for a click, and what the
+    /// drag has made of it from there.
+    public var width: Double { (dragged < Self.shake ? least : dragged) * 2 }
+
     /// What it comes to with symmetry on, which the side view alone cannot show.
     public enum Place: Hashable, Sendable {
         case middle, eachSide, asSeen

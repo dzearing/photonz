@@ -2928,6 +2928,18 @@ verdict, caliper value chips, gap labels, hover outlines and the role legend.
    describes. The guide, the ticks and the connector stay exactly where the
    measurement is; only the readout relocates.
 
+6. **While a person is dragging, it never moves and never covers.** (Added
+   2026-12-27: a guide's card hid the jaw and the neck it asked a person to
+   size.) What a drag changes is the subject, so the callout is put, before the
+   drag, where there is room for the subject to grow. It stays exactly where it
+   is while the button is down, because a card sliding about beside the pointer
+   is a second thing to watch. If the work reaches it anyway, it goes out of
+   sight at once, and comes back when the hand is done, clear of the new shape.
+   The same holds while the view turns under it. It moves at rest only when it
+   is no longer clear, never merely because the step changed. Built as
+   `TutorialClayCard`; what it keeps off is the outline as drawn, never the box
+   round it.
+
 The test for any annotation: cover the callout with your thumb, and the picture
 should still show everything the callout is claiming.
 

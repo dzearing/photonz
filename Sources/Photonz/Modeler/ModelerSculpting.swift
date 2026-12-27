@@ -49,6 +49,9 @@ final class ModelerSculpting {
     @ObservationIgnored var standIns: [Int: SculptMesh] = [:]
     /// Add Clay and Stretch at work (`ModelerSculptHand.swift`).
     @ObservationIgnored var hand = Hand()
+    /// How wide the lump under the button is, points, which Size reads while
+    /// it is dragged: a drag makes a size of its own.
+    var lumpWidth: Double?
     @ObservationIgnored private var strokeRadius = 0.0
     /// The brush being set by a drag, seen on the ring and beside it.
     private(set) var setting: Setting?

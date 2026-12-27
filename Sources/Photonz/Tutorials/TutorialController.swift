@@ -66,6 +66,14 @@ final class TutorialController {
     /// as unchanged, so a step that moves from the family slot to the tool's
     /// own button redraws even if the two happen to sit at the same rectangle.
     @ObservationIgnored private var drawnStandIn: TutorialAnchor?
+    /// Beside clay (`placeByClay`): where the card stands, from the window's
+    /// top left, the clay as it was then, and when that last changed.
+    @ObservationIgnored private var claySpot: TutorialClayCard.Spot?
+    @ObservationIgnored private var claySeen: [CGRect] = []
+    @ObservationIgnored private var clayStirred: TimeInterval = 0
+    /// The clay has reached the card, so it is out of sight until the hand is
+    /// done (UX-PATTERNS D14).
+    @ObservationIgnored private(set) var cardStandsAside = false
     /// Passes left to keep asking for the step's target to be scrolled into
     /// view. Counted down in `place`, so the ask survives the section arriving
     /// a beat late.
@@ -169,9 +177,10 @@ final class TutorialController {
         // What the card says and offers, so a walk can tell the asking
         // wording from the already-done one.
         let says = "; offers \(run.buttonTitle), says \"\(run.body)\""
+        let clear = clayClearance.map { "; clear of the clay: \($0)" } ?? ""
         return "\(run.guide.id)/\(run.step.id) \(run.number) of \(run.count); "
             + "\(anchor.name) at\(where_); card \(cardPanel.map { "\(Int($0.frame.minX)), \(Int($0.frame.minY)) \(Int($0.frame.width))x\(Int($0.frame.height))" } ?? "none")"
-            + host + verdict + says
+            + clear + host + verdict + says
     }
 
     /// The window the running guide is teaching in. What a walk asks the anchor
@@ -251,6 +260,8 @@ final class TutorialController {
         run = nil
         finished = TutorialFinish.make(after: guide, offered: TutorialLauncher.offered,
                                        inSampleWindow: host.isTutorialSampleWindow)
+        stepAside(false)
+        claySpot = nil
         // The ring belonged to a step, and there is no step now.
         tearDown(&cuePanel)
         cueHost = nil
@@ -338,6 +349,7 @@ final class TutorialController {
         closeObserver = nil
         tearDown(&cardPanel)
         tearDown(&cuePanel)
+        (claySpot, claySeen, cardStandsAside) = (nil, [], false)
         cardHost = nil
         cueHost = nil
     }
@@ -570,6 +582,11 @@ final class TutorialController {
             revealTries = 0
         }
         let container = window.frame
+        if let standIn, let anchor, let stage = clayStage(for: run.step.anchor, in: window) {
+            placeByClay(stage, run: run, standIn: standIn, anchor: anchor, window: window)
+            return
+        }
+        claySpot = nil
         // Nothing moved: do not touch the panels, so a still window is a still
         // callout rather than a frame being reset thirty times a second.
         if anchor == lastAnchorFrame, container == lastWindowFrame,
@@ -581,6 +598,7 @@ final class TutorialController {
         drawnStandIn = standIn?.anchor
 
         guard let standIn, let anchor else {
+            stepAside(false)
             // The control is not on screen. Nobody gets stranded: the card goes
             // to the middle of the window with no beak and no ring, and the way
             // on still works. The step's verdict stays unresolved, and a walk
@@ -595,6 +613,81 @@ final class TutorialController {
         // through the More button gets the More button's outline, not the
         // outline of a button that is not on the bar.
         placeCue(anchor: anchor, shape: standIn.anchor.cueShape, window: window)
+    }
+
+    // MARK: - Beside clay
+
+    /// The modelling view as a card about it has to see it, nil anywhere else.
+    private func clayStage(for anchor: TutorialAnchor, in window: NSWindow) -> ModelerGuideStage? {
+        guard anchor.isOnTheClayBar || anchor == .viewCube || anchor == .clayView else { return nil }
+        return (host as? EditorState)?.modeler?.guideStage(in: window, picks: anchor.isOnTheClayBar)
+    }
+
+    /// A card in the modelling view keeps off the clay (UX-PATTERNS D14). At
+    /// rest it is put clear of it and stays put; while a hand is on the clay
+    /// or the view turns it never moves, and when the clay reaches it it goes
+    /// out of sight, to come back clear of the new shape.
+    private func placeByClay(_ stage: ModelerGuideStage, run: TutorialRun,
+                             standIn: (anchor: TutorialAnchor, concealment: TutorialConcealment?, frame: CGRect),
+                             anchor: CGRect, window: NSWindow) {
+        let container = window.frame, now = ProcessInfo.processInfo.systemUptime
+        if stage.clay != claySeen {
+            claySeen = stage.clay
+            clayStirred = now
+        }
+        let isCalm = !stage.isWorking && now - clayStirred > 0.25
+        let isNew = anchor != lastAnchorFrame || container.size != lastWindowFrame?.size || drawnStepID != run.step.id
+            || drawnStandIn != standIn.anchor || claySpot == nil || cardPanel?.isVisible != true
+        let card = claySpot?.placement.frame ?? .null
+        let isReached = TutorialClayCard.distance(card, to: stage.clay) < TutorialClayCard.near
+        if isNew || (isCalm && (isReached || stage.taken.contains { $0.intersects(card) })) {
+            let note = note(for: standIn), isBar = run.step.anchor.isOnTheClayBar
+            let sizes = TutorialClayCard.widths.map { CGSize(width: $0, height: measuredCardHeight(run, note: note, width: $0)) }
+            let from = CGRect(x: anchor.minX - container.minX, y: container.maxY - anchor.maxY, width: anchor.width, height: anchor.height)
+            let spot = TutorialClayCard.place(by: from, side: isBar ? .above : .automatic, sizes: sizes, view: stage.view, bar: stage.bar,
+                                              clay: stage.clay, taken: stage.taken, was: claySpot?.placement.frame)
+            if isNew || spot != claySpot {
+                show(spot, run: run, note: note, width: sizes[spot.size].width, in: window)
+                placeCue(anchor: anchor, shape: standIn.anchor.cueShape, window: window)
+            }
+            claySpot = spot
+            (lastAnchorFrame, lastWindowFrame, drawnStepID, drawnStandIn) = (anchor, container, run.step.id, standIn.anchor)
+        }
+        guard let spot = claySpot else { return }
+        stepAside(!isCalm && TutorialClayCard.distance(spot.placement.frame, to: stage.clay) < TutorialClayCard.near)
+    }
+
+    private func show(_ spot: TutorialClayCard.Spot, run: TutorialRun, note: String?, width: CGFloat, in window: NSWindow) {
+        let at = spot.placement, container = window.frame
+        // Its beak hangs off the side it points from.
+        var frame = at.frame
+        if at.side == .leading { frame.size.width += TutorialCalloutView.beakHeight } else { frame.size.height += TutorialCalloutView.beakHeight }
+        show(view(for: run, side: at.side, beakOffset: at.beakOffset, note: note, width: width),
+             at: CGRect(x: container.minX + frame.minX, y: container.maxY - frame.maxY, width: frame.width, height: frame.height), in: window)
+    }
+
+    /// Out of the way of the hand, or back.
+    private func stepAside(_ aside: Bool) {
+        guard aside != cardStandsAside, let panel = cardPanel else { return }
+        cardStandsAside = aside
+        panel.ignoresMouseEvents = aside
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            panel.alphaValue = aside ? 0 : 1
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = aside ? 0.1 : 0.18
+            panel.animator().alphaValue = aside ? 0 : 1
+        }
+    }
+
+    /// How the card stands to the clay, for a walk's log and to fail on:
+    /// "aside", or the points between them, 0 when it is on the clay.
+    var clayClearance: String? {
+        guard let spot = claySpot, run != nil else { return nil }
+        if cardStandsAside { return "aside" }
+        let far = TutorialClayCard.distance(spot.placement.frame, to: claySeen)
+        return far.isFinite ? "\(Int(far.rounded()))" : "no clay"
     }
 
     /// Where this step's control is to be found right now, and what is hiding
@@ -726,12 +819,12 @@ final class TutorialController {
     }
 
     private func view(for run: TutorialRun, side: TutorialSide,
-                      beakOffset: CGFloat?, note: String? = nil) -> TutorialCalloutView {
+                      beakOffset: CGFloat?, note: String? = nil, width: CGFloat = TutorialCalloutView.width) -> TutorialCalloutView {
         TutorialCalloutView(
             number: run.number, count: run.count,
             title: run.step.title, message: run.body, note: note,
             buttonTitle: run.buttonTitle, canGoBack: run.canGoBack,
-            side: side, beakOffset: beakOffset,
+            side: side, beakOffset: beakOffset, width: width,
             onBack: { [weak self] in self?.back() },
             onNext: { [weak self] in self?.next() },
             onClose: { [weak self] in self?.close() })
@@ -740,10 +833,10 @@ final class TutorialController {
     /// The card's height at its fixed width. Measured with no beak, so the
     /// number is the plate alone and the beak is added on the side it points
     /// from.
-    private func measuredCardHeight(_ run: TutorialRun, note: String? = nil) -> CGFloat {
+    private func measuredCardHeight(_ run: TutorialRun, note: String? = nil, width: CGFloat = TutorialCalloutView.width) -> CGFloat {
         let probe = NSHostingView(rootView: view(for: run, side: .above, beakOffset: nil,
-                                                 note: note))
-        probe.frame.size.width = TutorialCalloutView.width
+                                                 note: note, width: width))
+        probe.frame.size.width = width
         let fitted = probe.fittingSize.height
         return max(80, fitted - TutorialCalloutView.beakHeight)
     }

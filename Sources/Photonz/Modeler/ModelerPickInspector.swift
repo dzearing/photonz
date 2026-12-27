@@ -337,11 +337,14 @@ struct ModelerPickInspector: View {
         let set = s.desk.settings, tool = s.desk.tool
         if tool == .insert { insertRow(s) }
         if tool == .texturing { SculptTextureRow(sculpting: s) }
-        softNumber("Size", set.size.rounded(), suffix: "pt", step: 1, floor: SculptBrushSettings.sizes.lowerBound,
-                   ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(set.size.rounded()))", read: nil) { v in
+        // A lump being dragged out is as wide as it is, whatever a click makes.
+        let wide = (s.lumpWidth ?? set.size).rounded()
+        softNumber("Size", wide, suffix: "pt", step: 1, floor: SculptBrushSettings.sizes.lowerBound,
+                   ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(wide))", read: nil) { v in
             s.change { $0.settings.size = v }
         }
-        .panelHelp("How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
+        .panelHelp(tool == .addClay ? "What a click adds. A drag sets its own size."
+            : "How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
         if tool != .insert, tool != .regions {
             percent(tool.strengthTitle, set.strength) { v in
                 s.change { $0.settings.strength = v }

@@ -196,6 +196,7 @@ struct ModelingView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
             let was = barNaturalWidth
             barNaturalWidth = width
+            if width > 0 { editorState.modelerBarRoom = width + Self.barAir * 2 }
             if barArrivalPending, barWidth != nil, editorState.pictureBarFaded {
                 withAnimation(.spring(duration: 0.3, bounce: 0)) { barWidth = width }
             } else if was > 0, abs(was - width) > 1, barWidth == nil {
@@ -208,6 +209,7 @@ struct ModelingView: View {
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
         .onAppear { arriveFromThePictureBar() }
+        .onDisappear { editorState.modelerBarRoom = 0 }
     }
 
     /// The sculpting tools in place of the modelling ones, or back: the
@@ -262,6 +264,8 @@ struct ModelingView: View {
     private var showsStrip: Bool { !controller.session.options.isEmpty && controller.optionsPlace == .strip }
     private var floatsOverBar: Bool { !controller.session.options.isEmpty && controller.optionsPlace == .overBar }
 
+    /// The least air at the bar's ends.
+    static let barAir: CGFloat = 12
     /// The bar's air under it.
     static let barFoot: CGFloat = 16
     static var barHeight: CGFloat { max(Experiments.shared.toolBar.height, 38) }

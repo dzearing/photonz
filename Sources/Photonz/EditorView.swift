@@ -1714,7 +1714,7 @@ struct EditorView: View {
     /// what it holds, or what this window measured, whichever is wider.
     private var columnFloor: CGFloat {
         max(EditorChromeLayout.columnFloor(documentHasTime: timelineSitsBesidePanel),
-            measuredColumnFloor)
+            measuredColumnFloor, editorState.modelerBarRoom)
     }
 
     /// Hold the window at the column's floor, or, when the person has asked

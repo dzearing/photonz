@@ -25607,3 +25607,12 @@ Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its
 - The symmetry line has a dark edge. Its weakest place on Dusk stands out 27, against 10 before. The faint line of Symmetry off could not be seen on Slate, Onyx or Chalk (under 2) and can now (about 9).
 - Perf: the 2D composite path is not touched.
 - Next: the human head task.
+
+## 2026-12-27: the guide's card keeps off the clay (go loop)
+- In the modelling view a guide's card is placed against the clay's outline as drawn (`TutorialClayCard`, `ClayOutline`, `ModelerController+Guide.swift`), not only against its tool's button. Reached during a drag, it goes out of sight and comes back clear. The rule is UX-PATTERNS D14, point 6.
+- Chose a corner with only the ring on the tool over a card above the tool: above the tool is where jaws and necks go. Chose going out of sight over sliding away during a drag.
+- The window cannot be narrower than the modelling bar (`EditorState.modelerBarRoom`); at 480 points four of its buttons could not be clicked.
+- Size reads the lump while it is dragged. Chose putting the typed Size back afterwards over keeping the drag's, because it is what a click adds.
+- A walk now fails when it photographs a card on the clay, mid drag too.
+- Perf: the 2D composite path is not touched. The outline is read only while a guide runs, and at most a tenth of the time.
+- Next: clay-takes-the-shape-in-the-reference-pictures-o.
