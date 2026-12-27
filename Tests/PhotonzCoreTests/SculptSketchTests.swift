@@ -158,8 +158,8 @@ struct SculptSketchTests {
         var d = SculptDesk()
         #expect(d.tool == .balls && d.stroke(metresPerPoint: 0.001) == nil)
         d.takeBrush()
-        #expect(d.tool == .clayLayers)
-        #expect(d.settings.size == 60, "the mock's size")
+        #expect(d.tool == .pull)
+        #expect(d.settings.size == 110, "seen across a room")
         d.take(.draw)
         d.settings.size = 100
         d.take(.crease)

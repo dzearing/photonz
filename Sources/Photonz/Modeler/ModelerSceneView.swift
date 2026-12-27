@@ -684,6 +684,7 @@ final class ModelerStage {
     private func updateSculpts(_ body: ModelerBody) -> Float {
         var wanted = (body.sculpts ?? [:]).mapValues(\.mesh)
         if let skin = controller.sculpting.skin { wanted[controller.sculpting.sculptID ?? Self.newSculpt] = skin }
+        wanted.merge(controller.sculpting.standIns) { $1 }
         guard !wanted.isEmpty || !sculptDrawings.isEmpty else { return 0 }
         for id in sculptDrawings.keys where wanted[id] == nil {
             sculptDrawings[id] = nil
@@ -731,7 +732,7 @@ final class ModelerStage {
     /// The sculpt `ray` meets first as they are drawn: among millions of
     /// triangles in a tenth of a millisecond.
     func sculpt(along ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
-        sculptDrawings.compactMap { id, drawing in id == Self.newSculpt ? nil : drawing.hit(ray).map { (id: id, hit: $0) } }
+        sculptDrawings.compactMap { id, drawing in id < 0 ? nil : drawing.hit(ray).map { (id: id, hit: $0) } }
             .min { $0.hit.distance < $1.hit.distance }
     }
 
@@ -1103,8 +1104,8 @@ final class ModelerSceneNSView: SCNView {
         controller.pointer(in: pane)
         controller.pointerMovesOn(at: event.timestamp)
         if controller.session.tool == .sculpt {
-            let r = ray(viewPoint(event))
-            controller.sculpting.hover(r, camera: controller.camera(of: pane), height: Double(bounds.height))
+            let p = viewPoint(event)
+            controller.sculpting.hover(ray(p), camera: controller.camera(of: pane), at: p, size: bounds.size)
             return
         }
         controller.shift(event.modifierFlags.contains(.shift))
@@ -1174,7 +1175,7 @@ final class ModelerSceneNSView: SCNView {
                 controller.sculpting.pressSlice(at: p, ray: ray(p), pane: pane, size: bounds.size, flags: event.modifierFlags)
                 return
             }
-            isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), height: Double(bounds.height),
+            isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), at: p, size: bounds.size,
                                                      flags: event.modifierFlags, pressure: Self.pressure(event))
             if !isSculpting {
                 orbiting = (p, event.modifierFlags.contains(.shift), pivot(at: p))
@@ -1249,7 +1250,7 @@ final class ModelerSceneNSView: SCNView {
         if isSculpting {
             if controller.sculpting.set(to: p, ray: ray(p)) { return }
             if !controller.sculpting.dragSlice(to: p, flags: event.modifierFlags) {
-                controller.sculpting.dragged(ray(p), pressure: Self.pressure(event))
+                controller.sculpting.dragged(ray(p), at: p, option: event.modifierFlags.contains(.option), pressure: Self.pressure(event))
             }
             return
         }
@@ -1297,6 +1298,7 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         if orbiting != nil || zooming != nil {
+            if controller.session.tool == .sculpt { controller.sculpting.clickedOff(at: p) }
             orbiting = nil
             zooming = nil
             return
@@ -1642,7 +1644,7 @@ final class ModelerSceneNSView: SCNView {
             return [modelRow(.modelerMakeSkin), .separator()].compactMap { $0 } + symmetry + [.separator(), delete]
         }
         let balls = modelRow(.modelerBrush, ["brush": .string(SculptTool.balls.rawValue)])
-        let brushes = [SculptTool.draw, .clayLayers, .crease, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
+        let brushes = SculptTool.bar.compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
         // A mask's rows are there once there is one.
         let masks = sculpting.isMasked
             ? SculptMaskChange.allCases.compactMap { modelRow(.modelerMask, ["change": .string($0.rawValue)]) } + [modelRow(.modelerExtract)].compactMap { $0 } + [.separator()]

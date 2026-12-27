@@ -79,9 +79,14 @@ struct ModelingView: View {
                 if controller.showsStarts {
                     ModelerStartPanel(controller: controller).transition(.opacity)
                 }
+                // While the balls under the clay can still be changed.
+                if controller.sculpting.canGoBackToBalls {
+                    SculptBackToBalls(sculpting: controller.sculpting).transition(.opacity)
+                }
                 toolBar
             }
             .padding(.bottom, Self.barFoot)
+            .animation(.easeOut(duration: 0.18), value: controller.sculpting.canGoBackToBalls)
             .animation(.easeOut(duration: 0.18), value: controller.words)
             .animation(.easeOut(duration: 0.18), value: controller.showsStarts)
         }
@@ -217,27 +222,31 @@ struct ModelingView: View {
         }
     }
 
-    /// Balls, every brush in one button and the four last used, Select first
-    /// (`modeler.html`, "Every brush in one click").
+    /// What is done to clay by name, then Symmetry and every other brush; for
+    /// a skeleton its balls and what makes clay of them (`modeler.html`, "Clay
+    /// you can push and pull").
     @ViewBuilder private var sculptTools: some View {
-        Button { controller.setTool(.select) } label: {
-            Image(systemName: ModelerTool.select.symbol).font(.system(size: 15, weight: .medium))
+        let sculpting = controller.sculpting
+        if sculpting.isDrawingBalls {
+            Button { controller.setTool(.select) } label: {
+                Image(systemName: ModelerTool.select.symbol).font(.system(size: 15, weight: .medium))
+            }
+            .buttonStyle(.tool(isActive: false, in: toolNamespace))
+            .toolTip(ModelerTool.select.title, key: ModelerTool.select.keyName, detail: "Back to the modelling tools",
+                     fallback: ModelerTool.select.help)
+            .accessibilityLabel(ModelerTool.select.title)
+            .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
+            Divider().frame(height: 18).padding(.horizontal, 4)
+            SculptToolButton(tool: .balls, sculpting: sculpting)
+            SculptSymmetryButton(sculpting: sculpting)
+            Divider().frame(height: 18).padding(.horizontal, 4)
+            SculptIntoClayButton(sculpting: sculpting)
+        } else {
+            ForEach(SculptTool.bar, id: \.self) { SculptToolButton(tool: $0, sculpting: sculpting) }
+            Divider().frame(height: 18).padding(.horizontal, 4)
+            SculptSymmetryButton(sculpting: sculpting)
+            SculptBrushesButton(sculpting: sculpting)
         }
-        .buttonStyle(.tool(isActive: false, in: toolNamespace))
-        .toolTip(ModelerTool.select.title, key: ModelerTool.select.keyName, detail: "Back to the modelling tools",
-                 fallback: ModelerTool.select.help)
-        .accessibilityLabel(ModelerTool.select.title)
-        .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
-        Divider().frame(height: 18).padding(.horizontal, 4)
-        SculptToolButton(tool: .balls, sculpting: controller.sculpting, namespace: toolNamespace)
-        Divider().frame(height: 18).padding(.horizontal, 4)
-        SculptBrushesButton(sculpting: controller.sculpting)
-        // By place, not by brush: a new brush in a spot is the same button.
-        ForEach(Array(controller.sculpting.desk.spots.enumerated()), id: \.offset) { _, tool in
-            SculptToolButton(tool: tool, sculpting: controller.sculpting, namespace: toolNamespace)
-        }
-        Divider().frame(height: 18).padding(.horizontal, 4)
-        SculptSymmetryButton(sculpting: controller.sculpting)
     }
 
     private var modelTools: some View {

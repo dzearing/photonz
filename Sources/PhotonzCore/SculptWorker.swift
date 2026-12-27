@@ -61,9 +61,8 @@ public final class SculptWorker: @unchecked Sendable {
     private var steady = SculptSteady(length: 0)
     private var drags = false
     private var carries = false
-    /// What a brush that drags is pulled over: the plane through where it
-    /// took hold, facing the eye.
-    private var plane = ModelerPlane(origin: .zero, normal: Vec3(0, 0, 1))
+    /// Where a brush that drags has what it took hold of.
+    private var carry: SculptCarry?
     private var forward = Vec3(0, 0, -1)
     private var radius = 0.0
     private var lastHit: SculptHit?
@@ -89,8 +88,9 @@ public final class SculptWorker: @unchecked Sendable {
     }
 
     /// Puts the brush down where `ray` meets the sculpt. `line` is how long
-    /// a line it is towed on; `forward` which way the eye looks.
-    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, line: Double, pressure: Double) {
+    /// a line it is towed on; `forward` which way the eye looks; `way` where
+    /// one that drags carries the clay.
+    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, way: SculptCarry.Way = .across, line: Double, pressure: Double) {
         let number = lock.withLock {
             self.stroke += 1
             return self.stroke
@@ -104,7 +104,7 @@ public final class SculptWorker: @unchecked Sendable {
             }
             drags = stroke.brush.drags
             carries = stroke.brush.carries
-            plane = ModelerPlane(origin: hit.point, normal: forward)
+            carry = SculptCarry(way, at: hit, forward: forward, room: way == .into ? live.room(from: hit.point, along: hit.normal * -1) : nil)
             self.forward = forward
             radius = stroke.radius
             steady = SculptSteady(length: line)
@@ -184,10 +184,10 @@ public final class SculptWorker: @unchecked Sendable {
                 start = DispatchTime.now().uptimeNanoseconds
             }
             if drags {
-                guard let t = sample.ray.hit(plane) else { continue }
-                let to = steady.follow(sample.ray.point(at: t))
+                guard let carry, let at = carry.to(sample.ray) else { continue }
+                let to = steady.follow(at)
                 go(to: to, pressure: sample.pressure)
-                lastHit = SculptHit(point: to, normal: forward * -1, distance: t)
+                lastHit = SculptHit(point: to, normal: carry.facing, distance: (to - sample.ray.origin).length)
             } else {
                 guard let hit = live.hit(sample.ray) else {
                     // Off the edge: nothing is laid until it is back on.

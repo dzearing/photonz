@@ -878,5 +878,45 @@
     "task": "one-new-3d-layer-in-the-layer-menu-in-place-of-n",
     "made": "2026-12-26T23:07:33.624Z",
     "added": "2026-12-26T23:17:10.481Z"
+  },
+  {
+    "file": "2026-12-27-the-first-drag-on-a-ball-of-clay-before.jpg",
+    "of": "The first drag on a ball of clay",
+    "version": "Before",
+    "says": "A first drag leaves a thin slab. The bar shows four small pictures and says nothing about pulling, pushing or stretching.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T00:43:24.271Z",
+    "added": "2026-12-27T00:46:32.983Z"
+  },
+  {
+    "file": "2026-12-27-adding-a-second-lump-of-clay-before.jpg",
+    "of": "Adding a second lump of clay",
+    "version": "Before",
+    "says": "The only way to add a piece is Insert, and on a ball of clay it answers: Make a part to insert first.",
+    "kind": "before",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T00:43:26.998Z",
+    "added": "2026-12-27T00:46:33.078Z"
+  },
+  {
+    "file": "2026-12-27-adding-a-second-lump-of-clay-add-clay-draft-1.jpg",
+    "of": "Adding a second lump of clay",
+    "version": "Add Clay (draft 1)",
+    "says": "Add Clay puts a lump on and it runs into the head by itself: both ears and the knot on top. No Remesh.",
+    "kind": "step",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T01:47:18.511Z",
+    "added": "2026-12-27T01:47:18.633Z"
+  },
+  {
+    "file": "2026-12-27-the-first-drag-on-a-ball-of-clay-pull-in-hand-draft-1.jpg",
+    "of": "The first drag on a ball of clay",
+    "version": "Pull in hand (draft 1)",
+    "says": "The same first drag now pulls a nose out of the ball, and the bar names Push, Pull, Stretch and Add Clay.",
+    "kind": "step",
+    "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+    "made": "2026-12-27T01:45:47.298Z",
+    "added": "2026-12-27T01:47:18.735Z"
   }
 ]

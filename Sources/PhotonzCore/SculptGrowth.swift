@@ -656,7 +656,7 @@ struct SculptRoot {
 
     /// Joins two rings that run the same way with the strip whose edges are
     /// shortest over all.
-    private static func sew(_ edit: inout SculptEditMesh, _ a: [Int], _ b: [Int]) {
+    static func sew(_ edit: inout SculptEditMesh, _ a: [Int], _ b: [Int]) {
         var least = Float.infinity, i0 = 0, j0 = 0
         for i in a.indices { for j in b.indices {
             let l = sculptLength(edit.positions[a[i]] - edit.positions[b[j]])

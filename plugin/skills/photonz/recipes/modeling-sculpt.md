@@ -211,9 +211,9 @@ closed, even sculpt:
 
 ## In the person's view
 
-Leave a tool in their hand (modelling view open): `modeler_brush` `brush`
-`balls`, or a brush above (`pull` is `snakeHook`). `modeler_make_skin`
-skins their balls, `modeler_remesh` `detail` remeshes, `modeler_mask`
+Put a tool in their hand (view open): `modeler_brush` `brush`
+`balls`, `push`, `pull`, `stretch`, `addClay` or one above.
+`modeler_make_skin` skins their balls, `modeler_remesh` `detail` remeshes, `modeler_mask`
 `change` works their mask, `modeler_region` `change` the region they point
 at, `modeler_extract` `thickness` lifts it off, `modeler_symmetry` switches
 Symmetry, `modeler_copy_side` `from` a side copies it across.

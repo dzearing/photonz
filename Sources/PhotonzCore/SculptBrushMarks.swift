@@ -160,7 +160,7 @@ extension SculptBrushRun {
 }
 
 /// A heap: the nearest first.
-private struct SculptNearest {
+struct SculptNearest {
     private var all: [(Float, Int)] = []
 
     mutating func push(_ d: Float, _ p: Int) {

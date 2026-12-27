@@ -26,24 +26,29 @@ final class ModelerSculpting {
     private(set) var sketch = SculptSketch()
     /// The sculpt being worked on; nil before there is one, and while balls
     /// for a new one are drawn.
-    private(set) var sculptID: Int?
+    var sculptID: Int?
     /// The triangle size new skins and remeshes are made at; nil follows the
     /// balls, or the sculpt's own.
     private(set) var detail: Double?
 
     /// Where the brush would go, and how wide.
-    @ObservationIgnored private(set) var ring: (hit: SculptHit, radius: Double)?
+    @ObservationIgnored var ring: (hit: SculptHit, radius: Double)?
     /// An opening's line as far as it is drawn.
     @ObservationIgnored private(set) var edge: [Vec3] = []
     /// The pointer as last seen, to put the ring back after an undo.
-    @ObservationIgnored private var seen: (ray: ModelerRay, camera: ModelerCamera, height: Double)?
+    @ObservationIgnored var seen: (ray: ModelerRay, camera: ModelerCamera, at: CGPoint, size: CGSize)?
     /// The ball, rim or link under the pointer.
     @ObservationIgnored private(set) var hover: SculptSketch.Hit?
     /// A skin made of the balls as they are dragged, before they land.
     @ObservationIgnored private(set) var skin: SculptMesh?
 
-    private enum Drag { case stroke, balls, setting }
-    @ObservationIgnored private var drag: Drag?
+    enum Drag { case stroke, balls, setting, lump, slide, stretch }
+    @ObservationIgnored var drag: Drag?
+    /// What is drawn in place of a sculpt, or beside them all, while the hand
+    /// is down and until what it did has landed.
+    @ObservationIgnored var standIns: [Int: SculptMesh] = [:]
+    /// Add Clay and Stretch at work (`ModelerSculptHand.swift`).
+    @ObservationIgnored var hand = Hand()
     @ObservationIgnored private var strokeRadius = 0.0
     /// The brush being set by a drag, seen on the ring and beside it.
     private(set) var setting: Setting?
@@ -67,6 +72,8 @@ final class ModelerSculpting {
     var insertPart: UUID?
     /// Symmetry turned on before there is a sculpt to have it.
     private var nextIsSymmetric = false
+    /// The tools whose first words have been said.
+    @ObservationIgnored private var told: Set<SculptTool> = []
     /// New balls were asked for beside a sculpt already brushed.
     @ObservationIgnored private var startsNew = false
 
@@ -159,11 +166,11 @@ final class ModelerSculpting {
     /// Where `ray` meets the sculpt in hand, and the sculpt it meets first:
     /// asked of what is drawn, which finds its place at once however fine the
     /// sculpt is.
-    private func hit(_ ray: ModelerRay) -> SculptHit? {
+    func hit(_ ray: ModelerRay) -> SculptHit? {
         guard let id = sculptID, let stage = controller.stage else { return sculpt?.mesh.hit(ray) }
         return stage.hit(ray, sculpt: id)
     }
-    private func first(_ ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
+    func first(_ ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
         controller.stage.map { $0.sculpt(along: ray) } ?? body.sculpt(along: ray)
     }
     var sculpt: ModelerSculpt? { sculptID.flatMap { body.sculpts?[$0] } }
@@ -221,6 +228,8 @@ final class ModelerSculpting {
         finish()
         cutting = nil
         (ring, hover, startsNew) = (nil, nil, false)
+        clearHand()
+        hand = Hand()
         worker?.close()
         open = nil
         tint(false)
@@ -244,7 +253,19 @@ final class ModelerSculpting {
             sketch = SculptSketch()
             controller.bump()
             controller.say("Click to start new balls")
+        } else {
+            // What was said of the tool before goes with it.
+            controller.clearNotice()
+            tell(tool)
         }
+    }
+
+    /// Says what to do with `tool`, the first time it is taken up here.
+    @discardableResult
+    private func tell(_ tool: SculptTool) -> Bool {
+        guard let words = tool.firstWords, told.insert(tool).inserted else { return false }
+        controller.say(words)
+        return true
     }
 
     private func tint(_ on: Bool) {
@@ -270,10 +291,18 @@ final class ModelerSculpting {
         reset()
         tint(desk.tool == .regions)
         controller.bump()
-        controller.say(desk.tool.title)
+        controller.clearNotice()
+        if !tell(desk.tool) { controller.say(desk.tool.title) }
     }
 
     var canMakeSkin: Bool { isDrawingBalls && sculpt != nil }
+
+    /// The skeleton can still be changed: nothing has been done to its skin.
+    /// One ball is only the clay Clay starts with.
+    var canGoBackToBalls: Bool {
+        guard isActive, !isDrawingBalls, let s = sculpt, let skeleton = s.skeleton else { return false }
+        return (s.strokes ?? 0) == 0 && skeleton.balls.count > 1
+    }
 
     /// Remesh: everything solid in the part one even skin.
     func remesh(detail: Double? = nil) {
@@ -324,7 +353,7 @@ final class ModelerSculpting {
         if drag == nil {
             reset()
             // The ring lies on the surface as it is now.
-            if let seen, !isDrawingBalls { hover(seen.ray, camera: seen.camera, height: seen.height) }
+            if let seen, !isDrawingBalls { hover(seen.ray, camera: seen.camera, at: seen.at, size: seen.size) }
         }
     }
 
@@ -350,7 +379,7 @@ final class ModelerSculpting {
     }
 
     /// Hands the sculpt to the worker, unless it holds it already.
-    private func openForBrushing(again: Bool = false) {
+    func openForBrushing(again: Bool = false) {
         guard let id = sculptID, let s = sculpt else {
             open = nil
             return
@@ -433,11 +462,13 @@ final class ModelerSculpting {
             }
         case .landed(let mesh, let g, let mostlyGone):
             guard g == generation, let open else { return }
+            let wasBalls = canGoBackToBalls
             landing = max(landing - 1, 0)
             let start = DispatchTime.now().uptimeNanoseconds
             self.open = (open.id, mesh)
             controller.stage?.settled(open.id, mesh)
             controller.apply([.sculpt(.brushed(mesh, on: open.id))])
+            if wasBalls { controller.say("The balls are clay now") }
             if desk.tool == .regions, let at = ring?.hit.point { pickedRegion = mesh.region(at: at) }
             // Never under a stroke already begun: the next landing says so.
             if drag != .stroke, landing == 0, sculpt?.mesh != mesh || mostlyGone { openForBrushing(again: true) }
@@ -466,17 +497,21 @@ final class ModelerSculpting {
     }
 
     /// The pointer moved with no button down.
-    func hover(_ ray: ModelerRay, camera: ModelerCamera, height: Double) {
+    func hover(_ ray: ModelerRay, camera: ModelerCamera, at p: CGPoint, size: CGSize) {
         guard setting == nil else { return }
-        seen = (ray, camera, height)
+        let height = Double(size.height)
+        seen = (ray, camera, p, size)
         controller.lastWorked = .now
         if isDrawingBalls {
             let next = sketch.hit(ray, eye: eye(camera, height: height))
             guard next != hover else { return }
             hover = next
+        } else if desk.tool == .stretch {
+            hoverStretch(p, camera, size)
+            return
         } else {
             // A slice is drawn over the view, with no ring on the surface.
-            guard !isSlicing, let hit = hit(ray) else {
+            guard !isSlicing, let hit = hit(ray) ?? lumpPlace(ray, camera) else {
                 guard ring != nil else { return }
                 ring = nil
                 controller.stage?.drawSculpting()
@@ -491,6 +526,7 @@ final class ModelerSculpting {
     func left() {
         guard setting == nil else { return }
         seen = nil
+        unlightStretch()
         guard ring != nil || hover != nil else { return }
         (ring, hover) = (nil, nil)
         controller.stage?.drawSculpting()
@@ -498,8 +534,13 @@ final class ModelerSculpting {
 
     /// The button went down. False when it is not the sculpt's: the drag
     /// turns the view.
-    func press(_ ray: ModelerRay, camera: ModelerCamera, height: Double, flags: NSEvent.ModifierFlags, pressure: Double) -> Bool {
-        isDrawingBalls ? pressBalls(ray, camera, height, flags) : pressBrush(ray, camera, height, flags, pressure)
+    func press(_ ray: ModelerRay, camera: ModelerCamera, at p: CGPoint, size: CGSize, flags: NSEvent.ModifierFlags, pressure: Double) -> Bool {
+        let height = Double(size.height)
+        // A lump or a stretch let go of a moment ago lands first.
+        landSlice(waiting: true)
+        if desk.tool == .addClay { return pressLump(ray, camera, p, size) }
+        if desk.tool == .stretch { return pressStretch(ray, camera, p, size) }
+        return isDrawingBalls ? pressBalls(ray, camera, height, flags) : pressBrush(ray, camera, height, flags, pressure)
     }
 
     private func pressBalls(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags) -> Bool {
@@ -568,13 +609,15 @@ final class ModelerSculpting {
         #if PHOTONZ_PLAYTEST
         ModelerFrameClock.shared.start()
         #endif
-        worker?.begin(stroke, along: ray, forward: camera.forward, line: desk.line(radius: stroke.radius), pressure: pressure)
+        worker?.begin(stroke, along: ray, forward: camera.forward, way: desk.way(shift: flags.contains(.shift), option: flags.contains(.option)),
+                      line: desk.line(radius: stroke.radius), pressure: pressure)
         controller.stage?.drawSculpting()
         return true
     }
 
-    func dragged(_ ray: ModelerRay, pressure: Double) {
+    func dragged(_ ray: ModelerRay, at p: CGPoint, option: Bool, pressure: Double) {
         seen?.ray = ray
+        seen?.at = p
         switch drag {
         case .stroke: worker?.move(ray, pressure: pressure)
         case .balls:
@@ -582,6 +625,9 @@ final class ModelerSculpting {
             sketch.move(ray)
             if sketch.skeleton != was { wantSkin() }
             controller.stage?.drawSculpting()
+        case .lump: dragLump(to: p)
+        case .slide: slideLump(ray)
+        case .stretch: dragStretch(ray, p, both: option)
         case .setting, nil: break
         }
     }
@@ -606,6 +652,9 @@ final class ModelerSculpting {
             if sketch.release() { landBalls() } else { controller.stage?.drawSculpting() }
             // Drawn with symmetry on, and only one came of it.
             if let i = sketch.picked, sketch.skeleton.balls.count > had, sketch.skeleton.balls[i].alone == true { controller.say("Nothing across to grow from") }
+        case .lump: landLump()
+        case .slide: landSlide()
+        case .stretch: landStretch()
         case .setting: endSetting()
         case nil: break
         }
@@ -633,6 +682,7 @@ final class ModelerSculpting {
             sketch.cancel()
             skin = nil
             controller.bump()
+        case .lump, .slide, .stretch: clearHand()
         case .setting:
             if let was = setting?.drag.start { desk.settings = was }
             endSetting()
@@ -654,7 +704,7 @@ final class ModelerSculpting {
         let deep = max((camera.target - ray.origin).dot(camera.forward), 1e-3) / ahead
         let at = under ?? SculptHit(point: ray.origin + ray.direction * deep, normal: camera.forward * -1, distance: deep)
         let height = Double(size.height)
-        seen = (ray, camera, height)
+        seen = (ray, camera, p, size)
         drag = .setting
         setting = Setting(pane: pane, at: p, drag: SculptBrushDrag(desk.settings, at: p),
                           scale: camera.metresPerPoint(at: at.point, height: height), onSculpt: under != nil,
@@ -694,7 +744,7 @@ final class ModelerSculpting {
         #if PHOTONZ_PLAYTEST
         ModelerFrameClock.shared.stop()
         #endif
-        if let seen { hover(seen.ray, camera: seen.camera, height: seen.height) }
+        if let seen { hover(seen.ray, camera: seen.camera, at: seen.at, size: seen.size) }
         controller.stage?.drawSculpting()
     }
 
@@ -733,7 +783,7 @@ final class ModelerSculpting {
         default:
             if flags.isEmpty, let letter = event.charactersIgnoringModifiers?.first, let tool = SculptTool.tool(forLetter: letter) {
                 // Its letter again: the textures.
-                if tool == .texturing, desk.tool == tool { gallery.open(at: .tool, for: self) } else { take(tool) }
+                if tool == .texturing, desk.tool == tool { gallery.open(at: .brushes, for: self) } else { take(tool) }
             } else if flags == .shift, let letter = event.charactersIgnoringModifiers?.first, let tool = desk.cycled(forLetter: letter) {
                 if tool == .texturing, desk.tool == tool { nextTexture() } else { take(tool) }
             }
@@ -743,6 +793,7 @@ final class ModelerSculpting {
 
     /// `[` and `]`: the brush, or the picked ball.
     func resize(up: Bool) {
+        guard desk.tool != .stretch, !isSlicing else { return }
         if isDrawingBalls {
             guard let i = sketch.picked else { return }
             setRadius(sketch.skeleton.balls[i].radius * (up ? 1.1 : 1 / 1.1))
@@ -870,7 +921,7 @@ extension ModelerSculpting {
             controller.apply([.sculpt(.copySide(right: right, on: .id(id)))])
             controller.stage?.redraw()
         } else {
-            land(SliceWork(id: id) { try s.mesh.copied(right: right, across: across, detail: s.detail) })
+            land(SliceWork { .brushed(try s.mesh.copied(right: right, across: across, detail: s.detail), on: id) })
         }
     }
 }
@@ -952,11 +1003,11 @@ extension ModelerSculpting {
         cutting = nil
         guard c.drag.isCut, let id = sculptID, let s = sculpt else { return }
         let cut = c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option), across = middle
-        land(SliceWork(id: id) { try s.mesh.sliced(cut, detail: s.detail, across: across) })
+        land(SliceWork { .brushed(try s.mesh.sliced(cut, detail: s.detail, across: across), on: id) })
     }
 
     /// Runs what changes the whole sculpt off the main thread.
-    fileprivate func land(_ work: SliceWork) {
+    func land(_ work: SliceWork) {
         slicing = work
         slicer.async { [weak self] in
             work.run()
@@ -965,26 +1016,29 @@ extension ModelerSculpting {
     }
 
     /// Lands the slice being worked out: when it is done, or now.
-    private func landSlice(waiting: Bool) {
+    func landSlice(waiting: Bool) {
         guard let work = slicing, let result = work.take(waiting: waiting) else { return }
         slicing = nil
         switch result {
-        case .success(let mesh): controller.apply([.sculpt(.brushed(mesh, on: work.id))])
+        case .success(let step):
+            standIns = [:]
+            controller.apply([.sculpt(step)])
+            landedByHand(step)
         case .failure(let error):
+            clearHand()
             let words = (error as? SculptError)?.description ?? ""
-            controller.say(words.contains("on that side") ? "Nothing on that side" : words.contains("hidden") ? "Show All Regions first"
+            controller.say(words.contains("could not be joined") ? "Can't join there. Try beside it" : words.contains("the stretch") ? "Too far. Stretch it less" : words.contains("on that side") ? "Nothing on that side" : words.contains("hidden") ? "Show All Regions first"
                 : words.contains("joined") ? "Can't join the sides there" : words.contains("meet") ? "The cut missed it" : words.contains("whole") ? "That would take all of it" : "Can't cut there. Move it a little")
         }
     }
 
-    /// One slice, worked out on a queue of its own and taken once.
+    /// One slice, lump or stretch, worked out on a queue of its own and taken once.
     final class SliceWork: @unchecked Sendable {
-        let id: Int
-        private let make: @Sendable () throws -> SculptMesh
+        private let make: @Sendable () throws -> ModelerSculptStep
         private let done = NSCondition()
-        private var result: Result<SculptMesh, any Error>?
+        private var result: Result<ModelerSculptStep, any Error>?
 
-        init(id: Int, make: @escaping @Sendable () throws -> SculptMesh) { (self.id, self.make) = (id, make) }
+        init(make: @escaping @Sendable () throws -> ModelerSculptStep) { self.make = make }
 
         func run() {
             let made = Result { try make() }
@@ -994,7 +1048,7 @@ extension ModelerSculpting {
             done.unlock()
         }
 
-        func take(waiting: Bool) -> Result<SculptMesh, any Error>? {
+        func take(waiting: Bool) -> Result<ModelerSculptStep, any Error>? {
             done.lock()
             defer { done.unlock() }
             while waiting, result == nil { done.wait() }

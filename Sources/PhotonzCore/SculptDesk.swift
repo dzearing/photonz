@@ -2,16 +2,19 @@ import Foundation
 
 // MARK: - What a person has in hand while sculpting
 //
-// The modelling view's Sculpt tool (K) swaps the tool bar for these: the
-// balls a creature is roughed out with, then Brushes, which opens every
-// brush at once by its picture and name (`modeler.html`, "Every brush in one
-// click"), and the four last used, a click each. The letters are Blender's
-// sculpting ones, live only while the sculpting bar is up; a brush without
-// one is a Shift and a letter away, which steps through its group. Shift smooths and Option turns a brush round whichever is in hand,
-// so neither needs a button.
+// The modelling view's Sculpt tool (K) swaps the tool bar for these. What is
+// done to clay every day stands on it by name: Push, Pull, Stretch, Add Clay
+// and Smooth (`bar`); Brushes opens every brush at once by its picture and
+// name (`modeler.html`, "Clay you can push and pull"). Until 2026-12-26 the bar
+// was four brushes by their pictures, and a person could not tell which of
+// them pulled. The letters are Blender's sculpting ones, live only while the
+// sculpting bar is up; a brush without one is a Shift and a letter away, which
+// steps through its group. Shift smooths and Option turns a brush round
+// whichever is in hand, so neither needs a button.
 
 public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case balls
+    case push, stretch, addClay
     case clayLayers, clayStrips, clay, draw, inflate, horn, spikes
     case grab, grabConnected, pull
     case crease, groove, chisel, rake, opening
@@ -21,10 +24,14 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case sliceLasso, sliceLine, sliceCurve
     case insert
 
-    /// The brush it lays; nil for the balls, the slicing tools and Insert.
+    /// The ones on the bar by name, before Symmetry and Brushes.
+    public static let bar: [SculptTool] = [.push, .pull, .stretch, .addClay, .smooth]
+
+    /// The brush it lays; nil for the balls, Stretch, Add Clay, the slicing
+    /// tools and Insert.
     public var brush: SculptBrush? {
         switch self {
-        case .balls, .sliceLasso, .sliceLine, .sliceCurve, .insert: nil
+        case .balls, .stretch, .addClay, .sliceLasso, .sliceLine, .sliceCurve, .insert: nil
         case .mask: .mask
         case .regions: .region
         case .draw: .draw
@@ -32,7 +39,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .clayLayers: .clayLayers
         case .clayStrips: .clayStrips
         case .inflate: .inflate
-        case .grab: .grab
+        case .grab, .push: .grab
         case .grabConnected: .grabConnected
         case .pull: .snakeHook
         case .crease: .crease
@@ -53,6 +60,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var title: String {
         switch self {
+        case .addClay: "Add Clay"
         case .clayLayers: "Clay Layers"
         case .clayStrips: "Clay Strips"
         case .grabConnected: "Grab Connected"
@@ -63,8 +71,9 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         }
     }
 
-    /// What its strength is called: how deep a texture is.
-    public var strengthTitle: String { self == .texturing ? "Depth" : "Strength" }
+    /// What its strength is called: how deep a texture is, how softly a lump
+    /// of clay runs into what it is put on.
+    public var strengthTitle: String { self == .texturing ? "Depth" : self == .addClay ? "Softness" : "Strength" }
 
     /// Draws a cut over the model instead of stroking it.
     public var slices: Bool { group == .slice }
@@ -75,6 +84,9 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     public var letter: Character? {
         switch self {
         case .balls: "b"
+        case .push: "u"
+        case .stretch: "w"
+        case .addClay: "d"
         case .draw: "x"
         case .clay: "c"
         case .inflate: "i"
@@ -95,7 +107,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 
     /// Whether a ring lies on the surface under the pointer while it is in
     /// hand.
-    public var hasRing: Bool { brush != nil || self == .insert }
+    public var hasRing: Bool { brush != nil || self == .insert || self == .addClay }
 
     public var keyName: String? { letter.map { String($0).uppercased() } }
 
@@ -107,6 +119,9 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     public var detail: String {
         switch self {
         case .balls: "Drag a ball to grow the next"
+        case .push: "Drag to press clay in. \u{2325} lifts it"
+        case .stretch: "Taller, wider, thinner. \u{2325} both ways"
+        case .addClay: "Press to put a lump on. Drag for bigger"
         case .draw: "Raises a smooth ridge. \u{2325} cuts in"
         case .clay: "Fills and joins. \u{2325} scrapes"
         case .clayLayers: "Slabs that stack. \u{2325} digs, \u{21E7} smooths"
@@ -114,7 +129,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .inflate: "Swells. \u{2325} shrinks"
         case .grab: "Drag moves everything in the ring"
         case .grabConnected: "Moves one lip, not the other"
-        case .pull: "Drag pulls out a horn or a limb"
+        case .pull: "Drag to pull clay out. \u{2325} presses in"
         case .crease: "Cuts a fine line. \u{2325} raises one"
         case .groove: "Cuts a channel. \u{2325} raises a rib"
         case .chisel: "Knocks out flat chips. \u{2325} adds"
@@ -139,6 +154,21 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 }
 
 extension SculptTool {
+    /// What to do with it, said over the bar the first time it is taken up.
+    public var firstWords: String? {
+        switch self {
+        case .balls: "Drag off a ball to grow more"
+        case .push: "Drag the clay to press it in"
+        case .pull: "Drag the clay to pull it out"
+        case .stretch: "Drag a handle, or the clay"
+        case .addClay: "Press the clay to add a lump"
+        case .smooth: "Rub the clay to smooth it"
+        default: nil
+        }
+    }
+}
+
+extension SculptTool {
     /// The words that take something up: every tool's own, then every
     /// texture's, four of which were brushes until 2026-12-24.
     public static let names = allCases.map(\.rawValue) + SculptTextureKind.allCases.map(\.rawValue)
@@ -152,13 +182,14 @@ extension SculptTool {
 
 /// Brushes that do one kind of thing, a heading in the chooser.
 public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
-    case balls, build, move, carve, even, texture, mask, slice, stamp
+    case balls, shape, build, move, carve, even, texture, mask, slice, stamp
 
     public var title: String { rawValue.capitalized }
 
     public var tools: [SculptTool] {
         switch self {
         case .balls: [.balls]
+        case .shape: [.push, .stretch, .addClay]
         case .build: [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes]
         case .move: [.grab, .grabConnected, .pull]
         case .carve: [.crease, .groove, .chisel, .rake, .opening]
@@ -177,7 +208,8 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
     }
 
     /// The chooser's rows: two groups to a row where they fit, eight brushes
-    /// across, what builds first.
+    /// across, what builds first. Balls and Shape are not brushes, and stand
+    /// on the bar.
     public static let chooserRows: [[SculptGroup]] = [[.build, .stamp], [.move, .carve], [.even, .slice], [.texture, .mask]]
     /// Every full row is this many brushes, so the arrow keys go straight up
     /// and down.
@@ -346,7 +378,10 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     public static func standard(for tool: SculptTool, _ texture: SculptTextureChoice = .made(.scales)) -> SculptBrushSettings {
         var set = switch tool {
         case .grab, .grabConnected: SculptBrushSettings(size: 110, strength: 1)
-        case .pull: SculptBrushSettings(size: 80, strength: 1)
+        // Wide enough that the first drag on a new ball is seen across a room.
+        case .pull: SculptBrushSettings(size: 110, strength: 1)
+        case .push: SculptBrushSettings(size: 130, strength: 1)
+        case .addClay: SculptBrushSettings(size: 110, strength: 0.5)
         case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
         case .mask, .regions: SculptBrushSettings(size: 60, strength: 1)
         case .insert: SculptBrushSettings(size: 60, strength: 1)
@@ -360,7 +395,7 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .clayLayers, .clayStrips, .clay: SculptBrushSettings(size: 60, strength: 0.6)
         case .draw: SculptBrushSettings(size: 30, strength: 0.8)
         case .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
-        case .balls, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
+        case .balls, .stretch, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
         }
         // A picture stands up to its corners, which a fade would round off.
         set.falloff = tool == .texturing && texture.picture != nil ? .flat : tool.brush?.standardFalloff ?? .smooth
@@ -390,13 +425,6 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     private var lastBrush: SculptTool
     /// The brush last used from each group, which its letter goes back to.
     private var worn: [SculptGroup: SculptTool]
-    /// The brushes one click away on the bar, beside the button that shows
-    /// them all. They start as the ones a sculpt is roughed out with. A brush
-    /// taken from the chooser stands in for the one longest unused, in its
-    /// place: a button never moves under the hand.
-    public private(set) var spots: [SculptTool]
-    /// The spots' brushes, the last used last.
-    private var used: [SculptTool]
 
     public init() {
         tool = .balls
@@ -404,10 +432,8 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         texture = .made(.scales)
         textured = [:]
         steady = 0
-        lastBrush = .clayLayers
+        lastBrush = .pull
         worn = [:]
-        spots = [.clayLayers, .grab, .crease, .smooth]
-        used = [.smooth, .crease, .grab, .clayLayers]
     }
 
     /// The same with a picture of the person's own let go of: Texturing goes
@@ -465,17 +491,20 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         tool = next
         worn[next.group] = next
         if next.brush != nil { lastBrush = next }
-        guard next != .balls else { return }
-        if !spots.contains(next), let gone = used.first, let i = spots.firstIndex(of: gone) {
-            spots[i] = next
-            used.removeFirst()
-        }
-        used.removeAll { $0 == next }
-        used.append(next)
     }
 
-    /// Make Skin: the balls put down, the last brush used taken up.
+    /// Turn into Clay: the balls put down, the last brush used taken up.
     public mutating func takeBrush() { tool = lastBrush }
+
+    /// Which way a press with the tool in hand carries the clay it holds.
+    public func way(shift: Bool = false, option: Bool = false) -> SculptCarry.Way {
+        guard !shift else { return .across }
+        return switch tool {
+        case .pull: option ? .into : .out
+        case .push: option ? .raise : .into
+        default: .across
+        }
+    }
 
     /// Which brush a press lays: Shift smooths with any brush in hand.
     public func brush(shift: Bool) -> SculptTool? {
@@ -491,12 +520,15 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     /// when what is done on one side is done on the other.
     public func stroke(metresPerPoint: Double, detail: Double? = nil, across: SculptMiddle? = nil, shift: Bool = false, option: Bool = false) -> SculptStroke? {
         guard let laid = brush(shift: shift), var brush = laid.brush else { return nil }
+        // Pull turned round presses in, as wide as it pulls.
+        let isCarried = way(shift: shift, option: option) != .across
+        if way(shift: shift, option: option) == .into { brush = .grab }
         let own = settings, with = settings(for: laid)
         let radius = max(own.size / 2 * metresPerPoint, 1e-5)
         // A picture of one's own is pressed up out of the surface.
         let picture = laid == .texturing ? texture.picture : nil
         if picture != nil { brush = .draw }
-        var stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
+        var stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option && !isCarried, falloff: with.falloff,
                                   symmetry: across == nil ? [] : .x)
         stroke.middle = across
         if laid == .texturing { (stroke.shape.kind, stroke.shape.texture) = (texture.kind, picture) }

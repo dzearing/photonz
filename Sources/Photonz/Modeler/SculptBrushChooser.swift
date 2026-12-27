@@ -3,11 +3,11 @@ import Observation
 import PhotonzCore
 import SwiftUI
 
-// The brushes on the sculpting bar (`modeler.html`, "Every brush in one
-// click"): Brushes opens all of them at once, each by its name and a mark it
-// really made, and the four last used stand beside it, a click each. Until
-// 2026-12-23 the bar was seven groups and a brush was found by pressing and
-// holding one: the user, after an evening of new brushes, saw "just draw".
+// The sculpting bar (`modeler.html`, "Clay you can push and pull"): what is
+// done to clay every day by name, and Brushes, which opens all the rest at
+// once, each by its name and a mark it really made. The four last used stood
+// beside it as pictures until 2026-12-26: the user could not see which of them
+// pushed or pulled.
 
 // MARK: - The pictures
 
@@ -153,26 +153,47 @@ struct SculptBrushesButton: View {
     }
 
     var body: some View {
+        // A brush that has no button of its own is in hand here.
+        let other = SculptTool.bar.contains(sculpting.desk.tool) ? nil : sculpting.desk.tool
         Button { isOpen.wrappedValue.toggle() } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "paintbrush.pointed").font(.system(size: 13, weight: .medium))
-                Text("Brushes").font(.system(size: 13, weight: .medium))
-                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+            SculptBarLabel(title: "Brushes", isOn: other != nil, isPressed: isOpen.wrappedValue, opens: true) {
+                if let other { SculptMarkShape(tool: other).glyph } else {
+                    Image(systemName: "paintbrush.pointed").font(.system(size: 13, weight: .medium)).frame(width: SculptTool.markSide)
+                }
             }
-            .padding(.horizontal, 10)
-            .frame(height: 28)
-            .background(Capsule().fill(.primary.opacity(isOpen.wrappedValue ? 0.18 : 0.08)))
-            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .fixedSize()
         .toolTip("Brushes", detail: "Every brush, by the mark it makes", fallback: "Every brush, by the mark it makes")
         .accessibilityLabel("Brushes")
+        .accessibilityValue(other?.title ?? "")
         .playtestControl("Brushes", detail: "Modeler tool bar")
         .popover(isPresented: isOpen, arrowEdge: .top) {
             if sculpting.gallery.place == .brushes { SculptTextureGrid(sculpting: sculpting) } else { SculptBrushGrid(sculpting: sculpting) }
         }
         .onDisappear { isOpen.wrappedValue = false }
+    }
+}
+
+/// A picture and a name in a capsule, filled while it is in hand or on.
+struct SculptBarLabel<Mark: View>: View {
+    let title: String
+    let isOn: Bool
+    var isPressed = false
+    var opens = false
+    @ViewBuilder let mark: Mark
+
+    var body: some View {
+        HStack(spacing: 5) {
+            mark
+            Text(title).font(.system(size: 13, weight: .medium))
+            if opens { Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).opacity(0.7) }
+        }
+        .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+        .padding(.horizontal, 9)
+        .frame(height: 28)
+        .background(Capsule().fill(isOn ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(isPressed ? 0.18 : 0.08))))
+        .contentShape(.capsule)
     }
 }
 
@@ -184,15 +205,9 @@ struct SculptSymmetryButton: View {
     var body: some View {
         let isOn = sculpting.isSymmetric
         Button { sculpting.toggleSymmetry() } label: {
-            HStack(spacing: 5) {
+            SculptBarLabel(title: "Symmetry", isOn: isOn) {
                 Image(systemName: AppCommandID.modelerSymmetry.symbol).font(.system(size: 13, weight: .medium))
-                Text("Symmetry").font(.system(size: 13, weight: .medium))
             }
-            .foregroundStyle(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-            .padding(.horizontal, 10)
-            .frame(height: 28)
-            .background(Capsule().fill(isOn ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(0.08))))
-            .contentShape(.capsule)
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -204,31 +219,68 @@ struct SculptSymmetryButton: View {
     }
 }
 
-/// One of the brushes last used, or the balls: a click takes it up. A click
-/// on Texturing in hand opens its textures.
+/// Something done to clay, or the balls, by name: a click takes it up.
 struct SculptToolButton: View {
     let tool: SculptTool
     let sculpting: ModelerSculpting
-    let namespace: Namespace.ID
-
-    private var isInHand: Bool { sculpting.desk.tool == tool }
 
     var body: some View {
-        // What it lays is part of what it is: "Texturing: Bark".
-        let texture = tool == .texturing ? sculpting.desk.texture.title : nil
-        let title = texture.map { "\(tool.title): \($0)" } ?? tool.title
-        let hint = tool == .texturing ? "\(isInHand ? "Click" : "Click twice") to change the texture\n" + tool.hint : tool.hint
-        Button {
-            if tool == .texturing, isInHand { sculpting.gallery.toggle(at: .tool, for: sculpting) } else { sculpting.take(tool) }
-        } label: { SculptMarkShape(tool: tool).glyph }
-            .buttonStyle(.tool(isActive: isInHand, in: namespace))
-            .toolTip(title, key: tool.keyName, detail: hint, fallback: "\(title). \(hint)")
-            .accessibilityLabel(tool.title)
-            .accessibilityValue(texture ?? "")
-            .playtestControl(tool.title, detail: "Modeler tool bar")
-            .popover(isPresented: tool == .texturing ? sculpting.gallery.binding(.tool, for: sculpting) : .constant(false), arrowEdge: .top) {
-                SculptTextureGrid(sculpting: sculpting)
+        let isOn = sculpting.desk.tool == tool
+        Button { sculpting.take(tool) } label: {
+            SculptBarLabel(title: tool.title, isOn: isOn) { SculptMarkShape(tool: tool).glyph }
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .toolTip(tool.title, key: tool.keyName, detail: tool.hint, fallback: "\(tool.title). \(tool.hint)")
+        .accessibilityLabel(tool.title)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .playtestControl(tool.title, detail: "Modeler tool bar")
+    }
+}
+
+/// The balls made one skin, to be sculpted.
+struct SculptIntoClayButton: View {
+    let sculpting: ModelerSculpting
+
+    var body: some View {
+        Button { sculpting.makeSkin() } label: {
+            SculptBarLabel(title: "Turn into Clay", isOn: false) {
+                Image(systemName: AppCommandID.modelerMakeSkin.symbol).font(.system(size: 13, weight: .medium))
             }
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .disabled(!sculpting.canMakeSkin)
+        .opacity(sculpting.canMakeSkin ? 1 : 0.4)
+        .toolTip("Turn into Clay", key: "\u{21A9}", detail: "One skin over the balls, to sculpt", fallback: "One skin over the balls, to sculpt")
+        .accessibilityLabel("Turn into Clay")
+        .playtestControl("Turn into Clay", detail: "Modeler tool bar")
+    }
+}
+
+/// The way back to a skeleton's balls, up until the clay is first worked, and
+/// that it goes then.
+struct SculptBackToBalls: View {
+    let sculpting: ModelerSculpting
+
+    var body: some View {
+        Button { sculpting.take(.balls) } label: {
+            HStack(spacing: 6) {
+                SculptMarkShape(tool: .balls).glyph
+                Text("Back to Balls").font(.system(size: 12, weight: .medium))
+                Text("until you sculpt").font(.system(size: 12)).opacity(0.72)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 28)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .fixedSize()
+        .help("Change the skeleton again (B)")
+        .accessibilityLabel("Back to Balls")
+        .accessibilityHint("Until you sculpt")
+        .playtestControl("Back to Balls", detail: "Modeler tool bar")
     }
 }
 
@@ -260,10 +312,39 @@ private struct SculptBrushGrid: View {
                     }
                 }
             }
+            Divider()
+            // What is not a brush: the balls, and the way out of sculpting.
+            HStack(spacing: 8) {
+                foot("Skeleton of Balls", key: SculptTool.balls.keyName) { SculptMarkShape(tool: .balls).glyph } act: { sculpting.take(.balls) }
+                foot("Modelling Tools", key: "esc") {
+                    Image(systemName: ModelerTool.select.symbol).font(.system(size: 13, weight: .medium))
+                } act: { sculpting.controller.setTool(.select) }
+            }
         }
         .padding(14)
         .fixedSize()
         .playtestField("Sculpting brushes")
+    }
+
+    private func foot(_ title: String, key: String?, @ViewBuilder mark: () -> some View, act: @escaping () -> Void) -> some View {
+        let mark = mark()
+        return Button {
+            sculpting.chooser.set(open: false, for: sculpting)
+            act()
+        } label: {
+            HStack(spacing: 6) {
+                mark
+                Text(title).font(.system(size: 12, weight: .medium))
+                if let key { Text(key).font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary) }
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 26)
+            .background(Capsule().fill(.primary.opacity(0.08)))
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .playtestControl(title, detail: "Sculpting brushes")
     }
 }
 

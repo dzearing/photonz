@@ -117,7 +117,7 @@ public enum SculptSample {
         }
 
         switch tool {
-        case .balls: return ball
+        case .balls, .push, .stretch, .addClay: return ball
         case .clayLayers:
             return try lay([stroke(tool, line((-0.5, -0.14), (0.42, 0.02)), 0.2), stroke(tool, line((-0.42, 0.3), (0.5, -0.12)), 0.2),
                             stroke(tool, line((0.06, 0.4), (0.24, -0.34)), 0.16)])

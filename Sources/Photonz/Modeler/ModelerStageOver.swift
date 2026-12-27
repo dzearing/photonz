@@ -200,7 +200,7 @@ extension ModelerController {
             corners: corners, box: pickBox.flatMap { $0.pane == pane ? ($0.from, $0.to) : nil }, hidden: hidden,
             pieces: { self.pieces(of: $0, pane: pane, hidden: hidden) }))
         let dots = pointMode ? cageDots(pane: pane) : []
-        return (marks + session.previewMarks(camera: camera(of: pane)) + sizingMarks(pane: pane), dots)
+        return (marks + session.previewMarks(camera: camera(of: pane)) + sizingMarks(pane: pane) + sculpting.stretchMarks(pane: pane), dots)
     }
 
     /// Set Size's line over the blueprint it measures, a small cross at each

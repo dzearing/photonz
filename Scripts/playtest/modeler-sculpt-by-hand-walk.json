@@ -46,7 +46,7 @@
   },
   {
    "do": "expect",
-   "control": "Make Skin",
+   "control": "Turn into Clay",
    "present": true
   },
   {
@@ -280,7 +280,7 @@
   {
    "do": "describe",
    "stage": "3-skin",
-   "note": "Return: the balls are put down, the skin is clay, Clay Layers is in hand and Properties shows Size, Strength, Falloff, Symmetry and Steady"
+   "note": "Return: the balls are put down, the skin is clay, Pull is in hand with its name on the bar, and Properties shows its settings"
   },
   {
    "do": "snapshot",

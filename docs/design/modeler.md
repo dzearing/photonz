@@ -662,16 +662,44 @@ renderer and the modelling view take it with no code of their own.
     stroke is on screen and not in the document.
   - **Gotcha.** A SceneKit material that is clear only through its shader
     needs `#pragma transparent`, or it is drawn solid.
-- **Every brush in one click** (2026-12-23, `modeler.html` `#mdBrushes`): the
-  bar holds Balls, **Brushes** and the four last used (`SculptDesk.spots`,
-  whose places never move). Brushes opens `SculptBrushChooser`: all 28 by
+- **Clay you can push and pull** (2026-12-26, `modeler.html` `#mdClay`): the
+  bar names what is done to clay every day (`SculptTool.bar`: Push, Pull,
+  Stretch, Add Clay, Smooth), then Symmetry, **Brushes** and Done, and Pull is
+  in hand first. While balls are drawn it is Select, Balls, Symmetry and Turn
+  into Clay instead, and **Back to Balls** stands over it until the first
+  stroke (`canGoBackToBalls`).
+  - **Push and Pull are brushes carried differently** (`SculptCarry`,
+    `SculptHand.swift`). A drag has no depth, so Pull keeps the clay under the
+    pointer and also brings it toward the eye, and Push goes straight in,
+    easing to a stop at 80% of the way through (`SculptMesh.room`). The worker
+    is told the way (`begin(way:)`); every other brush goes across the view.
+    At the settings they start with a 100 point drag on the starting ball
+    comes out by 24% of its width and in by 14% (`SculptHandTests`, floor 10).
+  - **Add Clay joins without a Remesh** (`SculptMesh.joined`,
+    `SculptJoin.swift`): each surface loses what is inside the other, the
+    rings left are sewn, and the strip between is drawn onto the smooth union
+    of the two, so nothing away from the join moves. 0.1 to 0.3 s, off the
+    main thread. Rings that do not pair up fall back to a remesh. Softness is
+    the tool's strength; changing it straight after joins that lump again.
+  - A click in the air puts down a lump that stands by itself
+    (`ModelerSculpt.isLoose`); Add Clay drags it, and it joins the first
+    sculpt it is let go of touching (`.joined(_, on:, taking:)`). A drag there
+    turns the view, as with every tool.
+  - **Stretch** (`SculptStretch`) scales about the far side of its box, or the
+    middle with symmetry or Option, eased in beside a mask, and evens its
+    triangles as it lands. Its box and handles are marks of the scene
+    (`ModelerSculpting.stretchMarks`).
+  - What the hand is doing is drawn through `standIns` until it has landed
+    (`ModelerSculptHand.swift`).
+- **Every brush in one click** (2026-12-23, `modeler.html` `#mdBrushes`):
+  Brushes opens `SculptBrushChooser`: every brush by
   name, letter and a picture `SculptSample` lays with the brush itself and
   `SculptMesh.picture` shades, so a retuned brush shows its new mark. They are
   made off the main thread when sculpting first starts (`SculptSamples`). The
   groups (`SculptGroup`) are its headings; a letter takes a brush, Shift and
   the letter steps through its group. Until then they were seven buttons with
   the brushes behind press and hold, and nobody found them.
-  - **Clay Layers is first in hand.** Its pad presses harder toward its sides
+  - **Clay Layers** lays slabs. Its pad presses harder toward its sides
     (a round pad passes over its middle for longer, which made a dome) and
     lays less on what already stands above the brush's plane, or scrubbing
     over one place grows a leaning tower. Clay does the same against a plane.

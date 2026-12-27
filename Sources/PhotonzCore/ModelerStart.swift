@@ -11,7 +11,7 @@ import Foundation
 
 /// One of the four ways to begin.
 public enum ModelerStart: String, CaseIterable, Hashable, Sendable {
-    /// A ball to push about with a brush.
+    /// A ball to push and pull.
     case clay
     /// A first ball to grow others from, for a figure.
     case skeleton
@@ -35,8 +35,8 @@ public enum ModelerStart: String, CaseIterable, Hashable, Sendable {
     /// What to do next, said once it is picked.
     public var next: String? {
         switch self {
-        case .clay: "Drag on the clay"
-        case .skeleton: "Drag off the ball to grow more"
+        case .clay: SculptTool.pull.firstWords
+        case .skeleton: SculptTool.balls.firstWords
         case .draw: "Click two corners"
         case .shape: nil
         }

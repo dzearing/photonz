@@ -27,6 +27,9 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
     public var symmetry: Bool?
     /// Where its two sides meet; nil where nobody has asked, or x = 0.
     public var middle: SculptMiddle?
+    /// A lump of clay standing by itself (`SculptLump`), one with the first
+    /// sculpt it is moved to touch; nil for every other.
+    public var isLoose: Bool?
     /// The name of the part it is to be, for one just lifted off another
     /// sculpt (`ModelerBody.takeExtracted`); nil for every sculpt at rest.
     public var leavesFor: String?
@@ -85,6 +88,15 @@ public enum ModelerSculptStep: Hashable, Sendable {
     /// A stroke a person drew, already laid on the open sculpt
     /// (`SculptLive`): the surface it left, counted as one stroke.
     case brushed(SculptMesh, on: Int)
+    /// The same for a sculpt a person stretched, whose middle goes by `by`.
+    case stretched(SculptMesh, on: Int, by: ModelerMotion)
+    /// A lump of clay put down away from the rest.
+    case lump(SculptMesh, detail: Double)
+    /// A lump standing by itself moved.
+    case slid(Int, by: Vec3)
+    /// A lump already blended in (`SculptMesh.joined`): the surface it left,
+    /// and the sculpt the lump was, when it stood by itself.
+    case joined(SculptMesh, on: Int, taking: Int?)
     /// Everything solid in the part (faces, smooth objects, sculpts) made
     /// into one evenly meshed sculpt at `detail` (nil: the finest sculpt's
     /// own, or about 40,000 triangles' worth).
@@ -105,7 +117,7 @@ extension ModelerStep {
     /// which are not seen outside the modelling view.
     public var isBrushed: Bool {
         switch self {
-        case .sculpt(.brushed), .sculpt(.mask), .sculpt(.region), .sculpt(.symmetry): true
+        case .sculpt(.brushed), .sculpt(.stretched), .sculpt(.joined(_, on: _, taking: nil)), .sculpt(.mask), .sculpt(.region), .sculpt(.symmetry): true
         default: false
         }
     }
@@ -193,6 +205,33 @@ extension ModelerBody {
                 guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
                 s.mesh = mesh
                 s.strokes = (s.strokes ?? 0) + 1
+                sculpts?[id] = s
+                return id
+            case .stretched(let mesh, let id, let motion):
+                guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+                let was = s.ownMiddle, now = was.moved(motion)
+                if now != was { s.middle = now }
+                s.mesh = mesh
+                s.strokes = (s.strokes ?? 0) + 1
+                sculpts?[id] = s
+                return id
+            case .lump(let mesh, let detail):
+                let id = newID()
+                var s = ModelerSculpt(skeleton: nil, detail: detail, mesh: mesh)
+                if sculpts?.isEmpty == false { s.isLoose = true }
+                sculpts = (sculpts ?? [:]).merging([id: s]) { $1 }
+                return id
+            case .slid(let id, let by):
+                guard let s = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+                sculpts?[id] = s.moved(.move(by))
+                return id
+            case .joined(let mesh, let id, let taking):
+                guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+                if let taking, taking != id { sculpts?[taking] = nil }
+                s.mesh = mesh
+                s.strokes = (s.strokes ?? 0) + 1
+                // One of two lumps that met is no longer by itself.
+                if sculpts?.count == 1 { s.isLoose = nil }
                 sculpts?[id] = s
                 return id
             case .remesh(let detail):

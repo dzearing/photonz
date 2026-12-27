@@ -132,6 +132,12 @@ public final class SculptLive {
         return SculptRayCast.hit(ray, first.t, edit.normal(at: Int(tri.x)) + edit.normal(at: Int(tri.y)) + edit.normal(at: Int(tri.z)))
     }
 
+    /// How far it is through the clay from `p` on the surface, going `way`.
+    func room(from p: Vec3, along way: Vec3) -> Double? {
+        follow()
+        return SculptRayCast.exit(ModelerRay(origin: p, direction: way), triangles: edit.triangles, positions: edit.positions, dead: edit.deadTriangle)
+    }
+
     /// Tells the clumps what the brush did since they last heard: before the
     /// log is cleared, and before a ray is cast.
     private func follow() {

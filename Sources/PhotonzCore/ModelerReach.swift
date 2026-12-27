@@ -82,7 +82,7 @@ public enum ModelerReach {
         "cage.crease": [.menu("Crease"), .rightClick("Crease")],
         "cage.levels": [.menu("View 2"), .menu("Render 2"), .panel("Smoothness")],
         "cage.delete": [.rightClick("Delete")],
-        "skeleton": [.menu("Balls"), .menu("Make Skin")],
+        "skeleton": [.menu("Balls"), .menu("Turn into Clay")],
         "stroke": [.menu("Draw"), .tool(.sculpt)],
         "remesh": [.menu("Remesh"), .rightClick("Remesh"), .panel("Remesh")],
         "symmetry": [.menu("Symmetry"), .panel("Symmetry")],

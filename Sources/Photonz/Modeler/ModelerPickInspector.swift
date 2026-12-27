@@ -93,7 +93,7 @@ struct ModelerPickInspector: View {
     /// The heading over the values: a part by its name.
     @MainActor static func heading(_ modeler: ModelerController) -> String {
         if case .parts(let parts) = subject(modeler) { return parts.heading.title }
-        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : s.isSlicing ? "Slice" : s.desk.tool == .insert ? "Insert" : "Brush" }
+        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : s.isSlicing ? "Slice" : s.desk.tool.brush == nil ? s.desk.tool.title : "Brush" }
         if !hasPick(modeler), let open = modeler.openPartNode { return "Part: \(open.name)" }
         return title(modeler)
     }
@@ -101,7 +101,7 @@ struct ModelerPickInspector: View {
     /// The muted name at the right of the header.
     @MainActor static func headerName(_ modeler: ModelerController) -> String? {
         switch subject(modeler) {
-        case .sculpting(let s): return s.isDrawingBalls ? ballCount(s) : s.desk.tool.title
+        case .sculpting(let s): return s.isDrawingBalls ? ballCount(s) : s.desk.tool.brush == nil && !s.isSlicing ? nil : s.desk.tool.title
         case .parts(let parts): return parts.heading.note
         case .smooth(let s): return s.picked
         case .skin(let skin): return skin.note
@@ -226,7 +226,7 @@ struct ModelerPickInspector: View {
         return VStack(alignment: .leading, spacing: 2) {
             switch Self.subject(modeler) {
             case .sculpting(let s):
-                if s.isDrawingBalls { ballRows(s, modeler) } else if s.isSlicing { symmetryRow(s) } else { brushRows(s) }
+                if s.isDrawingBalls { ballRows(s, modeler) } else if s.isSlicing || s.desk.tool == .stretch { symmetryRow(s) } else { brushRows(s) }
             case .parts(let parts):
                 partRows(parts, modeler)
             case .smooth(let smooth):
@@ -343,7 +343,10 @@ struct ModelerPickInspector: View {
         }
         .panelHelp("How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
         if tool != .insert, tool != .regions {
-            percent(tool.strengthTitle, set.strength) { v in s.change { $0.settings.strength = v } }
+            percent(tool.strengthTitle, set.strength) { v in
+                s.change { $0.settings.strength = v }
+                if tool == .addClay { s.softenLastLump() }
+            }
         }
         ForEach(s.desk.extras, id: \.self) { extra in
             let by: Double = extra.isPercent ? 100 : 1, shown = (set[extra] * by).rounded(), range = extra.range(s.desk.texture)
@@ -360,7 +363,7 @@ struct ModelerPickInspector: View {
                 s.change { $0.settings[extra] = v / by }
             } }
         }
-        if tool != .insert, tool != .regions {
+        if tool != .insert, tool != .regions, tool != .addClay {
         VideoKit.DropdownRow(label: "Falloff", value: set.falloff.title, choices: SculptFalloff.allCases.map { f in
             .item(f.title, isOn: f == set.falloff) { s.change { $0.settings.falloff = f } }
         })
@@ -368,7 +371,7 @@ struct ModelerPickInspector: View {
         .playtestField("Modeler Falloff")
         }
         symmetryRow(s)
-        if tool != .insert {
+        if tool.brush != nil {
             percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
                 .panelHelp("Tows the brush on a line, for smooth curves.")
         }
@@ -473,7 +476,6 @@ struct ModelerPickInspector: View {
         }
         symmetryRow(s)
         detailRow(s, modeler)
-        sculptButton("Make Skin", live: s.canMakeSkin) { s.makeSkin() }
     }
 
     private func symmetryRow(_ s: ModelerSculpting) -> some View {

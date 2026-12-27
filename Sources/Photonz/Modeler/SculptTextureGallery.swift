@@ -16,7 +16,7 @@ import SwiftUI
 @Observable
 final class SculptGallery {
     /// What it opened from, which its popover hangs on.
-    enum Place { case brushes, tool, panel }
+    enum Place { case brushes, panel }
 
     /// A picture of the person's own, as a texture.
     struct Own: Identifiable {

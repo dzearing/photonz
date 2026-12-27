@@ -293,7 +293,7 @@ struct SculptBrushMarksTests {
     @Test("Shift and a letter steps through a letter's group, from the brush last used there")
     func groups() {
         var d = SculptDesk()
-        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Texture", "Mask", "Slice", "Stamp"])
+        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Shape", "Build", "Move", "Carve", "Even", "Texture", "Mask", "Slice", "Stamp"])
         #expect(SculptGroup.build.tools == [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes], "clay first")
         #expect(d.worn(by: .build) == .clayLayers && d.worn(by: .carve) == .crease)
         d.take(.clayStrips)
@@ -307,37 +307,33 @@ struct SculptBrushMarksTests {
         #expect(SculptGroup.even.cycleLine == "\u{21E7}S cycles" && SculptGroup.balls.cycleLine == nil)
     }
 
-    @Test("Sculpting starts with Clay Layers in hand: no click between starting and laying clay")
+    @Test("Sculpting starts with Pull in hand: the first drag on a ball of clay does what a hand would")
     func firstBrush() {
         var d = SculptDesk()
         d.takeBrush()
-        #expect(d.tool == .clayLayers && d.spots.first == .clayLayers)
-        #expect(d.settings.size == 60 && d.settings.strength == 0.6)
+        #expect(d.tool == .pull && d.way() == .out)
+        d.take(.clayLayers)
+        d.take(.balls)
+        d.takeBrush()
+        #expect(d.tool == .clayLayers && d.settings.size == 60 && d.settings.strength == 0.6)
     }
 
-    @Test("Every tool but the balls is in the chooser once, eight across, so an arrow key goes straight up and down")
+    @Test("Every brush is in the chooser once, eight across, so an arrow key goes straight up and down")
     func chooser() {
         let shown = SculptSample.tools
-        #expect(Set(shown) == Set(SculptTool.allCases.filter { $0 != .balls }) && shown.count == SculptTool.allCases.count - 1)
+        #expect(Set(shown) == Set(SculptTool.allCases.filter { ![.balls, .shape].contains($0.group) }) && Set(shown).count == shown.count)
         #expect(shown.first == .clayLayers)
         for row in SculptGroup.chooserRows.dropLast() { #expect(row.flatMap(\.tools).count == SculptGroup.chooserColumns, "\(row)") }
-        #expect(SculptTool.allCases.compactMap(\.letter).count == 14, "the letters keep working")
+        #expect(SculptTool.allCases.compactMap(\.letter).count == 17, "the letters keep working")
     }
 
-    @Test("The bar keeps the four brushes last used; one taken from the chooser stands in for the longest unused, in its place")
-    func spots() {
-        var d = SculptDesk()
-        #expect(d.spots == [.clayLayers, .grab, .crease, .smooth])
-        d.take(.clayLayers)
-        d.take(.smooth)
-        #expect(d.spots == [.clayLayers, .grab, .crease, .smooth], "one that is there moves nothing")
-        d.take(.texturing)
-        #expect(d.spots == [.clayLayers, .grab, .texturing, .smooth])
-        d.take(.balls)
-        #expect(d.spots == [.clayLayers, .grab, .texturing, .smooth], "the balls have a button of their own")
-        d.take(.clay)
-        #expect(d.spots == [.clayLayers, .clay, .texturing, .smooth])
-        #expect(d.spots.contains(d.tool), "what is in hand is always lit on the bar")
+    @Test("What is done to clay every day stands on the bar by name, few enough to read, each with a key")
+    func bar() {
+        #expect(SculptTool.bar.map(\.title) == ["Push", "Pull", "Stretch", "Add Clay", "Smooth"])
+        #expect(SculptTool.bar.map(\.keyName) == ["U", "K", "W", "D", "S"])
+        #expect(SculptTool.bar.count + 3 <= 8, "with Symmetry, Brushes and Done")
+        #expect(SculptTool.addClay.strengthTitle == "Softness")
+        for tool in SculptTool.bar + [.balls] { #expect((tool.firstWords?.count ?? 99) <= 30, "\(tool) says what to do") }
     }
 
     @Test("Each brush's picture is its own mark: none empty, and no two alike", arguments: [0, 1, 2, 3])
