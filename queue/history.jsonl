@@ -28007,3 +28007,33 @@
 {"t":"2026-12-27T09:40:06.940Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-27T09:40:07.313Z","ev":"task_done","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","from":"in_progress","note":"All three faults from the second look are fixed: a skeleton's balls are in the clay you pick, the row of clays stays put when the view turns, and the symmetry line has a dark edge that reads on every clay (27 at its weakest on Dusk, 10 before). Audit queue/audits/2026-12-27-sculpt-clays.json updated; before and now on the Pictures page. Whole suite green, two walks pass."}
 {"t":"2026-12-27T09:47:46.840Z","ev":"second_look","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","verdict":"works","round":2,"says":"The six clays switch in one click, make dents and ridges easy to see, and now colour the skeleton balls too, so I would keep this.","minutes":7.1,"tokens":2793445,"usd":2.03}
+{"t":"2026-12-27T09:47:52.612Z","ev":"task_started","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","title":"A human head sculpted by hand from a lump of clay, and everything that got in the way fixed","priority":"p1-high"}
+{"t":"2026-12-27T09:48:33.812Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-27T10:09:15.492Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T10:09:15.631Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T10:09:15.783Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T10:29:24.140Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T11:57:30.464Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T11:57:30.611Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T11:57:30.754Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T12:55:53.611Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T14:04:52.839Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T14:04:52.981Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T14:57:23.388Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T15:55:44.561Z","ev":"task_created","id":"clay-takes-the-shape-in-the-reference-pictures-o","priority":"p1-high","title":"Clay takes the shape in the reference pictures: outlines and landmarks are measured off them and the clay is fitted to match"}
+{"t":"2026-12-27T15:55:44.731Z","ev":"task_created","id":"an-agent-sculpts-a-believable-likeness-from-refe","priority":"p1-high","title":"An agent sculpts a believable likeness from reference pictures in minutes: the sculpting skill is climbed against a score until lips, ears and proportions are right"}
+{"t":"2026-12-27T15:55:44.897Z","ev":"task_resequenced","id":"clay-takes-the-shape-in-the-reference-pictures-o","from":249.99755859375,"to":35}
+{"t":"2026-12-27T15:55:44.988Z","ev":"task_resequenced","id":"an-agent-sculpts-a-believable-likeness-from-refe","from":249.998779296875,"to":36}
+{"t":"2026-12-27T15:55:45.074Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T15:55:55.349Z","ev":"task_note","id":"an-agent-sculpts-a-believable-likeness-from-refe"}
+{"t":"2026-12-27T16:07:52.454Z","ev":"task_note","id":"an-agent-sculpts-a-believable-likeness-from-refe"}
+{"t":"2026-12-27T16:07:52.543Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T16:51:48.537Z","ev":"task_note","id":"clay-takes-the-shape-in-the-reference-pictures-o"}
+{"t":"2026-12-27T16:51:48.673Z","ev":"task_note","id":"an-agent-sculpts-a-believable-likeness-from-refe"}
+{"t":"2026-12-27T16:56:13.176Z","ev":"task_created","id":"a-fine-crease-drawn-through-a-dent-leaves-no-dar","priority":"p2-normal","title":"A fine Crease drawn through a dent leaves no dark crumbs beside the line"}
+{"t":"2026-12-27T16:56:13.318Z","ev":"task_walks","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","walks":["tutorial-sculpt-a-head-walk","modeler-sculpt-by-hand-walk"]}
+{"t":"2026-12-27T16:56:13.407Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T16:56:13.548Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T16:56:13.692Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T16:56:13.846Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T17:00:19.429Z","ev":"task_done","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","from":"in_progress","note":"Closed on what it is for, the places a person gets stuck, as the user asked on 2026-12-27. Four newcomers got stuck 8, 5, 9 and 7 times; what stopped them is fixed and seen in the window, except faint crumbs beside a fine crease, filed as a-fine-crease-drawn-through-a-dent-leaves-no-dar. Sculpt a Head ships as a guide in the sculpting view. Not met, on the user's word: the bar of 3 stalls, the judges and the film. Commits 53e0c353a, 5061f2876. Audit queue/audits/2026-12-27-a-head-by-hand.json."}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-27T09:40:06.939Z",
+  "updated": "2026-12-27T09:48:33.811Z",
   "deps": [
     "the-full-test-run-is-quick-again-on-this-mac-and"
   ],
@@ -109,13 +109,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-27T09:40:06.938Z",
-      "note": "... 47 earlier entries elided",
-      "elided": 47
-    },
-    {
-      "t": "2026-12-17T09:03:54.291Z",
-      "note": "Run 49985247628 (5ff635dea, 2026-12-17 05:41): slice 2 again hit the 30 minute timeout; the Node test 'The server's complaint, before or during the answer, is the reply's error' passed after 701.6 s and 'hands back the error the task ends with' after 60 s, so those two Node tests alone ate ~13 minutes of the slice."
+      "t": "2026-12-27T09:48:33.810Z",
+      "note": "... 48 earlier entries elided",
+      "elided": 48
     },
     {
       "t": "2026-12-17T13:04:22.852Z",
@@ -508,6 +504,10 @@
     {
       "t": "2026-12-27T09:40:06.937Z",
       "note": "Run 52068627924 (72a991158) also failed slice 1 of 4 on DocumentMovieWriterTests.swift:86, \"A written MP4 re-wrapped as a QuickTime movie is the same pictures in a .mov\": writerFailed AVFoundationErrorDomain -1180 after 363 s on GitHub. It passes on this Mac."
+    },
+    {
+      "t": "2026-12-27T09:48:33.809Z",
+      "note": "Run 52068627924 (72a991158, 2026-12-27), slice 1 of 4: 'A written MP4 re-wrapped as a QuickTime movie is the same pictures in a .mov' failed at DocumentMovieWriterTests.swift:86 with writerFailed AVFoundation -11800 after 363 s, then the slice ran past its 30 minutes and was stopped. Nothing in it is about sculpting. See: gh run view 52068627924 --log-failed | grep '✘'"
     }
   ],
   "started": "2026-12-25T15:15:29.471Z"
