@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-27T15:55:44.727Z",
-  "updated": "2026-12-27T15:55:55.348Z",
+  "updated": "2026-12-27T16:07:52.453Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-27: \"that isn't even close to the reference. I'd really like to hill climb a skill for modeling the head far more quickly with higher quality than what we're looking at. that is super embarrassing ... the proportions are wrong, the lips are the wrong shape, the ear make no sense. I've seen a human build out a realistic believable head in zbrush far more accurately and faster than this reel. We should be faster than a manual human clicking buttons.\"\n\nBaseline and references: queue/reels/private/2026-12-27-head-baseline (human-head-so-far.png is ours over the reference). Seen in it by the intake window: crown too flat, jaw runs into the neck, face too narrow and long from the corner, mouth a straight slit with thin lips, eyelids cut lines, ears lumpy pads with no rim or lobe.\n\nThe number bars above were set by the intake window, not by the user. If one proves meaningless, change it with the reason in the log, never to make a weak head pass. The user's bar is \"realistic believable\", and close to the reference.\n\nDifferent from a-human-head-sculpted-by-hand-from-a-lump-of-cla, which tests whether a PERSON can find their way in the window. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) should reuse this skill and score, not build its own.\n\nTrap: eight rounds tuned on one head. Trap: closing on the score while the picture looks wrong; open the full-size crops every round.",
@@ -19,7 +19,7 @@
     "Every round changes one general technique in the skill or one tool, runs the set, and is kept only if the score on the set goes up without the held-out half going down. Each round is logged with its scores and time. No recipe with stored positions for a head, and nothing written for one subject",
     "Lips, ears, nose and eyes are each scored and judged on their own at full size, beside the reference: an ear has its outer rim, inner fold, bowl and lobe and stands free at the back; lips have the reference's outline and soft corners, not a slit. A good average never hides a bad ear",
     "Bar on the held-out heads: outline overlap at least 96 percent in every view; landmarks within 1.5 percent of head height; three judges who see only cropped pictures, in plain grey clay, side by side in random order, call it the same person as the reference; and none of them calls any feature wrong. The 2026-12-27 baseline must fail this",
-    "Speed: a finished head in ten minutes of wall clock or less from the first look at the pictures, on this Mac, measured. The baseline took about 20. Look up how long skilled sculptors take for a comparable head, cite it, and state plainly whether we beat it",
+    "Speed, set by the user: a finished head in TWO minutes of wall clock at most, from the first look at the pictures, on this Mac, measured. Ten minutes is the first milestone, not the finish: reach the quality bar inside ten, then keep climbing on time with the quality held until it is two. Every round logs where the time went (looking, thinking, strokes, scoring). The baseline took about 20. Look up how long skilled sculptors take for a comparable head, cite it, and state plainly whether we beat it",
     "Every round's head on the Pictures page as versions beside its reference (private where the reference is not ours to share), and one sped-up reel only once the bar is met",
     "Audit under queue/audits/ with the score of every round; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
   ],
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-27T15:55:55.347Z",
       "note": "Needs clay-takes-the-shape-in-the-reference-pictures-o done first: its score and its fitting are what this climbs with. If that one is not done when this is claimed, work on that one instead."
+    },
+    {
+      "t": "2026-12-27T16:07:52.452Z",
+      "note": "THE USER, 2026-12-27, on the ten minute speed bar: \"i think the sculpting can run direct commands, of course. i expect a finished head in like 2 minutes max but we can start at 10\". Acceptance changed: ten is the first milestone, two is the finish. At two minutes an agent has time for only a few turns, so few calls with many strokes each, scoring inside the same call, and most of the shape coming from the fit."
     }
   ]
 }
