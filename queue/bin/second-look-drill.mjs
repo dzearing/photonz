@@ -20,7 +20,7 @@ import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stepsFor, commandAt, gapsIn } from './second-look-hand.mjs';
-import { isAppFile, promptFor, readTranscript } from './second-look.mjs';
+import { isAppFile, promptFor, readTranscript, quitWhenBack, cameBack } from './second-look.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), REPO = join(HERE, '..', '..');
 let failures = 0;
@@ -146,6 +146,22 @@ try {
   check('a menu or Option left untried is a gap', gapsIn([{ ...parts[0], looked_in: 'Model menu; Option not tapped with it in hand' }]).length === 1);
   check('a choice called hidden is a fault to write down', gapsIn([{ ...parts[0], choices: 'corners, hidden' }]).length === 1 && gapsIn([{ ...parts[0], choices: 'corners, hidden' }], [{ what: 'No choice of corners is shown', expected: '' }]).length === 0);
   check('one answer, and it is kept', /already answered/.test(said[7]) && JSON.parse(readFileSync(join(session, 'look.json'), 'utf8')).answer.verdict === 'sent_back');
+
+  console.log('an app that holds the front');
+  const here = join(qdir, 'person-is-here'), person = join(bin, 'person'), was = process.env.PHOTONZ_PERSON_AT_MAC;
+  writeFileSync(person, `#!/bin/bash\n[[ "$1" == here && -f '${here}' ]]\n`); chmodSync(person, 0o755);
+  process.env.PHOTONZ_PERSON_AT_MAC = person;
+  const held = spawn('sleep', ['60'], { stdio: 'ignore' }), front = mkdtempSync(join(qdir, 'front-'));
+  let gone = false; held.on('exit', () => { gone = true; });
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  quitWhenBack(held.pid, front);
+  await pause(1500);
+  check('it is left alone while nobody is at the Mac', !gone && !cameBack(front));
+  writeFileSync(here, '');
+  for (let i = 0; i < 30 && !gone; i++) await pause(100);
+  check('it is quit when somebody comes back, and its driver can tell why', gone && cameBack(front));
+  held.kill();
+  if (was === undefined) delete process.env.PHOTONZ_PERSON_AT_MAC; else process.env.PHOTONZ_PERSON_AT_MAC = was;
 
   console.log('what it cost');
   const tr = join(qdir, 't.jsonl');

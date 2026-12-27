@@ -64,7 +64,19 @@ export function startTheApp(session, app, setup = {}) {
   }));
   const r = spawnSync(join(app, 'Scripts', 'probe-app.sh'), ['--no-build', '--playtest', walk], { cwd: app, encoding: 'utf8' });
   writeFileSync(join(session, 'launch.txt'), `${r.stdout || ''}${r.stderr || ''}`);
-  return r.status === 0;
+  if (r.status !== 0) return false;
+  if (!setup.front) return true;
+  // An app that holds the front takes every key on the Mac: it never runs
+  // without something watching for the person to come back.
+  const pid = (spawnSync('pgrep', ['-f', 'Photonz Probe.app/Contents/MacOS/Photonz Probe --playtest'], { encoding: 'utf8' }).stdout || '').trim().split('\n')[0];
+  if (!pid) return false;
+  quitWhenBack(pid, session);
+  return true;
+}
+export const cameBack = (session) => existsSync(join(session, 'somebody-came-back'));
+export function quitWhenBack(pid, session) {
+  rmSync(join(session, 'somebody-came-back'), { force: true });
+  spawn(join(HERE, 'quit-when-back.sh'), [String(pid), join(session, 'somebody-came-back')], { detached: true, stdio: 'ignore' }).unref();
 }
 export const quitTheApp = (app) => spawnSync(join(app, 'Scripts', 'probe-app.sh'), ['--quit'], { cwd: app, stdio: 'ignore' });
 

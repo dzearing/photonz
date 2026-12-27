@@ -155,6 +155,7 @@ export async function send(steps, seconds = 60) {
   const until = Date.now() + seconds * 1000;
   while (Date.now() < until) {
     if (existsSync(done)) return readJSON(done, { status: 'failed', error: 'unreadable answer', said: [] });
+    if (existsSync(file('somebody-came-back'))) return { status: 'gone', error: 'somebody came back to this Mac, so the app was quit. Not a crash: stop here', said: [] };
     if (existsSync(file('out', 'done.json'))) return { status: 'gone', error: 'the app went away', said: [] };
     if (batch > 0 && !appIsUp()) return { status: 'gone', error: 'THE APP QUIT while doing this', said: [] };
     await sleep(40);

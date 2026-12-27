@@ -13,7 +13,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, openSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startTheApp, quitTheApp, appIsReady, readTranscript } from '../../queue/bin/second-look.mjs';
+import { startTheApp, quitTheApp, appIsReady, readTranscript, cameBack } from '../../queue/bin/second-look.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), REPO = join(HERE, '..', '..');
 const args = process.argv.slice(2);
@@ -27,7 +27,8 @@ if (args.includes('--build')) {
 }
 // The app is the one in front throughout, as it is for a person: a popover
 // closes the moment its app is not. That takes the Mac's keys, so it is only
-// for a Mac nobody is at, and it stops when somebody comes back (exit 6).
+// for a Mac nobody is at, and startTheApp has it quit when somebody comes back
+// (exit 6).
 const person = (...a) => spawnSync(join(REPO, 'queue', 'bin', 'person-at-mac.sh'), a).status === 0;
 if (!person('away', '60')) { console.log('Verdict: DEFERRED. Somebody is using this Mac.'); process.exit(6); }
 if (!startTheApp(out, REPO, { front: true }) || !(await appIsReady(out))) { console.error('the app would not start'); process.exit(1); }
@@ -43,11 +44,11 @@ const stop = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gon
 const timer = setTimeout(stop, (minutes + 4) * 60_000);
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { stop(); quitTheApp(REPO); process.exit(1); });
 let back = false;
-const watch = setInterval(() => { if (person('here', '3')) { back = true; stop(); quitTheApp(REPO); } }, 2000);
+const watch = setInterval(() => { if (cameBack(out)) { back = true; stop(); } }, 500);
 await new Promise((r) => child.on('close', r));
 clearInterval(watch);
 clearTimeout(timer); stop();
-if (back) { console.log('Verdict: DEFERRED. Somebody came back to this Mac.'); process.exit(6); }
+if (back || cameBack(out)) { console.log('Verdict: DEFERRED. Somebody came back to this Mac.'); process.exit(6); }
 writeFileSync(join(out, 'live', 'end'), '');
 quitTheApp(REPO);
 const used = readTranscript(join(out, 'transcript.jsonl'), join(out, 'sculptor.err'));
