@@ -610,7 +610,7 @@ struct EditorView: View {
         if editorState.hasDocument, let modeler = editorState.modeler {
             // Layer > New 3D Layer: the modelling view in the canvas's place,
             // with its own tool bar (`ModelingView`, `next-modeler`).
-            ModelingView(controller: modeler)
+            ModelingView(controller: modeler).id(modeler.id)
         } else if editorState.hasDocument {
             EditorCanvasSurface()
                 // The safe-area guides and the AUTO · EN badge, under the word

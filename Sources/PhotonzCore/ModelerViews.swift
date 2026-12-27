@@ -160,6 +160,9 @@ public struct ModelerModelViews: Hashable, Codable, Sendable {
     /// Each viewport's camera, in reading order; nil before it looked.
     public var cameras: [ModelerCamera?]
     public var saved: [ModelerSavedView]
+    /// The sculpting tools as they were left, when Done was pressed with them
+    /// in hand; nil when it was not (`ModelerDoor.sculpting`).
+    public var desk: SculptDesk?
 
     /// The Iso viewport's camera: the single viewport's before there were four.
     public var camera: ModelerCamera? {
@@ -173,7 +176,7 @@ public struct ModelerModelViews: Hashable, Codable, Sendable {
         self.camera = camera
     }
 
-    private enum CodingKeys: String, CodingKey { case camera, cameras, saved }
+    private enum CodingKeys: String, CodingKey { case camera, cameras, saved, desk }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -182,6 +185,8 @@ public struct ModelerModelViews: Hashable, Codable, Sendable {
         read = Array(read.prefix(count)) + Array(repeating: nil, count: max(count - read.count, 0))
         cameras = read
         saved = try c.decodeIfPresent([ModelerSavedView].self, forKey: .saved) ?? []
+        // A tool this app does not know reads as none kept.
+        desk = (try? c.decodeIfPresent(SculptDesk.self, forKey: .desk)) ?? nil
         if camera == nil { camera = try c.decodeIfPresent(ModelerCamera.self, forKey: .camera) }
     }
 
@@ -194,6 +199,7 @@ public struct ModelerModelViews: Hashable, Codable, Sendable {
             try c.encode(cameras, forKey: .cameras)
         }
         try c.encode(saved, forKey: .saved)
+        try c.encodeIfPresent(desk, forKey: .desk)
     }
 }
 
@@ -217,6 +223,17 @@ extension ModelerViewSettings {
     public mutating func setCamera(_ camera: ModelerCamera, for model: UUID, pane: Int) {
         guard (0..<Self.paneCount).contains(pane) else { return }
         views[key(model), default: ModelerModelViews()].cameras[pane] = camera
+    }
+
+    /// The sculpting tools `model` was left with; nil when it was left with
+    /// any other tool in hand.
+    public func sculptDesk(for model: UUID) -> SculptDesk? { views[key(model)]?.desk }
+
+    /// Keeps them, or forgets them with nil. A picture of the person's own
+    /// used as a texture stays out of it: pixels never live in the document.
+    public mutating func setSculptDesk(_ desk: SculptDesk?, for model: UUID) {
+        guard desk != nil || views[key(model)] != nil else { return }
+        views[key(model), default: ModelerModelViews()].desk = desk?.withoutPictures
     }
 
     /// The views saved for `model`, in the order they were saved.

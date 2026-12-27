@@ -62,6 +62,20 @@ public enum ModelerDoor {
         stepsIn(model: picked) ? .pickedModel : .newModel
     }
 
+    /// The sculpting tools a model opens with in hand; nil for the modelling
+    /// tools. One left with them (`left`) comes back to them as they were;
+    /// one that is all sculpt opens on them whatever it was left with, for
+    /// nothing on the modelling bar works on clay. Balls only while there are
+    /// balls to work on: a brush takes their place once the skin is stroked.
+    public static func sculpting(_ body: ModelerBody, left: SculptDesk? = nil) -> SculptDesk? {
+        guard let sculpt = body.sculpts?.max(by: { $0.key < $1.key })?.value, left != nil || body.isAllSculpt else { return nil }
+        let hasBalls = sculpt.skeleton != nil && (sculpt.strokes ?? 0) == 0
+        var desk = left ?? SculptDesk()
+        if left == nil, hasBalls, (sculpt.skeleton?.balls.count ?? 0) > 1 { return desk }
+        if desk.tool == .balls, left == nil || !hasBalls { desk.takeBrush() }
+        return desk
+    }
+
     /// Whether a double click on a layer holding `model` steps into the
     /// modelling view: only a solid that was modelled has a body to edit. A
     /// model brought in from a file is a picture of that file.

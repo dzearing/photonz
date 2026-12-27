@@ -14,7 +14,9 @@ import PhotonzRender
 
 @MainActor
 @Observable
-final class ModelerController {
+final class ModelerController: Identifiable {
+    /// One sitting's own: New 3D Layer in the 3D view swaps one for another.
+    let id = UUID()
     private(set) var session: ModelerSession
     /// The layer being modelled; nil until the first step of a new one.
     private(set) var layerID: UUID?
@@ -1333,11 +1335,12 @@ final class ModelerController {
 extension EditorState {
 
     /// Layer > New 3D Layer: always a new, empty one, whatever is picked. In
-    /// the 3D view already, the one being worked on is done first.
+    /// the 3D view already, the one being worked on is done first, and the
+    /// new one takes its place in the same pass: the page never shows between.
     func startNew3DLayer() {
-        guard modeler != nil else { return openModeler(new: true) }
+        let isModelling = modeler != nil
         closeModeler()
-        Task { @MainActor [weak self] in self?.openModeler(new: true) }
+        openModeler(new: true, fromPicture: !isModelling)
     }
 
     /// Whether Layer > 3D Tools > Edit 3D Layer has one picked to step into.
@@ -1348,7 +1351,7 @@ extension EditorState {
 
     /// The modelling view in place of the canvas, on the picked modelled
     /// solid or a new one (always a new one when `new`).
-    func openModeler(new: Bool = false) {
+    func openModeler(new: Bool = false, fromPicture: Bool = true) {
         guard document != nil, modeler == nil, Experiments.shared.modelerEnabled else { return }
         // The one picked is not the one about to be made.
         if new, canEditPickedModel { selectedLayerID = nil }
@@ -1365,7 +1368,7 @@ extension EditorState {
         }
         // The picture's bar fades out over the modelling bar while that
         // one's glass reshapes from it (`ModelingView.toolBar`).
-        if toolBarWidth > 0 {
+        if fromPicture, toolBarWidth > 0 {
             modelerBarArrival = toolBarWidth
             pictureBarLeaving = true
             pictureBarFaded = false
@@ -1378,6 +1381,10 @@ extension EditorState {
         modeler = ModelerController(editor: self, layerID: layerID, body: body, guides: guides, colorHex: colour,
                                     settings: modelerView)
         modeler?.viewChanged(modelerView)
+        // Clay comes back to its brushes, a skeleton to its balls.
+        if let desk = ModelerDoor.sculpting(body, left: layerID.flatMap { modelerView.sculptDesk(for: $0) }) {
+            modeler?.sculpting.resume(desk)
+        }
     }
 
     /// The 3D Layer entry on a picture's tool bar (`ModelerDoor`): the
@@ -1434,6 +1441,9 @@ extension EditorState {
         guard let modeler else { return }
         modeler.sculpting.finish()
         modeler.keepCamera()
+        if let id = modeler.layerID, modeler.openPart == nil {
+            changeModelerView { $0.setSculptDesk(modeler.sculpting.isActive ? modeler.sculpting.desk : nil, for: id) }
+        }
         let made = modeler.layerID, camera = modeler.leavingCamera
         let turned = made.map { showAsSeen($0, camera) } ?? false
         pictureBarLeaving = false

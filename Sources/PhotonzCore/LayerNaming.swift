@@ -44,6 +44,7 @@ public enum LayerNaming {
             "Zoom",
             "Collage",
             newLayerName,
+            ModelerDoor.layerName,
             PlacedImageNaming.clipboardName,
             // What Separate into Layers calls a piece that is not text. It is
             // here so a box that has since been given words to wear knows the

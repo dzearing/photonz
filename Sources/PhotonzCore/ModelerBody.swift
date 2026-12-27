@@ -110,6 +110,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             && (sculpts ?? [:]).isEmpty
     }
 
+    /// Sculpts and nothing else.
+    public var isAllSculpt: Bool {
+        var rest = self
+        rest.sculpts = nil
+        return rest.isBlank && !(sculpts ?? [:]).isEmpty
+    }
+
     /// Two points closer than this are the same point (metres).
     public static let tolerance = 1e-7
 

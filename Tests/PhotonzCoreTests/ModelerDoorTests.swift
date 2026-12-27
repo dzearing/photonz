@@ -93,6 +93,88 @@ struct ModelerDoorTests {
         #expect(ModelerDoor.opens(picked: nil) == .newModel)
     }
 
+    // MARK: What is in hand
+
+    private static func body(_ steps: [ModelerStep]) throws -> ModelerBody {
+        var body = ModelerBody()
+        try body.run(steps)
+        return body
+    }
+
+    /// A sculpt as it is once a brush has been over it.
+    private static func brushed(_ body: ModelerBody) -> ModelerBody {
+        var body = body
+        for id in (body.sculpts ?? [:]).keys { body.sculpts?[id]?.strokes = 1 }
+        return body
+    }
+
+    @Test("Clay and a skeleton open again on the tools Done was pressed with")
+    func comesBackToItsTools() throws {
+        var balls = SculptDesk(), grab = SculptDesk()
+        balls.take(.balls)
+        grab.take(.grab)
+        grab.settings.size = 222
+        let clay = try Self.body(ModelerStart.clay.steps), skeleton = try Self.body(ModelerStart.skeleton.steps)
+        #expect(ModelerDoor.sculpting(skeleton, left: balls)?.tool == .balls)
+        #expect(ModelerDoor.sculpting(clay, left: grab) == grab)
+        // Stroked since: the balls are gone, so a brush.
+        #expect(ModelerDoor.sculpting(Self.brushed(skeleton), left: balls)?.tool.brush != nil)
+    }
+
+    @Test("A sculpt with nothing kept opens on a brush, a drawn skeleton on its balls")
+    func withNothingKept() throws {
+        let clay = try Self.body(ModelerStart.clay.steps), cloth = try Self.body(ModelerStartShape.cloth.steps())
+        let figure = try Self.body([.sculpt(.skeleton([SculptBall(center: Vec3(0, 1, 0), radius: 0.4),
+                                                       SculptBall(center: Vec3(0, 1.7, 0), radius: 0.3, parent: 0)],
+                                                      mirror: false, detail: nil, on: nil))])
+        #expect(ModelerDoor.sculpting(clay)?.tool.brush != nil)
+        #expect(ModelerDoor.sculpting(cloth)?.tool.brush != nil)
+        #expect(ModelerDoor.sculpting(figure)?.tool == .balls)
+        #expect(ModelerDoor.sculpting(Self.brushed(figure))?.tool.brush != nil)
+    }
+
+    @Test("Hard shapes open on the modelling tools, and so does a mix not left sculpting")
+    func hardShapes() throws {
+        let box = try Self.body(ModelerStartShape.box.steps())
+        let both = try Self.body(ModelerStartShape.box.steps() + ModelerStart.clay.steps)
+        #expect(ModelerDoor.sculpting(box) == nil && ModelerDoor.sculpting(box, left: SculptDesk()) == nil)
+        #expect(ModelerDoor.sculpting(ModelerBody()) == nil)
+        #expect(ModelerDoor.sculpting(both) == nil)
+        #expect(ModelerDoor.sculpting(both, left: SculptDesk()) != nil)
+    }
+
+    @Test("The tools it was left with are kept with the document, and an older or a newer file still opens")
+    func keptWithTheDocument() throws {
+        let id = UUID()
+        var desk = SculptDesk(), settings = ModelerViewSettings()
+        desk.take(.crease)
+        desk.settings.size = 77
+        settings.setSculptDesk(nil, for: id)
+        #expect(settings.views.isEmpty)
+        settings.setCamera(.start, for: id)
+        let before = try JSONEncoder().encode(settings)
+        #expect(!String(decoding: before, as: UTF8.self).contains("desk"))
+        settings.setSculptDesk(desk, for: id)
+        let data = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(ModelerViewSettings.self, from: data).sculptDesk(for: id) == desk)
+        // A brush this app does not have.
+        let newer = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\"crease\"", with: "\"laser\"")
+        let read = try JSONDecoder().decode(ModelerViewSettings.self, from: Data(newer.utf8))
+        #expect(read.sculptDesk(for: id) == nil && read.camera(for: id) != nil)
+        settings.setSculptDesk(nil, for: id)
+        #expect(settings.sculptDesk(for: id) == nil)
+    }
+
+    @Test("A second 3D layer is 3D Layer 2")
+    func secondName() {
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 100, height: 100))
+        for _ in 0..<2 {
+            doc.addLayer(Layer(name: ModelerDoor.layerName, content: .annotation(AnnotationContent(shape: .rectangle)),
+                               frame: CGRect(x: 0, y: 0, width: 10, height: 10)))
+        }
+        #expect(doc.layers.map(\.name) == ["3D Layer", "3D Layer 2"])
+    }
+
     @Test("A new model opens with Rectangle in hand, so the first click draws")
     func aNewModelStartsDrawing() {
         #expect(ModelerSession(body: ModelerBody()).tool == .rectangle)

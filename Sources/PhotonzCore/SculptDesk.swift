@@ -410,6 +410,15 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         used = [.smooth, .crease, .grab, .clayLayers]
     }
 
+    /// The same with a picture of the person's own let go of: Texturing goes
+    /// back to the texture it starts with.
+    var withoutPictures: SculptDesk {
+        guard texture.picture != nil else { return self }
+        var desk = self
+        desk.texture = SculptDesk().texture
+        return desk
+    }
+
     /// The tool last used from a group.
     public func worn(by group: SculptGroup) -> SculptTool { worn[group] ?? group.tools[0] }
 

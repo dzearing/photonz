@@ -770,6 +770,33 @@
    "reads": "on"
   },
   {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "press",
+   "control": "3D Layer thumbnail",
+   "count": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "2 strokes"
+  },
+  {
+   "do": "expect",
+   "control": "Symmetry",
+   "reads": "on"
+  },
+  {
    "do": "agentTool",
    "tool": "model_solid",
    "arguments": "{\"layer\": \"$layer(3D Layer)\", \"part\": \"Stud\", \"steps\": [{\"draw\": \"circle\", \"on\": \"ground\", \"center\": [1.8, 0, 0], \"radius\": 0.1}, {\"pushPull\": \"last\", \"distance\": 0.2}]}"

@@ -204,6 +204,15 @@ final class ModelerSculpting {
         controller.bump()
     }
 
+    /// Sculpting goes on with the tools as they were left.
+    func resume(_ left: SculptDesk) {
+        controller.setTool(.sculpt)
+        desk = left
+        reset()
+        tint(desk.tool == .regions)
+        controller.bump()
+    }
+
     /// Another tool was taken up.
     func ended() {
         chooser.set(open: false, for: self)

@@ -78,11 +78,7 @@
  },
  "try": [
   {
-   "do": "Open the Layer menu. New 3D Layer is the second row, and everything else about 3D is under 3D Tools.",
-   "shot": "2026-12-26-new-3d-layer-1-menu-sc.png"
-  },
-  {
-   "do": "Choose New 3D Layer. An empty 3D view opens and asks what to start with, over the tool bar.",
+   "do": "Choose Layer > New 3D Layer. An empty 3D view opens and asks what to start with, over the tool bar.",
    "shot": "2026-12-26-new-3d-layer-2-starts-sc.png"
   },
   {
@@ -94,20 +90,24 @@
    "shot": "2026-12-26-new-3d-layer-4-stroke-sc.png"
   },
   {
-   "do": "Press Command Z twice. The view is empty again and the question is back.",
-   "shot": "2026-12-26-new-3d-layer-5-undone-sc.png"
+   "do": "Click Done, double click the clay's picture in Layers, and drag on it again. The brush is still in your hand.",
+   "shot": "2026-12-26-new-3d-layer-9-clay-back-sc.png"
   },
   {
-   "do": "Click Shape. All eleven ready shapes are here, on one small window too.",
+   "do": "Choose Layer > New 3D Layer again, from inside the 3D view. It empties in place, with no flash of the page."
+  },
+  {
+   "do": "Click Skeleton, then Done, then double click it. Its ball is there to grow from.",
+   "shot": "2026-12-26-new-3d-layer-10-skeleton-back-sc.png"
+  },
+  {
+   "do": "Choose Layer > New 3D Layer and click Shape. All eleven ready shapes are here.",
    "shot": "2026-12-26-new-3d-layer-6-shapes-sc.png"
   },
   {
-   "do": "Click Sphere. It stands on the floor and Properties says its size.",
-   "shot": "2026-12-26-new-3d-layer-7-sphere-sc.png"
-  },
-  {
-   "do": "Add a Cone and an Arch from Model > Parts > Add Shape, then click Done. One layer called 3D Layer is on the canvas.",
-   "shot": "2026-12-26-new-3d-layer-8-done-sc.png"
+   "do": "Click Rounded Box, then Done. Each layer has a name of its own: 3D Layer, 3D Layer 2, 3D Layer 3.",
+   "shot": "2026-12-26-new-3d-layer-11-names-sc.png",
+   "shotNote": "Taken with two 3D layers in the picture."
   }
  ],
  "beside": [],
@@ -115,15 +115,16 @@
   "Is New 3D Layer the row you would have looked for?",
   "Do the four pictures say what each start is for?",
   "Is there a start you expected that is not there?",
-  "Does the panel stay out of your way when you just want to draw?",
-  "Do Draped Cloth and Curtain make sense here, as something to sculpt?"
+  "When you open a layer again, are you holding the tool you expected?",
+  "Does the panel stay out of your way when you just want to draw?"
  ],
  "rough": [
   "A Sphere, Cone, Ring, Pill, Pedestal or Arch cannot be picked, moved or deleted by hand inside the 3D view yet, only undone. The layer itself moves as before. The task a-swept-moulding-is-a-solid-like-any-other-pick covers it.",
   "Their sizes are shown and cannot be typed. Box, Rounded Box and Cylinder push and pull as usual.",
-  "Every new one is called 3D Layer, so two of them have the same name until you rename one.",
   "With the 3D view switched off, the Layer menu still has the old New Prop and New 3D Shape rows, because nothing else would make those shapes.",
-  "The mock was changed in this commit to match your words of 2026-12-26: \"way too many layer options\"."
+  "The mock was changed in this commit to match your words of 2026-12-26: \"way too many layer options\".",
+  "A texture made from your own picture is not remembered when you open the layer again; Texturing goes back to Scales.",
+  "Names count up (3D Layer 2) and do not say what the layer was started with."
  ],
  "freshEyes": {
   "how": "Agents who had never seen the app, given only pictures. The menu question named no row. Five asked each thing, each once.",
@@ -131,5 +132,10 @@
   "start a lump of clay, the menu": "1 of 5 while the submenu was called 3D. 5 of 5 now it is called 3D Tools",
   "start a 3D model, the 3D view": "5 of 5 Shape",
   "start a lump of clay, the 3D view": "5 of 5 Clay"
+ },
+ "secondLook": {
+  "sent back for": "A clay or skeleton layer opened again with the drawing tools, which do nothing on clay.",
+  "seen before": "Rectangle in hand on the reopened clay, a drag left no mark",
+  "after": "The brush or Balls is in hand as it was left, with its size and strength, and a drag lays a stroke. Filmed at 60 frames a second, New 3D Layer from inside the 3D view shows no white frame (brightness 49.9 to 50.4 throughout)."
  }
 }
