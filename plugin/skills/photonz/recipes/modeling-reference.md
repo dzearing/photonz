@@ -5,6 +5,10 @@ the real thing, stand them in the modelling view's flat views at their real
 size and build over them. Read `recipes/modeling.md` first; the building
 itself is in the file for its kind of shape.
 
+Something soft or carved (a face, an animal, a vase, a shoe) from photos:
+`match_pictures` gives you the clay in one call
+(`recipes/modeling-sculpt.md`, Clay from pictures).
+
 ## Stand the drawings
 
 `set_blueprint` once per drawing, each one undo; the answer lists every

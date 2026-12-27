@@ -178,6 +178,9 @@ mkdir -p "$APP/Contents/Helpers/PictureModel" "$APP/Contents/Resources/PictureMo
 cp "$UV_SRC/uv" "$APP/Contents/Helpers/PictureModel/uv"
 cp Vendor/uv/LICENSE "$APP/Contents/Resources/PictureModel/uv-LICENSE.txt"
 cp Scripts/picture-model/server.py Scripts/picture-model/layers.py "$APP/Contents/Resources/PictureModel/"
+# The server that reads the shape in pictures (ShapeModelPlan), run by the same uv's Python.
+mkdir -p "$APP/Contents/Resources/ShapeModel"
+cp Scripts/shape-model/server.py Scripts/shape-model/shape.py Scripts/shape-model/empty-prompt.npy "$APP/Contents/Resources/ShapeModel/"
 # The music model's server (docs/design/music-model.md), run by the same uv,
 # with the licences its weights come under: Stability AI's asks for its copy
 # and its notice to travel with any product that uses the model.

@@ -10,16 +10,45 @@ skin. A sculpt sits in a `part` beside hard parts and takes `material`.
    every hard part (eye, teeth, horn, skin). An invented creature: take each
    part's proportions from a real animal, then draw your own side and front
    outline, the same numbers in both.
-2. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm): x 0 at the
+2. **`match_pictures` first**, with two to four pictures of the SAME thing at
+   the same size from known sides (front, right, a corner at `yaw` 45): clay
+   takes their shape in half a minute, then you sculpt what it says is wrong.
+   See Clay from pictures, below. Steps 3 and 4 are for when it cannot
+   (pictures of different things, one side only, an invented creature).
+3. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm): x 0 at the
    middle, y from the pixel's height, z from its column. Widths come from the front or top
    picture. Balls, `path`s and horns are then the picture's own points.
-3. **Stand it up**: `set_blueprint` side and front at that scale
+4. **Stand it up**: `set_blueprint` side and front at that scale
    (`recipes/modeling-reference.md`), so the person sees both line up.
-4. **Compare after each stage** (balls; middle shapes; skin): the same view
+5. **Compare after each stage** (`match_pictures` `score` does it in numbers; balls; middle shapes; skin): the same view
    and crop, sculpt and picture side by side and one outline over the other.
    Fix what differs, look again. Go on only when the outlines
    overlap by nine tenths and the eye, nostril, mouth corner and horn roots sit
    where the picture has them.
+
+## Clay from pictures
+
+```json
+{"pictures": [{"path": "front.png", "from": "front"}, {"path": "right.png", "from": "right"},
+              {"path": "corner.png", "yaw": 45}],
+ "part": "Head", "symmetric": true, "height": 0.25,
+ "areas": [{"name": "right ear", "boxes": [{"picture": 2, "x": 0.45, "y": 0.4, "width": 0.14, "height": 0.2}]}]}
+```
+
+- **Look at each picture first.** `right` is the side at x above 0, so the
+  front is on the LEFT of a right picture; a face looking right is `left`.
+  The whole subject, on a plain background or cut out, one pose. Holes
+  and loops (a handle, a lace) come out filled or thin: model them after.
+- `symmetric` true when both sides are alike: one side picture does for two.
+- **Name `areas`**, a box on every picture that shows each: ears, eyes, lips, a
+  spout, a heel. The answer then says for each what is wrong (`why`: too far
+  out, flattened, a ridge missing), where on which picture and by how many mm,
+  worst first. `off` over 1 is wrong. `points` are landmarks by eye.
+- **A good outline proves nothing**: `outline` 95 with `facing` over 9 is a
+  head with melted features. Go by `facing`, `wrong` and the two rows of pictures.
+- **Then sculpt** the worst area with the brushes, and call again with
+  `"score": true` and the same `pictures` and `areas`; keep a pass only if its
+  `off` fell. A match again starts over: strokes are lost.
 
 ## Skeleton to skin
 

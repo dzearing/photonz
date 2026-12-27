@@ -9,7 +9,7 @@ import PhotonzCore
 /// already keeps for the Hugging Face tools, the same pinned bytes, is copied
 /// from there instead (a clone on APFS: no time, no space).
 ///
-/// `shared` fetches the chat model, `pictures` the picture model, so each has
+/// `shared` fetches the chat model, `pictures` the picture model and so on, so each has
 /// its own bar and Stop in Settings.
 @MainActor
 @Observable
@@ -18,6 +18,7 @@ final class AskModelDownload {
     static let shared = AskModelDownload()
     static let pictures = AskModelDownload()
     static let music = AskModelDownload()
+    static let shapes = AskModelDownload()
 
     /// What one download fetches.
     struct Item: Equatable {

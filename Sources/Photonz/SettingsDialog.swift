@@ -81,6 +81,10 @@ struct SettingsDialog: View {
                     MusicSettingsSection()
                         .id(SettingsSection.music)
                 }
+                // The model agents match clay to pictures with.
+                if Experiments.shared.agentChannelEnabled {
+                    ShapeSettingsSection()
+                }
                 // Using Photonz from Claude Code and Copilot (Next,
                 // `next-agent-channel`): the server and skill ship in the app.
                 if Experiments.shared.agentChannelEnabled {

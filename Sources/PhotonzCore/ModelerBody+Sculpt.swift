@@ -79,6 +79,10 @@ public enum ModelerSculptStep: Hashable, Sendable {
     /// A closed surface made another way (a cloth, a curtain), a sculpt from
     /// here on.
     case made(SculptMesh, detail: Double)
+    /// Clay matched to pictures (`ClayMatcher`), in place of the sculpt that
+    /// was there, or a new one. `middle`: where its two sides meet, when it
+    /// is alike on both.
+    case matched(SculptMesh, detail: Double, middle: Double?, on: ModelerSculptTarget?)
     /// Symmetry turned on or off for one sculpt, its surface left as it is.
     case symmetry(Bool, on: ModelerSculptTarget)
     /// What is on one side put on the other too.
@@ -190,6 +194,14 @@ extension ModelerBody {
                 guard mesh.quality.closed else { throw SculptError("the surface does not close") }
                 let id = newID()
                 sculpts = (sculpts ?? [:]).merging([id: ModelerSculpt(skeleton: nil, detail: detail, mesh: mesh)]) { $1 }
+                return id
+            case .matched(let mesh, let detail, let middle, let on):
+                guard mesh.quality.closed else { throw SculptError("the surface does not close") }
+                let id: Int
+                if let on { id = try sculptID(on, last: last) } else { id = newID() }
+                var s = ModelerSculpt(skeleton: nil, detail: detail, mesh: mesh)
+                if let middle { (s.symmetry, s.middle) = (true, abs(middle) < 1e-9 ? nil : SculptMiddle(x: middle)) }
+                sculpts = (sculpts ?? [:]).merging([id: s]) { $1 }
                 return id
             case .stroke(let stroke, let on):
                 guard sculpts?.isEmpty == false else {

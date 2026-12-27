@@ -605,7 +605,7 @@ extension AgentTools {
             "remove": ["type": "boolean", "description": "true takes the picture out of its device, back where the screen was."],
         ], required: ["layer"]))
 
-    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool]).map(\.name))
+    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool, matchTool]).map(\.name))
 
     static func modelRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -617,6 +617,8 @@ extension AgentTools {
             return modelerRequest(args, document: document)
         case "set_blueprint":
             return blueprintRequest(args, document: document)
+        case "match_pictures":
+            return matchRequest(args, document: document)
         case "set_device":
             guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
                 return fail("say layer: the id of the picture or clip from read_document.")

@@ -221,7 +221,10 @@ final class AskPictureServer {
 
     /// The download Settings > Ask starts: the weights, then the tools.
     static func download() {
-        AskModelDownload.pictures.start(item) { try await installTools() }
+        AskModelDownload.pictures.start(item) {
+            while AskModelDownload.shapes.settingUp { try await Task.sleep(for: .milliseconds(500)) }
+            try await installTools()
+        }
     }
 
     /// Builds the tools with the `uv` this app ships: Python and exactly the
@@ -274,13 +277,6 @@ final class AskPictureServer {
         }
         try Task.checkCancellation()
         guard status == 0 else { throw Failure.notSetUp }
-    }
-
-    /// Deletes the weights and the tools.
-    static func remove() {
-        shared.stop()
-        try? FileManager.default.removeItem(at: AskPictureModelPlan.toolsFolder(in: folder))
-        try? FileManager.default.removeItem(at: AskPictureModelPlan.modelFolder(in: folder))
     }
 
     /// Started and loaded: a picture asked for now starts painting at once.
@@ -355,11 +351,12 @@ final class AskPictureServer {
     }
 
     /// Takes the picture model off the Mac (Settings' Delete): its weights
-    /// and its tools, stopping the server first.
+    /// and its tools (unless the shape reader runs in them), stopping the
+    /// server first.
     static func delete() {
         shared.stop()
         try? FileManager.default.removeItem(at: AskPictureModelPlan.modelFolder(in: folder))
-        try? FileManager.default.removeItem(at: AskPictureModelPlan.toolsFolder(in: folder))
+        if !ShapeReader.weightsAreWhole { try? FileManager.default.removeItem(at: AskPictureModelPlan.toolsFolder(in: folder)) }
     }
 
     /// Stops the server and frees its memory.
