@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T18:25:31.037Z",
+  "updated": "2026-12-27T18:47:31.411Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -169,6 +169,14 @@
     {
       "t": "2026-12-27T18:25:13.492Z",
       "note": "The guide's card stays clear of the clay in all 12 steps, before, during and after each drag, at 1440x900 and at the smallest window, measured and pictured. If a drag reaches it, it goes out of sight and comes back clear. Size reads the lump while it is dragged. The window can no longer be narrower than the clay bar, which cut off four buttons. Full tests and both walks pass. Audit queue/audits/2026-12-27-a-head-by-hand.json."
+    },
+    {
+      "t": "2026-12-27T18:47:31.234Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. With Stretch, holding Option grows the clay both ways instead of one. The only place that says so is the tooltip on the Stretch button; nothing shows it in the panel or as a hint while the tool is in hand. Expected: A both-ways choice in the Stretch panel, or the same kind of hint above the bar that Push and Pull give. To see it: Take Stretch and drag the top handle up: the bottom stays put (picture 60). Undo, then do it with Option held: the bottom moves down too (picture 61). Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-4.jpg"
+    },
+    {
+      "t": "2026-12-27T18:47:31.410Z",
+      "note": "Sent back twice, so it closes with what is left filed as the-card-stays-clear-of-the-clay-and-either-esca, the-mouth-is-drawn-on-whole-smooth-clay-exactly, the-guide-starts-again-on-fresh-clay-or-it-says: The guide's card now stays clear of the jaw and neck, but pressing Escape drops it onto the face, and coming back to sculpting after that can tear the clay apart on the next stroke. Not filed: 1. With the Crease brush in hand, dragging with Option held raises a ridge instead of cutting a groove, and nothing in the window says so. Push and Pull show a hint for the same thing, but Crease shows none, and the panel has no such choice. Expected: The choice between groove and ridge shows in the panel, or as the hint above the bar that Push and Pull already give. To see it: Take Crease (R) and drag across the clay, then drag again holding Option. Done twice: the top and bottom lines are plain, the two in the middle were made with Option. The Brushes button's tooltip does not mention it either; I did not check tooltips inside the palette. Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-5.jpg"
     }
   ],
   "started": "2026-12-27T17:35:40.285Z",
@@ -206,10 +214,59 @@
         "tokens": 3140574,
         "usd": 2.14,
         "actions": 167
+      },
+      {
+        "at": "2026-12-27T18:47:31.233Z",
+        "round": 2,
+        "verdict": "sent_back",
+        "says": "The guide's card now stays clear of the jaw and neck, but pressing Escape drops it onto the face, and coming back to sculpting after that can tear the clay apart on the next stroke.",
+        "findings": [
+          {
+            "what": "Pressing Escape once while following the guide swaps the sculpting tools for the modelling tools. The guide's card then jumps to the middle of the window and covers half the face. It still says \"Open Brushes and pick Crease\", but there is no Brushes button any more, and nothing says how to get back.",
+            "expected": "The card stays clear of the clay, and either Escape does not drop you out of sculpting during the guide or the card says how to return to the sculpting tools.",
+            "how": "Learn to sculpt a head, follow to step 9 (Draw the mouth), press Escape. Clicking the unlabelled hand icon in the bar brings sculpting back; pressing Escape again repeats it.",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "After leaving sculpting with Escape and coming back, the next brush stroke tears the clay apart: the nose fills with black holes and pale shards run across the nose, mouth and jaw. The damage stays after the stroke ends.",
+            "expected": "The mouth is drawn on whole, smooth clay, exactly as it is when you have not left sculpting.",
+            "how": "In the guide at step 8, take Pull and drag the nose from 588,435 to 588,500. Press Escape, click the hand icon in the bar to return to sculpting, press R for Crease, and drag from 588,610 to 530,598. Happened both times when done straight after the nose (pictures 33 and 38). Without the Escape it is clean (picture 37). It was also clean when the nose had just been restored by undo (picture 36). Undo removes the damage.",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-2.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "Learn to sculpt a head does nothing when clicked in a new picture while an earlier run of the guide is still open at its last step. No clay and no card appear, and nothing says why.",
+            "expected": "The guide starts again on fresh clay, or it says that it is already open elsewhere and offers to go there.",
+            "how": "Follow the guide to step 12 and do not press Done on the card. Make a new picture, choose Layer > New 3D Layer, click Learn to sculpt a head. Clicked in two places on the link (pictures 48 and 49), and it also failed in the new picture before that. The Clay button beside it works (picture 50). That the unfinished run is the cause is my guess, not tested.",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-3.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "With Stretch, holding Option grows the clay both ways instead of one. The only place that says so is the tooltip on the Stretch button; nothing shows it in the panel or as a hint while the tool is in hand.",
+            "expected": "A both-ways choice in the Stretch panel, or the same kind of hint above the bar that Push and Pull give.",
+            "how": "Take Stretch and drag the top handle up: the bottom stays put (picture 60). Undo, then do it with Option held: the bottom moves down too (picture 61).",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-4.jpg",
+            "kind": "rough"
+          },
+          {
+            "what": "With the Crease brush in hand, dragging with Option held raises a ridge instead of cutting a groove, and nothing in the window says so. Push and Pull show a hint for the same thing, but Crease shows none, and the panel has no such choice.",
+            "expected": "The choice between groove and ridge shows in the panel, or as the hint above the bar that Push and Pull already give.",
+            "how": "Take Crease (R) and drag across the clay, then drag again holding Option. Done twice: the top and bottom lines are plain, the two in the middle were made with Option. The Brushes button's tooltip does not mention it either; I did not check tooltips inside the palette.",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-5.jpg",
+            "kind": "wrong"
+          }
+        ],
+        "workedOn": "The head made by following all 12 steps: a stretched ball with jaw, neck, eye sockets, nose, mouth and ears.",
+        "moves": "Filmed the jaw drag, the Brushes palette opening and the turn from front to side. I looked at frames of the last two only. The palette opens properly. The turn frames I stepped through ended before the head began to move, so I did not judge the turn itself. The jaw was judged from pictures with the button still down. CORRECTION to fault 3 (the guide link does nothing in a new picture): treat it as unconfirmed. I later found a window called Tutorial Sample in the Window menu, and my hand could not switch to it, so the guide may have opened there out of my sight. The verdict does not rest on it.",
+        "minutes": 7.1,
+        "tokens": 3475230,
+        "usd": 2.3,
+        "actions": 229
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 14
   }
 }

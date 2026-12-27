@@ -1,0 +1,28 @@
+{
+  "id": "the-card-stays-clear-of-the-clay-and-either-esca",
+  "title": "The card stays clear of the clay, and either Escape does not drop you out of sculpting during the guide or th…",
+  "goal": "Pressing Escape once while following the guide swaps the sculpting tools for the modelling tools. The guide's card then jumps to the middle of the window and covers half the face. It still says \"Open Brushes and pick Crease\", but there is no Brushes button any more, and nothing says how to get back. The card stays clear of the clay, and either Escape does not drop you out of sculpting during the guide or the card says how to return to the sculpting tools.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 345,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T18:47:31.293Z",
+  "updated": "2026-12-27T18:47:31.296Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-human-head-sculpted-by-hand-from-a-lump-of-cla. Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-1.jpg",
+  "acceptance": [
+    "Seen first as it is: Learn to sculpt a head, follow to step 9 (Draw the mouth), press Escape. Clicking the unlabelled hand icon in the bar brings sculpting back; pressing Escape again repeats it.",
+    "Then done again the same way: The card stays clear of the clay, and either Escape does not drop you out of sculpting during the guide or the card says how to return to the sculpting tools.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T18:47:31.295Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-human-head-sculpted-by-hand-from-a-lump-of-cla"
+}

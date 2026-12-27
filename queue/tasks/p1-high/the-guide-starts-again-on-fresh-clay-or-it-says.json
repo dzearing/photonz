@@ -1,0 +1,28 @@
+{
+  "id": "the-guide-starts-again-on-fresh-clay-or-it-says",
+  "title": "The guide starts again on fresh clay, or it says that it is already open elsewhere and offers to go there",
+  "goal": "Learn to sculpt a head does nothing when clicked in a new picture while an earlier run of the guide is still open at its last step. No clay and no card appear, and nothing says why. The guide starts again on fresh clay, or it says that it is already open elsewhere and offers to go there.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 348.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T18:47:31.405Z",
+  "updated": "2026-12-27T18:47:31.408Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-human-head-sculpted-by-hand-from-a-lump-of-cla. Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-3.jpg",
+  "acceptance": [
+    "Seen first as it is: Follow the guide to step 12 and do not press Done on the card. Make a new picture, choose Layer > New 3D Layer, click Learn to sculpt a head. Clicked in two places on the link (pictures 48 and 49), and it also failed in the new picture before that. The Clay button beside it works (picture 50). That the unfinished run is the cause is my guess, not tested.",
+    "Then done again the same way: The guide starts again on fresh clay, or it says that it is already open elsewhere and offers to go there.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T18:47:31.407Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-human-head-sculpted-by-hand-from-a-lump-of-cla"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "the-mouth-is-drawn-on-whole-smooth-clay-exactly",
+  "title": "The mouth is drawn on whole, smooth clay, exactly as it is when you have not left sculpting",
+  "goal": "After leaving sculpting with Escape and coming back, the next brush stroke tears the clay apart: the nose fills with black holes and pale shards run across the nose, mouth and jaw. The damage stays after the stroke ends. The mouth is drawn on whole, smooth clay, exactly as it is when you have not left sculpting.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 347.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T18:47:31.350Z",
+  "updated": "2026-12-27T18:47:31.353Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on a-human-head-sculpted-by-hand-from-a-lump-of-cla. Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-2-2.jpg",
+  "acceptance": [
+    "Seen first as it is: In the guide at step 8, take Pull and drag the nose from 588,435 to 588,500. Press Escape, click the hand icon in the bar to return to sculpting, press R for Crease, and drag from 588,610 to 530,598. Happened both times when done straight after the nose (pictures 33 and 38). Without the Escape it is clean (picture 37). It was also clean when the nose had just been restored by undo (picture 36). Undo removes the damage.",
+    "Then done again the same way: The mouth is drawn on whole, smooth clay, exactly as it is when you have not left sculpting.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T18:47:31.352Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "a-human-head-sculpted-by-hand-from-a-lump-of-cla"
+}
