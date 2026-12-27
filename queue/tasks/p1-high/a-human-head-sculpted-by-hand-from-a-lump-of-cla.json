@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 34,
-  "status": "done",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T17:00:26.446Z",
+  "updated": "2026-12-27T17:21:07.951Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -115,6 +115,14 @@
     {
       "t": "2026-12-27T17:00:19.426Z",
       "note": "Closed on what it is for, the places a person gets stuck, as the user asked on 2026-12-27. Four newcomers got stuck 8, 5, 9 and 7 times; what stopped them is fixed and seen in the window, except faint crumbs beside a fine crease, filed as a-fine-crease-drawn-through-a-dent-leaves-no-dar. Sculpt a Head ships as a guide in the sculpting view. Not met, on the user's word: the bar of 3 stalls, the judges and the film. Commits 53e0c353a, 5061f2876. Audit queue/audits/2026-12-27-a-head-by-hand.json."
+    },
+    {
+      "t": "2026-12-27T17:21:07.900Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. With Add Clay, the Size box and the ring round the pointer do not say how big the lump will be. At Size 300 with a ring 300 wide, a short drag made a ball about 80 across; at Size 110 the jaw came out about 200 across. Size only counts for a plain click, and nothing says so. Expected: The ring and Size match the lump about to be made, or the panel says Size is for a click and dragging sets its own size. To see it: Clay > Add Clay, set Size to 300, press on the clay and drag 40 across. Also seen at Size 110 in the guide's jaw step (picture 12). Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-1-2.jpg"
+    },
+    {
+      "t": "2026-12-27T17:21:07.950Z",
+      "note": "SENT BACK by a second pair of eyes (round 1 of 2): The 12-step guide really does get a beginner from a ball of clay to a recognisable head, but its own instruction card covers the jaw and neck while you are shaping them. 1. The guide's own card sits over the place it tells you to work. While adding the jaw it hides the underside of the lump, and while adding the neck it hides most of the neck, so you cannot judge \"as wide as a neck\" as you drag. Expected: The card stays clear of the clay, or moves out of the way while you drag, so the whole lump can be seen before letting go. To see it: New 3D Layer > Learn to sculpt a head. Follow steps 1 to 3, then drag Add Clay on the lower left edge (step 4, picture 12) and at the bottom behind the jaw (step 5, picture 14). Picture: queue/audits/2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-1-1.jpg See each one yourself first. One that is not a fault gets a line here saying why, with a picture."
     }
   ],
   "started": "2026-12-27T09:47:52.605Z",
@@ -124,9 +132,38 @@
   ],
   "completed": "2026-12-27T17:00:19.427Z",
   "secondLook": {
-    "looks": [],
-    "sentBack": 0,
-    "owed": true,
+    "looks": [
+      {
+        "at": "2026-12-27T17:21:07.899Z",
+        "round": 1,
+        "verdict": "sent_back",
+        "says": "The 12-step guide really does get a beginner from a ball of clay to a recognisable head, but its own instruction card covers the jaw and neck while you are shaping them.",
+        "findings": [
+          {
+            "what": "The guide's own card sits over the place it tells you to work. While adding the jaw it hides the underside of the lump, and while adding the neck it hides most of the neck, so you cannot judge \"as wide as a neck\" as you drag.",
+            "expected": "The card stays clear of the clay, or moves out of the way while you drag, so the whole lump can be seen before letting go.",
+            "how": "New 3D Layer > Learn to sculpt a head. Follow steps 1 to 3, then drag Add Clay on the lower left edge (step 4, picture 12) and at the bottom behind the jaw (step 5, picture 14).",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-1-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "With Add Clay, the Size box and the ring round the pointer do not say how big the lump will be. At Size 300 with a ring 300 wide, a short drag made a ball about 80 across; at Size 110 the jaw came out about 200 across. Size only counts for a plain click, and nothing says so.",
+            "expected": "The ring and Size match the lump about to be made, or the panel says Size is for a click and dragging sets its own size.",
+            "how": "Clay > Add Clay, set Size to 300, press on the clay and drag 40 across. Also seen at Size 110 in the guide's jaw step (picture 12).",
+            "picture": "2026-12-27-second-look-a-human-head-sculpted-by-hand-from-a-lum-1-2.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "The head made by following the guide from a ball of clay, and a second ball with several lumps added without the guide.",
+        "moves": "I filmed turning the head by dragging the view cube. Clay, symmetry line, ears and shadow turned together with no jumps in the frames I stepped through.",
+        "minutes": 5.9,
+        "tokens": 3140574,
+        "usd": 2.14,
+        "actions": 167
+      }
+    ],
+    "sentBack": 1,
+    "owed": false,
     "files": 38
   }
 }
