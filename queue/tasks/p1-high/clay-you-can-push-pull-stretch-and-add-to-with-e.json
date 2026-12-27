@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.657Z",
-  "updated": "2026-12-27T06:25:46.327Z",
+  "updated": "2026-12-27T06:32:48.057Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nWhat is there (code and pictures of 2026-12-23): Sculpt (K) is one of 18 buttons on the modelling bar. It opens with Balls in hand and an EMPTY model; the only words are the tip \"Drag a ball to grow the next\" (SculptDesk.swift:109), and a first click puts a ball down. Return or Make Skin turns balls into clay. Then the bar is a pointer, balls, Brushes and four unlabelled icons: Clay Layers, Grab, Crease, Smooth (queue/audits/2026-12-23-brushes-1-ready-sc.png). Pull (snake hook), Grab and Inflate exist but sit under Brushes. Pushing in is Option with a raising brush, said nowhere on the bar. A second lump: Insert stands a separate part on the surface that is NOT joined until Remesh (SculptInsert.swift header). Not found: a stretch for a sculpt; check whether the Scale tool acts on one. Blending can use the round union of ModelerField.swift:25 or the ball skin mesher. Update the mock (modeler.html, Sculpting) in the same commit: the user asked for this change. Starts come from the task that makes one New 3D Layer; symmetry from its own task. Keep every brush and its key.",
@@ -122,6 +122,14 @@
     {
       "t": "2026-12-27T06:25:30.778Z",
       "note": "All six faults from the second look are fixed and replayed: Stretch goes the way you drag, the ring stays on the dent, a skeleton has a Move tool and no arrow, mirrored dents meet in a smooth ridge, thin clay stays smooth. Full suite and the speed bench pass here. Commit 72a991158."
+    },
+    {
+      "t": "2026-12-27T06:32:47.942Z",
+      "note": "A second pair of eyes also noticed, not worth sending back: 1. When the clay sits behind the tool bar, the bar turns pale grey and the white tool names (Pull, Stretch, Add Clay, Smooth) become faint against it. Expected: The tool names stand out just as well over pale clay as over the dark floor. To see it: Move in close so the clay fills the lower part of the window and look at the bar. Seen on the ball (picture 25) and on skeleton clay (pictures 66 and 67). Picture: queue/audits/2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-3.jpg"
+    },
+    {
+      "t": "2026-12-27T06:32:48.056Z",
+      "note": "Sent back twice, so it closes with what is left filed as named-clay-tools-stay-while-the-model-is-clay-or, the-dent-and-its-mirror-image-meet-in-a-smooth-e: The named clay tools are now easy to find and most of the earlier faults are gone, but pushing a thin limb with Symmetry on still tears the clay, and pressing Escape still swaps the named tools for unlabelled pictures with no word on how to get back."
     }
   ],
   "started": "2026-12-27T04:24:24.586Z",
@@ -200,10 +208,45 @@
         "tokens": 2826834,
         "usd": 2.3,
         "actions": 242
+      },
+      {
+        "at": "2026-12-27T06:32:47.941Z",
+        "round": 2,
+        "verdict": "sent_back",
+        "says": "The named clay tools are now easy to find and most of the earlier faults are gone, but pushing a thin limb with Symmetry on still tears the clay, and pressing Escape still swaps the named tools for unlabelled pictures with no word on how to get back.",
+        "findings": [
+          {
+            "what": "Pressing Escape while working on clay takes all the named tools away and puts back the long row of small unlabelled pictures. No words say what happened or how to get back, and clicking the clay does nothing. The only way back is one small hand picture whose name, Sculpt, shows only on hovering.",
+            "expected": "Named clay tools stay while the model is clay, or clicking the clay or a plainly worded button brings them back.",
+            "how": "Clay, pick Push or Add Clay, press Escape. The bar changes to unlabelled pictures. Click the clay with the arrow: nothing is offered. Done twice (pictures 28, 33 and 36).",
+            "picture": "2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-1.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "With Symmetry on, pushing into the side of a limb leaves a torn, saw-toothed rip running along the limb beside the middle line, with bits of the inside showing through. It shows at normal size while held and stays after letting go. A push on the big ball is now smooth, but clay made from a skeleton still tears.",
+            "expected": "The dent and its mirror image meet in a smooth, even ridge on a thin limb too, or the push stops before the two sides break through each other.",
+            "how": "Skeleton, grow an upright limb, Symmetry on, grow one more ball from its top, Turn into Clay, Push into the right side of the upright limb and drag about 50. Done three times from different spots (pictures 57, 64 and 66). It tears while held too (pictures 63 and 65).",
+            "picture": "2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-2.jpg",
+            "kind": "wrong"
+          },
+          {
+            "what": "When the clay sits behind the tool bar, the bar turns pale grey and the white tool names (Pull, Stretch, Add Clay, Smooth) become faint against it.",
+            "expected": "The tool names stand out just as well over pale clay as over the dark floor.",
+            "how": "Move in close so the clay fills the lower part of the window and look at the bar. Seen on the ball (picture 25) and on skeleton clay (pictures 66 and 67).",
+            "picture": "2026-12-26-second-look-clay-you-can-push-pull-stretch-and-add-t-2-3.jpg",
+            "kind": "rough"
+          }
+        ],
+        "workedOn": "A ball with a pulled arm, mirrored dents and added lumps, and a branching skeleton turned into clay",
+        "moves": "Filmed Stretch on an arm with a lump on its end. The box, ball, arm and lump grew together and followed the pointer, and nothing jumped on letting go. Also filmed a turn of the view, but did not step through its frames.",
+        "minutes": 6.7,
+        "tokens": 2632987,
+        "usd": 2.24,
+        "actions": 246
       }
     ],
-    "sentBack": 1,
-    "owed": true,
+    "sentBack": 0,
+    "owed": false,
     "files": 21
   }
 }

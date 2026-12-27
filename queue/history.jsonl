@@ -27978,3 +27978,22 @@
 {"t":"2026-12-27T04:24:24.592Z","ev":"task_started","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","title":"Clay you can push, pull, stretch and add to, with every tool named for what it does","priority":"p1-high"}
 {"t":"2026-12-27T04:27:45.785Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
 {"t":"2026-12-27T06:25:30.781Z","ev":"task_done","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","from":"in_progress","note":"All six faults from the second look are fixed and replayed: Stretch goes the way you drag, the ring stays on the dent, a skeleton has a Move tool and no arrow, mirrored dents meet in a smooth ridge, thin clay stays smooth. Full suite and the speed bench pass here. Commit 72a991158."}
+{"t":"2026-12-27T06:32:47.999Z","ev":"task_created","id":"named-clay-tools-stay-while-the-model-is-clay-or","priority":"p1-high","title":"Named clay tools stay while the model is clay, or clicking the clay or a plainly worded button brings them ba…"}
+{"t":"2026-12-27T06:32:48.055Z","ev":"task_created","id":"the-dent-and-its-mirror-image-meet-in-a-smooth-e","priority":"p1-high","title":"The dent and its mirror image meet in a smooth, even ridge on a thin limb too, or the push stops before the t…"}
+{"t":"2026-12-27T06:32:48.058Z","ev":"second_look","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","verdict":"sent_back","round":2,"says":"The named clay tools are now easy to find and most of the earlier faults are gone, but pushing a thin limb with Symmetry on still tears the clay, and pressing Escape still swaps the named tools for unlabelled pictures with no word on how to get back.","minutes":6.7,"tokens":2632987,"usd":2.24,"filed":["named-clay-tools-stay-while-the-model-is-clay-or","the-dent-and-its-mirror-image-meet-in-a-smooth-e"]}
+{"t":"2026-12-27T06:32:48.945Z","ev":"task_started","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","title":"Sculpt in a choice of clays that show the shape better than pale grey, each picked from a picture","priority":"p1-high"}
+{"t":"2026-12-27T06:33:50.571Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-27T06:38:11.881Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.064Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.199Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.336Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.487Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.624Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.754Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T07:34:42.887Z","ev":"task_walks","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","walks":["modeler-sculpt-by-hand-walk"]}
+{"t":"2026-12-27T07:55:38.881Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T08:07:18.015Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T08:07:31.161Z","ev":"task_created","id":"a-small-model-opens-in-the-modelling-view-fillin","priority":"p2-normal","title":"A small model opens in the modelling view filling it, not as a speck"}
+{"t":"2026-12-27T08:49:59.454Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T09:08:20.258Z","ev":"task_note","id":"sculpt-in-a-choice-of-clays-that-show-the-shape"}
+{"t":"2026-12-27T09:08:20.733Z","ev":"task_done","id":"sculpt-in-a-choice-of-clays-that-show-the-shape","from":"in_progress","note":"Six clays to sculpt in: Umber (from the start), Slate, Bronze, Onyx, Chalk, Dusk. Six balls above the view while Shaded, View > Clay, and an agent's render_picture clay; the document and its pictures never change. A shallow groove stands out 9.8 in Umber against 4.5 in the old grey, 7.2 against 1.4 at the worst angle; fresh eyes found 47 of 48 marks against 39. Brush speed as before. Also fixed: the grey brush ring, a picked sculpt part that never lit, and specks round creases. Audit queue/audits/2026-12-27-sculpt-clays.json. Whole test suite green, three walks and one model-eval brief pass. Filed: a small model opens as a speck."}
