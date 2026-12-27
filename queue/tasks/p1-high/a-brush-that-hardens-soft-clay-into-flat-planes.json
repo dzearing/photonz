@@ -1,0 +1,35 @@
+{
+  "id": "a-brush-that-hardens-soft-clay-into-flat-planes",
+  "title": "A brush that hardens soft clay into flat planes with crisp edges, without digging in or puffing out",
+  "goal": "Sculptors turn soft forms into clean flat planes by rubbing over them, and the edge appears where two planes meet. Our brushes with that job do something else: Trim keeps digging into the model and Polish fills hollows so the form puffs out. Rubbing a round lip should give a clean flat plane and then stop.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 22,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T22:05:49.587Z",
+  "updated": "2026-12-27T22:05:49.769Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-27: \"there's a tool similar to smooth which lets you sort of flateen an edge to create a crease. in zbrush\". Pointed at Polish and Trim, they tried both: \"trim feels like it's cutting into the model. polsih feels like it's bubbling it out\". Then: \"try to make a really sort of hard surface polygonnal set of lips using the round lips and then hardening sort of polygonnal shapes out of it\".\n\nREPRODUCED by the intake window with the sculpting engine alone (main.swift, b.sh in queue/reels/private/2026-12-27-head-baseline/hard-planes; b.sh and line.sh hold scratch paths to change). Change in depth at the middle of the stroke, thousandths, strength 0.5, after 1, 5 and 15 passes. Ball of radius 1, brush 0.2: Trim -27, -112, -311. Polish -2, -5, -16. Flatten -2, -4, -6. Lips of the fitted head, brush 0.07: Trim -20, -61, -146; Polish -9, -16, -26 on the lip, and +7 beside it on the first pass.\n\nCAUSE, read from code: SculptBrushMarks.swift blade(at:). Trim takes down everything above a line 3 percent of the radius BELOW the average height under the brush, and works the average out again at every dab, so it can never finish. Polish pulls everything to that average from both sides, so hollows are filled.\n\nTARGET: lips.png in the same folder (round above, planes below) and \"Lips in hard planes.photonz\" beside it. Those were NOT made with a brush: lips.py picks corner points on the round lips and presses the clay into the flat faces between them. Useful as a target and perhaps as an idea for a second tool, but not what is asked for here.",
+  "acceptance": [
+    "Reproduced first with the numbers in the notes, then held by tests that today's brushes FAIL: on a ball of radius 1 with a brush of radius 0.2, fifteen passes go no deeper than two passes do plus a tenth (Trim today sinks 311 thousandths and does not stop); on a mouth corner or any hollow, a hardening pass never raises the clay beyond a hair (Polish today raises it 7 thousandths on the first pass)",
+    "The plane is flat: after a few passes the clay under the middle of the brush lies within a set small distance of one plane, and two planes rubbed side by side meet in an edge no wider than two triangles",
+    "The clay is made fine enough along the edge to hold it, without the person having to Remesh first",
+    "It feels like ZBrush's hPolish, which is what the user is asking for: look up how hPolish, Trim Dynamic and Planar set and keep their plane, and say in the audit which behaviour was chosen and why. Flatten, Polish and Trim end up plainly different from each other, or there are fewer of them; each one's hint says what it does",
+    "Proof: starting from the round lips in the private folder named in the notes, planar lips like the ones the user was shown are made with brush strokes alone, at Next defaults. Before and after from front, corner and above, at full size, beside the target picture",
+    "An agent can use the same brush through the sculpting calls",
+    "Audit under queue/audits/ with the try path; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T22:05:49.589Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-27T22:05:49.768Z",
+      "note": "seq 349.6875 -> 22"
+    }
+  ]
+}

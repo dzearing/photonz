@@ -1,0 +1,34 @@
+{
+  "id": "brush-size-and-strength-are-sliders-you-can-grab",
+  "title": "Brush size and strength are sliders you can grab, and going back to the brush you just had is one press",
+  "goal": "Changing a sculpting brush means typing into boxes, which breaks the flow of working with your hands. Size and strength should be sliders you drag while you look at the clay, and swapping between the brushes you are using should take one press, not a trip through a menu.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 24,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T22:05:49.404Z",
+  "updated": "2026-12-27T22:05:49.886Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "THE USER, 2026-12-27, sculpting the lips of a head in Photonz Dev: \"i do not want text fields for brush sizing i want them to be sliders easy to adjust. and i think i want a way to swap between things. and also, I press it and keep getting a circle showing up. wtf. this isn't what i'm looking for.\"\n\nRead from code: Sources/Photonz/Modeler/ModelerPickInspector.swift brushRows (about line 335) draws Size with softNumber and Strength with percent, both text fields; Sources/Photonz/BrushSettingControls.swift already has slider(_:) with a SliderReadout for painted brushes. There are [ and ] keys and a Control-Option drag that set size (SculptBrushDrag), which the user has not found.\n\nNOT CONFIRMED: what the circle is. Two suspects: the brush's ring under the pointer (SculptTool.hasRing), or the Control-Option sizing drag, which holds the ring still and hides the pointer. The user was asked; check this task's log.\n\n\"Swap between things\" was read by the intake window as swapping brushes.",
+  "acceptance": [
+    "While sculpting, Size, Strength (or Softness, Depth) and every other brush setting that is a number is a slider with its value beside it, the same control a painted brush already has. The number can still be typed. The ring on the clay changes as the slider moves",
+    "Small sizes are easy to hit: the slider gives the low end of the range most of its travel",
+    "One key and one visible control swap to the brush used before and back again. The last few brushes used stay in plain sight and are picked with one click. Each brush remembers its own size and strength",
+    "The mock (docs/design/mocks/pages/modeler.html, the sculpting panels) is updated to match, because the user asked for this change to it by name",
+    "The circle: the user reports \"I press it and keep getting a circle showing up\". Reproduce by picking brushes from the Brushes menu, the bar and the keys, clicking and dragging on and off the clay. If something other than the brush's own ring appears, fix it; if it is the ring, make sure it cannot be mistaken for something the click made. Write down which it was",
+    "Filmed by a person's route: change size, swap brushes twice, carry on sculpting. Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T22:05:49.406Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-27T22:05:49.885Z",
+      "note": "seq 349.375 -> 24"
+    }
+  ]
+}
