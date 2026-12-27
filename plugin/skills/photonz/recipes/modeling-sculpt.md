@@ -14,15 +14,15 @@ skin. A sculpt sits in a `part` beside hard parts and takes `material`.
    the same size from known sides (front, right, a corner at `yaw` 45): clay
    takes their shape in half a minute, then you sculpt what it says is wrong.
    See Clay from pictures, below. Steps 3 and 4 are for when it cannot
-   (pictures of different things, one side only, an invented creature).
+   (different things, one side only, an invented creature).
 3. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm): x 0 at the
    middle, y from the pixel's height, z from its column. Widths come from the front or top
    picture. Balls, `path`s and horns are then the picture's own points.
 4. **Stand it up**: `set_blueprint` side and front at that scale
    (`recipes/modeling-reference.md`), so the person sees both line up.
-5. **Compare after each stage** (`match_pictures` `score` does it in numbers; balls; middle shapes; skin): the same view
-   and crop, sculpt and picture side by side and one outline over the other.
-   Fix what differs, look again. Go on only when the outlines
+5. **Compare after each stage** (balls; middle shapes; skin; `match_pictures`
+   `score` gives numbers): same view and crop, side by side and one outline
+   over the other. Fix what differs. Go on only when the outlines
    overlap by nine tenths and the eye, nostril, mouth corner and horn roots sit
    where the picture has them.
 
@@ -37,8 +37,9 @@ skin. A sculpt sits in a `part` beside hard parts and takes `material`.
 
 - **Look at each picture first.** `right` is the side at x above 0, so the
   front is on the LEFT of a right picture; a face looking right is `left`.
-  The whole subject, on a plain background or cut out, one pose. Holes
-  and loops (a handle, a lace) come out filled or thin: model them after.
+  A corner's `yaw` need only be near: with a front and a side the true one is
+  worked out (`found`). The whole subject, one pose, plain background or cut
+  out. Loops (a handle, a lace) come out filled or thin: model them after.
 - `symmetric` true when both sides are alike: one side picture does for two.
 - **Name `areas`**, a box on every picture that shows each: ears, eyes, lips, a
   spout, a heel. The answer then says for each what is wrong (`why`: too far

@@ -167,13 +167,25 @@ struct ClayMatchTests {
         #expect(abs(back.origin.x - clay.origin.x) < 2 && abs(back.scale / clay.scale - 1) < 0.012, "\(back.origin) \(back.scale / clay.scale)")
     }
 
+    @Test("A picture said to be from the wrong angle is found to be from the right one")
+    func turned() {
+        let sure = [Self.pictures[0], Self.pictures[1]], hub = SIMD3<Float>(0, 0.12, 0)
+        let real = ClayToy.pictures(Self.toy, views: [(yaw: 38, pitch: 9)])[0]
+        for about in [hub, nil] {
+            let back = ClayPlacing.turned(real.from(yaw: 46, pitch: 0, about: hub), onto: Self.toy, sure: sure, hub: about)
+            #expect(abs(back.yaw - 38) < 2 && abs(back.pitch - 9) < 2, "\(back.yaw) \(back.pitch)")
+            #expect(abs(back.at(hub).x - real.at(hub).x) < 3 && abs(back.at(hub).y - real.at(hub).y) < 3)
+        }
+        #expect(abs(real.yaw - 38) < 0.01 && abs(real.pitch - 9) < 0.01 && !real.isSquare && sure[1].isSquare)
+    }
+
     // MARK: The whole of it
 
     static let work: Task<(ClayWork, ClayWork.Made), Error> = Task {
         // Three photos, each framed its own way.
         let photos = ClayToy.views.enumerated().map { i, v in
             let eye = ClayPicture(width: 420, height: 420, yaw: v.yaw, pitch: 0, scale: 1300, origin: SIMD2(210, 370))
-            return ClayToy.photo(toy.drawn(like: eye).picture, yaw: v.yaw)
+            return ClayToy.photo(toy.drawn(like: eye).picture, yaw: v.yaw == 45 ? 38 : v.yaw)
         }
         var work = ClayWork(photos: photos, height: Double(ClayToy.tall))
         work.symmetric = true
@@ -209,6 +221,21 @@ struct ClayMatchTests {
         #expect(!b.isAlike && b.facing > a.facing + 3 && b.outline < 0.95, "\(b.views)")
     }
 
+    @Test("A sculpt that goes on where its pictures stop is laid over the piece they show", arguments: [true, false])
+    func goesOn(_ isFootOff: Bool) async throws {
+        // The lowest or the highest quarter is off the picture.
+        let photos = ClayToy.views.map { v in
+            let eye = ClayPicture(width: 400, height: 400, yaw: v.yaw, pitch: 0, scale: 1700, origin: SIMD2(200, isFootOff ? 502 : 320))
+            return ClayToy.photo(Self.toy.drawn(like: eye).picture, yaw: v.yaw)
+        }
+        var work = ClayWork(photos: photos, height: Double(ClayToy.tall))
+        let box = try #require(Self.toy.bounds)
+        work.at = SIMD3(Float((box.0.x + box.1.x) / 2), Float(box.0.y), Float((box.0.z + box.1.z) / 2))
+        let score = try await work.scored(Self.toy, read: ClayToy.reader).score
+        // As it scores when all of it shows.
+        #expect(score.outline > 0.985 && score.facing < 12, "\(score.views)")
+    }
+
     // MARK: Into the model
 
     @Test("The clay takes the place of the sculpt that was there, or is a new one, and brushes work on it")
@@ -239,5 +266,9 @@ struct ClayMatchTests {
         let on = p.mask.indices.filter { p.mask[$0] >= 0.5 }, off = on.reduce(0.0) { $0 + abs(Double(made[$1 * 4]) - Double(rgba[$1 * 4])) } / Double(on.count)
         #expect(off < 9, "\(off)")
         #expect(made[0] == ClayLight.ground)
+        // A way of facing the picture never showed is no darker than what it did.
+        let half = p.normals.indices.map { p.normals[$0].x < 0.2 ? p.mask[$0] : 0 }
+        let guessed = ClayLight(rgba: rgba, facing: p.normals, mask: half, width: p.width, height: p.height).lit([SIMD3(1, 0, 0), SIMD3(0.9, -0.4, 0.1)], mask: [1, 1])
+        #expect(guessed[0] > 60 && guessed[4] > 60, "\(guessed)")
     }
 }

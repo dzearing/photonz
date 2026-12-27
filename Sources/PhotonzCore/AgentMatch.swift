@@ -62,6 +62,9 @@ public struct AgentMatchScore: Encodable, Hashable, Sendable {
         public var outline: Double
         /// Degrees the surface inside is turned from the picture's.
         public var facing: Double
+        /// Where it was found to be taken from, when that is not where it was
+        /// said to be: degrees round and up.
+        public var found: [Double]?
     }
     public struct Why: Encodable, Hashable, Sendable {
         public var says: String
@@ -90,12 +93,18 @@ public struct AgentMatchScore: Encodable, Hashable, Sendable {
     public var right: [String]
     public var landmarks: Landmarks?
 
+    private static func found(_ said: (yaw: Double, pitch: Double), _ p: ClayPicture) -> [Double]? {
+        let off = (p.yaw - said.yaw).remainder(dividingBy: 360)
+        return !p.isSquare && max(abs(off), abs(p.pitch - said.pitch)) > 1 ? [p.yaw.rounded(), p.pitch.rounded()] : nil
+    }
+
     private static func short(_ v: Double, _ by: Double) -> Double { (v * by).rounded() / by }
 
-    public init(_ score: ClayScore, names: [String]) {
+    public init(_ score: ClayScore, names: [String], said: [(yaw: Double, pitch: Double)] = [], placed: [ClayPicture] = []) {
         alike = score.isAlike
         pictures = score.views.enumerated().map { i, v in
-            Picture(from: names.indices.contains(i) ? names[i] : "\(i + 1)", outline: Self.short(v.outline * 100, 10), facing: Self.short(v.facing, 10))
+            Picture(from: names.indices.contains(i) ? names[i] : "\(i + 1)", outline: Self.short(v.outline * 100, 10), facing: Self.short(v.facing, 10),
+                    found: said.indices.contains(i) && placed.indices.contains(i) ? Self.found(said[i], placed[i]) : nil)
         }
         wrong = score.wrong.map { a in
             Area(area: a.name, off: Self.short(a.off, 10), why: a.faults.map { f in
@@ -122,7 +131,7 @@ extension AgentTools {
                 "path": ["type": "string", "description": "A picture file."],
                 "layer": ["type": "string", "description": "Or a picture layer's id."],
                 "from": ["type": "string", "enum": ["front", "right", "back", "left", "top", "bottom"], "description": "The side it shows: right is the side at x above 0, so on a right picture the front is on the left."],
-                "yaw": ["type": "number", "description": "Instead of from: degrees round from the front toward right (45 is between them)."],
+                "yaw": ["type": "number", "description": "Instead of from: degrees round from the front toward right (45 is between them). Within 15 is near enough: beside two pictures taken square on (front and right), the angle is worked out."],
                 "pitch": ["type": "number", "description": "Degrees the camera looks down from; 0 is level."],
                 "points": ["type": "object", "description": "Landmarks you place by eye, {\"nose tip\": [x, y]}, 0 to 1 from the picture's top left; the same names in two pictures line them up. A face's own are found for you.", "additionalProperties": ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]],
             ]]],

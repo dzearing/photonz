@@ -25616,3 +25616,13 @@ Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its
 - A walk now fails when it photographs a card on the clay, mid drag too.
 - Perf: the 2D composite path is not touched. The outline is read only while a guide runs, and at most a tenth of the time.
 - Next: clay-takes-the-shape-in-the-reference-pictures-o.
+
+## 2026-12-27: clay takes the shape in reference pictures, first part (go loop)
+- `match_pictures` fits one closed sculpt to two or more pictures in one call, or scores a sculpt already there and says per area what is wrong, where and by how much (`ClayWork.swift`, `ClayMatcher.swift`, `ClayPlacing.swift`, `ClayReading.swift`, `ClayJudge.swift`, `AgentMatchWork.swift`). The model that reads the pictures downloads from Settings > 3D (`ShapeReader.swift`, `Scripts/shape-model`).
+- A picture taken from in between need only be roughly named: its angle is worked out against the clay the square-on pictures make (`ClayPlacing.turned`, answered as `found`).
+- A sculpt that goes on where its pictures stop, such as a head with more neck, is laid over the piece they show before it is scored (`ClayPlacing.piece`). Without it the morning's head read 87 percent of outline where it has about 95.
+- Chose to read our own clay, drawn in the picture's light, with the same model and compare the two readings, over trusting a reading of the picture alone: what the model gets wrong it gets wrong in both.
+- Measured in the app: the head from nothing in 22 s with the model's start in it; nine other subjects 18 to 24 s each. The model takes 8.5 GB at its most and is gone 63 s after its last use. Planted faults: 15 of 16 named right.
+- Gotcha: `Scripts/probe-app.sh` on its own makes the release build, twelve minutes. After a quick build, start it with `--no-build`.
+- Perf: the 2D composite path is not touched.
+- Next: the same task, set down at the user's word. Its log says what is left.

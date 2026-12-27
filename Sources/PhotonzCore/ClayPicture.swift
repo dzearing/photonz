@@ -47,6 +47,23 @@ public struct ClayPicture: Sendable {
                   up: sculptCross(toward, right), toward: toward, scale: scale, origin: origin)
     }
 
+    /// How far round and up it was taken from, degrees.
+    public var yaw: Double { Double(atan2(toward.x, toward.z)) * 180 / .pi }
+    public var pitch: Double { Double(asin(min(max(toward.y, -1), 1))) * 180 / .pi }
+
+    /// Taken square on: from the front, a side, the back, above or below.
+    public var isSquare: Bool { max(abs(toward.x), abs(toward.y), abs(toward.z)) > 0.9995 }
+
+    /// The same picture taken from another way, `about` landing where it did.
+    func from(yaw: Double, pitch: Double, about: SIMD3<Float>) -> ClayPicture {
+        let eye = ClayPicture(width: 1, height: 1, yaw: yaw, pitch: pitch, scale: scale, origin: .zero)
+        let was = at(about), now = eye.at(about)
+        var out = self
+        (out.right, out.up, out.toward) = (eye.right, eye.up, eye.toward)
+        out.origin = SIMD2(was.x - now.x, was.y - now.y)
+        return out
+    }
+
     /// Where a point of the model lands: x and y in pixels, z how near.
     @inline(__always) func at(_ p: SIMD3<Float>) -> SIMD3<Float> {
         SIMD3(origin.x + sculptDot(p, right) * scale, origin.y - sculptDot(p, up) * scale, sculptDot(p, toward))

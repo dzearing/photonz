@@ -58,6 +58,7 @@ public struct ClayWork: Sendable {
     private struct Sheet: Sendable {
         var picture: ClayPicture
         var crop: ClayCrop
+        var hub: SIMD3<Float>?
         var seen: [UInt8]
         var raw: [SIMD3<Float>]
         var light: ClayLight
@@ -90,8 +91,15 @@ public struct ClayWork: Sendable {
             try Task.checkCancellation()
             p.normals = ClayReading.surface(facing: facing, near: near, mask: p.mask, width: p.width, height: p.height)
             let raw = facing.indices.map { p.mask[$0] >= 0.5 ? ClayReading.unit3(ClayReading.ahead(facing[$0])) : .zero }
-            return Sheet(picture: p, crop: crop, seen: seen, raw: raw, light: ClayLight(rgba: seen, facing: raw, mask: p.mask, width: p.width, height: p.height))
+            return Sheet(picture: p, crop: crop, hub: shot.hub.map { $0 + at }, seen: seen, raw: raw, light: ClayLight(rgba: seen, facing: raw, mask: p.mask, width: p.width, height: p.height))
         }
+    }
+
+    /// A picture put where it agrees with the clay: turned, unless it was
+    /// taken square on, then slid.
+    private static func settled(_ picture: ClayPicture, onto clay: SculptMesh, sure: [ClayPicture], hub: SIMD3<Float>?) -> ClayPicture {
+        guard !picture.isSquare, !sure.isEmpty else { return ClayPlacing.nudged(picture, onto: clay.drawn(like: picture).picture) }
+        return ClayPlacing.turned(picture, onto: clay, sure: sure, hub: hub)
     }
 
     /// The clay drawn like a sheet's picture in its light, and read.
@@ -133,17 +141,24 @@ public struct ClayWork: Sendable {
         }
         var sheets = try await sheets(read)
         lap("reading")
-        var matcher = ClayMatcher(pictures: sheets.map(\.picture), symmetric: symmetric)
+        // Pictures taken square on say where they stand; one taken from
+        // somewhere between is only roughly there, so it waits for the clay
+        // the others make.
+        let square = sheets.indices.filter { photos[$0].shot.known != nil || sheets[$0].picture.isSquare }
+        let across = square.contains { i in abs(sculptDot(sheets[i].picture.toward, sheets[square[0]].picture.toward)) < 0.5 }
+        let sure = across ? square : Array(sheets.indices)
+        var matcher = ClayMatcher(pictures: sure.map { sheets[$0].picture }, symmetric: symmetric)
         let share = detail.map { Float($0) / matcher.size } ?? 0.005
         // A first go, coarser: it is only there to be read.
         let first = try matcher.match(detail: max(share, 0.007), isDraft: true)
         lap("matching")
-        let before = sheets
+        let before = sheets, front = sure.map { sheets[$0].picture }
+        let views = across ? front + (matcher.middle.map { m in front.map { $0.mirrored(middle: m) } } ?? []) : []
         sheets = try await Self.all(before.count) { i in
             var s = before[i]
             // Slid onto the clay that agrees with them all, where nobody said
             // exactly where it stands.
-            if photos[i].shot.known == nil, i > 0 { s.picture = ClayPlacing.nudged(s.picture, onto: first.drawn(like: s.picture).picture) }
+            if photos[i].shot.known == nil, i > 0 { s.picture = Self.settled(s.picture, onto: first, sure: views, hub: s.hub) }
             let (really, said, _) = try await own(first, s, read)
             s.picture.normals = ClayReading.corrected(facing: s.raw, mask: s.picture.mask, own: really.normals, ownRead: said.normals,
                                                       ownMask: really.mask, width: s.picture.width, height: s.picture.height)
@@ -151,7 +166,8 @@ public struct ClayWork: Sendable {
         }
         lap("reading again")
         matcher = ClayMatcher(pictures: sheets.map(\.picture), symmetric: symmetric)
-        let mesh = try matcher.match(from: first, detail: share)
+        // Pictures that waited have their outlines to give yet: from the start.
+        let mesh = try matcher.match(from: sure.count == sheets.count ? first : nil, detail: share)
         lap("matching")
         let last = sheets, made = try await Self.all(last.count) { try await own(mesh, last[$0], read) }
         let score = judged(sheets, made.map(\.read), tall: Float(height))
@@ -161,13 +177,21 @@ public struct ClayWork: Sendable {
     }
 
     /// How far off `mesh` is from the pictures, and why. Nothing is changed.
-    public func scored(_ mesh: SculptMesh, read: @escaping Reader) async throws -> (score: ClayScore, shown: [Shown]) {
+    public func scored(_ mesh: SculptMesh, read: @escaping Reader) async throws -> (score: ClayScore, pictures: [ClayPicture], shown: [Shown]) {
+        var work = self
+        if let piece = ClayPlacing.piece(of: mesh, shownBy: photos.map(\.shot)) { (work.height, work.at) = (Double(piece.height), piece.at) }
+        return try await work.scoredAsPlaced(mesh, read: read)
+    }
+
+    private func scoredAsPlaced(_ mesh: SculptMesh, read: @escaping Reader) async throws -> (score: ClayScore, pictures: [ClayPicture], shown: [Shown]) {
         var sheets = try await sheets(read)
+        // Every side of a sculpt somebody made counts.
+        let views = sheets.map(\.picture).filter(\.isSquare)
         for i in sheets.indices where photos[i].shot.known == nil {
-            sheets[i].picture = ClayPlacing.nudged(sheets[i].picture, onto: mesh.drawn(like: sheets[i].picture).picture)
+            sheets[i].picture = Self.settled(sheets[i].picture, onto: mesh, sure: views, hub: sheets[i].hub)
         }
         let last = sheets, made = try await Self.all(last.count) { try await own(mesh, last[$0], read) }
-        return (judged(sheets, made.map(\.read), tall: Float(height)), zip(last, made).map { Shown(picture: $0.seen, clay: $1.lit) })
+        return (judged(sheets, made.map(\.read), tall: Float(height)), last.map(\.picture), zip(last, made).map { Shown(picture: $0.seen, clay: $1.lit) })
     }
 
     // MARK: Pixels

@@ -51,7 +51,7 @@ enum AgentMatchWork {
                 let made = try await ShapeReader.shared.reading { try await ready.scored(mesh, read: $0) }
                 return answer(Told(layer: call.layer ?? "", name: "", part: call.part, sculpt: kept?.id, triangles: mesh.triangles.count,
                                    detail: kept?.sculpt.detail ?? 0, height: ready.height, symmetric: kept?.sculpt.symmetry ?? false,
-                                   score: AgentMatchScore(made.score, names: names), seconds: Date().timeIntervalSince(began)), made.shown, editor)
+                                   score: AgentMatchScore(made.score, names: names, said: call.pictures.map { ($0.yaw, $0.pitch) }, placed: made.pictures), seconds: Date().timeIntervalSince(began)), made.shown, editor)
             }
             let made = try await ShapeReader.shared.reading { try await ready.matched(read: $0) }
             let step = ModelerStep.sculpt(.matched(made.mesh, detail: made.detail, middle: made.middle, on: kept.map { .id($0.id) }))
@@ -63,7 +63,7 @@ enum AgentMatchWork {
             }
             return answer(Told(layer: layer.uuidString, name: "", part: call.part, sculpt: kept?.id ?? body.sculpts?.keys.max(),
                                triangles: made.mesh.triangles.count, detail: made.detail, height: ready.height, symmetric: made.middle != nil,
-                               score: AgentMatchScore(made.score, names: names), seconds: Date().timeIntervalSince(began)), made.shown, editor)
+                               score: AgentMatchScore(made.score, names: names, said: call.pictures.map { ($0.yaw, $0.pitch) }, placed: made.pictures), seconds: Date().timeIntervalSince(began)), made.shown, editor)
         } catch let failure as ShapeReader.Failure {
             throw fail(failure.words)
         } catch let failure as SculptError {

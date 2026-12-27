@@ -139,6 +139,9 @@ public enum ClayReading {
 public struct ClayLight: Sendable {
     /// Nine numbers a colour: how much each way of facing is lit.
     private var parts: [SIMD3<Double>]
+    /// The darkest and brightest it was seen: past what the picture shows
+    /// (its very edge, mostly), the light is anybody's guess.
+    private var least = SIMD3<Double>.zero, most = SIMD3<Double>(repeating: 1)
 
     private static func ways(_ n: SIMD3<Float>) -> [Double] {
         let (x, y, z) = (Double(n.x), Double(n.y), Double(n.z))
@@ -173,6 +176,10 @@ public struct ClayLight: Sendable {
                 let off = at(r) - seen[i]
                 weight[i] = 1 / max((abs(off.x) + abs(off.y) + abs(off.z)) / 3, 0.02)
             }
+        }
+        for a in 0..<3 {
+            let all = rows.map { at($0)[a] }.sorted()
+            (least[a], most[a]) = (all[all.count / 50], all[all.count - 1 - all.count / 200])
         }
     }
 
@@ -210,7 +217,7 @@ public struct ClayLight: Sendable {
         for k in facing.indices {
             if mask[k] >= 0.5 {
                 let c = at(Self.ways(facing[k]))
-                for a in 0..<3 { out[k * 4 + a] = UInt8((pow(min(max(c[a], 0), 1), 1 / 2.2) * 255).rounded()) }
+                for a in 0..<3 { out[k * 4 + a] = UInt8((pow(min(max(c[a], least[a], 0), most[a], 1), 1 / 2.2) * 255).rounded()) }
             } else {
                 for a in 0..<3 { out[k * 4 + a] = Self.ground }
             }
