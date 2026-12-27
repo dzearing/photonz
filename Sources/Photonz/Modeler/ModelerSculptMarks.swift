@@ -39,6 +39,7 @@ extension ModelerStage {
             }
             return
         }
+        Self.wearBalls(SculptClays.shared.worn.look)
         let widest = sketch.skeleton.balls.map(\.radius).max() ?? 0
         for ink in [Self.ballMaterial, Self.linkMaterial] { ModelerSculptDrawing.standBack(ink, by: sculpting.drag == .balls ? widest * 2 : 0) }
         let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
@@ -70,13 +71,11 @@ extension ModelerStage {
             let sides = sketch.skeleton.hasCopy(i) ? [b.center, sketch.skeleton.plane.over(b.center)] : [b.center]
             for (k, c) in sides.enumerated() {
                 let run = Self.circle(at: c, camera.right, camera.up, b.radius * wide)
-                if let node = ModelerViewport.lines([run], colour: k == 0 ? colour : colour.withAlphaComponent(0.45), onTop: true, width: width * 2) {
-                    ballsNode.addChildNode(node)
-                }
+                Self.ringLines(run, colour, alpha: k == 0 ? 1 : 0.45, width: width * 2).forEach(ballsNode.addChildNode)
             }
         }
         switch sculpting.hover?.spot {
-        case .ball(let i)?: if i != sketch.picked { ring(i, NSColor(white: 1, alpha: 0.8), 1.5) }
+        case .ball(let i)?: if i != sketch.picked { ring(i, .white, 1.5) }
         case .rim(let i)?: ring(i, .white, 2.5, wide: 1.06)
         case .link(let i)?:
             if let p = sketch.skeleton.balls[i].parent, let hit = sculpting.hover {
@@ -87,7 +86,7 @@ extension ModelerStage {
                 }
                 let c = a.center + (b.center - a.center) * hit.along
                 let run = Self.circle(at: c, camera.right, camera.up, a.radius + (b.radius - a.radius) * hit.along)
-                if let node = ModelerViewport.lines([run], colour: NSColor(white: 1, alpha: 0.8), onTop: true, width: 3) { ballsNode.addChildNode(node) }
+                Self.ringLines(run, width: 3).forEach(ballsNode.addChildNode)
             }
         case nil: break
         }
@@ -95,15 +94,16 @@ extension ModelerStage {
         ballsNode.enumerateHierarchy { node, _ in node.castsShadow = false }
     }
 
-    /// White on a dark edge, read over any clay: the white on the dark ones,
-    /// the edge on Chalk, where white alone is lost.
-    /// The white is drawn after the edge: two lines in one place with no order
+    /// White, or the accent round a picked ball, on a dark edge, read over any
+    /// clay: the white on the dark ones, the edge on Chalk, where white alone
+    /// is lost.
+    /// The line is drawn after the edge: two lines in one place with no order
     /// between them came out edge over white, a grey ring.
-    private static func ringLines(_ run: [Vec3], alpha: Double = 1) -> [SCNNode] {
-        let edge = ModelerViewport.lines([run], colour: NSColor(white: 0, alpha: 0.65 * alpha), onTop: true, width: 6)
-        let white = ModelerViewport.lines([run], colour: NSColor(white: 1, alpha: alpha), onTop: true, width: 2.5)
-        white?.renderingOrder = ModelerViewport.Order.onTop + 1
-        return [edge, white].compactMap(\.self)
+    private static func ringLines(_ run: [Vec3], _ colour: NSColor = .white, alpha: Double = 1, width: CGFloat = 2.5) -> [SCNNode] {
+        let edge = ModelerViewport.lines([run], colour: NSColor(white: 0, alpha: 0.65 * alpha), onTop: true, width: width + 3.5)
+        let line = ModelerViewport.lines([run], colour: colour.withAlphaComponent(alpha), onTop: true, width: width)
+        line?.renderingOrder = ModelerViewport.Order.onTop + 1
+        return [edge, line].compactMap(\.self)
     }
 
     /// The line of an opening as far as it is drawn, and back to its start.
@@ -190,6 +190,14 @@ extension ModelerStage {
         return sphere
     }()
 
-    private static let ballMaterial = ModelerSculptDrawing.ballInk(NSColor(srgbRed: 1, green: 0.69, blue: 0.54, alpha: 1))
-    private static let linkMaterial = ModelerSculptDrawing.ballInk(NSColor(srgbRed: 0.86, green: 0.50, blue: 0.34, alpha: 1))
+    // In the clay picked, as the sculpt they are turned into will be.
+    private static var ballsClay = SculptClays.shared.worn.look
+    private static let ballMaterial = ModelerSculptDrawing.ballInk(ballsClay)
+    private static let linkMaterial = ModelerSculptDrawing.ballInk(ballsClay, shade: 0.8)
+
+    private static func wearBalls(_ clay: SculptClay.Look) {
+        guard clay != ballsClay else { return }
+        ballsClay = clay
+        for ink in [ballMaterial, linkMaterial] { ModelerViewport.changeClay(to: clay, on: ink) }
+    }
 }

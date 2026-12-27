@@ -38,7 +38,8 @@ struct ModelerViewportHeader: View {
         HStack(spacing: 4) {
             // The keys are View ▸ Standard Views' (⌥⌘ and Blender's number
             // pad digit), so the tip names them.
-            pullDown(title, name: "View", tip: "View (\u{2325}\u{2318}0 Iso, 7 Top, 1 Front, 3 Right)") {
+            pullDown(title, room: Self.viewTitles + controller.savedViews.map(\.name), name: "View",
+                     tip: "View (\u{2325}\u{2318}0 Iso, 7 Top, 1 Front, 3 Right)") {
                 ForEach(ModelerStandardView.allCases, id: \.self) { standard in
                     Toggle(isOn: Binding(
                         get: { controller.viewTitles[pane] == standard.title },
@@ -193,7 +194,9 @@ struct ModelerViewportHeader: View {
 
     /// A pull-down wearing `value` (or `symbol` when there is none),
     /// borderless, with its chevron.
-    private func pullDown<Rows: View>(_ value: String?, symbol: String = "", name: String, tip: String,
+    /// It keeps room for the longest of `room`, so what stands after it stays
+    /// put when its value changes under a turn of the view.
+    private func pullDown<Rows: View>(_ value: String?, room: [String] = [], symbol: String = "", name: String, tip: String,
                                       @ViewBuilder rows: () -> Rows) -> some View {
         Menu {
             rows()
@@ -215,6 +218,18 @@ struct ModelerViewportHeader: View {
         .help(tip)
         .accessibilityLabel(name)
         .playtestControl(name, detail: place)
+        .padding(.trailing, value.map { Self.spare(after: $0, of: room) } ?? 0)
+    }
+
+    private static let viewTitles = ModelerStandardView.allCases.map(\.title) + [ModelerViewSettings.customTitle]
+
+    /// How much shorter `value` is than the longest of `titles`, points. A
+    /// very long name of the person's own is not kept room for.
+    static func spare(after value: String, of titles: [String]) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: 12, weight: .medium)
+        func wide(_ s: String) -> CGFloat { (s as NSString).size(withAttributes: [.font: font]).width.rounded(.up) }
+        let most = titles.map(wide).filter { $0 <= 110 }.max() ?? 0
+        return max(0, most - wide(value))
     }
 }
 
@@ -252,6 +267,7 @@ struct ModelerProjectionPullDown: View {
         .help("Projection (\u{2325}\u{2318}5)")
         .accessibilityLabel("Projection")
         .playtestControl("Projection", detail: place)
+        .padding(.trailing, ModelerViewportHeader.spare(after: controller.parallels[pane] ? "Parallel" : "Perspective", of: ["Parallel", "Perspective"]))
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 row("Perspective", on: !controller.isParallel) { set(parallel: false) }

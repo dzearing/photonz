@@ -253,7 +253,7 @@ struct ModelerSculptDrawingTests {
     func ballStaysUnder() throws {
         let device = try #require(MTLCreateSystemDefaultDevice())
         let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: Self.ball(), device: device))
-        let ink = ModelerSculptDrawing.ballInk(.white)
+        let ink = ModelerSculptDrawing.ballInk(SculptClay.chalk.look)
         func shot(ahead: Double, back: Double) throws -> UInt8 {
             let scene = SCNScene(), ball = SCNNode(geometry: SCNSphere(radius: 0.29))
             ball.geometry?.materials = [ink]

@@ -33,6 +33,10 @@
     {
       "do": "Click Done. The picture has the finished sculpt, not the clay.",
       "shot": "2026-12-27-sculpt-clays-7-done-sc.png"
+    },
+    {
+      "do": "Make another 3D layer, click Skeleton, drag out two balls and click Bronze. The balls turn to bronze at once.",
+      "shot": "2026-12-27-sculpt-clays-8-skeleton-sc.png"
     }
   ],
   "beside": [],
@@ -41,7 +45,8 @@
     "Can you tell the six apart from the little balls alone?",
     "Is there one you would never use?",
     "Do creases look like creases, without looking painted on?",
-    "Is the row where you would look for it?"
+    "Is the row where you would look for it?",
+    "Do a skeleton's balls still read as balls, now they are in the clay instead of pink?"
   ],
   "clays": [
     {
@@ -115,7 +120,10 @@
   ],
   "alsoFixed": [
     "The ring round the brush was grey and got lost on pale clay. It is white with a dark edge now, on every clay.",
-    "Picking a sculpted part did not light it up in the view. It does now."
+    "Picking a sculpted part did not light it up in the view. It does now.",
+    "Picking a clay over a skeleton did nothing. Its balls are in the clay you pick now, and the skin over them is thinner so the colour shows.",
+    "The six balls slid sideways when you turned the view. They stay put now.",
+    "The symmetry line got lost on Dusk's blue. It has a dark edge now: it stands out 27 at its weakest place there, against 10 before. The faint line shown with symmetry off could not be seen on Slate, Onyx or Chalk, and can now."
   ],
   "freshEyes": {
     "how": "Two agents who did not know what was being tested looked for 48 small marks (dents, bumps and creases) on four shapes, each seeing half the shapes in Umber and half in the old grey.",

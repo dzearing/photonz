@@ -25589,3 +25589,10 @@ Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its
 - Gotcha: a wait on `probe-app.sh` that gives up early films the OLD build. Check the binary's time, or `strings` it for something new, before believing a picture.
 - Perf: the 2D composite path is not touched. `sculpt-bench.sh` passes: on 2.1 million triangles 95% of a grab's moves take 4.6 ms.
 - Next: the human head task.
+
+## 2026-12-27: the clays, after a second look (go loop)
+- A skeleton's balls and links are drawn in the clay picked (`ModelerSculptDrawing.ballInk`), where they were pink whichever was picked; the skin over them is thinner where it faces you, so the colour shows. Chose that over hiding the clays until Turn into Clay, because a pick then answers at once and shows what you will get.
+- The viewport header keeps room for the longest view name, so the clays stay put as the view turns (`ModelerViewportHeader.spare`).
+- The symmetry line has a dark edge. Its weakest place on Dusk stands out 27, against 10 before. The faint line of Symmetry off could not be seen on Slate, Onyx or Chalk (under 2) and can now (about 9).
+- Perf: the 2D composite path is not touched.
+- Next: the human head task.

@@ -33,7 +33,8 @@ extension ModelerViewport {
 
     /// Draws `m` in `clay`. `size` is what its bends are times (how big the
     /// sculpt is, `setClaySize`, or 1 where they have had that); `tint` what a picked one is tinted with.
-    static func wearClay(_ clay: SculptClay.Look, tint: NSColor?, size: Float, on m: SCNMaterial) {
+    /// `bends` is false for what brings none with its corners: a skeleton's balls.
+    static func wearClay(_ clay: SculptClay.Look, tint: NSColor?, size: Float, bends: Bool = true, on m: SCNMaterial) {
         m.lightingModel = .constant
         m.diffuse.contents = NSColor.white
         func number(_ v: Float) -> String { String(format: "%.6f", v) }
@@ -41,7 +42,7 @@ extension ModelerViewport {
         let picked = tint.map { "photonzClayed = mix(photonzClayed, \(vector(linear($0))) * photonzShade(photonzClayed, photonzClayMid), 0.55);" } ?? ""
         var modifiers = m.shaderModifiers ?? [:]
         // The bend, carried across each triangle.
-        if let geometry = modifiers[.geometry] {
+        if bends, let geometry = modifiers[.geometry] {
             modifiers[.geometry] = geometry
                 .replacingOccurrences(of: "#pragma varyings", with: "#pragma varyings\nfloat photonzBend;")
                 .replacingOccurrences(of: "#pragma body", with: "#pragma body\nout.photonzBend = _geometry.texcoords[1].x;")
@@ -65,7 +66,7 @@ extension ModelerViewport {
         float2 photonzAt = float2(dot(photonzFace, photonzRight), -dot(photonzFace, cross(photonzSee, photonzRight)));
         float photonzFar = max(length(photonzAt), 1.0);
         float3 photonzClayed = photonzClay.sample(photonzSmooth, 0.5 + 0.5 * \(number(SculptClay.Look.reach)) * photonzAt / photonzFar).rgb;
-        float photonzBent = in.photonzBend * photonzClaySize;
+        float photonzBent = \(bends ? "in.photonzBend" : "0.0") * photonzClaySize;
         float photonzInto = max(-photonzBent - \(number(SculptClay.Look.least)), 0.0);
         float photonzOut = max(photonzBent - \(number(SculptClay.Look.least)), 0.0);
         photonzInto /= photonzInto + \(number(SculptClay.Look.halfHollow));

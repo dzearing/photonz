@@ -1178,5 +1178,55 @@
     "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
     "made": "2026-12-27T09:08:00.559Z",
     "added": "2026-12-27T09:08:20.139Z"
+  },
+  {
+    "file": "2026-12-27-skeleton-balls-in-the-six-clays-before.jpg",
+    "of": "Skeleton balls in the six clays",
+    "version": "Before",
+    "says": "Six clays were offered and picking one changed nothing: the balls stayed pink.",
+    "kind": "before",
+    "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+    "made": "2026-12-27T09:16:37.364Z",
+    "added": "2026-12-27T09:35:21.273Z"
+  },
+  {
+    "file": "2026-12-27-the-symmetry-line-on-dusk-and-chalk-before.jpg",
+    "of": "The symmetry line on Dusk and Chalk",
+    "version": "Before",
+    "says": "The pale blue line gets lost where the clay is blue or pale.",
+    "kind": "before",
+    "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+    "made": "2026-12-27T09:33:55.602Z",
+    "added": "2026-12-27T09:35:21.385Z"
+  },
+  {
+    "file": "2026-12-27-skeleton-balls-in-the-six-clays-now-dark-window.jpg",
+    "of": "Skeleton balls in the six clays",
+    "version": "Now, dark window",
+    "says": "The balls and links are in the clay you pick, and the skin over them is thinner so the colour comes through.",
+    "kind": "now",
+    "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+    "made": "2026-12-27T09:33:39.358Z",
+    "added": "2026-12-27T09:39:57.742Z"
+  },
+  {
+    "file": "2026-12-27-skeleton-balls-in-the-six-clays-now-light-window.jpg",
+    "of": "Skeleton balls in the six clays",
+    "version": "Now, light window",
+    "says": "The same in a light window.",
+    "kind": "now",
+    "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+    "made": "2026-12-27T09:33:39.317Z",
+    "added": "2026-12-27T09:39:57.814Z"
+  },
+  {
+    "file": "2026-12-27-the-symmetry-line-on-dusk-and-chalk-now.jpg",
+    "of": "The symmetry line on Dusk and Chalk",
+    "version": "Now",
+    "says": "A dark edge on both sides keeps the line clear on every clay.",
+    "kind": "now",
+    "task": "sculpt-in-a-choice-of-clays-that-show-the-shape",
+    "made": "2026-12-27T09:33:55.776Z",
+    "added": "2026-12-27T09:39:57.876Z"
   }
 ]

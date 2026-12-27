@@ -121,6 +121,12 @@ struct SculptClayContrastTests {
         eye.camera?.fieldOfView = 30
         eye.simdPosition = SIMD3(0, 0, far)
         scene.rootNode.addChildNode(eye)
+        return try pixels(scene, eye)
+    }
+
+    /// `scene` as `eye` sees it, in linear light.
+    static func pixels(_ scene: SCNScene, _ eye: SCNNode) throws -> [SIMD3<Float>] {
+        let device = try #require(MTLCreateSystemDefaultDevice())
         let renderer = SCNRenderer(device: device, options: nil)
         renderer.scene = scene
         renderer.pointOfView = eye
@@ -257,5 +263,65 @@ struct SculptClayContrastTests {
         #expect(simd_length(tinted[left] - tinted[right]) > 12, "two regions look alike in \(clay)")
         let light = try Self.photograph(Self.drawing(Self.mesh(nil)), Self.look(clay, dark: false)).map(Self.lab)
         #expect(simd_length(light[left] - bare[left]) < 0.5)
+    }
+
+    @Test("The line two sides meet on stands out in every clay, wherever it runs, and the faint one too")
+    func middleLine() throws {
+        let one = try Self.drawing(Self.mesh(nil)), under = Self.seen(from: 2.2)
+        for clay in SculptClay.allCases {
+            for (faint, least) in [(false, Float(20)), (true, 8)] {
+                one.middleIsFaint = faint
+                var worst = Float.infinity, place = ""
+                for x in stride(from: -0.4, through: 0.4, by: 0.1) {
+                    one.middle = SculptMiddle(x: x)
+                    let lined = try Self.photograph(one, Self.look(clay)).map(Self.lab)
+                    for y in 0..<Self.side {
+                        // Where the line crosses this row of the ball, well inside it.
+                        let row = (y * Self.side..<(y + 1) * Self.side)
+                        guard let at = row.min(by: { a, b in
+                            abs((under[a]?.x ?? 9) * 0.5 - Float(x)) < abs((under[b]?.x ?? 9) * 0.5 - Float(x))
+                        }), let u = under[at], abs(u.x * 0.5 - Float(x)) < 0.01, u.z > 0.35 else { continue }
+                        // The line against its own edge and the clay beside it.
+                        let near = lined[at - 5...at + 5]
+                        let most = near.map { a in near.map { simd_length(a - $0) }.max() ?? 0 }.max() ?? 0
+                        if most < worst { (worst, place) = (most, "x \(x), row \(y)") }
+                    }
+                }
+                print("middle line", clay, faint ? "faint" : "strong", worst, place)
+                #expect(worst > least && worst < .infinity, "\(clay), \(faint ? "faint" : "strong"): \(worst) at \(place)")
+            }
+        }
+    }
+
+    @Test("A skeleton's balls are in the clay picked, and in the next one at once", arguments: SculptClay.allCases)
+    func skeletonBalls(_ clay: SculptClay) throws {
+        let next = SculptClay.allCases[(SculptClay.allCases.firstIndex(of: clay)! + 1) % SculptClay.allCases.count]
+        let ink = ModelerSculptDrawing.ballInk(clay.look)
+        func shot() throws -> [SIMD3<Float>] {
+            let scene = SCNScene(), ball = SCNNode(geometry: SCNSphere(radius: 0.5)), eye = SCNNode()
+            (ball.geometry as? SCNSphere)?.segmentCount = 96
+            ball.geometry?.materials = [ink]
+            eye.camera = SCNCamera()
+            eye.camera?.zNear = 0.01
+            eye.camera?.fieldOfView = 30
+            eye.simdPosition = SIMD3(0, 0, 2.2)
+            scene.rootNode.addChildNode(ball)
+            scene.rootNode.addChildNode(eye)
+            return try Self.pixels(scene, eye)
+        }
+        let under = Self.seen(from: 2.2)
+        for worn in [clay, next] {
+            ModelerViewport.changeClay(to: worn.look, on: ink)
+            let picture = try shot()
+            var sum: Float = 0, n: Float = 0
+            for (i, u) in under.enumerated() {
+                guard let u, u.z > 0.4 else { continue }
+                let eye = simd_normalize(SIMD3(0, 0, 2.2) - u * 0.5), right = simd_normalize(simd_cross(SIMD3(0, 1, 0), eye)), up = simd_cross(eye, right)
+                let wanted = worn.look.colour(SIMD3(simd_dot(u, right), simd_dot(u, up), simd_dot(u, eye)))
+                sum += simd_length(Self.lab(picture[i]) - Self.lab(simd_clamp(wanted, .zero, SIMD3(repeating: 1))))
+                n += 1
+            }
+            #expect(n > 500 && sum / n < 1.5, "\(worn): \(sum / n) off on average")
+        }
     }
 }

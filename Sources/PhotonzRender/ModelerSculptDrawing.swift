@@ -85,7 +85,7 @@ public final class ModelerSculptDrawing {
         }
     }
 
-    /// Drawn thin and grey, not as the line two sides meet on: it only says where the middle is, with symmetry off.
+    /// Drawn fainter and grey, not as the line two sides meet on: it only says where the middle is, with symmetry off.
     public var middleIsFaint = false {
         didSet {
             guard middleIsFaint != oldValue, middle != nil else { return }
@@ -121,8 +121,13 @@ public final class ModelerSculptDrawing {
             float photonzStrong = length(photonzMiddle.xyz);
             float photonzOff = dot(photonzAt.xyz, photonzMiddle.xyz) / max(photonzStrong, 1e-6) - photonzMiddle.w;
             float photonzPixels = abs(photonzOff) / max(fwidth(photonzOff), 1e-7);
-            float photonzLine = 0.75 * photonzStrong * (1.0 - smoothstep(1.0, 2.0, photonzPixels));
-            float3 photonzInk = photonzStrong > 0.9 ? float3(\(c.redComponent), \(c.greenComponent), \(c.blueComponent)) : float3(0.3);
+            // A dark edge under a light line, as the brush's ring has, so it
+            // reads on a clay of its own colour and on a pale one.
+            float photonzFull = photonzStrong > 0.9 ? 1.0 : 0.5;
+            float photonzEdge = 0.75 * photonzFull * (1.0 - smoothstep(2.0, 3.0, photonzPixels));
+            float photonzLine = 0.9 * photonzFull * (1.0 - smoothstep(0.8, 1.6, photonzPixels));
+            float3 photonzInk = photonzStrong > 0.9 ? float3(\(c.redComponent), \(c.greenComponent), \(c.blueComponent)) : float3(0.45);
+            _output.color = mix(_output.color, float4(0.0, 0.0, 0.0, 1.0), photonzEdge);
             _output.color = mix(_output.color, float4(photonzInk, 1.0), photonzLine);
         }
         """]) { $1 }
@@ -511,7 +516,8 @@ public final class ModelerSculptDrawing {
     }
 
     /// The clear skin over a skeleton's balls: strongest at its outline, so
-    /// its shape reads and the balls do too.
+    /// its shape reads, and next to nothing where it faces the eye, so the
+    /// balls keep the colour of their clay.
     static func clearSkin(_ look: ModelerViewport.Look) -> SCNMaterial {
         let m = SCNMaterial()
         m.lightingModel = .constant
@@ -524,19 +530,17 @@ public final class ModelerSculptDrawing {
         #pragma transparent
         #pragma body
         float photonzRim = 1.0 - clamp(abs(dot(normalize(_surface.normal), normalize(_surface.view))), 0.0, 1.0);
-        float photonzClear = 0.14 + 0.46 * photonzRim * photonzRim;
+        float photonzClear = 0.04 + 0.56 * photonzRim * photonzRim;
         _output.color = float4(_output.color.rgb * photonzClear, photonzClear);
         """]
         return m
     }
 
-    /// What a skeleton's balls and links are drawn in: shaded by their own
-    /// roundness, so a ball reads as one from any side and under any of the
-    /// view's lighting.
-    public static func ballInk(_ colour: NSColor) -> SCNMaterial {
+    /// What a skeleton's balls and links are drawn in: the clay they will be
+    /// turned into, so picking one shows at once. `shade` is how light, 1 as
+    /// the clay is; the links are a little darker than the balls.
+    public static func ballInk(_ clay: SculptClay.Look, shade: CGFloat = 1) -> SCNMaterial {
         let m = SCNMaterial()
-        m.lightingModel = .constant
-        m.diffuse.contents = colour
         m.shaderModifiers = [
             .geometry: """
             #pragma arguments
@@ -544,12 +548,9 @@ public final class ModelerSculptDrawing {
             #pragma body
             \(ModelerViewport.behind("photonzBack"))
             """,
-            .fragment: """
-            float3 photonzN = normalize(_surface.normal);
-            float photonzLit = clamp(dot(photonzN, normalize(float3(-0.35, 0.55, 0.76))), 0.0, 1.0);
-            _output.color.rgb *= 0.42 + 0.68 * photonzLit;
-            """,
         ]
+        ModelerViewport.wearClay(clay, tint: nil, size: 1, bends: false, on: m)
+        m.diffuse.contents = NSColor(white: shade, alpha: 1)
         standBack(m, by: 0)
         return m
     }
