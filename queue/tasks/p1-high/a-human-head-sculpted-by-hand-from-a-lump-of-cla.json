@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-26T18:52:54.906Z",
-  "updated": "2026-12-27T18:25:13.035Z",
+  "updated": "2026-12-27T18:25:13.494Z",
   "deps": [],
   "blockedBy": [],
   "notes": "THE USER, 2026-12-26, in full: \"i have a pretty tough time navigating the 3d sculpting. first, there are way too many layer options \\\"new prop\\\" and \\\"new shape\\\" seem useless adn redundant. New 3d shape is what I expected to build a 3d shape. instead 'model a solid' is. Can we just do somthing like New 3d layer, and then within that, i'd  love to be able to drop something like \\\"orb segment\\\" tool or \\\"clay\\\" tool to create a skeleton or a ball of clay. I need a way to manipulate the clay, stretch, push, pull. I want a way to enable symmetry on an object, it seems to be the default which is odd. Really i have a hard time imagining building a human head or any sort of complex structure from a lump of clay because the tools to pull, push, blend more blobs, etc are not obvious to me\".\n\nA fault in what already ships (a person cannot find their way), so it sits with the fixes, not with the new features. Read from code and from pictures of 2026-12-23 by the intake window, NOT tried by hand: reproduce first. \n\nRuns after the three tasks it depends on: symmetry, one New 3D Layer, and clay you can push, pull and add to. A proof of the tools, not a showpiece: likeness and fine skin are not the bar here. The dragon (sculpt-a-dragon-that-holds-up-beside-professiona) stays behind the bug fixes.",
@@ -165,6 +165,10 @@
     {
       "t": "2026-12-27T18:25:13.034Z",
       "note": "Checked at the end: Scripts/test.sh green; the guide at the smallest window and with a huge lump; both owned walks and 7 of the walk check's 8 other modelling and guide walks pass. The eighth, modeler-surfaces-by-hand-walk, fails at step 99 as it has since 2026-12-25, already on the-check-that-a-picked-edge-stays-on-the-model."
+    },
+    {
+      "t": "2026-12-27T18:25:13.492Z",
+      "note": "The guide's card stays clear of the clay in all 12 steps, before, during and after each drag, at 1440x900 and at the smallest window, measured and pictured. If a drag reaches it, it goes out of sight and comes back clear. Size reads the lump while it is dragged. The window can no longer be narrower than the clay bar, which cut off four buttons. Full tests and both walks pass. Audit queue/audits/2026-12-27-a-head-by-hand.json."
     }
   ],
   "started": "2026-12-27T17:35:40.285Z",
@@ -172,7 +176,7 @@
     "tutorial-sculpt-a-head-walk",
     "modeler-sculpt-by-hand-walk"
   ],
-  "completed": "2026-12-27T17:00:19.427Z",
+  "completed": "2026-12-27T18:25:13.493Z",
   "secondLook": {
     "looks": [
       {
