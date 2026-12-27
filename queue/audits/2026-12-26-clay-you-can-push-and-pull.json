@@ -1,0 +1,67 @@
+{
+ "feature": "Clay you can push, pull, stretch and add to",
+ "epic": "modeler-3d",
+ "task": "clay-you-can-push-pull-stretch-and-add-to-with-e",
+ "summary": "Clay gives you a ball in one click, and the bar under it names what you can do: Push, Pull, Stretch, Add Clay, Smooth, Symmetry, and Brushes for the rest. Lumps blend in by themselves. Symmetry is off until you turn it on. A skeleton of balls turns into clay with one button and back again until your first brush stroke.",
+ "setup": "Photonz Dev, release Next, no switch changed. Open any picture.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Choose Layer > New 3D Layer and click Clay. A ball is there, Pull is in your hand, and a line says what to do.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-1-clay-sc.png"
+  },
+  {
+   "do": "Click FRONT on the cube at the top right, then drag down a little from the middle of the ball. A nose comes out.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-2-pull-sc.png"
+  },
+  {
+   "do": "Click Symmetry, then Push, and drag on one side of the nose. Both eye hollows go in together.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-3-symmetry-push-sc.png"
+  },
+  {
+   "do": "Click Stretch and drag the handle at the top. The head gets taller.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-4-stretch-sc.png"
+  },
+  {
+   "do": "Click Add Clay, press on one side of the head, and drag to size the lump. Let go and both ears blend in.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-5-ears-sc.png"
+  },
+  {
+   "do": "Click Smooth and rub where you want it softer. Then click Iso at the top to see the head from a corner.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-8-done-sc.png"
+  },
+  {
+   "do": "Start another 3D layer with Skeleton. Drag off the ball to grow more balls.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-6-balls-sc.png"
+  },
+  {
+   "do": "Click Turn into Clay. Back to Balls is above the bar until your first brush stroke.",
+   "shot": "2026-12-26-clay-you-can-push-and-pull-7-turned-sc.png"
+  }
+ ],
+ "beside": [],
+ "evaluate": [
+  "Can you tell what each button does before you press it?",
+  "Do Pull and Push do what your hand expected on the first drag?",
+  "Is the join soft enough when you add a lump, and did you find Softness in Properties?",
+  "Could you get from a ball to a rough head without looking anything up?",
+  "Is it clear when a skeleton can no longer go back to balls?"
+ ],
+ "rough": [
+  "The layer's small picture stays a plain ball while you sculpt.",
+  "Remesh, Falloff, Steady and Detail in Properties meant little to two agents new to the app. Falloff also has a choice called Smooth, beside the Smooth tool.",
+  "A 100 mm lump on a very fine sculpt (500,000 triangles) takes a second and a half to blend in. Smaller lumps, or a sculpt like the one pictured, take a fraction of that.",
+  "Changing Softness after a lump has landed joins it again, and that is one more step to undo.",
+  "The mock was changed to match your words of 2026-12-26: \"the tools to pull, push, blend more blobs, etc are not obvious to me\"."
+ ],
+ "freshEyes": {
+  "how": "Two agents who had never seen the app worked from pictures of the window only, with no key list and no code. Each was asked for seven things.",
+  "first": "7 of 7 done in 44 steps. The nose came out to one side in a side view, Undo counted Symmetry as a step, and nothing said how to size a ball. All fixed.",
+  "second": "7 of 7 done in 43 steps. One Undo also flipped Symmetry (from the first fix), a pull near the middle made two lumps, and Push did not say how to go deeper. All fixed. No third try was run after these."
+ },
+ "films": [
+  "A ball of clay becomes a head",
+  "A skeleton of balls, turned into clay and back",
+  "A loose lump of clay joins when it touches"
+ ]
+}

@@ -25557,3 +25557,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 ## 2026-12-26: A 3D layer opens again on the tools it was left with
 
 Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its balls (`ModelerDoor.sculpting`, kept as `ModelerModelViews.desk`); New 3D Layer inside the 3D view swaps in place without a flash; a second layer is 3D Layer 2. Next: the loop's next modeler fix.
+
+## 2026-12-26: clay you can push, pull, stretch and add to, every tool named (go loop)
+- The clay bar reads Push, Pull, Stretch, Add Clay, Smooth, Symmetry, Brushes, Done. Clay starts with Pull in hand and Symmetry off; a skeleton has Turn into Clay, and Back to Balls until the first stroke (`SculptHand.swift`, `SculptJoin.swift`, `SculptLump.swift`, `ModelerSculptHand.swift`).
+- Chose Symmetry on clay as a setting over an undo step (`EditorState.restateModel`, `ModelerSculpting.keepSymmetry`): Undo never moves the switch.
+- Chose easing clay away from a mask over a fixed blur, which tore a ragged lip along it.
+- Two agents new to the app did all seven things from pictures alone, in 44 and 43 steps; what tripped each is fixed. No third try after the second round of fixes.
+- Gotcha: faint rings on smooth clay were the soft shadow read 16 times a pixel, not the normals. It is 48 now (`ModelerGroundShadow`).
+- Gotcha: a whole new sculpt must never be written over the buffers of the one on screen. The skin over a skeleton tore on about every other frame of a drag, and only stepping a film frame by frame showed it (`ModelerSculptDrawing.show`).
+- Perf: the 2D composite path is not touched. On 500,000 triangles a stretch moves in 0.2 to 1.6 ms and lands in 0.1 to 0.2 s; a 100 mm lump takes 1.5 s to join.
+- Next: the human head task, which has the rough edges in its log.
