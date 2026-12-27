@@ -28204,3 +28204,13 @@
 {"t":"2026-12-27T17:31:28.675Z","ev":"triage","summary":"1 merged, 141 renumbered, 0 reset, 15 groomed; 11 new p1 faults repeated by hand in the test app, all 11 real; 1 set of leftovers cleared; the second look drill that turned main red fixed"}
 {"t":"2026-12-27T17:32:01.900Z","ev":"task_note","id":"what-a-second-pair-of-eyes-still-finds-wrong-is"}
 {"t":"2026-12-27T17:33:59.537Z","ev":"digest","file":"2026-12-27.md"}
+{"t":"2026-12-27T17:35:40.297Z","ev":"task_started","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","title":"A human head sculpted by hand from a lump of clay, and everything that got in the way fixed","priority":"p1-high"}
+{"t":"2026-12-27T17:39:39.438Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:35.323Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:35.464Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:35.604Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:35.750Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:35.891Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:04:36.031Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:25:13.036Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T18:25:13.495Z","ev":"task_done","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla","from":"in_progress","note":"The guide's card stays clear of the clay in all 12 steps, before, during and after each drag, at 1440x900 and at the smallest window, measured and pictured. If a drag reaches it, it goes out of sight and comes back clear. Size reads the lump while it is dragged. The window can no longer be narrower than the clay bar, which cut off four buttons. Full tests and both walks pass. Audit queue/audits/2026-12-27-a-head-by-hand.json."}
