@@ -1,0 +1,28 @@
+{
+  "id": "one-undo-takes-back-make-skin-only-both-balls-ar",
+  "title": "One undo takes back Make Skin only: both balls are still there, and opening the layer brings back the balls",
+  "goal": "Undo after Make Skin takes back the wrong step. One undo on the canvas removes the arm drawn earlier instead of the skin, and the layer then opens as clay with brushes, not with its balls. One undo takes back Make Skin only: both balls are still there, and opening the layer brings back the balls.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 249.9609375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T00:42:23.441Z",
+  "updated": "2026-12-27T00:42:23.444Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on one-new-3d-layer-in-the-layer-menu-in-place-of-n. Picture: queue/audits/2026-12-26-second-look-one-new-3d-layer-in-the-layer-menu-in-pl-2-2.jpg",
+  "acceptance": [
+    "Seen first as it is: New 3D Layer, Skeleton, pull one ball out, Done. Double-click the layer, Make Skin, Done. Undo once: the two-ball shape becomes a single ball (picture 48). Double-click it: Clay Layers is in hand and the balls are gone (picture 49). Seen twice.",
+    "Then done again the same way: One undo takes back Make Skin only: both balls are still there, and opening the layer brings back the balls.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T00:42:23.443Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "one-new-3d-layer-in-the-layer-menu-in-place-of-n"
+}

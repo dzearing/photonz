@@ -1,0 +1,28 @@
+{
+  "id": "double-clicking-the-other-3d-layer-opens-it-with",
+  "title": "Double-clicking the other 3D layer opens it with its own tools, as it does from the canvas, or the list keeps…",
+  "goal": "With one 3D layer open, double-clicking another 3D layer's picture in the Layers list does not open it and says nothing. The list highlights the layer you clicked while the view, the tools and the properties still belong to the other one, so the next stroke lands on a layer that is not the highlighted one. Edit 3D Layer is also dimmed there. Double-clicking the other 3D layer opens it with its own tools, as it does from the canvas, or the list keeps showing the layer that is really open.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 249.921875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T00:42:23.385Z",
+  "updated": "2026-12-27T00:42:23.388Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on one-new-3d-layer-in-the-layer-menu-in-place-of-n. Picture: queue/audits/2026-12-26-second-look-one-new-3d-layer-in-the-layer-menu-in-pl-2-1.jpg",
+  "acceptance": [
+    "Seen first as it is: Make a clay layer and a skeleton layer. Open the clay layer, then double-click the skeleton layer's picture in Layers: the skeleton row is highlighted, the clay ball stays. Same with a drawn box open and the clay layer double-clicked (picture 30).",
+    "Then done again the same way: Double-clicking the other 3D layer opens it with its own tools, as it does from the canvas, or the list keeps showing the layer that is really open.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T00:42:23.387Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "one-new-3d-layer-in-the-layer-menu-in-place-of-n"
+}

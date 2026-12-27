@@ -1,0 +1,28 @@
+{
+  "id": "the-parts-already-there-keep-their-size-and-plac",
+  "title": "The parts already there keep their size and place on the canvas after Done, with or without a brush stroke",
+  "goal": "Opening a skeleton layer again, adding a ball, making the skin and brushing it once shrinks the whole thing on the canvas by about a third and moves it. Without the brush stroke the same steps keep its size and place (picture 50). The parts already there keep their size and place on the canvas after Done, with or without a brush stroke.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 249.98046875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-27T00:42:23.499Z",
+  "updated": "2026-12-27T00:42:23.502Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left after two rounds of a second pair of eyes on one-new-3d-layer-in-the-layer-menu-in-place-of-n. Picture: queue/audits/2026-12-26-second-look-one-new-3d-layer-in-the-layer-menu-in-pl-2-3.jpg",
+  "acceptance": [
+    "Seen first as it is: New 3D Layer, Skeleton, pull out a ball, Done (picture 39). Double-click, pull another ball out of the end, Make Skin, one stroke along the first arm, Done. The left end moves from 265 to 415 across and the first arm is about a third smaller. Seen twice, pictures 15 and 52.",
+    "Then done again the same way: The parts already there keep their size and place on the canvas after Done, with or without a brush stroke.",
+    "A test fails on today's app and passes after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-27T00:42:23.501Z",
+      "note": "created (second look)"
+    }
+  ],
+  "fromSecondLook": "one-new-3d-layer-in-the-layer-menu-in-place-of-n"
+}
