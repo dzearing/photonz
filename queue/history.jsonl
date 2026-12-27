@@ -27954,3 +27954,22 @@
 {"t":"2026-12-27T00:42:23.445Z","ev":"task_created","id":"one-undo-takes-back-make-skin-only-both-balls-ar","priority":"p1-high","title":"One undo takes back Make Skin only: both balls are still there, and opening the layer brings back the balls"}
 {"t":"2026-12-27T00:42:23.503Z","ev":"task_created","id":"the-parts-already-there-keep-their-size-and-plac","priority":"p1-high","title":"The parts already there keep their size and place on the canvas after Done, with or without a brush stroke"}
 {"t":"2026-12-27T00:42:23.506Z","ev":"second_look","id":"one-new-3d-layer-in-the-layer-menu-in-place-of-n","verdict":"sent_back","round":2,"says":"New 3D Layer is easy to find and clay and skeleton layers now reopen with their own tools, but cloth and curtain reopen as clay, undo after Make Skin removes the wrong step, a brushed skeleton shrinks on the canvas, and you cannot switch to another 3D layer while one is open.","minutes":8.1,"tokens":1904546,"usd":1.6,"filed":["double-clicking-the-other-3d-layer-opens-it-with","one-undo-takes-back-make-skin-only-both-balls-ar","the-parts-already-there-keep-their-size-and-plac"]}
+{"t":"2026-12-27T00:42:30.041Z","ev":"task_started","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","title":"Clay you can push, pull, stretch and add to, with every tool named for what it does","priority":"p1-high"}
+{"t":"2026-12-27T00:44:49.465Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T00:44:49.607Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T01:05:29.990Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T01:27:07.871Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T02:34:37.133Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T02:34:37.273Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T02:51:42.077Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:17:17.462Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:17:17.624Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:17:17.774Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:30:34.278Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:45:50.775Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:45:50.913Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T03:57:38.445Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T03:57:58.361Z","ev":"task_note","id":"a-human-head-sculpted-by-hand-from-a-lump-of-cla"}
+{"t":"2026-12-27T03:57:58.545Z","ev":"task_walks","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","walks":["modeler-sculpt-by-hand-walk"]}
+{"t":"2026-12-27T04:02:37.491Z","ev":"task_note","id":"clay-you-can-push-pull-stretch-and-add-to-with-e"}
+{"t":"2026-12-27T04:02:54.759Z","ev":"task_done","id":"clay-you-can-push-pull-stretch-and-add-to-with-e","from":"in_progress","note":"Clay starts as one ball with Pull in hand, and the bar names Push, Pull, Stretch, Add Clay, Smooth, Symmetry and Brushes. Lumps blend in by themselves, Symmetry is off until turned on, and a skeleton can go back to balls until the first stroke. Two agents new to the app each did all seven things from pictures alone; what tripped them is fixed. Commits 4d183e89e, 956e81020, 276194284; full suite passes here. Main's CI was already red from a video file test another task owns."}
