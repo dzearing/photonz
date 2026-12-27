@@ -26,6 +26,8 @@
 //                                            stands ahead of the task the loop is on: "yes, ..." with
 //                                            what to do, or "no, ...". A runner asks after every commit
 //                                            and at least once an hour
+//   node queue/bin/queue.mjs pause          -- wrap up the task in hand, then stop the loop
+//   node queue/bin/queue.mjs unpause        -- take that back; "pausing" answers yes or no
 //   node queue/bin/queue.mjs set-down <id> "<where it stopped, what is next>"
 //                                            hand the task back because ahead said yes. It is pending
 //                                            again and the pass is not counted; refused when ahead says no
@@ -237,6 +239,17 @@ try {
       out(`${a.ahead ? 'yes' : 'no'}, ${a.line}`);
       break;
     }
+    case 'pause':
+      q.requestPause();
+      out('the loop will stop when the task in hand reaches a clean stop; "unpause" takes it back');
+      break;
+    case 'unpause':
+      q.clearPause();
+      out('no pause is waiting');
+      break;
+    case 'pausing':
+      out(q.pauseRequested() ? 'yes' : 'no');
+      break;
     case 'set-down':
       out(q.setDown(args[0], args.slice(1).join(' ')).id);
       break;

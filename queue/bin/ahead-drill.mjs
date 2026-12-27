@@ -160,6 +160,36 @@ echo '{"type":"result","is_error":false,"result":"ok"}'
   q.setStatus('long-running-dragon-task', 'pending');
   check('the long one is back in line, uncharged', read('long-running-dragon-task').status === 'pending' && !read('long-running-dragon-task').failures);
   check('the loop never called it a failure', !events().some((e) => e.ev === 'runner_failed'));
+
+  console.log('the person asks it to wrap up and pause (2026-12-27)');
+  fresh();
+  cli(['pause']);
+  r = cli(['ahead']);
+  check('the task in hand is told, though nothing is filed ahead of it', /^yes\b/.test(r.stdout) && /pause/.test(r.stdout) && r.stdout.includes('set-down dragon'), r.stdout + r.stderr);
+  holdDragon([{ t: ago(5).toISOString(), note: 'USER NOTE: slower' }]); cli(['pause']);
+  check('and though they steered it a moment ago', q.whatIsAhead('dragon').ahead);
+  check('it can be set down for that', cli(['set-down', 'dragon', 'jaw', 'next']).status === 0 && read('dragon').status === 'pending');
+  holdDragon(); cli(['pause']); cli(['unpause']);
+  check('taken back: no', !ask(local(22, 20)).ahead);
+  reset(); rmSync(join(side, 'ran'), { force: true });
+  writeFileSync(join(bin, 'claude'), `#!/bin/zsh
+f=$(printf '%s' "\${@: -1}" | sed -n 's/^TASK FILE: //p' | tail -1)
+id=\${\${f:t}%.json}
+print -r -- "$id" >> '${side}/ran'
+${queue} pause >/dev/null
+${queue} status "$id" done "fixed" >/dev/null
+echo '{"type":"result","is_error":false,"result":"ok"}'
+`);
+  writeFileSync(join(dir, 'digests', `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}.md`), 'x');
+  cli(['addjson', '{"title":"The first small task","priority":"p1-high","seq":1}']);
+  cli(['addjson', '{"title":"The second small task","priority":"p1-high","seq":2}']);
+  cli(['pause']);   // left over from an earlier run: this start is not stopped by it
+  const paused = spawnSync(join(HERE, 'go-loop.sh'), [], { cwd: REPO, encoding: 'utf8', timeout: 40000, env: { ...process.env,
+    PATH: `${bin}:${process.env.PATH}`, PHOTONZ_MAX_ITERS: '2', PHOTONZ_MANAGER_LOW_WATER: '0', PHOTONZ_LOOP_RELOAD: '0', PHOTONZ_SECOND_LOOK: '0',
+    GIT_AUTHOR_NAME: 'drill', GIT_AUTHOR_EMAIL: 'drill@localhost', GIT_COMMITTER_NAME: 'drill', GIT_COMMITTER_EMAIL: 'drill@localhost' } });
+  const did = existsSync(join(side, 'ran')) ? readFileSync(join(side, 'ran'), 'utf8').trim().split('\n') : [];
+  check('the real loop finishes the task in hand, claims no other and stops', did.length === 1 && did[0] === 'the-first-small-task' && read('the-second-small-task').status === 'pending' && /paused as asked/.test(paused.stdout) && paused.status === 0, { did, out: (paused.stdout || '').slice(-600), err: (paused.stderr || '').slice(-300) });
+  check('it reads as stopped, and the request is gone', q.readStatus().state === 'stopped' && !q.pauseRequested(), q.readStatus());
 } finally { rmSync(root, { recursive: true, force: true }); }
 console.log(failures ? `\n${failures} failing` : '\nall passing');
 process.exit(failures ? 1 : 0);

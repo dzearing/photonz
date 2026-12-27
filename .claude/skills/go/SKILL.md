@@ -51,6 +51,12 @@ idempotent; running /go when things are already up just verifies and reports.
    pending), and a reminder that decisions are resolved on the dashboard's
    Summary tab.
 
+## Pausing
+
+"Wrap up and pause": `node queue/bin/queue.mjs pause`. The running task is told
+to reach a clean stop, and the loop then stops before claiming another. Do not
+send ctrl-c for this: it cuts the task off. `unpause` takes it back.
+
 ## Stopping
 
 `ghoztty +send-keys --target=photonz-go-loop C-c` stops the loop cleanly (its

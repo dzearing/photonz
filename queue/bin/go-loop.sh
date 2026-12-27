@@ -649,6 +649,7 @@ if (( RESUMED )); then
   echo "[go-loop] carrying health across the restart (pass $PHOTONZ_LOOP_ITERS)" | tee -a "$LOG"
 else
   Q reset-health
+  Q unpause >/dev/null   # a pause asked of an earlier run is not for this one
 fi
 Q busy "starting up"
 
@@ -708,6 +709,14 @@ while :; do
   # A fix to this file, landed by the runner of the last task, is adopted here
   # and nowhere else: no task is claimed and no sweep is running yet.
   reload_if_changed
+
+  # The person asked for the work to be wrapped up and paused (queue.mjs pause).
+  # Here nothing is claimed; a second look still owed waits for the next start.
+  if [[ "$(Q pausing)" == yes ]]; then
+    echo "[go-loop] $(date +%T) paused as asked, no task claimed; /go starts it again" | tee -a "$LOG"
+    Q unpause >/dev/null
+    cleanup
+  fi
 
   # The walk check, when code has landed since the last one, before anything
   # else in the pass claims work.

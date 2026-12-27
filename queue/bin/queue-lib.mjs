@@ -3,7 +3,7 @@
 // /api endpoints. Pure node stdlib, no deps. The queue is plain files so it
 // survives reboots, is git-diffable, and every writer (loop, server, human,
 // agent) goes through these helpers.
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, appendFileSync, renameSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, appendFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -1025,6 +1025,12 @@ export function whatIsAhead(id = null, at = new Date()) {
   if (held.status !== 'in_progress' || held.heldBy) return no(`${held.id} is not in a loop runner's hands`);
   // A task whose three passes were spent when this one was claimed came back by
   // the clock at midnight, not by anything the person did.
+  // The person asked the loop to wrap up and pause (requestPause). It outranks
+  // their steering: a pause is the later word.
+  if (pauseRequested()) {
+    return { ahead: true, by: 'pause',
+      line: `the person asked the loop to wrap up and pause. Start nothing new. If ${held.id} is within a few minutes of done, finish it. Otherwise: commit what is finished and green, leave the rest uncommitted (the loop keeps it for this task), then run: node queue/bin/queue.mjs set-down ${held.id} "<where it stopped, what is next>" and end your turn.` };
+  }
   const theirs = readyTasks(tasks).find((t) => inLine(t, held) < 0 && userAskedFor(t)
     && !(held.started && cappedForToday(t, new Date(held.started))));
   const digest = !theirs && digestWaitsOn(held, at);
@@ -1037,6 +1043,17 @@ export function whatIsAhead(id = null, at = new Date()) {
     line: `${what}. Within the hour: commit what is finished and green, leave the rest uncommitted (the loop keeps it for this task), then run: node queue/bin/queue.mjs set-down ${held.id} "<where it stopped, what is next>" and end your turn.` };
 }
 
+// The person's "wrap up and pause": the task in hand is told to reach a clean
+// stop (whatIsAhead), and go-loop.sh stops before it claims another. The loop
+// takes the request down as it stops, and a fresh start clears a stale one.
+const PAUSE_FILE = join(QUEUE, 'pause-requested');
+export const pauseRequested = () => existsSync(PAUSE_FILE);
+export function requestPause(at = new Date()) {
+  writeFileSync(PAUSE_FILE, `${at.toISOString()}\n`);
+  appendEvent('pause_requested', {});
+}
+export function clearPause() { rmSync(PAUSE_FILE, { force: true }); }
+
 // Hand a held task back because something of the person's is ahead of it. Only
 // then: anywhere else it would be a way round the three passes a day, which a
 // pass that ends here does not spend.
@@ -1046,7 +1063,7 @@ export function setDown(id, where = '', at = new Date()) {
   if (!ahead) throw new Error(`Not set down: ${line}`);
   const t = findTask(id);
   t.status = 'pending';
-  appendLog(t, `Set down for ${by === 'digest' ? 'the daily digest' : by}: ${String(where).trim()}`);
+  appendLog(t, `Set down for ${by === 'digest' ? 'the daily digest' : by === 'pause' ? 'the pause the person asked for' : by}: ${String(where).trim()}`);
   saveTask(t);
   appendEvent('task_set_down', { id, for: by });
   return t;
