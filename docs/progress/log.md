@@ -25626,3 +25626,9 @@ Second look on One New 3D Layer. Clay reopens on its brush and a skeleton on its
 - Gotcha: `Scripts/probe-app.sh` on its own makes the release build, twelve minutes. After a quick build, start it with `--no-build`.
 - Perf: the 2D composite path is not touched.
 - Next: the same task, set down at the user's word. Its log says what is left.
+
+## 2026-12-27: v0.32.0 released
+- Clay sculpting, clay fitted to pictures, materials at true size, sun and sky, and many modelling fixes. `Scripts/test.sh` and the DMG passed here first; the Release workflow took 49 minutes, tests and notarizing included.
+- Checked after publishing: the DMG is on the release, the latest download link answers 200, and the site announces 0.32.0.
+- Known and shipped as is: Trim keeps digging and Polish fills hollows (`a-brush-that-hardens-soft-clay-into-flat-planes`), and brush size is a text field (`brush-size-and-strength-are-sliders-you-can-grab`).
+- The go loop is paused at the user's word. Next, when it starts: the rest of `clay-takes-the-shape-in-the-reference-pictures-o`, then those two.
