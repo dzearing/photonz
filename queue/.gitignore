@@ -26,3 +26,5 @@ runner-feed.jsonl.1
 
 # Audit pictures that carry licensed photographs (linked, never published).
 audits/private/
+# The kept generation of loop.log. Tracked by accident from 2026-10-16 to 12-27.
+loop.log.*
