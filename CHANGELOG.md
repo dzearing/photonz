@@ -2,6 +2,24 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.32.0 — 2026-12-27
+
+**Sculpt with clay (Next).** Start from a lump of clay or a skeleton of balls and push, pull, stretch, smooth, crease and inflate it by hand. Detail appears where you work, and a sculpt of two million triangles keeps up with your hand. Turn on Symmetry to work both sides at once, mask areas, slice pieces off, pull horns and plates out of the skin, add ready made parts, and choose from six clays that show the form in different light. One Texturing brush lays fifteen surfaces, or your own pictures.
+
+**Clay that follows your pictures (Next).** Give an agent two or more pictures of the same thing and it shapes the clay to match in about 20 seconds, then says which areas are still off and by how much. The model that reads the pictures is a separate download in Settings, under 3D.
+
+**Materials at true size (Next).** Wood grown with its own grain, knots and cuts, seven floor patterns, stone, tile, brick, concrete, carpet, water, car paint, chrome, tinted glass and carbon fibre. Drop a photo of a real surface on a model to make it the material, then drag the pattern into place.
+
+**Sun, sky and lamps (Next).** Light a model with the real sun, moon and sky for a place, date and time, put working lamps in its rooms, and see it in the new Rendered view.
+
+**More ways to model (Next).** Stretch smooth surfaces through curves you draw, cut panels with even gaps, round an edge by an amount that changes along it, and add plants that sway in the wind. A new Model menu holds the modelling commands, and an empty 3D view asks what you want to start with.
+
+**Modelling tools you can trust (Next).** Drawing, snapping and Offset work on any face, beside rounded edges too. Lines close into faces and split them every time. The size you type shows on the model as you type it, a tool says why it can't do something while you drag, and picking a tool shows its options. Orbiting stays smooth on big models.
+
+**Better looking films.** Rendered light is smooth and holds still, with no static on walls and no blinking glints. Lamps flare in the lens, moving pieces can leave trails of light, and long camera moves glide through their stops. Loud music plays clean.
+
+**Fixes.** Deeply nested groups no longer make the app quit. The side pane is never pushed past the edge of the window. Rounded edges survive a push or pull. Things that fade under real light now really fade. Agents working at the same time stay in their own documents.
+
 ## 0.31.0 — 2026-12-16
 
 **A 3D modeler (Next).** Open Model a Solid from any picture's tool bar and build real solids by hand: draw lines, rectangles, circles, arcs and Pen curves on faces, then push and pull them into shape, typing exact sizes in millimetres, inches or feet. Move, Rotate, Scale, Offset, Tape Measure and Protractor work like the tools you know, with snapping, axis locks and guides. A view cube and the O, H and Z keys orbit, pan and zoom, and four viewports can show different views at once in Wireframe, Shaded, Textured or X-ray.
